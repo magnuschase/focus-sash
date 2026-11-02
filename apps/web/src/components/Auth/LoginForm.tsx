@@ -7,6 +7,7 @@ import { useRouter, useSearchParams } from 'next/navigation';
 import { useState } from 'react';
 import { useForm } from 'react-hook-form';
 import { createAuthFormSchema, type AuthFormValues } from '@/lib/schemas/auth/authForm.schema';
+import { SESSION_EXPIRED_PARAM } from '@/lib/sessionExpiredParam';
 
 type Mode = 'sign-in' | 'sign-up';
 
@@ -44,6 +45,14 @@ export const LoginForm = () => {
 			<p className='mb-1 font-sans text-3xl font-semibold tracking-tight'>
 				{isSignUp ? 'create account' : 'sign in'}
 			</p>
+			{searchParams.has(SESSION_EXPIRED_PARAM) && (
+				<p
+					role='status'
+					className='mb-6 rounded-lg border border-accent/40 bg-accent-muted px-4 py-3 text-sm'
+				>
+					Your session has expired. Sign in again to continue.
+				</p>
+			)}
 			<p className='mb-8 text-sm text-muted'>
 				{isSignUp
 					? 'Start logging your games and building matchup plans.'

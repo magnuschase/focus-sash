@@ -7,6 +7,7 @@ import { createColumnHelper, type ColumnDef } from '@tanstack/react-table';
 import Link from 'next/link';
 import { useMemo } from 'react';
 import { formatLabel } from '@/lib/formats';
+import { RestoreTeamButton } from './RestoreTeamButton';
 import { TeamStatus } from './TeamStatus';
 
 const columnHelper = createColumnHelper<Team>();
@@ -50,6 +51,12 @@ export const useTeamColumns = () => {
 			columnHelper.accessor('updatedAt', {
 				header: 'Updated',
 				cell: ({ getValue }) => new Date(getValue()).toLocaleDateString(),
+			}),
+			columnHelper.display({
+				id: 'actions',
+				header: '',
+				cell: ({ row }) =>
+					row.original.archivedAt ? <RestoreTeamButton team={row.original} /> : null,
 			}),
 		] as ColumnDef<Team, unknown>[];
 	}, [formats]);

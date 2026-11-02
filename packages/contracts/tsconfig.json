@@ -1,0 +1,4 @@
+{
+	"extends": "@focus-sash/tsconfig/library.json",
+	"include": ["src", "tsup.config.ts"]
+}

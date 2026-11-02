@@ -12,6 +12,8 @@ export const Toaster = () => (
 		toastOptions={{
 			classNames: {
 				toast: '!bg-surface-raised !border-border !text-foreground !font-mono',
+				// Keep line breaks in multi-line messages (e.g. one validation error per line).
+				title: '!whitespace-pre-line',
 				description: '!text-muted',
 			},
 		}}

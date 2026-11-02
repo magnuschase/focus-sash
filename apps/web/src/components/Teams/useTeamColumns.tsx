@@ -7,7 +7,7 @@ import { createColumnHelper, type ColumnDef } from '@tanstack/react-table';
 import Link from 'next/link';
 import { useMemo } from 'react';
 import { formatLabel } from '@/lib/formats';
-import { RestoreTeamButton } from './RestoreTeamButton';
+import { TeamRowActionButton } from './TeamRowActionButton';
 import { TeamStatus } from './TeamStatus';
 
 const columnHelper = createColumnHelper<Team>();
@@ -55,8 +55,13 @@ export const useTeamColumns = () => {
 			columnHelper.display({
 				id: 'actions',
 				header: '',
-				cell: ({ row }) =>
-					row.original.archivedAt ? <RestoreTeamButton team={row.original} /> : null,
+				cell: ({ row }) => {
+					const team = row.original;
+					if (team.archivedAt) {
+						return <TeamRowActionButton team={team} action='restore' />;
+					}
+					return team.isActive ? null : <TeamRowActionButton team={team} action='activate' />;
+				},
 			}),
 		] as ColumnDef<Team, unknown>[];
 	}, [formats]);

@@ -11,6 +11,7 @@ import { ZodValidationPipe } from './common/pipes/ZodValidation.pipe';
 import { validateEnv, type Env } from './config/env.schema';
 import { DatabaseModule } from './database/database.module';
 import { AdminModule } from './modules/admin/admin.module';
+import { AliasesModule } from './modules/aliases/aliases.module';
 import { DexModule } from './modules/dex/dex.module';
 import { HealthModule } from './modules/health/health.module';
 import { MeModule } from './modules/me/me.module';
@@ -48,6 +49,7 @@ import { TeamsModule } from './modules/teams/teams.module';
 		AdminModule,
 		DexModule,
 		TeamsModule,
+		AliasesModule,
 	],
 	providers: [
 		{ provide: APP_FILTER, useClass: AllExceptionsFilter },

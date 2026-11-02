@@ -22,3 +22,5 @@ export * from './teams/team.schema';
 export * from './teams/teamsQuery.schema';
 export * from './teams/importTeam.schema';
 export * from './teams/updateTeam.schema';
+export * from './aliases/PlayerPlatform.enum';
+export * from './aliases/playerAlias.schema';

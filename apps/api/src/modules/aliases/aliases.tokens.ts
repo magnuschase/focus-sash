@@ -1,0 +1,1 @@
+export const ALIASES_REPOSITORY = Symbol('ALIASES_REPOSITORY');

@@ -3,6 +3,7 @@ export * from './api/apiRequest';
 export * from './api/buildQueryString';
 export * from './api/getErrorMessage';
 export * from './auth/authClient';
+export * from './useDebounceValue';
 export * from './queries/queryKeys';
 export * from './queries/useHealth';
 export * from './queries/useMe';

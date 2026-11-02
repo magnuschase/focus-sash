@@ -1,16 +1,18 @@
 'use client';
 
-import { ApiRequestError, useAdminUsers } from '@focus-sash/hooks';
+import { ApiRequestError, useAdminUsers, useDebounceValue } from '@focus-sash/hooks';
 import { Card, CardDescription, CardHeader, CardTitle, DataTable, Input } from '@focus-sash/ui';
-import { useDeferredValue, useState } from 'react';
+import { useState } from 'react';
 import { useAdminUserColumns } from './useAdminUserColumns';
 
 const PAGE_SIZE = 10;
+const SEARCH_DEBOUNCE_MS = 300;
 
 export const AdminUsersTable = () => {
 	const [page, setPage] = useState(1);
 	const [search, setSearch] = useState('');
-	const q = useDeferredValue(search.trim());
+	// Query the API only once the user stops typing.
+	const q = useDebounceValue(search.trim(), SEARCH_DEBOUNCE_MS);
 	const { data, isFetching, error } = useAdminUsers({
 		page,
 		pageSize: PAGE_SIZE,

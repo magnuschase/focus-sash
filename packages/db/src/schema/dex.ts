@@ -45,3 +45,19 @@ export const species = pgTable(
 		index('species_name_lower_idx').on(sql`lower(${table.name})`),
 	]
 );
+
+/** Held items (Showdown item data), including mega stones; used for item icons and autocomplete. */
+export const items = pgTable('items', {
+	id: text().primaryKey(),
+	num: integer().notNull(),
+	name: text().notNull().unique(),
+	/** Index into Showdown's item icon sheet (16 icons of 24×24 px per row). */
+	spriteNum: integer().notNull(),
+	/** For mega stones: the mega form it unlocks (e.g. "Charizard-Mega-Y"). */
+	megaEvolvesTo: text(),
+	isNonstandard: text(),
+	updatedAt: timestamp({ withTimezone: true })
+		.notNull()
+		.defaultNow()
+		.$onUpdate(() => new Date()),
+});

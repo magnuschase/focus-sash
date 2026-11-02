@@ -36,6 +36,13 @@
 			"when": 1793657513940,
 			"tag": "0004_formats_per_regulation",
 			"breakpoints": true
+		},
+		{
+			"idx": 5,
+			"version": "7",
+			"when": 1793658736093,
+			"tag": "0005_items",
+			"breakpoints": true
 		}
 	]
 }

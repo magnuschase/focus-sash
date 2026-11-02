@@ -2,6 +2,7 @@ import { z } from 'zod';
 
 export const DexSyncResultSchema = z.object({
 	species: z.number().int(),
+	items: z.number().int(),
 	syncedAt: z.iso.datetime(),
 });
 

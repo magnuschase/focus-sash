@@ -1,8 +1,8 @@
 import { Inject, Injectable } from '@nestjs/common';
 import { asc, count, desc, ilike, sql } from 'drizzle-orm';
 import type { SpeciesQuery } from '@focus-sash/contracts';
-import { formats, species, type Database } from '@focus-sash/db';
-import type { ISpeciesRecord } from '@focus-sash/integrations';
+import { formats, items, species, type Database } from '@focus-sash/db';
+import type { IItemRecord, ISpeciesRecord } from '@focus-sash/integrations';
 import { escapeLike } from '../../common/database/escapeLike';
 import { DATABASE } from '../../database/database.tokens';
 import type { IDexRepository } from './DexRepository.interface';
@@ -21,7 +21,7 @@ export class DexRepository implements IDexRepository {
 			? desc(sql`lower(${species.name}) like lower(${`${escaped}%`})`)
 			: undefined;
 
-		const [items, totals] = await Promise.all([
+		const [rows, totals] = await Promise.all([
 			this.db
 				.select()
 				.from(species)
@@ -31,7 +31,7 @@ export class DexRepository implements IDexRepository {
 				.offset((page - 1) * pageSize),
 			this.db.select({ total: count() }).from(species).where(where),
 		]);
-		return { items, total: totals[0]?.total ?? 0 };
+		return { items: rows, total: totals[0]?.total ?? 0 };
 	}
 
 	findFormats() {
@@ -60,6 +60,34 @@ export class DexRepository implements IDexRepository {
 							types: sql`excluded.types`,
 							spriteId: sql`excluded.sprite_id`,
 							isMega: sql`excluded.is_mega`,
+							isNonstandard: sql`excluded.is_nonstandard`,
+							updatedAt: sql`now()`,
+						},
+					});
+			}
+		});
+		return records.length;
+	}
+
+	async countItems() {
+		const [row] = await this.db.select({ total: count() }).from(items);
+		return row?.total ?? 0;
+	}
+
+	async upsertItems(records: IItemRecord[]) {
+		await this.db.transaction(async (tx) => {
+			for (let start = 0; start < records.length; start += UPSERT_CHUNK_SIZE) {
+				// eslint-disable-next-line no-await-in-loop -- chunks run sequentially inside one transaction
+				await tx
+					.insert(items)
+					.values(records.slice(start, start + UPSERT_CHUNK_SIZE))
+					.onConflictDoUpdate({
+						target: items.id,
+						set: {
+							num: sql`excluded.num`,
+							name: sql`excluded.name`,
+							spriteNum: sql`excluded.sprite_num`,
+							megaEvolvesTo: sql`excluded.mega_evolves_to`,
 							isNonstandard: sql`excluded.is_nonstandard`,
 							updatedAt: sql`now()`,
 						},

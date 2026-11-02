@@ -12,11 +12,11 @@ import { DexService } from './dex.service';
 export class DexAdminController {
 	constructor(private readonly dexService: DexService) {}
 
-	/** Pulls the latest species and forms from Pokémon Showdown. */
+	/** Pulls the latest species, forms and held items from Pokémon Showdown. */
 	@Post('sync')
 	@HttpCode(200)
 	@ApiOkResponse({ type: DexSyncResultDto })
 	sync() {
-		return this.dexService.syncSpecies();
+		return this.dexService.syncDex();
 	}
 }

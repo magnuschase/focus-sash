@@ -13,6 +13,8 @@ export const TeamMemberSchema = z.object({
 	}),
 	nickname: z.string().nullable(),
 	item: z.string().nullable(),
+	/** Index into Showdown's item icon sheet; null without an item or for one the dex does not know. */
+	itemSpriteNum: z.number().int().nullable(),
 	ability: z.string().nullable(),
 	nature: z.string().nullable(),
 	evs: StatSpreadSchema.nullable(),

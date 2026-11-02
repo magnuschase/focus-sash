@@ -19,7 +19,7 @@ export const DexSyncCard = () => {
 
 	const handleSync = async () => {
 		const result = await syncDex.mutateAsync();
-		toast.success(`Synced ${result.species} species and forms`);
+		toast.success(`Synced ${result.species} species and forms, ${result.items} items`);
 	};
 
 	if (me?.role !== USER_ROLE.Admin) {
@@ -32,8 +32,9 @@ export const DexSyncCard = () => {
 				<span className='flex flex-col gap-1'>
 					<CardTitle>dex</CardTitle>
 					<CardDescription>
-						Re-imports every species and form (including megas) from Pokémon Showdown. Needed before
-						the first team import and after new Pokémon are released.
+						Re-imports every species and form (including megas) and every held item from Pokémon
+						Showdown. Needed before the first team import and after new Pokémon or items are
+						released.
 					</CardDescription>
 				</span>
 				<Button variant='primary' onClick={handleSync} disabled={syncDex.isPending}>

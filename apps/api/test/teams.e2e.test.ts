@@ -8,6 +8,7 @@ import { PASTE_SOURCE } from '../src/modules/teams/teams.tokens';
 import { errorOf } from './apiError';
 import { signUp } from './auth';
 import { createTestApp } from './createTestApp';
+import { seedItems } from './seedItems';
 import { seedSpecies } from './seedSpecies';
 
 const FORMAT = 'gen9championsvgc2026regmc';
@@ -54,6 +55,7 @@ describe('teams (integration)', () => {
 			['ogerponwellspring', 'Ogerpon-Wellspring', 1017],
 			['ogerponhearthflame', 'Ogerpon-Hearthflame', 1017],
 		]);
+		await seedItems(app, [['sitrusberry', 'Sitrus Berry', 448]]);
 		ash = await signUp(server, 'ash@example.com');
 		gary = await signUp(server, 'gary@example.com');
 	});
@@ -78,6 +80,7 @@ describe('teams (integration)', () => {
 			slot: 1,
 			species: { id: 'incineroar', spriteId: 'incineroar' },
 			item: 'Sitrus Berry',
+			itemSpriteNum: 448,
 			evs: { hp: 252 },
 			moves: ['Protect', 'Fake Out'],
 		});

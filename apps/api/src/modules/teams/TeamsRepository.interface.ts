@@ -8,7 +8,7 @@ export type NewTeamMember = Omit<typeof teamMembers.$inferInsert, 'teamId'>;
 
 export interface ITeamWithMembers {
 	team: TeamRecord;
-	members: Array<TeamMemberRecord & { species: SpeciesRecord }>;
+	members: Array<TeamMemberRecord & { species: SpeciesRecord; itemSpriteNum: number | null }>;
 }
 
 export interface INewTeam {

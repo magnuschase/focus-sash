@@ -1,10 +1,10 @@
 import type { Server } from 'node:http';
 import type { DexSyncResult, Format, SpeciesPage } from '@focus-sash/contracts';
-import type { ISpeciesRecord } from '@focus-sash/integrations';
+import type { IItemRecord, ISpeciesRecord } from '@focus-sash/integrations';
 import type { NestExpressApplication } from '@nestjs/platform-express';
 import request from 'supertest';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
-import { SPECIES_SOURCE } from '../src/modules/dex/dex.tokens';
+import { ITEMS_SOURCE, SPECIES_SOURCE } from '../src/modules/dex/dex.tokens';
 import { errorOf } from './apiError';
 import { promoteToAdmin, signUp } from './auth';
 import { createTestApp } from './createTestApp';
@@ -34,6 +34,26 @@ const SPECIES: ISpeciesRecord[] = [
 	}),
 ];
 
+// Stands in for Showdown's items.js.
+const ITEMS: IItemRecord[] = [
+	{
+		id: 'sitrusberry',
+		num: 158,
+		name: 'Sitrus Berry',
+		spriteNum: 448,
+		megaEvolvesTo: null,
+		isNonstandard: null,
+	},
+	{
+		id: 'charizarditex',
+		num: 660,
+		name: 'Charizardite X',
+		spriteNum: 585,
+		megaEvolvesTo: 'Charizard-Mega-X',
+		isNonstandard: 'Past',
+	},
+];
+
 describe('dex (integration)', () => {
 	let app: NestExpressApplication;
 	let server: Server;
@@ -43,7 +63,11 @@ describe('dex (integration)', () => {
 	beforeAll(async () => {
 		app = await createTestApp({
 			override: (builder) =>
-				builder.overrideProvider(SPECIES_SOURCE).useValue(() => Promise.resolve(SPECIES)),
+				builder
+					.overrideProvider(SPECIES_SOURCE)
+					.useValue(() => Promise.resolve(SPECIES))
+					.overrideProvider(ITEMS_SOURCE)
+					.useValue(() => Promise.resolve(ITEMS)),
 		});
 		server = app.getHttpServer();
 		userCookie = await signUp(server, 'trainer@example.com');
@@ -76,7 +100,7 @@ describe('dex (integration)', () => {
 		const first = await request(server).post('/api/v1/admin/dex/sync').set('Cookie', adminCookie);
 		const second = await request(server).post('/api/v1/admin/dex/sync').set('Cookie', adminCookie);
 		expect(first.status).toBe(200);
-		expect((second.body as DexSyncResult).species).toBe(3);
+		expect(second.body as DexSyncResult).toMatchObject({ species: 3, items: 2 });
 
 		const all = await request(server).get('/api/v1/species').set('Cookie', userCookie);
 		expect((all.body as SpeciesPage).total).toBe(3);

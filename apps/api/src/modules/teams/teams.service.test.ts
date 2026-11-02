@@ -53,6 +53,7 @@ const createRepository = (dex: SpeciesRecord[] = DEX) => {
 					speciesId: entry.speciesId,
 					nickname: entry.nickname ?? null,
 					item: entry.item ?? null,
+					itemSpriteNum: null,
 					ability: entry.ability ?? null,
 					nature: entry.nature ?? null,
 					evs: entry.evs ?? null,

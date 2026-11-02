@@ -5,8 +5,8 @@ import type { Env } from '../../config/env.schema';
 import { DexService } from './dex.service';
 
 /**
- * Species are reference data every team import needs, so a fresh database syncs them from Showdown
- * on startup. Runs in the background and never blocks or fails the boot; the admin panel can retry.
+ * Species and items are reference data every team needs, so a database missing either syncs them from
+ * Showdown on startup. Runs in the background and never blocks or fails the boot; the admin panel can retry.
  */
 @Injectable()
 export class DexBootstrapService implements OnApplicationBootstrap {
@@ -24,15 +24,15 @@ export class DexBootstrapService implements OnApplicationBootstrap {
 
 	private async syncIfEmpty() {
 		try {
-			if (await this.dexService.hasSpecies()) {
+			if (!(await this.dexService.needsSync())) {
 				return;
 			}
-			const { species } = await this.dexService.syncSpecies();
-			this.logger.info({ species }, 'Species table was empty: synced from Pokémon Showdown');
+			const { species, items } = await this.dexService.syncDex();
+			this.logger.info({ species, items }, 'Dex was incomplete: synced from Pokémon Showdown');
 		} catch (error) {
 			this.logger.warn(
 				{ err: error },
-				'Could not sync species on startup; retry from the admin panel'
+				'Could not sync the dex on startup; retry from the admin panel'
 			);
 		}
 	}

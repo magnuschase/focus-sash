@@ -107,8 +107,9 @@ Integration tests start their own PostgreSQL container, so Docker has to be runn
 
 ## Data model (ERD)
 
-Current state: Better Auth tables, the dex and teams. Matches, games, picks, archetypes, tournaments and replays
-are added in the following stages.
+Current state: Better Auth tables, the dex (species, items, formats) and teams. Matches, games, picks,
+archetypes, tournaments and replays are added in the following stages. Held items are matched to
+`items` by name, so a team keeps its items even before the dex knows them.
 
 ```mermaid
 erDiagram
@@ -119,6 +120,7 @@ erDiagram
   formats ||--o{ teams : "played in"
   teams ||--|{ team_members : "slots 1-6"
   species ||--o{ team_members : "is"
+  items |o..o{ team_members : "held (matched by name)"
   users {
     text id PK
     text name
@@ -168,6 +170,12 @@ erDiagram
     text sprite_id
     boolean is_mega
   }
+  items {
+    text id PK "Showdown id"
+    text name UK
+    int sprite_num "item icon sheet index"
+    text mega_evolves_to "mega stones only"
+  }
   teams {
     uuid id PK
     text user_id FK
@@ -204,8 +212,8 @@ Full documentation: Scalar at `/api/docs`, plus a copy of the document in [`apps
 | `PATCH`                    | `/api/v1/admin/users/:id/role`                           | ADMIN     | change a role (rules: admins cannot demote themselves or the last admin)                                                        |
 | `GET`                      | `/api/v1/species?page&pageSize&q`                        | signed in | species and forms (sprite ids, mega flag); names starting with `q` first                                                        |
 | `GET`                      | `/api/v1/formats`                                        | signed in | one format per regulation (Reg M-C, Reg M-B) with its Showdown ladders                                                          |
-| `POST`                     | `/api/v1/admin/dex/sync`                                 | ADMIN     | re-imports species from Pokémon Showdown's pokedex                                                                              |
-| `GET`                      | `/api/v1/teams?page&pageSize&q&formatId&includeArchived` | signed in | the user's teams (active first) with members and sprites                                                                        |
+| `POST`                     | `/api/v1/admin/dex/sync`                                 | ADMIN     | re-imports species and held items from Pokémon Showdown                                                                         |
+| `GET`                      | `/api/v1/teams?page&pageSize&q&formatId&includeArchived` | signed in | the user's teams (active first) with members, sprites and item icons                                                            |
 | `POST`                     | `/api/v1/teams`                                          | signed in | import a team from a pokepast.es link or Showdown export text (rules: known species, species clause; first team becomes active) |
 | `GET` / `PATCH` / `DELETE` | `/api/v1/teams/:id`                                      | owner     | read, rename / change format, delete                                                                                            |
 | `POST`                     | `/api/v1/teams/:id/activate` · `/archive` · `/restore`   | owner     | switch the active team; archived teams cannot be active                                                                         |

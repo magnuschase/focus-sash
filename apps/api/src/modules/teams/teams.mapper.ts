@@ -21,6 +21,7 @@ export const toTeamResponse = ({ team, members }: ITeamWithMembers): Team => ({
 		},
 		nickname: member.nickname,
 		item: member.item,
+		itemSpriteNum: member.itemSpriteNum,
 		ability: member.ability,
 		nature: member.nature,
 		evs: member.evs ?? null,

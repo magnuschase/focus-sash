@@ -1,7 +1,7 @@
 import { Inject, Injectable } from '@nestjs/common';
-import { and, asc, count, desc, eq, ilike, inArray, isNull, type SQL } from 'drizzle-orm';
+import { and, asc, count, desc, eq, ilike, inArray, isNull, sql, type SQL } from 'drizzle-orm';
 import type { TeamsQuery } from '@focus-sash/contracts';
-import { formats, species, teamMembers, teams, type Database } from '@focus-sash/db';
+import { formats, items, species, teamMembers, teams, type Database } from '@focus-sash/db';
 import { escapeLike } from '../../common/database/escapeLike';
 import { DATABASE } from '../../database/database.tokens';
 import type {
@@ -21,9 +21,14 @@ export class TeamsRepository implements ITeamsRepository {
 			return [];
 		}
 		const memberRows = await this.db
-			.select({ member: teamMembers, species })
+			.select({ member: teamMembers, species, itemSpriteNum: items.spriteNum })
 			.from(teamMembers)
 			.innerJoin(species, eq(teamMembers.speciesId, species.id))
+			// Pastes store the item's display name; Showdown ids are its lowercase alphanumerics.
+			.leftJoin(
+				items,
+				eq(items.id, sql`regexp_replace(lower(${teamMembers.item}), '[^a-z0-9]', '', 'g')`)
+			)
 			.where(
 				inArray(
 					teamMembers.teamId,
@@ -36,7 +41,11 @@ export class TeamsRepository implements ITeamsRepository {
 			team,
 			members: memberRows
 				.filter(({ member }) => member.teamId === team.id)
-				.map(({ member, species: memberSpecies }) => ({ ...member, species: memberSpecies })),
+				.map(({ member, species: memberSpecies, itemSpriteNum }) => ({
+					...member,
+					species: memberSpecies,
+					itemSpriteNum,
+				})),
 		}));
 	}
 

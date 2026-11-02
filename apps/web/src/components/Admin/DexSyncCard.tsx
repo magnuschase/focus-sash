@@ -1,0 +1,46 @@
+'use client';
+
+import { USER_ROLE } from '@focus-sash/contracts';
+import { useMe, useSyncDex } from '@focus-sash/hooks';
+import {
+	Button,
+	Card,
+	CardDescription,
+	CardHeader,
+	CardTitle,
+	Spinner,
+	toast,
+} from '@focus-sash/ui';
+import { RefreshCw } from 'lucide-react';
+
+export const DexSyncCard = () => {
+	const { data: me } = useMe();
+	const syncDex = useSyncDex();
+
+	const handleSync = async () => {
+		const result = await syncDex.mutateAsync();
+		toast.success(`Synced ${result.species} species and forms`);
+	};
+
+	if (me?.role !== USER_ROLE.Admin) {
+		return null;
+	}
+
+	return (
+		<Card>
+			<CardHeader className='justify-between'>
+				<span className='flex flex-col gap-1'>
+					<CardTitle>dex</CardTitle>
+					<CardDescription>
+						Re-imports every species and form (including megas) from Pokémon Showdown. Needed before
+						the first team import and after new Pokémon are released.
+					</CardDescription>
+				</span>
+				<Button variant='primary' onClick={handleSync} disabled={syncDex.isPending}>
+					{syncDex.isPending ? <Spinner className='text-white' /> : <RefreshCw aria-hidden />}
+					Sync from Showdown
+				</Button>
+			</CardHeader>
+		</Card>
+	);
+};

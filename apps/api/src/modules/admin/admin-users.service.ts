@@ -1,0 +1,54 @@
+import { Inject, Injectable } from '@nestjs/common';
+import {
+	USER_ROLE,
+	type AdminUserPage,
+	type AdminUsersQuery,
+	type AdminUser,
+	type UserRole,
+} from '@focus-sash/contracts';
+import { ConflictError } from '../../common/errors/ConflictError';
+import { NotFoundError } from '../../common/errors/NotFoundError';
+import { toAdminUserResponse } from './admin-user.mapper';
+import { ADMIN_USERS_REPOSITORY } from './admin.tokens';
+import type { IAdminUsersRepository } from './AdminUsersRepository.interface';
+
+@Injectable()
+export class AdminUsersService {
+	constructor(
+		@Inject(ADMIN_USERS_REPOSITORY) private readonly usersRepository: IAdminUsersRepository
+	) {}
+
+	async listUsers(query: AdminUsersQuery): Promise<AdminUserPage> {
+		const { items, total } = await this.usersRepository.findPage(query);
+		return {
+			items: items.map(toAdminUserResponse),
+			page: query.page,
+			pageSize: query.pageSize,
+			total,
+		};
+	}
+
+	/**
+	 * Business rules: an admin cannot demote themselves, and the last admin cannot be demoted,
+	 * so the app can never end up without an administrator.
+	 */
+	async changeRole(actorId: string, targetId: string, role: UserRole): Promise<AdminUser> {
+		const target = await this.usersRepository.findById(targetId);
+		if (!target) {
+			throw new NotFoundError('User not found', 'USER_NOT_FOUND');
+		}
+		if (target.role === role) {
+			return toAdminUserResponse(target);
+		}
+
+		const isDemotion = target.role === USER_ROLE.Admin && role !== USER_ROLE.Admin;
+		if (isDemotion && actorId === targetId) {
+			throw new ConflictError('Admins cannot remove their own admin role', 'CANNOT_DEMOTE_SELF');
+		}
+		if (isDemotion && (await this.usersRepository.countByRole(USER_ROLE.Admin)) <= 1) {
+			throw new ConflictError('The last admin cannot be demoted', 'LAST_ADMIN');
+		}
+
+		return toAdminUserResponse(await this.usersRepository.updateRole(targetId, role));
+	}
+}

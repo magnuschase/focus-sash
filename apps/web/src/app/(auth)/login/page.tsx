@@ -1,0 +1,23 @@
+import { WavesBackground } from '@focus-sash/ui';
+import type { Metadata } from 'next';
+import { Suspense } from 'react';
+import { LoginForm } from '@/components/Auth/LoginForm';
+
+export const metadata: Metadata = { title: 'Sign in' };
+
+const LoginPage = () => (
+	<main className='flex min-h-dvh flex-col items-center justify-center gap-10 px-4 py-16'>
+		<WavesBackground />
+		<p className='font-sans text-2xl font-semibold tracking-tight'>
+			FOCUS_SASH
+			<span className='ml-2 rounded bg-surface-raised px-1.5 py-0.5 font-mono text-xs text-muted'>
+				v0.1
+			</span>
+		</p>
+		<Suspense>
+			<LoginForm />
+		</Suspense>
+	</main>
+);
+
+export default LoginPage;

@@ -1,0 +1,61 @@
+'use client';
+
+import { USER_ROLE } from '@focus-sash/contracts';
+import { useMe, useSignOut } from '@focus-sash/hooks';
+import {
+	Button,
+	Card,
+	CardHeader,
+	CardTitle,
+	MonoLabel,
+	Spinner,
+	StatusPill,
+} from '@focus-sash/ui';
+import { LogOut, ShieldCheck } from 'lucide-react';
+import Link from 'next/link';
+import { useRouter } from 'next/navigation';
+
+export const UserProfile = () => {
+	const router = useRouter();
+	const { data: me, isPending } = useMe();
+	const signOut = useSignOut();
+
+	const handleSignOut = async () => {
+		await signOut.mutateAsync();
+		router.replace('/login');
+		router.refresh();
+	};
+
+	if (isPending || !me) {
+		return <Spinner className='mx-auto mt-24 size-6' />;
+	}
+
+	return (
+		<Card className='mx-auto max-w-2xl'>
+			<CardHeader className='justify-between'>
+				<CardTitle>{me.name}</CardTitle>
+				<StatusPill tone={me.role === USER_ROLE.Admin ? 'accent' : 'muted'}>{me.role}</StatusPill>
+			</CardHeader>
+			<dl className='grid grid-cols-[auto_1fr] gap-x-8 gap-y-3 text-sm'>
+				<MonoLabel>E-mail</MonoLabel>
+				<dd>{me.email}</dd>
+				<MonoLabel>Member since</MonoLabel>
+				<dd>{new Date(me.createdAt).toLocaleDateString()}</dd>
+			</dl>
+			<div className='mt-8 flex flex-wrap gap-3'>
+				{me.role === USER_ROLE.Admin && (
+					<Button asChild variant='secondary'>
+						<Link href='/admin'>
+							<ShieldCheck aria-hidden />
+							Admin panel
+						</Link>
+					</Button>
+				)}
+				<Button variant='danger' onClick={handleSignOut} disabled={signOut.isPending}>
+					<LogOut aria-hidden />
+					Sign out
+				</Button>
+			</div>
+		</Card>
+	);
+};

@@ -6,7 +6,7 @@ export * from './components/Input/Input';
 export * from './components/StatusPill/StatusPill';
 export * from './components/Spinner/Spinner';
 export * from './components/Toaster/Toaster';
-export * from './components/FloatingNav/FloatingNav';
+export * from './components/Dock/Dock';
 export * from './components/PokemonSprite/spriteUrl';
 export * from './components/PokemonSprite/PokemonSprite';
 export * from './components/TeamStrip/TeamStrip';

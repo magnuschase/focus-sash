@@ -32,7 +32,7 @@ export const UserProfile = () => {
 	}
 
 	return (
-		<div className='mx-auto flex max-w-3xl flex-col gap-8'>
+		<div className='mx-auto flex w-full max-w-3xl flex-col gap-8'>
 			<Card>
 				<CardHeader className='justify-between'>
 					<CardTitle>{me.name}</CardTitle>

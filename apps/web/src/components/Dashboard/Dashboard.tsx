@@ -14,7 +14,7 @@ import { LimitlessPanel } from './LimitlessPanel';
 import { ModuleCard } from './ModuleCard';
 
 export const Dashboard = () => (
-	<div className='flex flex-col gap-8'>
+	<div className='my-auto flex flex-col gap-8 py-8'>
 		<Card className='relative overflow-hidden'>
 			<div
 				aria-hidden

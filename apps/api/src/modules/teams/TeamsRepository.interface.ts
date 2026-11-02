@@ -29,6 +29,7 @@ export interface ITeamsRepository {
 	hasActiveTeam(userId: string): Promise<boolean>;
 	isFormatAvailable(formatId: string): Promise<boolean>;
 	findSpeciesByIds(ids: string[]): Promise<SpeciesRecord[]>;
+	countSpecies(): Promise<number>;
 	create(team: INewTeam, members: NewTeamMember[]): Promise<string>;
 	update(
 		userId: string,

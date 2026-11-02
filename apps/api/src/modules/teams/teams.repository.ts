@@ -96,6 +96,11 @@ export class TeamsRepository implements ITeamsRepository {
 			: Promise.resolve([]);
 	}
 
+	async countSpecies() {
+		const [row] = await this.db.select({ total: count() }).from(species);
+		return row?.total ?? 0;
+	}
+
 	create(team: INewTeam, members: NewTeamMember[]) {
 		return this.db.transaction(async (tx) => {
 			const [created] = await tx.insert(teams).values(team).returning({ id: teams.id });

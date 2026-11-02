@@ -14,6 +14,7 @@ import { BadGatewayError } from '../../common/errors/BadGatewayError';
 import { BadRequestError } from '../../common/errors/BadRequestError';
 import { ConflictError } from '../../common/errors/ConflictError';
 import { NotFoundError } from '../../common/errors/NotFoundError';
+import { ServiceUnavailableError } from '../../common/errors/ServiceUnavailableError';
 import { ValidationError } from '../../common/errors/ValidationError';
 import type { PasteSource } from './PasteSource.type';
 import { toTeamResponse } from './teams.mapper';
@@ -57,6 +58,12 @@ export class TeamsService {
 			members.map((member) => member.speciesId)
 		);
 		const unknown = findUnknownSpecies(members, known);
+		if (unknown.length && (await this.teamsRepository.countSpecies()) === 0) {
+			throw new ServiceUnavailableError(
+				'The species list has not been loaded yet. It syncs automatically when the API starts; an admin can also sync it from the admin panel.',
+				'DEX_NOT_SYNCED'
+			);
+		}
 		if (unknown.length) {
 			throw new BadRequestError(
 				`Unknown species: ${unknown.map((member) => member.speciesName).join(', ')}`,

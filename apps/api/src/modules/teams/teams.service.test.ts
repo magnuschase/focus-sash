@@ -33,7 +33,7 @@ const DEX = [
 ];
 
 /** In-memory repository holding one user's teams. */
-const createRepository = () => {
+const createRepository = (dex: SpeciesRecord[] = DEX) => {
 	const stored: ITeamWithMembers[] = [];
 	const repository: ITeamsRepository = {
 		findPage: () => Promise.resolve({ items: stored, total: stored.length }),
@@ -41,7 +41,8 @@ const createRepository = () => {
 			Promise.resolve(stored.find(({ team }) => team.id === teamId) ?? null),
 		hasActiveTeam: () => Promise.resolve(stored.some(({ team }) => team.isActive)),
 		isFormatAvailable: (formatId) => Promise.resolve(formatId === FORMAT),
-		findSpeciesByIds: (ids) => Promise.resolve(DEX.filter((record) => ids.includes(record.id))),
+		findSpeciesByIds: (ids) => Promise.resolve(dex.filter((record) => ids.includes(record.id))),
+		countSpecies: () => Promise.resolve(dex.length),
 		create: (team: INewTeam, members: NewTeamMember[]) => {
 			const id = `00000000-0000-4000-8000-00000000000${stored.length + 1}`;
 			stored.push({
@@ -83,8 +84,10 @@ const createRepository = () => {
 	return repository;
 };
 
-const createService = (pasteSource = vi.fn<(id: string) => Promise<Pokepaste>>()) =>
-	new TeamsService(createRepository(), pasteSource, { now: () => NOW });
+const createService = (
+	pasteSource = vi.fn<(id: string) => Promise<Pokepaste>>(),
+	repository = createRepository()
+) => new TeamsService(repository, pasteSource, { now: () => NOW });
 
 const paste = (...species: string[]) =>
 	species.map((name) => `${name}\nAbility: Intimidate\n- Protect\n`).join('\n');
@@ -118,6 +121,14 @@ describe('TeamsService.import', () => {
 		).rejects.toMatchObject({
 			code: 'VALIDATION_ERROR',
 		});
+	});
+
+	it('explains an empty dex instead of reporting every species as unknown', async () => {
+		const service = createService(undefined, createRepository([]));
+
+		await expect(
+			service.import('u1', { formatId: FORMAT, pasteText: paste('Incineroar', 'Rillaboom') })
+		).rejects.toMatchObject({ code: 'DEX_NOT_SYNCED', statusCode: 503 });
 	});
 
 	it('names the team after the pokepaste title and maps upstream failures', async () => {

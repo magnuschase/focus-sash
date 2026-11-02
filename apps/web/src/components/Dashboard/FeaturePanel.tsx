@@ -25,7 +25,7 @@ export const FeaturePanel = ({
 	cta,
 	children,
 }: IFeaturePanelProps) => (
-	<Card className='flex flex-col gap-6'>
+	<Card className='flex flex-col gap-6 select-none'>
 		<header className='flex items-center justify-between gap-3'>
 			<span className='flex items-center gap-3 font-sans text-2xl font-semibold'>
 				<Icon aria-hidden className='size-5' />
@@ -36,7 +36,7 @@ export const FeaturePanel = ({
 			</MonoLabel>
 		</header>
 		<div className='flex flex-col gap-3'>
-			<h3 className='font-sans text-2xl font-semibold tracking-tight'>{title}</h3>
+			<h3 className='font-heading text-2xl font-semibold tracking-tight'>{title}</h3>
 			<p className='text-sm leading-relaxed text-muted'>{description}</p>
 		</div>
 		{children}

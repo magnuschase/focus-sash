@@ -14,7 +14,7 @@ export const CardHeader = ({ className, ...props }: ComponentProps<'header'>) =>
 
 export const CardTitle = ({ className, children, ...props }: ComponentProps<'h2'>) => (
 	<h2
-		className={cn('font-sans text-2xl font-semibold tracking-tight text-foreground', className)}
+		className={cn('font-heading text-2xl font-semibold tracking-tight text-foreground', className)}
 		{...props}
 	>
 		{children}

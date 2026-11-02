@@ -19,7 +19,7 @@ export const Dashboard = () => (
 				aria-hidden
 				className='absolute inset-x-0 top-0 h-px bg-linear-to-r from-transparent via-accent-soft/70 to-transparent'
 			/>
-			<CardHeader className='justify-between'>
+			<CardHeader className='justify-between select-none'>
 				<span className='flex flex-wrap items-center gap-4'>
 					<CardTitle className='flex items-center gap-3'>
 						<SquareTerminal aria-hidden className='size-6 text-accent-soft' />

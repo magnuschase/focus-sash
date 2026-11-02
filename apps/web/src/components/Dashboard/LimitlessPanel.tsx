@@ -4,7 +4,7 @@ import Link from 'next/link';
 
 /** The "limitless-import.ts" editor-window panel from the mock-up. */
 export const LimitlessPanel = () => (
-	<Card className='flex flex-col gap-6 border-accent/30 p-0 shadow-glow sm:p-0'>
+	<Card className='flex flex-col gap-6 border-accent/30 p-0 shadow-glow sm:p-0 select-none'>
 		<header className='flex items-center justify-between rounded-t-card bg-surface-raised px-6 py-3'>
 			<span className='flex items-center gap-2' aria-hidden>
 				<span className='size-3 rounded-full bg-[#f6a2a2]' />
@@ -15,7 +15,7 @@ export const LimitlessPanel = () => (
 			<MonoLabel className='text-accent-soft'>● stage 5</MonoLabel>
 		</header>
 		<div className='flex flex-1 flex-col gap-6 px-6 pb-6 sm:px-8 sm:pb-8'>
-			<h3 className='font-sans text-2xl font-semibold tracking-tight'>Limitless Tour Import</h3>
+			<h3 className='font-heading text-2xl font-semibold tracking-tight'>Limitless Tour Import</h3>
 			<p className='text-sm leading-relaxed text-muted'>
 				Fetches swiss rounds &amp; top cut, opponent pairings and open team sheets directly into
 				match notes for manual bring/lead verification.

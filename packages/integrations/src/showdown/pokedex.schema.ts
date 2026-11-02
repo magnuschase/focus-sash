@@ -1,0 +1,16 @@
+import { z } from 'zod';
+
+/** The subset of play.pokemonshowdown.com/data/pokedex.json that Focus Sash uses. */
+export const PokedexEntrySchema = z.object({
+	num: z.number().int().optional(),
+	name: z.string(),
+	types: z.array(z.string()).optional(),
+	baseSpecies: z.string().optional(),
+	forme: z.string().optional(),
+	isNonstandard: z.string().nullable().optional(),
+});
+
+export const PokedexSchema = z.record(z.string(), PokedexEntrySchema);
+
+export type PokedexEntry = z.infer<typeof PokedexEntrySchema>;
+export type Pokedex = z.infer<typeof PokedexSchema>;

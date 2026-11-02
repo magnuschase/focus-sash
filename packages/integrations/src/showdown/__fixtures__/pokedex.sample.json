@@ -1,0 +1,53 @@
+{
+	"fluttermane": {
+		"num": 987,
+		"name": "Flutter Mane",
+		"types": ["Ghost", "Fairy"]
+	},
+	"urshifurapidstrike": {
+		"num": 892,
+		"name": "Urshifu-Rapid-Strike",
+		"types": ["Fighting", "Water"],
+		"baseSpecies": "Urshifu",
+		"forme": "Rapid-Strike"
+	},
+	"charizardmegax": {
+		"num": 6,
+		"name": "Charizard-Mega-X",
+		"types": ["Fire", "Dragon"],
+		"baseSpecies": "Charizard",
+		"forme": "Mega-X",
+		"isNonstandard": "Past"
+	},
+	"dragonitemega": {
+		"num": 149,
+		"name": "Dragonite-Mega",
+		"types": ["Dragon", "Flying"],
+		"baseSpecies": "Dragonite",
+		"forme": "Mega",
+		"isNonstandard": "Future"
+	},
+	"indeedeef": {
+		"num": 876,
+		"name": "Indeedee-F",
+		"types": ["Psychic", "Normal"],
+		"baseSpecies": "Indeedee",
+		"forme": "F"
+	},
+	"kingambit": {
+		"num": 983,
+		"name": "Kingambit",
+		"types": ["Dark", "Steel"]
+	},
+	"syclar": {
+		"num": -1,
+		"name": "Syclar",
+		"types": ["Ice", "Bug"],
+		"isNonstandard": "CAP"
+	},
+	"burmysandy": {
+		"name": "Burmy-Sandy",
+		"baseSpecies": "Burmy",
+		"forme": "Sandy"
+	}
+}

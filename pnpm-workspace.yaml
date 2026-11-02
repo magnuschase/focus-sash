@@ -1,0 +1,25 @@
+packages:
+  - apps/*
+  - packages/*
+
+onlyBuiltDependencies:
+  - '@nestjs/core'
+  - '@swc/core'
+  - esbuild
+  - sharp
+  - unrs-resolver
+
+# airbnb configs still declare ESLint 8 / typescript-eslint 7 peers.
+peerDependencyRules:
+  allowedVersions:
+    eslint: '9'
+    '@typescript-eslint/eslint-plugin': '8'
+    '@typescript-eslint/parser': '8'
+    eslint-plugin-react-hooks: '5'
+
+# Optional native/telemetry install scripts pulled in by testcontainers and scalar; not needed.
+ignoredBuiltDependencies:
+  - '@scarf/scarf'
+  - cpu-features
+  - protobufjs
+  - ssh2

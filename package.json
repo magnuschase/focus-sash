@@ -1,0 +1,33 @@
+{
+	"name": "focus-sash",
+	"private": true,
+	"description": "Pokémon VGC tournament preparation multitool",
+	"packageManager": "pnpm@10.23.0",
+	"engines": {
+		"node": ">=24"
+	},
+	"scripts": {
+		"dev": "turbo run dev",
+		"build": "turbo run build",
+		"lint": "turbo run lint",
+		"lint:fix": "turbo run lint:fix",
+		"typecheck": "turbo run typecheck",
+		"test": "turbo run test",
+		"prettier": "prettier --check .",
+		"prettier:fix": "prettier --write .",
+		"infra:up": "docker compose up -d --wait postgres rabbitmq",
+		"infra:down": "docker compose down",
+		"db:generate": "pnpm --filter @focus-sash/db generate",
+		"db:migrate": "pnpm --filter @focus-sash/db migrate",
+		"prepare": "husky"
+	},
+	"devDependencies": {
+		"@commitlint/cli": "^21.2.4",
+		"@commitlint/config-conventional": "^21.2.4",
+		"husky": "^9.1.7",
+		"lint-staged": "^17.6.0",
+		"prettier": "^3.9.10",
+		"turbo": "^2.11.10",
+		"typescript": "~5.9.3"
+	}
+}

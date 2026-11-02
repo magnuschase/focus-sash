@@ -1,0 +1,7 @@
+pnpm-lock.yaml
+**/dist
+**/.next
+**/coverage
+**/drizzle/meta
+packages/pasrs/src/lib
+packages/ui/src/react-bits

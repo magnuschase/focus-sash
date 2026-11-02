@@ -20,6 +20,12 @@ docker compose up --build          # everything in containers
 
 Integration tests (`apps/api/test`) start their own Postgres with Testcontainers — Docker must be running.
 
+## Verifying changes
+
+Verify with `pnpm lint`, `pnpm typecheck` and `pnpm test` (plus `curl` against the API when useful).
+**Do not use the browser preview tool** (no `preview_start`, browser automation or screenshots): the user
+tests UI flows themselves. Say what to check in the UI instead.
+
 ## Layout
 
 - `apps/api` — NestJS 11.2 REST API at `/api/v1`, Better Auth at `/api/auth/*`, Scalar docs at `/api/docs`.

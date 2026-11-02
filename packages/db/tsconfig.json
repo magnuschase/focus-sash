@@ -1,0 +1,7 @@
+{
+	"extends": "@focus-sash/tsconfig/library.json",
+	"compilerOptions": {
+		"types": ["node"]
+	},
+	"include": ["src", "tsup.config.ts", "drizzle.config.ts"]
+}

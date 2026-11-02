@@ -17,7 +17,10 @@ import Link from 'next/link';
 
 const SWITCHABLE_TEAMS = { page: 1, pageSize: 50 } as const;
 
-/** Header pill: the active team's sprites, a select to switch teams and a link to manage them. */
+/**
+ * Header pill: the active team's sprites, a select to switch teams and a link to manage them.
+ * On narrow screens it wraps, uses smaller sprites and drops the label.
+ */
 export const ActiveTeamSwitcher = ({ className }: { className?: string }) => {
 	const { data: activeTeam, isPending } = useActiveTeam();
 	const { data: teams } = useTeams(SWITCHABLE_TEAMS);
@@ -26,11 +29,11 @@ export const ActiveTeamSwitcher = ({ className }: { className?: string }) => {
 	return (
 		<div
 			className={cn(
-				'hidden items-center gap-3 rounded-2xl border border-border/70 bg-surface py-1.5 pr-2 pl-5 md:flex',
+				'flex max-w-full flex-wrap items-center justify-center gap-x-3 gap-y-1 rounded-2xl border border-border/70 bg-surface px-3 py-1.5 md:flex-nowrap md:pr-2 md:pl-5',
 				className
 			)}
 		>
-			<MonoLabel className='flex items-center gap-2'>
+			<MonoLabel className='hidden items-center gap-2 lg:flex'>
 				<span aria-hidden className='size-1.5 rounded-full bg-accent-soft' />
 				Selected team:
 			</MonoLabel>
@@ -45,6 +48,7 @@ export const ActiveTeamSwitcher = ({ className }: { className?: string }) => {
 				<>
 					<TeamStrip
 						size={36}
+						className='[&_img]:size-7 md:[&_img]:size-9'
 						members={activeTeam.members.map((member) => ({
 							spriteId: member.species.spriteId,
 							name: member.species.name,
@@ -58,7 +62,7 @@ export const ActiveTeamSwitcher = ({ className }: { className?: string }) => {
 						<SelectTrigger
 							size='sm'
 							aria-label='Switch active team'
-							className='max-w-48 border-transparent bg-transparent'
+							className='max-w-36 border-transparent bg-transparent md:max-w-48'
 						>
 							<SelectValue />
 						</SelectTrigger>

@@ -6,13 +6,14 @@ import { ActiveTeamSwitcher } from './ActiveTeamSwitcher';
 
 /**
  * Header: the logo pinned to the left edge of the window and the active team pill centred on the page
- * (the 1fr / auto / 1fr grid keeps it centred whatever the logo width). The account lives in the dock.
+ * (the 1fr / auto / 1fr grid keeps it centred whatever the logo width). On narrow screens the pill
+ * moves to its own row under the logo. The account lives in the dock.
  */
 export const TopBar = () => (
-	<header className='grid w-full grid-cols-[1fr_auto_1fr] items-center gap-4 px-4 py-5 sm:px-6'>
+	<header className='grid w-full grid-cols-1 items-center gap-3 px-4 py-4 sm:px-6 md:grid-cols-[1fr_auto_1fr] md:gap-4 md:py-5'>
 		<Link
 			href='/'
-			className='col-start-1 flex items-center gap-2.5 justify-self-start font-sans text-xl font-semibold tracking-tight sm:text-2xl'
+			className='flex items-center gap-2.5 justify-self-start md:col-start-1 font-sans text-xl font-semibold tracking-tight sm:text-2xl'
 		>
 			<Image
 				src='/focus-sash-sprite-sv.png'
@@ -28,6 +29,6 @@ export const TopBar = () => (
 			</span>
 		</Link>
 
-		<ActiveTeamSwitcher className='col-start-2' />
+		<ActiveTeamSwitcher className='justify-self-center md:col-start-2' />
 	</header>
 );

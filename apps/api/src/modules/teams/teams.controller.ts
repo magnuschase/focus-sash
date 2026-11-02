@@ -1,0 +1,101 @@
+import {
+	Body,
+	Controller,
+	Delete,
+	Get,
+	HttpCode,
+	Param,
+	Patch,
+	Post,
+	Query,
+	Res,
+} from '@nestjs/common';
+import {
+	ApiCookieAuth,
+	ApiCreatedResponse,
+	ApiNoContentResponse,
+	ApiOkResponse,
+	ApiTags,
+} from '@nestjs/swagger';
+import type { Response } from 'express';
+import type { ISessionUser } from '../../auth/SessionUser.interface';
+import { CurrentUser } from '../../common/decorators/CurrentUser.decorator';
+import {
+	ImportTeamDto,
+	TeamDto,
+	TeamIdParamDto,
+	TeamPageDto,
+	TeamsQueryDto,
+	UpdateTeamDto,
+} from './teams.dto';
+import { TeamsService } from './teams.service';
+
+@ApiTags('teams')
+@ApiCookieAuth()
+@Controller('teams')
+export class TeamsController {
+	constructor(private readonly teamsService: TeamsService) {}
+
+	@Get()
+	@ApiOkResponse({ type: TeamPageDto })
+	list(@CurrentUser() user: ISessionUser, @Query() query: TeamsQueryDto) {
+		return this.teamsService.list(user.id, query);
+	}
+
+	@Get(':id')
+	@ApiOkResponse({ type: TeamDto })
+	get(@CurrentUser() user: ISessionUser, @Param() { id }: TeamIdParamDto) {
+		return this.teamsService.get(user.id, id);
+	}
+
+	/** Imports a team from a pokepast.es link or pasted Showdown export text. */
+	@Post()
+	@ApiCreatedResponse({ type: TeamDto })
+	async import(
+		@CurrentUser() user: ISessionUser,
+		@Body() body: ImportTeamDto,
+		@Res({ passthrough: true }) response: Response
+	) {
+		const team = await this.teamsService.import(user.id, body);
+		response.location(`/api/v1/teams/${team.id}`);
+		return team;
+	}
+
+	@Patch(':id')
+	@ApiOkResponse({ type: TeamDto })
+	update(
+		@CurrentUser() user: ISessionUser,
+		@Param() { id }: TeamIdParamDto,
+		@Body() body: UpdateTeamDto
+	) {
+		return this.teamsService.update(user.id, id, body);
+	}
+
+	@Post(':id/activate')
+	@HttpCode(200)
+	@ApiOkResponse({ type: TeamDto })
+	activate(@CurrentUser() user: ISessionUser, @Param() { id }: TeamIdParamDto) {
+		return this.teamsService.activate(user.id, id);
+	}
+
+	@Post(':id/archive')
+	@HttpCode(200)
+	@ApiOkResponse({ type: TeamDto })
+	archive(@CurrentUser() user: ISessionUser, @Param() { id }: TeamIdParamDto) {
+		return this.teamsService.archive(user.id, id);
+	}
+
+	@Post(':id/restore')
+	@HttpCode(200)
+	@ApiOkResponse({ type: TeamDto })
+	restore(@CurrentUser() user: ISessionUser, @Param() { id }: TeamIdParamDto) {
+		return this.teamsService.restore(user.id, id);
+	}
+
+	@Delete(':id')
+	@HttpCode(204)
+	@ApiNoContentResponse()
+	delete(@CurrentUser() user: ISessionUser, @Param() { id }: TeamIdParamDto) {
+		return this.teamsService.delete(user.id, id);
+	}
+}

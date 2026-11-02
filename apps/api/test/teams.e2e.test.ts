@@ -1,0 +1,195 @@
+import type { Server } from 'node:http';
+import type { Team, TeamPage } from '@focus-sash/contracts';
+import { HttpError, type Pokepaste } from '@focus-sash/integrations';
+import type { NestExpressApplication } from '@nestjs/platform-express';
+import request from 'supertest';
+import { afterAll, beforeAll, describe, expect, it } from 'vitest';
+import { PASTE_SOURCE } from '../src/modules/teams/teams.tokens';
+import { errorOf } from './apiError';
+import { signUp } from './auth';
+import { createTestApp } from './createTestApp';
+import { seedSpecies } from './seedSpecies';
+
+const FORMAT = 'gen9championsvgc2026regmc';
+const SUN_PASTE_ID = '00000000000000aa';
+
+const paste = (...species: string[]) =>
+	species
+		.map(
+			(name) => `${name} @ Sitrus Berry\nAbility: Intimidate\nEVs: 252 HP\n- Protect\n- Fake Out\n`
+		)
+		.join('\n');
+
+const pasteSource = (id: string): Promise<Pokepaste> => {
+	if (id === SUN_PASTE_ID) {
+		return Promise.resolve({
+			title: 'Sun Room',
+			author: 'ash',
+			notes: '',
+			paste: paste('Torkoal', 'Lilligant'),
+		});
+	}
+	return Promise.reject(new HttpError(`https://pokepast.es/${id}/json`, 404));
+};
+
+describe('teams (integration)', () => {
+	let app: NestExpressApplication;
+	let server: Server;
+	let ash: string;
+	let gary: string;
+
+	const importTeam = (cookie: string, body: Record<string, unknown>) =>
+		request(server).post('/api/v1/teams').set('Cookie', cookie).send(body);
+
+	beforeAll(async () => {
+		app = await createTestApp({
+			override: (builder) => builder.overrideProvider(PASTE_SOURCE).useValue(pasteSource),
+		});
+		server = app.getHttpServer();
+		await seedSpecies(app, [
+			['incineroar', 'Incineroar', 727],
+			['rillaboom', 'Rillaboom', 812],
+			['torkoal', 'Torkoal', 324],
+			['lilligant', 'Lilligant', 549],
+			['ogerponwellspring', 'Ogerpon-Wellspring', 1017],
+			['ogerponhearthflame', 'Ogerpon-Hearthflame', 1017],
+		]);
+		ash = await signUp(server, 'ash@example.com');
+		gary = await signUp(server, 'gary@example.com');
+	});
+
+	afterAll(async () => {
+		await app?.close();
+	});
+
+	it('imports a team from pasted text with members, spreads and a Location header', async () => {
+		const response = await importTeam(ash, {
+			name: 'Goodstuffs',
+			formatId: FORMAT,
+			pasteText: paste('Incineroar', 'Rillaboom'),
+		});
+
+		expect(response.status).toBe(201);
+		const team = response.body as Team;
+		expect(response.headers.location).toBe(`/api/v1/teams/${team.id}`);
+		expect(team).toMatchObject({ name: 'Goodstuffs', formatId: FORMAT, isActive: true });
+		expect(team.members).toHaveLength(2);
+		expect(team.members[0]).toMatchObject({
+			slot: 1,
+			species: { id: 'incineroar', spriteId: 'incineroar' },
+			item: 'Sitrus Berry',
+			evs: { hp: 252 },
+			moves: ['Protect', 'Fake Out'],
+		});
+	});
+
+	it('imports from a pokepast.es link, named after the paste title, without stealing the active slot', async () => {
+		const response = await importTeam(ash, {
+			formatId: FORMAT,
+			pasteUrl: `https://pokepast.es/${SUN_PASTE_ID}`,
+		});
+
+		expect(response.status).toBe(201);
+		expect(response.body as Team).toMatchObject({ name: 'Sun Room', isActive: false });
+
+		const missing = await importTeam(ash, {
+			formatId: FORMAT,
+			pasteUrl: 'https://pokepast.es/00000000000000ff',
+		});
+		expect(missing.status).toBe(400);
+		expect(errorOf(missing).code).toBe('PASTE_NOT_FOUND');
+	});
+
+	it('enforces the paste rules: one source, known species, species clause', async () => {
+		const both = await importTeam(ash, {
+			formatId: FORMAT,
+			pasteText: paste('Incineroar'),
+			pasteUrl: `https://pokepast.es/${SUN_PASTE_ID}`,
+		});
+		expect(both.status).toBe(400);
+		expect(errorOf(both).code).toBe('VALIDATION_ERROR');
+
+		const unknown = await importTeam(ash, {
+			formatId: FORMAT,
+			pasteText: paste('Incineroar', 'Missingno'),
+		});
+		expect(errorOf(unknown)).toMatchObject({
+			code: 'UNKNOWN_SPECIES',
+			details: [expect.objectContaining({ field: 'members.2' })],
+		});
+
+		const clause = await importTeam(ash, {
+			formatId: FORMAT,
+			pasteText: paste('Ogerpon-Wellspring', 'Ogerpon-Hearthflame'),
+		});
+		expect(clause.status).toBe(400);
+		expect(errorOf(clause).code).toBe('SPECIES_CLAUSE');
+	});
+
+	it('lists, filters and paginates only the signed-in user’s teams; others get 404', async () => {
+		const page = await request(server).get('/api/v1/teams?pageSize=1').set('Cookie', ash);
+		const body = page.body as TeamPage;
+		expect(body).toMatchObject({ page: 1, pageSize: 1, total: 2 });
+		// The active team comes first.
+		expect(body.items[0]?.isActive).toBe(true);
+
+		const search = await request(server).get('/api/v1/teams?q=sun').set('Cookie', ash);
+		expect((search.body as TeamPage).items.map((team) => team.name)).toEqual(['Sun Room']);
+
+		const garyTeams = await request(server).get('/api/v1/teams').set('Cookie', gary);
+		expect((garyTeams.body as TeamPage).total).toBe(0);
+		const foreign = await request(server)
+			.get(`/api/v1/teams/${body.items[0]?.id}`)
+			.set('Cookie', gary);
+		expect(foreign.status).toBe(404);
+	});
+
+	it('activates, archives (deactivating), restores, renames and deletes a team', async () => {
+		const list = (await request(server).get('/api/v1/teams').set('Cookie', ash)).body as TeamPage;
+		const sun = list.items.find((team) => team.name === 'Sun Room') as Team;
+		const goodstuffs = list.items.find((team) => team.name === 'Goodstuffs') as Team;
+
+		const activated = await request(server)
+			.post(`/api/v1/teams/${sun.id}/activate`)
+			.set('Cookie', ash);
+		expect((activated.body as Team).isActive).toBe(true);
+		const previous = await request(server).get(`/api/v1/teams/${goodstuffs.id}`).set('Cookie', ash);
+		expect((previous.body as Team).isActive).toBe(false);
+
+		const archived = await request(server)
+			.post(`/api/v1/teams/${sun.id}/archive`)
+			.set('Cookie', ash);
+		expect(archived.body as Team).toMatchObject({
+			isActive: false,
+			archivedAt: expect.any(String) as string,
+		});
+		const refused = await request(server)
+			.post(`/api/v1/teams/${sun.id}/activate`)
+			.set('Cookie', ash);
+		expect(refused.status).toBe(409);
+		expect(errorOf(refused).code).toBe('TEAM_ARCHIVED');
+
+		const hidden = await request(server).get('/api/v1/teams').set('Cookie', ash);
+		expect((hidden.body as TeamPage).total).toBe(1);
+		const withArchived = await request(server)
+			.get('/api/v1/teams?includeArchived=true')
+			.set('Cookie', ash);
+		expect((withArchived.body as TeamPage).total).toBe(2);
+
+		const restored = await request(server)
+			.post(`/api/v1/teams/${sun.id}/restore`)
+			.set('Cookie', ash);
+		expect((restored.body as Team).archivedAt).toBeNull();
+
+		const renamed = await request(server)
+			.patch(`/api/v1/teams/${sun.id}`)
+			.set('Cookie', ash)
+			.send({ name: 'Sun' });
+		expect((renamed.body as Team).name).toBe('Sun');
+
+		const deleted = await request(server).delete(`/api/v1/teams/${sun.id}`).set('Cookie', ash);
+		expect(deleted.status).toBe(204);
+		const gone = await request(server).get(`/api/v1/teams/${sun.id}`).set('Cookie', ash);
+		expect(gone.status).toBe(404);
+	});
+});

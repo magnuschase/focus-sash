@@ -1,0 +1,183 @@
+import { HttpError, type Pokepaste } from '@focus-sash/integrations';
+import { describe, expect, it, vi } from 'vitest';
+import { TeamsService } from './teams.service';
+import type {
+	INewTeam,
+	ITeamsRepository,
+	ITeamWithMembers,
+	NewTeamMember,
+	SpeciesRecord,
+} from './TeamsRepository.interface';
+
+const NOW = new Date('2026-11-03T10:00:00.000Z');
+const FORMAT = 'gen9championsvgc2026regmc';
+
+const speciesRecord = (id: string, name: string, num: number): SpeciesRecord => ({
+	id,
+	num,
+	name,
+	baseSpecies: name,
+	forme: null,
+	types: ['Normal'],
+	spriteId: id,
+	isMega: false,
+	isNonstandard: null,
+	updatedAt: NOW,
+});
+
+const DEX = [
+	speciesRecord('incineroar', 'Incineroar', 727),
+	speciesRecord('rillaboom', 'Rillaboom', 812),
+	speciesRecord('ogerponwellspring', 'Ogerpon-Wellspring', 1017),
+	speciesRecord('ogerponhearthflame', 'Ogerpon-Hearthflame', 1017),
+];
+
+/** In-memory repository holding one user's teams. */
+const createRepository = () => {
+	const stored: ITeamWithMembers[] = [];
+	const repository: ITeamsRepository = {
+		findPage: () => Promise.resolve({ items: stored, total: stored.length }),
+		findById: (_userId, teamId) =>
+			Promise.resolve(stored.find(({ team }) => team.id === teamId) ?? null),
+		hasActiveTeam: () => Promise.resolve(stored.some(({ team }) => team.isActive)),
+		isFormatAvailable: (formatId) => Promise.resolve(formatId === FORMAT),
+		findSpeciesByIds: (ids) => Promise.resolve(DEX.filter((record) => ids.includes(record.id))),
+		create: (team: INewTeam, members: NewTeamMember[]) => {
+			const id = `00000000-0000-4000-8000-00000000000${stored.length + 1}`;
+			stored.push({
+				team: { ...team, id, archivedAt: null, createdAt: NOW, updatedAt: NOW },
+				members: members.map((entry) => ({
+					teamId: id,
+					slot: entry.slot,
+					speciesId: entry.speciesId,
+					nickname: entry.nickname ?? null,
+					item: entry.item ?? null,
+					ability: entry.ability ?? null,
+					nature: entry.nature ?? null,
+					evs: entry.evs ?? null,
+					ivs: entry.ivs ?? null,
+					moves: entry.moves ?? [],
+					species: DEX.find((record) => record.id === entry.speciesId) as SpeciesRecord,
+				})),
+			});
+			return Promise.resolve(id);
+		},
+		update: () => Promise.resolve(true),
+		activate: (_userId, teamId) => {
+			stored.forEach(({ team }) => {
+				// eslint-disable-next-line no-param-reassign -- test double mutating its own storage
+				team.isActive = team.id === teamId;
+			});
+			return Promise.resolve();
+		},
+		setArchivedAt: (_userId, teamId, archivedAt) => {
+			const found = stored.find(({ team }) => team.id === teamId);
+			if (found) {
+				found.team.archivedAt = archivedAt;
+				found.team.isActive = archivedAt ? false : found.team.isActive;
+			}
+			return Promise.resolve();
+		},
+		delete: () => Promise.resolve(true),
+	};
+	return repository;
+};
+
+const createService = (pasteSource = vi.fn<(id: string) => Promise<Pokepaste>>()) =>
+	new TeamsService(createRepository(), pasteSource, { now: () => NOW });
+
+const paste = (...species: string[]) =>
+	species.map((name) => `${name}\nAbility: Intimidate\n- Protect\n`).join('\n');
+
+describe('TeamsService.import', () => {
+	it('makes the first team active and later ones inactive', async () => {
+		const service = createService();
+
+		const first = await service.import('u1', { formatId: FORMAT, pasteText: paste('Incineroar') });
+		const second = await service.import('u1', { formatId: FORMAT, pasteText: paste('Rillaboom') });
+
+		expect(first).toMatchObject({ isActive: true, name: 'Untitled team' });
+		expect(first.members[0]?.species.name).toBe('Incineroar');
+		expect(second.isActive).toBe(false);
+	});
+
+	it('rejects unknown species, species clause violations and unknown formats', async () => {
+		const service = createService();
+
+		await expect(
+			service.import('u1', { formatId: FORMAT, pasteText: paste('Incineroar', 'Fakemon') })
+		).rejects.toMatchObject({ code: 'UNKNOWN_SPECIES', statusCode: 400 });
+		await expect(
+			service.import('u1', {
+				formatId: FORMAT,
+				pasteText: paste('Ogerpon-Wellspring', 'Ogerpon-Hearthflame'),
+			})
+		).rejects.toMatchObject({ code: 'SPECIES_CLAUSE' });
+		await expect(
+			service.import('u1', { formatId: 'gen1ou', pasteText: paste('Incineroar') })
+		).rejects.toMatchObject({
+			code: 'VALIDATION_ERROR',
+		});
+	});
+
+	it('names the team after the pokepaste title and maps upstream failures', async () => {
+		const pasteSource = vi.fn<(id: string) => Promise<Pokepaste>>((id) =>
+			id === '0000000000000001'
+				? Promise.resolve({ title: 'Sun Room', author: '', notes: '', paste: paste('Incineroar') })
+				: Promise.reject(
+						id === '0000000000000404' ? new HttpError('x', 404) : new TypeError('fetch failed')
+					)
+		);
+		const service = createService(pasteSource);
+
+		await expect(
+			service.import('u1', { formatId: FORMAT, pasteUrl: 'https://pokepast.es/0000000000000001' })
+		).resolves.toMatchObject({
+			name: 'Sun Room',
+			pasteUrl: 'https://pokepast.es/0000000000000001',
+		});
+		await expect(
+			service.import('u1', { formatId: FORMAT, pasteUrl: 'https://pokepast.es/0000000000000404' })
+		).rejects.toMatchObject({ code: 'PASTE_NOT_FOUND', statusCode: 400 });
+		await expect(
+			service.import('u1', { formatId: FORMAT, pasteUrl: 'https://pokepast.es/0000000000000500' })
+		).rejects.toMatchObject({ code: 'UPSTREAM_UNAVAILABLE', statusCode: 502 });
+	});
+
+	it('rejects a paste that cannot be parsed', async () => {
+		const service = createService();
+		const sevenMons = paste(
+			'Incineroar',
+			'Rillaboom',
+			'Incineroar',
+			'Rillaboom',
+			'Incineroar',
+			'Rillaboom',
+			'Incineroar'
+		);
+
+		await expect(
+			service.import('u1', { formatId: FORMAT, pasteText: sevenMons })
+		).rejects.toMatchObject({
+			code: 'INVALID_PASTE',
+		});
+	});
+});
+
+describe('TeamsService.activate', () => {
+	it('switches the active team and refuses archived teams', async () => {
+		const service = createService();
+		const first = await service.import('u1', { formatId: FORMAT, pasteText: paste('Incineroar') });
+		const second = await service.import('u1', { formatId: FORMAT, pasteText: paste('Rillaboom') });
+
+		await service.activate('u1', second.id);
+		expect((await service.get('u1', first.id)).isActive).toBe(false);
+		expect((await service.get('u1', second.id)).isActive).toBe(true);
+
+		await service.archive('u1', first.id);
+		await expect(service.activate('u1', first.id)).rejects.toMatchObject({
+			code: 'TEAM_ARCHIVED',
+			statusCode: 409,
+		});
+	});
+});

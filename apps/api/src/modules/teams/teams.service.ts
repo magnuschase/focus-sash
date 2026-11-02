@@ -1,0 +1,163 @@
+import { Inject, Injectable } from '@nestjs/common';
+import type { ImportTeam, Team, TeamPage, TeamsQuery, UpdateTeam } from '@focus-sash/contracts';
+import {
+	HttpError,
+	parsePokepasteId,
+	parseTeamPaste,
+	PasteParseError,
+	type IParsedTeamMember,
+	type Pokepaste,
+} from '@focus-sash/integrations';
+import type { IClock } from '../../common/clock/Clock.interface';
+import { CLOCK } from '../../common/clock/clock.provider';
+import { BadGatewayError } from '../../common/errors/BadGatewayError';
+import { BadRequestError } from '../../common/errors/BadRequestError';
+import { ConflictError } from '../../common/errors/ConflictError';
+import { NotFoundError } from '../../common/errors/NotFoundError';
+import { ValidationError } from '../../common/errors/ValidationError';
+import type { PasteSource } from './PasteSource.type';
+import { toTeamResponse } from './teams.mapper';
+import { findSpeciesClauseViolations, findUnknownSpecies, resolveTeamName } from './teams.rules';
+import { PASTE_SOURCE, TEAMS_REPOSITORY } from './teams.tokens';
+import type { ITeamsRepository } from './TeamsRepository.interface';
+
+@Injectable()
+export class TeamsService {
+	constructor(
+		@Inject(TEAMS_REPOSITORY) private readonly teamsRepository: ITeamsRepository,
+		@Inject(PASTE_SOURCE) private readonly pasteSource: PasteSource,
+		@Inject(CLOCK) private readonly clock: IClock
+	) {}
+
+	async list(userId: string, query: TeamsQuery): Promise<TeamPage> {
+		const { items, total } = await this.teamsRepository.findPage(userId, query);
+		return { items: items.map(toTeamResponse), page: query.page, pageSize: query.pageSize, total };
+	}
+
+	async get(userId: string, teamId: string): Promise<Team> {
+		const found = await this.teamsRepository.findById(userId, teamId);
+		if (!found) {
+			throw new NotFoundError('Team not found', 'TEAM_NOT_FOUND');
+		}
+		return toTeamResponse(found);
+	}
+
+	/**
+	 * Business rules: the format must exist, every species must be in the dex, the species clause
+	 * holds, and the user's first team becomes the active one.
+	 */
+	async import(userId: string, input: ImportTeam): Promise<Team> {
+		await this.assertFormatAvailable(input.formatId);
+
+		const paste = input.pasteUrl ? await this.fetchPaste(input.pasteUrl) : null;
+		const pasteText = paste?.paste ?? input.pasteText ?? '';
+		const members = this.parse(pasteText);
+
+		const known = await this.teamsRepository.findSpeciesByIds(
+			members.map((member) => member.speciesId)
+		);
+		const unknown = findUnknownSpecies(members, known);
+		if (unknown.length) {
+			throw new BadRequestError(
+				`Unknown species: ${unknown.map((member) => member.speciesName).join(', ')}`,
+				'UNKNOWN_SPECIES',
+				unknown.map((member) => ({
+					location: 'body',
+					field: `members.${member.slot}`,
+					message: `Unknown species "${member.speciesName}"`,
+				}))
+			);
+		}
+		const clashes = findSpeciesClauseViolations(known, members);
+		if (clashes.length) {
+			throw new BadRequestError(clashes.join('; '), 'SPECIES_CLAUSE');
+		}
+
+		const teamId = await this.teamsRepository.create(
+			{
+				userId,
+				formatId: input.formatId,
+				name: resolveTeamName(input.name, paste?.title),
+				pasteUrl: input.pasteUrl ?? null,
+				pasteText,
+				isActive: !(await this.teamsRepository.hasActiveTeam(userId)),
+			},
+			members.map(({ speciesName: _speciesName, ...member }) => member)
+		);
+		return this.get(userId, teamId);
+	}
+
+	async update(userId: string, teamId: string, patch: UpdateTeam): Promise<Team> {
+		if (patch.formatId) {
+			await this.assertFormatAvailable(patch.formatId);
+		}
+		if (!(await this.teamsRepository.update(userId, teamId, patch))) {
+			throw new NotFoundError('Team not found', 'TEAM_NOT_FOUND');
+		}
+		return this.get(userId, teamId);
+	}
+
+	/** Business rule: archived teams cannot be the active team. */
+	async activate(userId: string, teamId: string): Promise<Team> {
+		const team = await this.get(userId, teamId);
+		if (team.archivedAt) {
+			throw new ConflictError('Restore the team before making it active', 'TEAM_ARCHIVED');
+		}
+		await this.teamsRepository.activate(userId, teamId);
+		return this.get(userId, teamId);
+	}
+
+	async archive(userId: string, teamId: string): Promise<Team> {
+		await this.get(userId, teamId);
+		await this.teamsRepository.setArchivedAt(userId, teamId, this.clock.now());
+		return this.get(userId, teamId);
+	}
+
+	async restore(userId: string, teamId: string): Promise<Team> {
+		await this.get(userId, teamId);
+		await this.teamsRepository.setArchivedAt(userId, teamId, null);
+		return this.get(userId, teamId);
+	}
+
+	async delete(userId: string, teamId: string): Promise<void> {
+		if (!(await this.teamsRepository.delete(userId, teamId))) {
+			throw new NotFoundError('Team not found', 'TEAM_NOT_FOUND');
+		}
+	}
+
+	private async assertFormatAvailable(formatId: string) {
+		if (!(await this.teamsRepository.isFormatAvailable(formatId))) {
+			throw new ValidationError([
+				{ location: 'body', field: 'formatId', message: 'Unknown format' },
+			]);
+		}
+	}
+
+	private async fetchPaste(pasteUrl: string): Promise<Pokepaste> {
+		const pasteId = parsePokepasteId(pasteUrl);
+		if (!pasteId) {
+			throw new ValidationError([
+				{ location: 'body', field: 'pasteUrl', message: 'Not a pokepast.es link' },
+			]);
+		}
+		try {
+			return await this.pasteSource(pasteId);
+		} catch (error) {
+			if (error instanceof HttpError && error.status === 404) {
+				throw new BadRequestError('That pokepast.es paste does not exist', 'PASTE_NOT_FOUND');
+			}
+			throw new BadGatewayError('pokepast.es is not reachable right now');
+		}
+	}
+
+	private parse(pasteText: string): IParsedTeamMember[] {
+		try {
+			return parseTeamPaste(pasteText);
+		} catch (error) {
+			if (error instanceof PasteParseError) {
+				throw new BadRequestError(error.message, 'INVALID_PASTE');
+			}
+			throw error;
+		}
+	}
+}

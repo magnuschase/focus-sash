@@ -14,6 +14,7 @@ import { AdminModule } from './modules/admin/admin.module';
 import { DexModule } from './modules/dex/dex.module';
 import { HealthModule } from './modules/health/health.module';
 import { MeModule } from './modules/me/me.module';
+import { TeamsModule } from './modules/teams/teams.module';
 
 @Module({
 	imports: [
@@ -46,6 +47,7 @@ import { MeModule } from './modules/me/me.module';
 		MeModule,
 		AdminModule,
 		DexModule,
+		TeamsModule,
 	],
 	providers: [
 		{ provide: APP_FILTER, useClass: AllExceptionsFilter },

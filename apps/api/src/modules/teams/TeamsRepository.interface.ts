@@ -1,0 +1,42 @@
+import type { TeamsQuery } from '@focus-sash/contracts';
+import type { species, teamMembers, teams } from '@focus-sash/db';
+
+export type TeamRecord = typeof teams.$inferSelect;
+export type TeamMemberRecord = typeof teamMembers.$inferSelect;
+export type SpeciesRecord = typeof species.$inferSelect;
+export type NewTeamMember = Omit<typeof teamMembers.$inferInsert, 'teamId'>;
+
+export interface ITeamWithMembers {
+	team: TeamRecord;
+	members: Array<TeamMemberRecord & { species: SpeciesRecord }>;
+}
+
+export interface INewTeam {
+	userId: string;
+	formatId: string;
+	name: string;
+	pasteUrl: string | null;
+	pasteText: string;
+	isActive: boolean;
+}
+
+export interface ITeamsRepository {
+	findPage(
+		userId: string,
+		query: TeamsQuery
+	): Promise<{ items: ITeamWithMembers[]; total: number }>;
+	findById(userId: string, teamId: string): Promise<ITeamWithMembers | null>;
+	hasActiveTeam(userId: string): Promise<boolean>;
+	isFormatAvailable(formatId: string): Promise<boolean>;
+	findSpeciesByIds(ids: string[]): Promise<SpeciesRecord[]>;
+	create(team: INewTeam, members: NewTeamMember[]): Promise<string>;
+	update(
+		userId: string,
+		teamId: string,
+		patch: { name?: string; formatId?: string }
+	): Promise<boolean>;
+	/** Makes `teamId` the only active team of the user (one transaction). */
+	activate(userId: string, teamId: string): Promise<void>;
+	setArchivedAt(userId: string, teamId: string, archivedAt: Date | null): Promise<void>;
+	delete(userId: string, teamId: string): Promise<boolean>;
+}

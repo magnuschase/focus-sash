@@ -14,7 +14,7 @@ export interface ICreateTestAppOptions {
 
 /**
  * Boots the real AppModule against the Testcontainers Postgres started in globalSetup. Every test file
- * starts without users, so files do not depend on each other's data.
+ * starts without users, teams and species, so files do not depend on each other's data.
  */
 export const createTestApp = async ({ override }: ICreateTestAppOptions = {}) => {
 	if (process.env.DATABASE_URL !== inject('databaseUrl')) {
@@ -27,6 +27,6 @@ export const createTestApp = async ({ override }: ICreateTestAppOptions = {}) =>
 	configureApp(app);
 	await app.init();
 
-	await app.get<Database>(DATABASE).execute(sql`truncate table users cascade`);
+	await app.get<Database>(DATABASE).execute(sql`truncate table users, species cascade`);
 	return app;
 };

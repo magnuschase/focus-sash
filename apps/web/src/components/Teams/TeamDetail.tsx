@@ -13,7 +13,7 @@ export const TeamDetail = ({ teamId }: { teamId: string }) => {
 	const { data: team, error, isPending } = useTeam(teamId);
 
 	if (isPending) {
-		return <Spinner className='mx-auto mt-24 size-6' />;
+		return <Spinner className='mx-auto size-6' />;
 	}
 	if (!team) {
 		const notFound = error instanceof ApiRequestError && [400, 404].includes(error.status);

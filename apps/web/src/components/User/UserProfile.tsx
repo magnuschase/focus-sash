@@ -28,7 +28,7 @@ export const UserProfile = () => {
 	};
 
 	if (isPending || !me) {
-		return <Spinner className='mx-auto mt-24 size-6' />;
+		return <Spinner className='mx-auto size-6' />;
 	}
 
 	return (

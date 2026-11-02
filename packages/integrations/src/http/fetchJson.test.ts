@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from 'vitest';
 import { z } from 'zod';
-import { fetchJson, type FetchLike } from './fetchJson';
+import { fetchJson, fetchText, type FetchLike } from './fetchJson';
 import { HttpError } from './HttpError';
 
 const Schema = z.object({ ok: z.boolean() });
@@ -53,5 +53,14 @@ describe('fetchJson', () => {
 
 		const init = fetchImpl.mock.calls[0]?.[1];
 		expect(new Headers(init?.headers).get('User-Agent')).toMatch(/^FocusSash\//);
+	});
+
+	it('reads text documents with the same retry behaviour', async () => {
+		const fetchImpl = fakeFetch(respond(502), new Response('exports.X = {};', { status: 200 }));
+
+		await expect(fetchText('https://x.test/data.js', { fetchImpl, retryDelayMs: 0 })).resolves.toBe(
+			'exports.X = {};'
+		);
+		expect(fetchImpl).toHaveBeenCalledTimes(2);
 	});
 });

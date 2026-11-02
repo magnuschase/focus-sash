@@ -10,6 +10,7 @@ import {
 	SelectValue,
 	Spinner,
 	TeamStrip,
+	cn,
 } from '@focus-sash/ui';
 import { ArrowLeftRight } from 'lucide-react';
 import Link from 'next/link';
@@ -17,13 +18,18 @@ import Link from 'next/link';
 const SWITCHABLE_TEAMS = { page: 1, pageSize: 50 } as const;
 
 /** Header pill: the active team's sprites, a select to switch teams and a link to manage them. */
-export const ActiveTeamSwitcher = () => {
+export const ActiveTeamSwitcher = ({ className }: { className?: string }) => {
 	const { data: activeTeam, isPending } = useActiveTeam();
 	const { data: teams } = useTeams(SWITCHABLE_TEAMS);
 	const teamAction = useTeamAction();
 
 	return (
-		<div className='hidden items-center gap-3 rounded-2xl border border-border/70 bg-surface py-1.5 pr-2 pl-5 md:flex'>
+		<div
+			className={cn(
+				'hidden items-center gap-3 rounded-2xl border border-border/70 bg-surface py-1.5 pr-2 pl-5 md:flex',
+				className
+			)}
+		>
 			<MonoLabel className='flex items-center gap-2'>
 				<span aria-hidden className='size-1.5 rounded-full bg-accent-soft' />
 				Selected team:

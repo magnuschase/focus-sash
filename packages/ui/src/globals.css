@@ -1,0 +1,49 @@
+/* Design tokens and base styles. Import after `@import 'tailwindcss';` in the app stylesheet. */
+@source './';
+
+@theme {
+	--color-background: #0d0d10;
+	--color-surface: #141418;
+	--color-surface-raised: #1a1a1f;
+	--color-border: #25252c;
+	--color-border-strong: #33333c;
+	--color-foreground: #e8e8ec;
+	--color-muted: #8b8b96;
+	--color-subtle: #5c5c67;
+	--color-accent: #8b5cf6;
+	--color-accent-strong: #7c3aed;
+	--color-accent-soft: #a78bfa;
+	--color-accent-muted: #241d38;
+	--color-link: #67e8f9;
+	--color-success: #4ade80;
+	--color-danger: #f87171;
+
+	--font-sans: var(--font-geist-sans), ui-sans-serif, system-ui, sans-serif;
+	--font-mono: var(--font-geist-mono), ui-monospace, 'SFMono-Regular', monospace;
+
+	--radius-card: 1rem;
+	--shadow-glow: 0 0 40px -12px rgb(139 92 246 / 0.55);
+}
+
+@layer base {
+	html {
+		color-scheme: dark;
+	}
+
+	body {
+		background-color: var(--color-background);
+		color: var(--color-foreground);
+		font-family: var(--font-mono);
+		-webkit-font-smoothing: antialiased;
+	}
+
+	::selection {
+		background-color: var(--color-accent);
+		color: #fff;
+	}
+
+	:focus-visible {
+		outline: 2px solid var(--color-accent-soft);
+		outline-offset: 2px;
+	}
+}

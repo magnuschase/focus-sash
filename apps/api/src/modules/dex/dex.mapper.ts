@@ -17,6 +17,6 @@ export const toFormatResponse = (record: FormatRecord): Format => ({
 	name: record.name,
 	game: record.game,
 	regulation: record.regulation,
-	bestOf: record.bestOf === 3 ? 3 : 1,
+	showdownIds: record.showdownIds,
 	isActive: record.isActive,
 });

@@ -1,32 +1,25 @@
 import { sql } from 'drizzle-orm';
-import {
-	boolean,
-	check,
-	index,
-	integer,
-	pgEnum,
-	pgTable,
-	smallint,
-	text,
-	timestamp,
-} from 'drizzle-orm/pg-core';
+import { boolean, index, integer, pgEnum, pgTable, text, timestamp } from 'drizzle-orm/pg-core';
 
 export const gameEnum = pgEnum('game', ['CHAMPIONS', 'SCARLET_VIOLET']);
 
-/** Battle formats (Showdown format ids). Seeded by a data migration; admins can add more later. */
-export const formats = pgTable(
-	'formats',
-	{
-		id: text().primaryKey(),
-		name: text().notNull().unique(),
-		game: gameEnum().notNull(),
-		regulation: text().notNull(),
-		bestOf: smallint().notNull().default(1),
-		isActive: boolean().notNull().default(true),
-		createdAt: timestamp({ withTimezone: true }).notNull().defaultNow(),
-	},
-	(table) => [check('formats_best_of_check', sql`${table.bestOf} in (1, 3)`)]
-);
+/**
+ * Battle formats, one per regulation (best-of is a property of a match, not of the format).
+ * Seeded by data migrations; the id is the regulation's main Showdown format id.
+ */
+export const formats = pgTable('formats', {
+	id: text().primaryKey(),
+	name: text().notNull().unique(),
+	game: gameEnum().notNull(),
+	regulation: text().notNull(),
+	/** Showdown format ids played under this regulation (e.g. its Bo1 and Bo3 ladders). */
+	showdownIds: text()
+		.array()
+		.notNull()
+		.default(sql`'{}'::text[]`),
+	isActive: boolean().notNull().default(true),
+	createdAt: timestamp({ withTimezone: true }).notNull().defaultNow(),
+});
 
 /** Pokémon species and forms, synced from Pokémon Showdown's pokedex. */
 export const species = pgTable(

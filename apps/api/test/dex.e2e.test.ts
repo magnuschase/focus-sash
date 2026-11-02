@@ -55,20 +55,16 @@ describe('dex (integration)', () => {
 		await app?.close();
 	});
 
-	it('lists the formats seeded by the migration', async () => {
+	it('lists one format per regulation, with its Showdown ladders', async () => {
 		const response = await request(server).get('/api/v1/formats').set('Cookie', userCookie);
 
 		expect(response.status).toBe(200);
-		expect(response.body as Format[]).toEqual(
-			expect.arrayContaining([
-				expect.objectContaining({
-					id: 'gen9championsvgc2026regmcbo3',
-					regulation: 'M-C',
-					bestOf: 3,
-				}),
-				expect.objectContaining({ id: 'gen9championsvgc2026regmc', bestOf: 1 }),
-			])
-		);
+		const formats = response.body as Format[];
+		expect(formats.map((format) => format.regulation).sort()).toEqual(['M-B', 'M-C']);
+		expect(formats.find((format) => format.regulation === 'M-C')).toMatchObject({
+			id: 'gen9championsvgc2026regmc',
+			showdownIds: ['gen9championsvgc2026regmc', 'gen9championsvgc2026regmcbo3'],
+		});
 	});
 
 	it('lets only admins sync the dex, idempotently', async () => {

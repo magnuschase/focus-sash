@@ -921,23 +921,17 @@
 					"regulation": {
 						"type": "string"
 					},
-					"bestOf": {
-						"anyOf": [
-							{
-								"type": "number",
-								"enum": [1]
-							},
-							{
-								"type": "number",
-								"enum": [3]
-							}
-						]
+					"showdownIds": {
+						"type": "array",
+						"items": {
+							"type": "string"
+						}
 					},
 					"isActive": {
 						"type": "boolean"
 					}
 				},
-				"required": ["id", "name", "game", "regulation", "bestOf", "isActive"]
+				"required": ["id", "name", "game", "regulation", "showdownIds", "isActive"]
 			},
 			"DexSyncResultDto": {
 				"type": "object",

@@ -6,7 +6,8 @@ export const FormatSchema = z.object({
 	name: z.string(),
 	game: z.enum(Object.values(GAME)),
 	regulation: z.string(),
-	bestOf: z.union([z.literal(1), z.literal(3)]),
+	/** Showdown format ids played under this regulation (its Bo1 and Bo3 ladders). */
+	showdownIds: z.array(z.string()),
 	isActive: z.boolean(),
 });
 

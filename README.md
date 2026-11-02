@@ -155,7 +155,7 @@ erDiagram
     text name UK
     game game "CHAMPIONS | SCARLET_VIOLET"
     text regulation
-    smallint best_of "1 or 3"
+    text_array showdown_ids "its Bo1 and Bo3 ladders"
     boolean is_active
   }
   species {
@@ -203,7 +203,7 @@ Full documentation: Scalar at `/api/docs`, plus a copy of the document in [`apps
 | `GET`                      | `/api/v1/admin/users?page&pageSize&q&role`               | ADMIN     | users with pagination, search and role filter                                                                                   |
 | `PATCH`                    | `/api/v1/admin/users/:id/role`                           | ADMIN     | change a role (rules: admins cannot demote themselves or the last admin)                                                        |
 | `GET`                      | `/api/v1/species?page&pageSize&q`                        | signed in | species and forms (sprite ids, mega flag); names starting with `q` first                                                        |
-| `GET`                      | `/api/v1/formats`                                        | signed in | supported battle formats (Reg M-C, M-C Bo3, M-B)                                                                                |
+| `GET`                      | `/api/v1/formats`                                        | signed in | one format per regulation (Reg M-C, Reg M-B) with its Showdown ladders                                                          |
 | `POST`                     | `/api/v1/admin/dex/sync`                                 | ADMIN     | re-imports species from Pokémon Showdown's pokedex                                                                              |
 | `GET`                      | `/api/v1/teams?page&pageSize&q&formatId&includeArchived` | signed in | the user's teams (active first) with members and sprites                                                                        |
 | `POST`                     | `/api/v1/teams`                                          | signed in | import a team from a pokepast.es link or Showdown export text (rules: known species, species clause; first team becomes active) |

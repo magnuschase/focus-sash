@@ -1,29 +1,17 @@
 import type { Server } from 'node:http';
 import type { AdminUserPage } from '@focus-sash/contracts';
-import { user, type Database } from '@focus-sash/db';
 import type { NestExpressApplication } from '@nestjs/platform-express';
-import { eq } from 'drizzle-orm';
 import request from 'supertest';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
-import { DATABASE } from '../src/database/database.tokens';
 import { errorOf } from './apiError';
+import { promoteToAdmin, signUp as signUpAs } from './auth';
 import { createTestApp } from './createTestApp';
-
-const ORIGIN = 'http://localhost:3000';
 
 describe('REST API (integration)', () => {
 	let app: NestExpressApplication;
 	let server: Server;
 
-	const signUp = async (email: string) => {
-		const response = await request(server)
-			.post('/api/auth/sign-up/email')
-			.set('Origin', ORIGIN)
-			.send({ email, password: 'pikachu123', name: email.split('@')[0] });
-		expect(response.status).toBe(200);
-		const cookies = response.get('Set-Cookie') ?? [];
-		return cookies.map((cookie) => cookie.split(';')[0]).join('; ');
-	};
+	const signUp = (email: string) => signUpAs(server, email);
 
 	beforeAll(async () => {
 		app = await createTestApp();
@@ -72,8 +60,7 @@ describe('REST API (integration)', () => {
 		expect(forbidden.status).toBe(403);
 
 		const adminCookie = await signUp('oak@example.com');
-		const db = app.get<Database>(DATABASE);
-		await db.update(user).set({ role: 'admin' }).where(eq(user.email, 'oak@example.com'));
+		await promoteToAdmin(app, 'oak@example.com');
 
 		const page = await request(server)
 			.get('/api/v1/admin/users?page=1&pageSize=2')
@@ -93,12 +80,7 @@ describe('REST API (integration)', () => {
 
 	it('rejects unknown body fields and self-demotion of an admin', async () => {
 		const adminCookie = await signUp('elm@example.com');
-		const db = app.get<Database>(DATABASE);
-		const [admin] = await db
-			.update(user)
-			.set({ role: 'admin' })
-			.where(eq(user.email, 'elm@example.com'))
-			.returning();
+		const admin = await promoteToAdmin(app, 'elm@example.com');
 
 		const unknownField = await request(server)
 			.patch(`/api/v1/admin/users/${admin?.id}/role`)

@@ -1,5 +1,5 @@
 import type { TeamMember } from '@focus-sash/contracts';
-import { MonoLabel, PokemonSprite } from '@focus-sash/ui';
+import { ItemIcon, MonoLabel, PokemonSprite, TypeBadge } from '@focus-sash/ui';
 import { formatStatSpread } from '@/lib/formatStatSpread';
 
 export const TeamMemberCard = ({ member }: { member: TeamMember }) => {
@@ -13,12 +13,24 @@ export const TeamMemberCard = ({ member }: { member: TeamMember }) => {
 				<div className='flex flex-col'>
 					<span className='font-heading text-lg'>{member.nickname ?? member.species.name}</span>
 					{member.nickname && <span className='text-xs text-muted'>{member.species.name}</span>}
-					<span className='text-xs text-subtle'>{member.species.types.join(' / ')}</span>
+					<div className='mt-1.5 flex flex-wrap gap-1.5'>
+						{member.species.types.map((type) => (
+							<TypeBadge key={type} type={type} />
+						))}
+					</div>
 				</div>
 			</header>
-			<dl className='grid grid-cols-[auto_1fr] gap-x-4 gap-y-1.5 text-sm'>
+			<dl className='grid grid-cols-[auto_1fr] items-center gap-x-4 gap-y-1.5 text-sm'>
 				<MonoLabel>Item</MonoLabel>
-				<dd>{member.item ?? '—'}</dd>
+				<dd className='flex items-center gap-1.5'>
+					{member.item && member.itemSpriteNum !== null && (
+						// The name is printed next to it, so the icon is decorative here.
+						<span aria-hidden className='flex'>
+							<ItemIcon spriteNum={member.itemSpriteNum} name={member.item} />
+						</span>
+					)}
+					{member.item ?? '—'}
+				</dd>
 				<MonoLabel>Ability</MonoLabel>
 				<dd>{member.ability ?? '—'}</dd>
 				<MonoLabel>Nature</MonoLabel>

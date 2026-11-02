@@ -12,16 +12,16 @@ currently juggle separately:
 
 ## Features
 
-| Module                                                                                                          | Status                |
-| --------------------------------------------------------------------------------------------------------------- | --------------------- |
-| User accounts (e-mail + password, optional Discord), USER / ADMIN roles, admin panel with pagination and search | ✅ stage 0            |
-| REST API with Zod validation, global error handling, `X-Request-Id` and OpenAPI docs (Scalar)                   | ✅ stage 0            |
-| RabbitMQ worker (separate process)                                                                              | ✅ stage 0 (skeleton) |
-| Teams (pokepaste import) and species database                                                                   | ⏳ stage 1            |
-| Showdown replay import (URLs or a whole username) via the queue, PASRS report                                   | ⏳ stage 2            |
-| Match Notebook: opposing team, Bo3 picks and leads, mega evolutions, notes, revision history                    | ⏳ stage 3            |
-| Opponent archetypes (auto-tagging) and the Matchup Analyzer                                                     | ⏳ stage 4            |
-| Limitless tournament import and live sync of followed tournaments                                               | ⏳ stage 5            |
+| Module                                                                                                          | Status                         |
+| --------------------------------------------------------------------------------------------------------------- | ------------------------------ |
+| User accounts (e-mail + password, optional Discord), USER / ADMIN roles, admin panel with pagination and search | ✅ stage 0                     |
+| REST API with Zod validation, global error handling, `X-Request-Id` and OpenAPI docs (Scalar)                   | ✅ stage 0                     |
+| RabbitMQ worker (separate process)                                                                              | ✅ stage 0 (skeleton)          |
+| Teams (pokepaste import), player aliases and species database                                                   | 🚧 stage 1 (API done, UI next) |
+| Showdown replay import (URLs or a whole username) via the queue, PASRS report                                   | ⏳ stage 2                     |
+| Match Notebook: opposing team, Bo3 picks and leads, mega evolutions, notes, revision history                    | ⏳ stage 3                     |
+| Opponent archetypes (auto-tagging) and the Matchup Analyzer                                                     | ⏳ stage 4                     |
+| Limitless tournament import and live sync of followed tournaments                                               | ⏳ stage 5                     |
 
 ## Tech stack
 
@@ -107,49 +107,87 @@ Integration tests start their own PostgreSQL container, so Docker has to be runn
 
 ## Data model (ERD)
 
-Current state (Better Auth tables). The domain model (teams, matches, games, picks, archetypes, tournaments,
-replays) is added in the following stages.
+Current state: Better Auth tables, the dex and teams. Matches, games, picks, archetypes, tournaments and replays
+are added in the following stages.
 
 ```mermaid
 erDiagram
   users ||--o{ sessions : "has"
   users ||--o{ accounts : "has"
+  users ||--o{ player_aliases : "is known as"
+  users ||--o{ teams : "owns"
+  formats ||--o{ teams : "played in"
+  teams ||--|{ team_members : "slots 1-6"
+  species ||--o{ team_members : "is"
   users {
     text id PK
     text name
     text email UK
-    boolean email_verified
-    text image
     text role "user | admin"
     boolean banned
-    text ban_reason
-    timestamptz ban_expires
     timestamptz created_at
-    timestamptz updated_at
   }
   sessions {
     text id PK
     text token UK
     timestamptz expires_at
-    text ip_address
-    text user_agent
     text user_id FK
-    text impersonated_by
   }
   accounts {
     text id PK
-    text account_id
     text provider_id "credential | discord"
     text user_id FK
     text password "hash (credential)"
-    text access_token
-    text refresh_token
   }
   verifications {
     text id PK
     text identifier
-    text value
     timestamptz expires_at
+  }
+  player_aliases {
+    uuid id PK
+    text user_id FK
+    player_platform platform "SHOWDOWN | LIMITLESS | RK9"
+    text handle "unique per user and platform, any case"
+  }
+  formats {
+    text id PK "Showdown format id"
+    text name UK
+    game game "CHAMPIONS | SCARLET_VIOLET"
+    text regulation
+    smallint best_of "1 or 3"
+    boolean is_active
+  }
+  species {
+    text id PK "Showdown id"
+    int num "Pokedex number"
+    text name UK
+    text base_species
+    text forme
+    text_array types
+    text sprite_id
+    boolean is_mega
+  }
+  teams {
+    uuid id PK
+    text user_id FK
+    text format_id FK
+    text name
+    text paste_url
+    text paste_text
+    boolean is_active "one active team per user"
+    timestamptz archived_at
+  }
+  team_members {
+    uuid team_id PK,FK
+    smallint slot PK "1-6"
+    text species_id FK "unique per team"
+    text item
+    text ability
+    text nature
+    jsonb evs
+    jsonb ivs
+    text_array moves "max 4"
   }
 ```
 
@@ -158,16 +196,22 @@ erDiagram
 Full documentation: Scalar at `/api/docs`, plus a copy of the document in [`apps/api/openapi.json`](apps/api/openapi.json)
 (regenerate with `pnpm --filter @focus-sash/api openapi:export`).
 
-| Method  | Path                                       | Access    | Description                                                                  |
-| ------- | ------------------------------------------ | --------- | ---------------------------------------------------------------------------- |
-| `GET`   | `/api/v1/health`                           | public    | API and database status                                                      |
-| `GET`   | `/api/v1/me`                               | signed in | current user's profile                                                       |
-| `GET`   | `/api/v1/admin/users?page&pageSize&q&role` | ADMIN     | users with pagination, search and role filter                                |
-| `PATCH` | `/api/v1/admin/users/:id/role`             | ADMIN     | change a role (rules: admins cannot demote themselves or the last admin)     |
-| `GET`   | `/api/v1/species?page&pageSize&q`          | signed in | species and forms (sprite ids, mega flag); names starting with `q` first     |
-| `GET`   | `/api/v1/formats`                          | signed in | supported battle formats (Reg M-C, M-C Bo3, M-B)                             |
-| `POST`  | `/api/v1/admin/dex/sync`                   | ADMIN     | re-imports species from Pokémon Showdown's pokedex                           |
-| `*`     | `/api/auth/*`                              | —         | Better Auth: sign-up, sign-in, sign-out, session (separate source in Scalar) |
+| Method                     | Path                                                     | Access    | Description                                                                                                                     |
+| -------------------------- | -------------------------------------------------------- | --------- | ------------------------------------------------------------------------------------------------------------------------------- |
+| `GET`                      | `/api/v1/health`                                         | public    | API and database status                                                                                                         |
+| `GET`                      | `/api/v1/me`                                             | signed in | current user's profile                                                                                                          |
+| `GET`                      | `/api/v1/admin/users?page&pageSize&q&role`               | ADMIN     | users with pagination, search and role filter                                                                                   |
+| `PATCH`                    | `/api/v1/admin/users/:id/role`                           | ADMIN     | change a role (rules: admins cannot demote themselves or the last admin)                                                        |
+| `GET`                      | `/api/v1/species?page&pageSize&q`                        | signed in | species and forms (sprite ids, mega flag); names starting with `q` first                                                        |
+| `GET`                      | `/api/v1/formats`                                        | signed in | supported battle formats (Reg M-C, M-C Bo3, M-B)                                                                                |
+| `POST`                     | `/api/v1/admin/dex/sync`                                 | ADMIN     | re-imports species from Pokémon Showdown's pokedex                                                                              |
+| `GET`                      | `/api/v1/teams?page&pageSize&q&formatId&includeArchived` | signed in | the user's teams (active first) with members and sprites                                                                        |
+| `POST`                     | `/api/v1/teams`                                          | signed in | import a team from a pokepast.es link or Showdown export text (rules: known species, species clause; first team becomes active) |
+| `GET` / `PATCH` / `DELETE` | `/api/v1/teams/:id`                                      | owner     | read, rename / change format, delete                                                                                            |
+| `POST`                     | `/api/v1/teams/:id/activate` · `/archive` · `/restore`   | owner     | switch the active team; archived teams cannot be active                                                                         |
+| `GET` / `POST`             | `/api/v1/me/aliases`                                     | signed in | Showdown / Limitless / RK9 names (max 10 per platform, no duplicates)                                                           |
+| `DELETE`                   | `/api/v1/me/aliases/:id`                                 | owner     | remove a name                                                                                                                   |
+| `*`                        | `/api/auth/*`                                            | —         | Better Auth: sign-up, sign-in, sign-out, session (separate source in Scalar)                                                    |
 
 ## Repository layout
 

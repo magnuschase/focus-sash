@@ -262,6 +262,409 @@
 				],
 				"tags": ["admin"]
 			}
+		},
+		"/api/v1/teams": {
+			"get": {
+				"operationId": "TeamsController_list",
+				"parameters": [
+					{
+						"name": "page",
+						"required": false,
+						"in": "query",
+						"schema": {
+							"minimum": 1,
+							"maximum": 9007199254740991,
+							"default": 1,
+							"type": "integer"
+						}
+					},
+					{
+						"name": "pageSize",
+						"required": false,
+						"in": "query",
+						"schema": {
+							"minimum": 1,
+							"maximum": 100,
+							"default": 20,
+							"type": "integer"
+						}
+					},
+					{
+						"name": "q",
+						"required": false,
+						"in": "query",
+						"schema": {
+							"minLength": 1,
+							"maxLength": 60,
+							"type": "string"
+						}
+					},
+					{
+						"name": "formatId",
+						"required": false,
+						"in": "query",
+						"schema": {
+							"minLength": 1,
+							"type": "string"
+						}
+					},
+					{
+						"name": "includeArchived",
+						"required": false,
+						"in": "query",
+						"schema": {
+							"type": "string",
+							"enum": ["true", "false"]
+						}
+					}
+				],
+				"responses": {
+					"200": {
+						"description": "",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/TeamPageDto"
+								}
+							}
+						}
+					}
+				},
+				"security": [
+					{
+						"cookie": []
+					}
+				],
+				"tags": ["teams"]
+			},
+			"post": {
+				"operationId": "TeamsController_import",
+				"parameters": [],
+				"requestBody": {
+					"required": true,
+					"content": {
+						"application/json": {
+							"schema": {
+								"$ref": "#/components/schemas/ImportTeamDto"
+							}
+						}
+					}
+				},
+				"responses": {
+					"201": {
+						"description": "",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/TeamDto"
+								}
+							}
+						}
+					}
+				},
+				"security": [
+					{
+						"cookie": []
+					}
+				],
+				"tags": ["teams"]
+			}
+		},
+		"/api/v1/teams/{id}": {
+			"get": {
+				"operationId": "TeamsController_get",
+				"parameters": [
+					{
+						"name": "id",
+						"required": true,
+						"in": "path",
+						"schema": {
+							"format": "uuid",
+							"pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+							"type": "string"
+						}
+					}
+				],
+				"responses": {
+					"200": {
+						"description": "",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/TeamDto"
+								}
+							}
+						}
+					}
+				},
+				"security": [
+					{
+						"cookie": []
+					}
+				],
+				"tags": ["teams"]
+			},
+			"patch": {
+				"operationId": "TeamsController_update",
+				"parameters": [
+					{
+						"name": "id",
+						"required": true,
+						"in": "path",
+						"schema": {
+							"format": "uuid",
+							"pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+							"type": "string"
+						}
+					}
+				],
+				"requestBody": {
+					"required": true,
+					"content": {
+						"application/json": {
+							"schema": {
+								"$ref": "#/components/schemas/UpdateTeamDto"
+							}
+						}
+					}
+				},
+				"responses": {
+					"200": {
+						"description": "",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/TeamDto"
+								}
+							}
+						}
+					}
+				},
+				"security": [
+					{
+						"cookie": []
+					}
+				],
+				"tags": ["teams"]
+			},
+			"delete": {
+				"operationId": "TeamsController_delete",
+				"parameters": [
+					{
+						"name": "id",
+						"required": true,
+						"in": "path",
+						"schema": {
+							"format": "uuid",
+							"pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+							"type": "string"
+						}
+					}
+				],
+				"responses": {
+					"204": {
+						"description": ""
+					}
+				},
+				"security": [
+					{
+						"cookie": []
+					}
+				],
+				"tags": ["teams"]
+			}
+		},
+		"/api/v1/teams/{id}/activate": {
+			"post": {
+				"operationId": "TeamsController_activate",
+				"parameters": [
+					{
+						"name": "id",
+						"required": true,
+						"in": "path",
+						"schema": {
+							"format": "uuid",
+							"pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+							"type": "string"
+						}
+					}
+				],
+				"responses": {
+					"200": {
+						"description": "",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/TeamDto"
+								}
+							}
+						}
+					}
+				},
+				"security": [
+					{
+						"cookie": []
+					}
+				],
+				"tags": ["teams"]
+			}
+		},
+		"/api/v1/teams/{id}/archive": {
+			"post": {
+				"operationId": "TeamsController_archive",
+				"parameters": [
+					{
+						"name": "id",
+						"required": true,
+						"in": "path",
+						"schema": {
+							"format": "uuid",
+							"pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+							"type": "string"
+						}
+					}
+				],
+				"responses": {
+					"200": {
+						"description": "",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/TeamDto"
+								}
+							}
+						}
+					}
+				},
+				"security": [
+					{
+						"cookie": []
+					}
+				],
+				"tags": ["teams"]
+			}
+		},
+		"/api/v1/teams/{id}/restore": {
+			"post": {
+				"operationId": "TeamsController_restore",
+				"parameters": [
+					{
+						"name": "id",
+						"required": true,
+						"in": "path",
+						"schema": {
+							"format": "uuid",
+							"pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+							"type": "string"
+						}
+					}
+				],
+				"responses": {
+					"200": {
+						"description": "",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/TeamDto"
+								}
+							}
+						}
+					}
+				},
+				"security": [
+					{
+						"cookie": []
+					}
+				],
+				"tags": ["teams"]
+			}
+		},
+		"/api/v1/me/aliases": {
+			"get": {
+				"operationId": "AliasesController_list",
+				"parameters": [],
+				"responses": {
+					"200": {
+						"description": "",
+						"content": {
+							"application/json": {
+								"schema": {
+									"type": "array",
+									"items": {
+										"$ref": "#/components/schemas/PlayerAliasDto"
+									}
+								}
+							}
+						}
+					}
+				},
+				"security": [
+					{
+						"cookie": []
+					}
+				],
+				"tags": ["me"]
+			},
+			"post": {
+				"operationId": "AliasesController_create",
+				"parameters": [],
+				"requestBody": {
+					"required": true,
+					"content": {
+						"application/json": {
+							"schema": {
+								"$ref": "#/components/schemas/CreatePlayerAliasDto"
+							}
+						}
+					}
+				},
+				"responses": {
+					"201": {
+						"description": "",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/PlayerAliasDto"
+								}
+							}
+						}
+					}
+				},
+				"security": [
+					{
+						"cookie": []
+					}
+				],
+				"tags": ["me"]
+			}
+		},
+		"/api/v1/me/aliases/{id}": {
+			"delete": {
+				"operationId": "AliasesController_delete",
+				"parameters": [
+					{
+						"name": "id",
+						"required": true,
+						"in": "path",
+						"schema": {
+							"format": "uuid",
+							"pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+							"type": "string"
+						}
+					}
+				],
+				"responses": {
+					"204": {
+						"description": ""
+					}
+				},
+				"security": [
+					{
+						"cookie": []
+					}
+				],
+				"tags": ["me"]
+			}
 		}
 	},
 	"info": {
@@ -551,6 +954,488 @@
 					}
 				},
 				"required": ["species", "syncedAt"]
+			},
+			"TeamPageDto": {
+				"type": "object",
+				"properties": {
+					"items": {
+						"type": "array",
+						"items": {
+							"type": "object",
+							"properties": {
+								"id": {
+									"type": "string",
+									"format": "uuid",
+									"pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+								},
+								"name": {
+									"type": "string"
+								},
+								"formatId": {
+									"type": "string"
+								},
+								"pasteUrl": {
+									"type": ["string", "null"]
+								},
+								"isActive": {
+									"type": "boolean"
+								},
+								"archivedAt": {
+									"type": "string",
+									"format": "date-time",
+									"pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$",
+									"nullable": true
+								},
+								"createdAt": {
+									"type": "string",
+									"format": "date-time",
+									"pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$"
+								},
+								"updatedAt": {
+									"type": "string",
+									"format": "date-time",
+									"pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$"
+								},
+								"members": {
+									"type": "array",
+									"items": {
+										"type": "object",
+										"properties": {
+											"slot": {
+												"type": "integer",
+												"minimum": 1,
+												"maximum": 6
+											},
+											"species": {
+												"type": "object",
+												"properties": {
+													"id": {
+														"type": "string"
+													},
+													"name": {
+														"type": "string"
+													},
+													"spriteId": {
+														"type": "string"
+													},
+													"types": {
+														"type": "array",
+														"items": {
+															"type": "string"
+														}
+													},
+													"isMega": {
+														"type": "boolean"
+													}
+												},
+												"required": ["id", "name", "spriteId", "types", "isMega"]
+											},
+											"nickname": {
+												"type": ["string", "null"]
+											},
+											"item": {
+												"type": ["string", "null"]
+											},
+											"ability": {
+												"type": ["string", "null"]
+											},
+											"nature": {
+												"type": ["string", "null"]
+											},
+											"evs": {
+												"type": "object",
+												"properties": {
+													"hp": {
+														"type": "integer",
+														"minimum": 0,
+														"maximum": 255
+													},
+													"atk": {
+														"type": "integer",
+														"minimum": 0,
+														"maximum": 255
+													},
+													"def": {
+														"type": "integer",
+														"minimum": 0,
+														"maximum": 255
+													},
+													"spa": {
+														"type": "integer",
+														"minimum": 0,
+														"maximum": 255
+													},
+													"spd": {
+														"type": "integer",
+														"minimum": 0,
+														"maximum": 255
+													},
+													"spe": {
+														"type": "integer",
+														"minimum": 0,
+														"maximum": 255
+													}
+												},
+												"nullable": true
+											},
+											"ivs": {
+												"type": "object",
+												"properties": {
+													"hp": {
+														"type": "integer",
+														"minimum": 0,
+														"maximum": 255
+													},
+													"atk": {
+														"type": "integer",
+														"minimum": 0,
+														"maximum": 255
+													},
+													"def": {
+														"type": "integer",
+														"minimum": 0,
+														"maximum": 255
+													},
+													"spa": {
+														"type": "integer",
+														"minimum": 0,
+														"maximum": 255
+													},
+													"spd": {
+														"type": "integer",
+														"minimum": 0,
+														"maximum": 255
+													},
+													"spe": {
+														"type": "integer",
+														"minimum": 0,
+														"maximum": 255
+													}
+												},
+												"nullable": true
+											},
+											"moves": {
+												"maxItems": 4,
+												"type": "array",
+												"items": {
+													"type": "string"
+												}
+											}
+										},
+										"required": [
+											"slot",
+											"species",
+											"nickname",
+											"item",
+											"ability",
+											"nature",
+											"evs",
+											"ivs",
+											"moves"
+										]
+									}
+								}
+							},
+							"required": [
+								"id",
+								"name",
+								"formatId",
+								"pasteUrl",
+								"isActive",
+								"archivedAt",
+								"createdAt",
+								"updatedAt",
+								"members"
+							]
+						}
+					},
+					"page": {
+						"type": "integer",
+						"minimum": -9007199254740991,
+						"maximum": 9007199254740991
+					},
+					"pageSize": {
+						"type": "integer",
+						"minimum": -9007199254740991,
+						"maximum": 9007199254740991
+					},
+					"total": {
+						"type": "integer",
+						"minimum": -9007199254740991,
+						"maximum": 9007199254740991
+					}
+				},
+				"required": ["items", "page", "pageSize", "total"]
+			},
+			"TeamDto": {
+				"type": "object",
+				"properties": {
+					"id": {
+						"type": "string",
+						"format": "uuid",
+						"pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+					},
+					"name": {
+						"type": "string"
+					},
+					"formatId": {
+						"type": "string"
+					},
+					"pasteUrl": {
+						"type": "array",
+						"items": {
+							"type": "string"
+						}
+					},
+					"isActive": {
+						"type": "boolean"
+					},
+					"archivedAt": {
+						"type": "string",
+						"format": "date-time",
+						"pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$",
+						"nullable": true
+					},
+					"createdAt": {
+						"type": "string",
+						"format": "date-time",
+						"pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$"
+					},
+					"updatedAt": {
+						"type": "string",
+						"format": "date-time",
+						"pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$"
+					},
+					"members": {
+						"type": "array",
+						"items": {
+							"type": "object",
+							"properties": {
+								"slot": {
+									"type": "integer",
+									"minimum": 1,
+									"maximum": 6
+								},
+								"species": {
+									"type": "object",
+									"properties": {
+										"id": {
+											"type": "string"
+										},
+										"name": {
+											"type": "string"
+										},
+										"spriteId": {
+											"type": "string"
+										},
+										"types": {
+											"type": "array",
+											"items": {
+												"type": "string"
+											}
+										},
+										"isMega": {
+											"type": "boolean"
+										}
+									},
+									"required": ["id", "name", "spriteId", "types", "isMega"]
+								},
+								"nickname": {
+									"type": ["string", "null"]
+								},
+								"item": {
+									"type": ["string", "null"]
+								},
+								"ability": {
+									"type": ["string", "null"]
+								},
+								"nature": {
+									"type": ["string", "null"]
+								},
+								"evs": {
+									"type": "object",
+									"properties": {
+										"hp": {
+											"type": "integer",
+											"minimum": 0,
+											"maximum": 255
+										},
+										"atk": {
+											"type": "integer",
+											"minimum": 0,
+											"maximum": 255
+										},
+										"def": {
+											"type": "integer",
+											"minimum": 0,
+											"maximum": 255
+										},
+										"spa": {
+											"type": "integer",
+											"minimum": 0,
+											"maximum": 255
+										},
+										"spd": {
+											"type": "integer",
+											"minimum": 0,
+											"maximum": 255
+										},
+										"spe": {
+											"type": "integer",
+											"minimum": 0,
+											"maximum": 255
+										}
+									},
+									"nullable": true
+								},
+								"ivs": {
+									"type": "object",
+									"properties": {
+										"hp": {
+											"type": "integer",
+											"minimum": 0,
+											"maximum": 255
+										},
+										"atk": {
+											"type": "integer",
+											"minimum": 0,
+											"maximum": 255
+										},
+										"def": {
+											"type": "integer",
+											"minimum": 0,
+											"maximum": 255
+										},
+										"spa": {
+											"type": "integer",
+											"minimum": 0,
+											"maximum": 255
+										},
+										"spd": {
+											"type": "integer",
+											"minimum": 0,
+											"maximum": 255
+										},
+										"spe": {
+											"type": "integer",
+											"minimum": 0,
+											"maximum": 255
+										}
+									},
+									"nullable": true
+								},
+								"moves": {
+									"maxItems": 4,
+									"type": "array",
+									"items": {
+										"type": "string"
+									}
+								}
+							},
+							"required": [
+								"slot",
+								"species",
+								"nickname",
+								"item",
+								"ability",
+								"nature",
+								"evs",
+								"ivs",
+								"moves"
+							]
+						}
+					}
+				},
+				"required": [
+					"id",
+					"name",
+					"formatId",
+					"pasteUrl",
+					"isActive",
+					"archivedAt",
+					"createdAt",
+					"updatedAt",
+					"members"
+				]
+			},
+			"ImportTeamDto": {
+				"type": "object",
+				"properties": {
+					"name": {
+						"type": "string",
+						"minLength": 1,
+						"maxLength": 60
+					},
+					"formatId": {
+						"type": "string",
+						"minLength": 1
+					},
+					"pasteUrl": {
+						"type": "string",
+						"format": "uri"
+					},
+					"pasteText": {
+						"type": "string",
+						"minLength": 1,
+						"maxLength": 10000
+					}
+				},
+				"required": ["formatId"],
+				"additionalProperties": false
+			},
+			"UpdateTeamDto": {
+				"type": "object",
+				"properties": {
+					"name": {
+						"type": "string",
+						"minLength": 1,
+						"maxLength": 60
+					},
+					"formatId": {
+						"type": "string",
+						"minLength": 1
+					}
+				},
+				"additionalProperties": false
+			},
+			"PlayerAliasDto": {
+				"type": "object",
+				"properties": {
+					"id": {
+						"type": "string",
+						"format": "uuid",
+						"pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+					},
+					"platform": {
+						"type": "string",
+						"enum": ["SHOWDOWN", "LIMITLESS", "RK9"]
+					},
+					"handle": {
+						"type": "string"
+					},
+					"createdAt": {
+						"type": "string",
+						"format": "date-time",
+						"pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$"
+					}
+				},
+				"required": ["id", "platform", "handle", "createdAt"]
+			},
+			"CreatePlayerAliasDto": {
+				"type": "object",
+				"properties": {
+					"platform": {
+						"type": "string",
+						"enum": ["SHOWDOWN", "LIMITLESS", "RK9"]
+					},
+					"handle": {
+						"type": "string",
+						"minLength": 1,
+						"maxLength": 50
+					}
+				},
+				"required": ["platform", "handle"],
+				"additionalProperties": false
 			}
 		}
 	}

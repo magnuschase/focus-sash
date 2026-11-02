@@ -1,0 +1,9 @@
+{
+	"extends": "@focus-sash/tsconfig/library.json",
+	"compilerOptions": {
+		"types": ["node"],
+		// src/lib is a verbatim port written without this flag; enabling it would require code changes.
+		"noUncheckedIndexedAccess": false
+	},
+	"include": ["src", "tsup.config.ts", "vitest.config.ts"]
+}

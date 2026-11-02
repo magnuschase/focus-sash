@@ -9,4 +9,5 @@ export interface IDexRepository {
 	findSpeciesPage(query: SpeciesQuery): Promise<{ items: SpeciesRecord[]; total: number }>;
 	findFormats(): Promise<FormatRecord[]>;
 	upsertSpecies(records: ISpeciesRecord[]): Promise<number>;
+	countSpecies(): Promise<number>;
 }

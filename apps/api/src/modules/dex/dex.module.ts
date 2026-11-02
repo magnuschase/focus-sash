@@ -1,6 +1,7 @@
 import { Module } from '@nestjs/common';
 import { fetchShowdownPokedex, toSpeciesRecords } from '@focus-sash/integrations';
 import { DexAdminController } from './dex-admin.controller';
+import { DexBootstrapService } from './dex-bootstrap.service';
 import { DexController } from './dex.controller';
 import { DexRepository } from './dex.repository';
 import { DexService } from './dex.service';
@@ -14,8 +15,10 @@ const showdownSpeciesSource: SpeciesSource = async () =>
 	controllers: [DexController, DexAdminController],
 	providers: [
 		DexService,
+		DexBootstrapService,
 		{ provide: DEX_REPOSITORY, useClass: DexRepository },
 		{ provide: SPECIES_SOURCE, useValue: showdownSpeciesSource },
 	],
+	exports: [DexService],
 })
 export class DexModule {}

@@ -38,6 +38,11 @@ export class DexRepository implements IDexRepository {
 		return this.db.select().from(formats).orderBy(desc(formats.isActive), asc(formats.name));
 	}
 
+	async countSpecies() {
+		const [row] = await this.db.select({ total: count() }).from(species);
+		return row?.total ?? 0;
+	}
+
 	async upsertSpecies(records: ISpeciesRecord[]) {
 		await this.db.transaction(async (tx) => {
 			for (let start = 0; start < records.length; start += UPSERT_CHUNK_SIZE) {

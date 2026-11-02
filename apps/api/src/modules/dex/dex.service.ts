@@ -29,6 +29,10 @@ export class DexService {
 		return (await this.dexRepository.findFormats()).map(toFormatResponse);
 	}
 
+	async hasSpecies() {
+		return (await this.dexRepository.countSpecies()) > 0;
+	}
+
 	/** Re-imports every species and form from the source (idempotent upsert). */
 	async syncSpecies(): Promise<DexSyncResult> {
 		const records = await this.speciesSource();

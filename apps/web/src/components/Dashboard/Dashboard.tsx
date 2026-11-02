@@ -7,6 +7,7 @@ import {
 	NotebookPen,
 	SquareTerminal,
 } from 'lucide-react';
+import Link from 'next/link';
 import { ApiStatus } from './ApiStatus';
 import { FeaturePanel } from './FeaturePanel';
 import { LimitlessPanel } from './LimitlessPanel';
@@ -28,8 +29,8 @@ export const Dashboard = () => (
 					<ApiStatus />
 				</span>
 				<span className='flex flex-wrap gap-2'>
-					<Button size='sm' variant='ghost' disabled title='Stage 1'>
-						+ Import Pokepaste
+					<Button asChild size='sm' variant='ghost'>
+						<Link href='/teams'>+ Import Pokepaste</Link>
 					</Button>
 					<Button size='sm' variant='link' disabled title='Later'>
 						Run Damage Calc

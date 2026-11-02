@@ -2,6 +2,9 @@
 
 import { Toaster as SonnerToaster } from 'sonner';
 
+/** Re-exported so apps show toasts through the same sonner instance as the Toaster. */
+export { toast } from 'sonner';
+
 export const Toaster = () => (
 	<SonnerToaster
 		theme='dark'

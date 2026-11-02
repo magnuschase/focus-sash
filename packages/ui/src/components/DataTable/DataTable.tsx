@@ -9,8 +9,8 @@ import {
 } from '@tanstack/react-table';
 import { ChevronLeft, ChevronRight } from 'lucide-react';
 import { cn } from '../../lib/cn';
-import { Button } from '../Button/Button';
-import { Spinner } from '../Spinner/Spinner';
+import { Button } from '../ui/button';
+import { Spinner } from '../ui/spinner';
 
 export interface IServerPagination {
 	page: number;

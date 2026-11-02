@@ -1,11 +1,17 @@
 'use client';
 
 import { useSignIn, useSignUp } from '@focus-sash/hooks';
-import { Button, Card, FieldError, Input, MonoLabel, Spinner } from '@focus-sash/ui';
+import {
+	Button,
+	Card,
+	InputFormFieldRHF,
+	PasswordInputFormFieldRHF,
+	Spinner,
+} from '@focus-sash/ui';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { useState } from 'react';
-import { useForm } from 'react-hook-form';
+import { FormProvider, useForm } from 'react-hook-form';
 import { createAuthFormSchema, type AuthFormValues } from '@/lib/schemas/auth/authForm.schema';
 import { SESSION_EXPIRED_PARAM } from '@/lib/sessionExpiredParam';
 
@@ -19,12 +25,9 @@ export const LoginForm = () => {
 	const signUp = useSignUp();
 	const isSignUp = mode === 'sign-up';
 
-	const {
-		register,
-		handleSubmit,
-		formState: { errors },
-	} = useForm<AuthFormValues>({
+	const form = useForm<AuthFormValues>({
 		resolver: zodResolver(createAuthFormSchema(isSignUp)),
+		defaultValues: { name: '', email: '', password: '' },
 	});
 
 	const onSubmit = async (values: AuthFormValues) => {
@@ -59,47 +62,29 @@ export const LoginForm = () => {
 					: 'Welcome back, trainer.'}
 			</p>
 
-			<form className='flex flex-col gap-5' onSubmit={handleSubmit(onSubmit)} noValidate>
-				{isSignUp && (
-					<label className='flex flex-col gap-2' htmlFor='name'>
-						<MonoLabel>Name</MonoLabel>
-						<Input
-							id='name'
-							autoComplete='nickname'
-							aria-invalid={Boolean(errors.name)}
-							{...register('name')}
-						/>
-						{errors.name && <FieldError>{errors.name.message}</FieldError>}
-					</label>
-				)}
-				<label className='flex flex-col gap-2' htmlFor='email'>
-					<MonoLabel>E-mail</MonoLabel>
-					<Input
-						id='email'
+			<FormProvider {...form}>
+				<form className='flex flex-col gap-5' onSubmit={form.handleSubmit(onSubmit)} noValidate>
+					{isSignUp && (
+						<InputFormFieldRHF<AuthFormValues> name='name' label='Name' autocomplete='nickname' />
+					)}
+					<InputFormFieldRHF<AuthFormValues>
+						name='email'
+						label='E-mail'
 						type='email'
-						autoComplete='email'
-						aria-invalid={Boolean(errors.email)}
-						{...register('email')}
+						autocomplete='email'
 					/>
-					{errors.email && <FieldError>{errors.email.message}</FieldError>}
-				</label>
-				<label className='flex flex-col gap-2' htmlFor='password'>
-					<MonoLabel>Password</MonoLabel>
-					<Input
-						id='password'
-						type='password'
-						autoComplete={isSignUp ? 'new-password' : 'current-password'}
-						aria-invalid={Boolean(errors.password)}
-						{...register('password')}
+					<PasswordInputFormFieldRHF<AuthFormValues>
+						name='password'
+						label='Password'
+						autocomplete={isSignUp ? 'new-password' : 'current-password'}
 					/>
-					{errors.password && <FieldError>{errors.password.message}</FieldError>}
-				</label>
 
-				<Button type='submit' variant='primary' size='lg' disabled={isPending}>
-					{isPending && <Spinner className='text-white' />}
-					{isSignUp ? 'Create account' : 'Sign in'}
-				</Button>
-			</form>
+					<Button type='submit' variant='primary' size='lg' disabled={isPending}>
+						{isPending && <Spinner className='text-white' />}
+						{isSignUp ? 'Create account' : 'Sign in'}
+					</Button>
+				</form>
+			</FormProvider>
 
 			<Button
 				variant='link'

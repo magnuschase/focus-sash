@@ -10,6 +10,7 @@ export const GridBackground = ({ className }: { className?: string }) => (
 			shape='square'
 			cellSize={44}
 			direction='diagonal'
+			clickCascade={false}
 			speed={0.25}
 			lineColor='#1d1d23'
 			hoverColor='#8b5cf6'

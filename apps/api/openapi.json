@@ -154,6 +154,114 @@
 				],
 				"tags": ["admin"]
 			}
+		},
+		"/api/v1/species": {
+			"get": {
+				"operationId": "DexController_listSpecies",
+				"parameters": [
+					{
+						"name": "page",
+						"required": false,
+						"in": "query",
+						"schema": {
+							"minimum": 1,
+							"maximum": 9007199254740991,
+							"default": 1,
+							"type": "integer"
+						}
+					},
+					{
+						"name": "pageSize",
+						"required": false,
+						"in": "query",
+						"schema": {
+							"minimum": 1,
+							"maximum": 100,
+							"default": 20,
+							"type": "integer"
+						}
+					},
+					{
+						"name": "q",
+						"required": false,
+						"in": "query",
+						"schema": {
+							"minLength": 1,
+							"maxLength": 50,
+							"type": "string"
+						}
+					}
+				],
+				"responses": {
+					"200": {
+						"description": "",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/SpeciesPageDto"
+								}
+							}
+						}
+					}
+				},
+				"security": [
+					{
+						"cookie": []
+					}
+				],
+				"tags": ["dex"]
+			}
+		},
+		"/api/v1/formats": {
+			"get": {
+				"operationId": "DexController_listFormats",
+				"parameters": [],
+				"responses": {
+					"200": {
+						"description": "",
+						"content": {
+							"application/json": {
+								"schema": {
+									"type": "array",
+									"items": {
+										"$ref": "#/components/schemas/FormatDto"
+									}
+								}
+							}
+						}
+					}
+				},
+				"security": [
+					{
+						"cookie": []
+					}
+				],
+				"tags": ["dex"]
+			}
+		},
+		"/api/v1/admin/dex/sync": {
+			"post": {
+				"operationId": "DexAdminController_sync",
+				"parameters": [],
+				"responses": {
+					"200": {
+						"description": "",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/DexSyncResultDto"
+								}
+							}
+						}
+					}
+				},
+				"security": [
+					{
+						"cookie": []
+					}
+				],
+				"tags": ["admin"]
+			}
 		}
 	},
 	"info": {
@@ -325,6 +433,124 @@
 					}
 				},
 				"required": ["id", "name", "email", "image", "role", "createdAt", "banned"]
+			},
+			"SpeciesPageDto": {
+				"type": "object",
+				"properties": {
+					"items": {
+						"type": "array",
+						"items": {
+							"type": "object",
+							"properties": {
+								"id": {
+									"type": "string"
+								},
+								"num": {
+									"type": "integer",
+									"minimum": -9007199254740991,
+									"maximum": 9007199254740991
+								},
+								"name": {
+									"type": "string"
+								},
+								"baseSpecies": {
+									"type": "string"
+								},
+								"forme": {
+									"type": ["string", "null"]
+								},
+								"types": {
+									"type": "array",
+									"items": {
+										"type": "string"
+									}
+								},
+								"spriteId": {
+									"type": "string"
+								},
+								"isMega": {
+									"type": "boolean"
+								}
+							},
+							"required": [
+								"id",
+								"num",
+								"name",
+								"baseSpecies",
+								"forme",
+								"types",
+								"spriteId",
+								"isMega"
+							]
+						}
+					},
+					"page": {
+						"type": "integer",
+						"minimum": -9007199254740991,
+						"maximum": 9007199254740991
+					},
+					"pageSize": {
+						"type": "integer",
+						"minimum": -9007199254740991,
+						"maximum": 9007199254740991
+					},
+					"total": {
+						"type": "integer",
+						"minimum": -9007199254740991,
+						"maximum": 9007199254740991
+					}
+				},
+				"required": ["items", "page", "pageSize", "total"]
+			},
+			"FormatDto": {
+				"type": "object",
+				"properties": {
+					"id": {
+						"type": "string"
+					},
+					"name": {
+						"type": "string"
+					},
+					"game": {
+						"type": "string",
+						"enum": ["CHAMPIONS", "SCARLET_VIOLET"]
+					},
+					"regulation": {
+						"type": "string"
+					},
+					"bestOf": {
+						"anyOf": [
+							{
+								"type": "number",
+								"enum": [1]
+							},
+							{
+								"type": "number",
+								"enum": [3]
+							}
+						]
+					},
+					"isActive": {
+						"type": "boolean"
+					}
+				},
+				"required": ["id", "name", "game", "regulation", "bestOf", "isActive"]
+			},
+			"DexSyncResultDto": {
+				"type": "object",
+				"properties": {
+					"species": {
+						"type": "integer",
+						"minimum": -9007199254740991,
+						"maximum": 9007199254740991
+					},
+					"syncedAt": {
+						"type": "string",
+						"format": "date-time",
+						"pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$"
+					}
+				},
+				"required": ["species", "syncedAt"]
 			}
 		}
 	}

@@ -11,6 +11,7 @@ import { ZodValidationPipe } from './common/pipes/ZodValidation.pipe';
 import { validateEnv, type Env } from './config/env.schema';
 import { DatabaseModule } from './database/database.module';
 import { AdminModule } from './modules/admin/admin.module';
+import { DexModule } from './modules/dex/dex.module';
 import { HealthModule } from './modules/health/health.module';
 import { MeModule } from './modules/me/me.module';
 
@@ -44,6 +45,7 @@ import { MeModule } from './modules/me/me.module';
 		HealthModule,
 		MeModule,
 		AdminModule,
+		DexModule,
 	],
 	providers: [
 		{ provide: APP_FILTER, useClass: AllExceptionsFilter },

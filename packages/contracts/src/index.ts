@@ -12,3 +12,7 @@ export * from './admin/updateUserRole.schema';
 export * from './messaging/Exchange.enum';
 export * from './messaging/RoutingKey.enum';
 export * from './messaging/systemPing.schema';
+export * from './dex/Game.enum';
+export * from './dex/species.schema';
+export * from './dex/format.schema';
+export * from './dex/dexSyncResult.schema';

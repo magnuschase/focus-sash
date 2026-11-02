@@ -4,7 +4,7 @@ import type { AdminUsersQuery, UserRole } from '@focus-sash/contracts';
 import { user, type Database } from '@focus-sash/db';
 import { DATABASE } from '../../database/database.tokens';
 import type { IAdminUsersRepository, UserRecord } from './AdminUsersRepository.interface';
-import { escapeLike } from './escapeLike';
+import { escapeLike } from '../../common/database/escapeLike';
 
 @Injectable()
 export class AdminUsersRepository implements IAdminUsersRepository {

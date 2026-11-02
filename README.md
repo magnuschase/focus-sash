@@ -164,6 +164,9 @@ Full documentation: Scalar at `/api/docs`, plus a copy of the document in [`apps
 | `GET`   | `/api/v1/me`                               | signed in | current user's profile                                                       |
 | `GET`   | `/api/v1/admin/users?page&pageSize&q&role` | ADMIN     | users with pagination, search and role filter                                |
 | `PATCH` | `/api/v1/admin/users/:id/role`             | ADMIN     | change a role (rules: admins cannot demote themselves or the last admin)     |
+| `GET`   | `/api/v1/species?page&pageSize&q`          | signed in | species and forms (sprite ids, mega flag); names starting with `q` first     |
+| `GET`   | `/api/v1/formats`                          | signed in | supported battle formats (Reg M-C, M-C Bo3, M-B)                             |
+| `POST`  | `/api/v1/admin/dex/sync`                   | ADMIN     | re-imports species from Pokémon Showdown's pokedex                           |
 | `*`     | `/api/auth/*`                              | —         | Better Auth: sign-up, sign-in, sign-out, session (separate source in Scalar) |
 
 ## Repository layout

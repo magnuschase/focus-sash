@@ -38,7 +38,7 @@ export class ImportsController {
 		return this.importsService.watch(user.id);
 	}
 
-	/** The user's imports, newest first. */
+	/** The user's imports, newest first; `?status=QUEUED&status=RUNNING` is the import queue. */
 	@Get()
 	@ApiOkResponse({ type: ImportJobPageDto })
 	list(@CurrentUser() user: ISessionUser, @Query() query: ImportJobsQueryDto) {

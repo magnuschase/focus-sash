@@ -1,6 +1,6 @@
 import { Inject, Injectable } from '@nestjs/common';
-import { and, asc, count, desc, eq } from 'drizzle-orm';
-import type { ImportJobReplaysQuery, PaginationQuery } from '@focus-sash/contracts';
+import { and, asc, count, desc, eq, inArray } from 'drizzle-orm';
+import type { ImportJobReplaysQuery, ImportJobsQuery } from '@focus-sash/contracts';
 import {
 	formats,
 	importJobReplays,
@@ -78,8 +78,11 @@ export class ImportsRepository implements IImportsRepository {
 		return job ?? null;
 	}
 
-	async findPage(userId: string, { page, pageSize }: PaginationQuery) {
-		const where = eq(importJobs.userId, userId);
+	async findPage(userId: string, { page, pageSize, status }: ImportJobsQuery) {
+		const where = and(
+			eq(importJobs.userId, userId),
+			status?.length ? inArray(importJobs.status, status) : undefined
+		);
 		const [items, totals] = await Promise.all([
 			this.db
 				.select()

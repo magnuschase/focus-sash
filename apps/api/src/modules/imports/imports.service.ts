@@ -7,9 +7,9 @@ import {
 	type ImportJobPage,
 	type ImportJobReplayPage,
 	type ImportJobReplaysQuery,
+	type ImportJobsQuery,
 	type ImportShowdownReplays,
 	type ImportShowdownUser,
-	type PaginationQuery,
 } from '@focus-sash/contracts';
 import { InjectPinoLogger, PinoLogger } from 'nestjs-pino';
 import {
@@ -48,7 +48,7 @@ export class ImportsService {
 		@InjectPinoLogger('ImportsService') private readonly logger: PinoLogger
 	) {}
 
-	async list(userId: string, query: PaginationQuery): Promise<ImportJobPage> {
+	async list(userId: string, query: ImportJobsQuery): Promise<ImportJobPage> {
 		const { items, total } = await this.importsRepository.findPage(userId, query);
 		return {
 			items: items.map(toImportJobResponse),

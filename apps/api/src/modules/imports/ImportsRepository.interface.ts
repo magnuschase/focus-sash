@@ -1,4 +1,4 @@
-import type { ImportJobReplaysQuery, PaginationQuery } from '@focus-sash/contracts';
+import type { ImportJobReplaysQuery, ImportJobsQuery } from '@focus-sash/contracts';
 import type { IImportJobPayload, importJobReplays, importJobs } from '@focus-sash/db';
 
 export type ImportJobRecord = typeof importJobs.$inferSelect;
@@ -23,7 +23,7 @@ export interface IImportsRepository {
 	findById(userId: string, jobId: string): Promise<ImportJobRecord | null>;
 	findPage(
 		userId: string,
-		query: PaginationQuery
+		query: ImportJobsQuery
 	): Promise<{ items: ImportJobRecord[]; total: number }>;
 	/** The job's replays in order; call it only for a job of the user's. */
 	findReplayPage(

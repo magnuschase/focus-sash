@@ -25,6 +25,7 @@ export * from './components/form/rhf/TextareaFormFieldRHF';
 export * from './components/form/rhf/SelectFormFieldRHF';
 export * from './components/ui/status-pill';
 export * from './components/ui/spinner';
+export * from './components/ui/progress';
 export * from './components/ui/sonner';
 export * from './components/Dock/Dock';
 export * from './components/PokemonSprite/spriteUrl';

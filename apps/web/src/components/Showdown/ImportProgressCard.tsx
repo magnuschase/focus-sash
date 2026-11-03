@@ -1,12 +1,30 @@
 'use client';
 
+import { IMPORT_JOB_STATUS, type ImportJob } from '@focus-sash/contracts';
 import { isImportFinished, useImportJob } from '@focus-sash/hooks';
-import { Card, CardDescription, CardHeader, CardTitle, Spinner } from '@focus-sash/ui';
+import { Card, CardDescription, CardHeader, CardTitle, Progress, Spinner } from '@focus-sash/ui';
+import { formatReplayCount } from '@/lib/formatReplayCount';
 import { FailedReplaysTable } from './FailedReplaysTable';
 import { ImportStatus } from './ImportStatus';
 import { importSummary } from './importSummary';
 
-/** Live progress of one import: a progress bar while it runs, the outcome and failures after. */
+const TITLE = {
+	[IMPORT_JOB_STATUS.Queued]: 'waiting in the queue',
+	[IMPORT_JOB_STATUS.Running]: 'importing replays',
+	[IMPORT_JOB_STATUS.Succeeded]: 'import finished',
+	[IMPORT_JOB_STATUS.Failed]: 'import finished',
+} as const;
+
+const describeJob = (job: ImportJob) => {
+	if (job.total === 0 && !isImportFinished(job)) {
+		return job.status === IMPORT_JOB_STATUS.Queued
+			? 'Its replays are found when it starts'
+			: 'Looking for replays on Pokémon Showdown…';
+	}
+	return `${job.processed.toLocaleString('en-US')} of ${formatReplayCount(job.total)} · ${importSummary(job)}`;
+};
+
+/** One import: a progress bar while it runs, the outcome and the failed replays. */
 export const ImportProgressCard = ({ jobId }: { jobId: string }) => {
 	const { data: job, isPending } = useImportJob(jobId);
 
@@ -18,42 +36,23 @@ export const ImportProgressCard = ({ jobId }: { jobId: string }) => {
 		);
 	}
 
-	const finished = isImportFinished(job);
-	const percent = job.total > 0 ? Math.round((job.processed / job.total) * 100) : 0;
-	const searching = !finished && job.total === 0;
+	const running = job.status === IMPORT_JOB_STATUS.Running;
 
 	return (
 		<Card aria-live='polite'>
 			<CardHeader className='justify-between'>
 				<span className='flex flex-col gap-1'>
-					<CardTitle>{finished ? 'import finished' : 'importing replays'}</CardTitle>
-					<CardDescription>
-						{searching
-							? 'Looking for replays on Pokémon Showdown…'
-							: `${job.processed} of ${job.total} replays · ${importSummary(job)}`}
-					</CardDescription>
+					<CardTitle>{TITLE[job.status]}</CardTitle>
+					<CardDescription>{describeJob(job)}</CardDescription>
 				</span>
 				<ImportStatus job={job} />
 			</CardHeader>
 
-			{!finished && (
-				<div
-					role='progressbar'
-					aria-label='Import progress'
-					aria-valuemin={0}
-					aria-valuemax={100}
-					aria-valuenow={searching ? undefined : percent}
-					className='h-2 overflow-hidden rounded-full bg-surface-raised'
-				>
-					<div
-						className={
-							searching
-								? 'h-full w-1/3 animate-pulse rounded-full bg-accent'
-								: 'h-full rounded-full bg-accent transition-[width] duration-500'
-						}
-						style={searching ? undefined : { width: `${percent}%` }}
-					/>
-				</div>
+			{running && (
+				<Progress
+					label='Import progress'
+					value={job.total > 0 ? (job.processed / job.total) * 100 : undefined}
+				/>
 			)}
 
 			{job.error && (

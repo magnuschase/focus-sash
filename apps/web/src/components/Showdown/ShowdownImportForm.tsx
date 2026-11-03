@@ -28,6 +28,7 @@ import Link from 'next/link';
 import { useEffect, useMemo, useState } from 'react';
 import { FormProvider, useForm, useWatch } from 'react-hook-form';
 import { findReplayLinks } from '@/lib/findReplayLinks';
+import { formatReplayCount } from '@/lib/formatReplayCount';
 import { pickDefaultFormatId, toFormatOptions } from '@/lib/formats';
 import {
 	SHOWDOWN_IMPORT_MODE,
@@ -43,9 +44,6 @@ const MODES: Array<{ value: ShowdownImportMode; label: string }> = [
 
 const SELECTABLE_TEAMS = { page: 1, pageSize: 50 } as const;
 const URL_FIELD = /^urls\.(\d+)$/;
-
-const replays = (count: number) =>
-	`${count.toLocaleString('en-US')} replay${count === 1 ? '' : 's'}`;
 
 export const ShowdownImportForm = ({ onQueued }: { onQueued: (jobId: string) => void }) => {
 	const [mode, setMode] = useState<ShowdownImportMode>(SHOWDOWN_IMPORT_MODE.Links);
@@ -120,13 +118,13 @@ export const ShowdownImportForm = ({ onQueued }: { onQueued: (jobId: string) => 
 					});
 				}
 				if (firstJobId) {
-					toast.success(`Queued ${replays(start)}; the rest are still in the field`);
+					toast.success(`Queued ${formatReplayCount(start)}; the rest are still in the field`);
 					onQueued(firstJobId);
 				}
 				return;
 			}
 		}
-		toast.success(`Queued ${replays(foundLinks.length)}`);
+		toast.success(`Queued ${formatReplayCount(foundLinks.length)}`);
 		form.setValue('links', '');
 		if (firstJobId) {
 			onQueued(firstJobId);
@@ -197,7 +195,7 @@ export const ShowdownImportForm = ({ onQueued }: { onQueued: (jobId: string) => 
 							label='Replay links'
 							description={
 								foundLinks.length
-									? `${replays(foundLinks.length)} found. Private replays need the full link, including the password.`
+									? `${formatReplayCount(foundLinks.length)} found. Private replays need the full link, including the password.`
 									: 'Paste as many as you like: a list of links, a chat log or a page. Private replays need the full link, including the password.'
 							}
 							placeholder='https://replay.pokemonshowdown.com/gen9championsvgc2026regmcbo3-…'

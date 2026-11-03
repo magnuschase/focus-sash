@@ -4,11 +4,12 @@ import { useImportEvents, useImportJobs } from '@focus-sash/hooks';
 import { useState } from 'react';
 import { ImportHistoryTable } from './ImportHistoryTable';
 import { ImportProgressCard } from './ImportProgressCard';
+import { ImportQueueCard } from './ImportQueueCard';
 import { ShowdownImportForm } from './ShowdownImportForm';
 
 const PAGE_SIZE = 10;
 
-/** Import form, the progress of the selected import (the newest by default) and past imports. */
+/** Import form, the import queue, the selected import (the newest by default) and all imports. */
 export const ShowdownReplayHub = () => {
 	useImportEvents();
 	const [page, setPage] = useState(1);
@@ -19,6 +20,7 @@ export const ShowdownReplayHub = () => {
 	return (
 		<div className='flex flex-col gap-8'>
 			<ShowdownImportForm onQueued={setSelectedJobId} />
+			<ImportQueueCard />
 			{shownJobId && <ImportProgressCard key={shownJobId} jobId={shownJobId} />}
 			<ImportHistoryTable
 				page={data}

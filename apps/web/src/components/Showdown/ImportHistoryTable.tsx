@@ -24,7 +24,7 @@ export const ImportHistoryTable = ({
 	return (
 		<Card>
 			<CardHeader>
-				<CardTitle>past imports</CardTitle>
+				<CardTitle>all imports</CardTitle>
 			</CardHeader>
 			<DataTable
 				columns={columns}

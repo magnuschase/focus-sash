@@ -96,6 +96,17 @@ describe('imports (integration)', () => {
 			secondJob.id,
 			job.id,
 		]);
+
+		const queue = await request(server)
+			.get('/api/v1/imports?status=QUEUED&status=RUNNING')
+			.set('Cookie', ash);
+		expect((queue.body as ImportJobPage).total).toBe(2);
+		const finished = await request(server)
+			.get('/api/v1/imports?status=SUCCEEDED')
+			.set('Cookie', ash);
+		expect((finished.body as ImportJobPage).items).toEqual([]);
+		const unknown = await request(server).get('/api/v1/imports?status=LOST').set('Cookie', ash);
+		expect(unknown.status).toBe(400);
 	});
 
 	it('lists the replays of an import in order, filtered by status', async () => {

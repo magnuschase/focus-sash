@@ -708,6 +708,18 @@
 							"default": 20,
 							"type": "integer"
 						}
+					},
+					{
+						"name": "status",
+						"required": false,
+						"in": "query",
+						"schema": {
+							"type": "array",
+							"items": {
+								"type": "string",
+								"enum": ["QUEUED", "RUNNING", "SUCCEEDED", "FAILED"]
+							}
+						}
 					}
 				],
 				"responses": {

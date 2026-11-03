@@ -9,9 +9,11 @@ import {
 	MatchPageSchema,
 	MatchSchema,
 	MatchesQuerySchema,
+	MatchRevisionSchema,
 	MoveMatchesResultSchema,
 	MoveMatchesSchema,
 	PlayedGamePageSchema,
+	RestoreRevisionSchema,
 	SortMatchesResultSchema,
 	UpdateMatchSchema,
 } from '@focus-sash/contracts';
@@ -35,3 +37,8 @@ export class MoveMatchesDto extends createZodDto(MoveMatchesSchema) {}
 export class MoveMatchesResultDto extends createZodDto(MoveMatchesResultSchema) {}
 export class MatchIdParamDto extends createZodDto(z.object({ id: z.uuid() })) {}
 export class GameIdParamDto extends createZodDto(z.object({ id: z.uuid() })) {}
+export class MatchRevisionDto extends createZodDto(MatchRevisionSchema) {}
+export class RestoreRevisionDto extends createZodDto(RestoreRevisionSchema) {}
+export class RevisionParamDto extends createZodDto(
+	z.object({ id: z.uuid(), revision: z.coerce.number().int().positive() })
+) {}

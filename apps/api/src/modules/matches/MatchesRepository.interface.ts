@@ -1,5 +1,5 @@
 import type { GamesQuery, MatchesQuery, MatchNotes, UpdateMatch } from '@focus-sash/contracts';
-import type { games, matches } from '@focus-sash/db';
+import type { games, IMatchSnapshot, matches } from '@focus-sash/db';
 import type { ITeamCandidate } from '@focus-sash/integrations';
 import type { RawGame } from '@focus-sash/pasrs';
 import type { IBattleNamedMember } from '../../common/showdown/createBattleNameLookup';
@@ -95,6 +95,14 @@ export interface INewMatchRecord {
 	notes: MatchNotes;
 }
 
+/** A stored revision of a match. */
+export interface IRevisionRecord {
+	revision: number;
+	source: 'USER' | 'IMPORT' | 'SYNC';
+	createdAt: Date;
+	snapshot: IMatchSnapshot;
+}
+
 export interface IMatchesRepository {
 	isOwnTeam(userId: string, teamId: string): Promise<boolean>;
 	/** The team's matches (every team's without one), newest first, within `only`. */
@@ -166,6 +174,28 @@ export interface IMatchesRepository {
 	 */
 	updateMatch(matchId: string, userId: string, edit: UpdateMatch): Promise<boolean>;
 	findOpponentTeam(matchId: string): Promise<IOpponentMemberRecord[]>;
+	/** The match's revisions, oldest first. */
+	findRevisions(matchId: string): Promise<IRevisionRecord[]>;
+	/**
+	 * Of the replays, those that games of the user's other matches have now (a version brought
+	 * back cannot take them).
+	 */
+	findReplaysInOtherMatches(
+		userId: string,
+		matchId: string,
+		replayIds: string[]
+	): Promise<string[]>;
+	/**
+	 * Brings the match back to a snapshot from `expectedVersion` in one transaction: its notes,
+	 * opponent team, games (with their replays) and picks, then a USER revision. It stays in its
+	 * team. False when the match has another version by now.
+	 */
+	restoreMatch(
+		matchId: string,
+		userId: string,
+		snapshot: IMatchSnapshot,
+		expectedVersion: number
+	): Promise<boolean>;
 	/** The logs of the replays, by replay id. */
 	findReplayLogs(replayIds: string[]): Promise<Map<string, string>>;
 	/** Dex names for an open team sheet: items and moves by id, abilities by species. */

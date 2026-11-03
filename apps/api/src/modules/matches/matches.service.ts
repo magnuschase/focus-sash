@@ -12,9 +12,11 @@ import {
 	type MatchesQuery,
 	type MatchNotes,
 	type MatchPage,
+	type MatchRevision,
 	type MoveMatches,
 	type MoveMatchesResult,
 	type PlayedGamePage,
+	type RestoreRevision,
 	type SortMatchesResult,
 	type UpdateMatch,
 } from '@focus-sash/contracts';
@@ -25,6 +27,7 @@ import { NotFoundError } from '../../common/errors/NotFoundError';
 import { createBattleNameLookup } from '../../common/showdown/createBattleNameLookup';
 import { pickPlayerName } from '../../common/showdown/pickPlayerName';
 import { playerMovesOf } from '../../common/showdown/playerMovesOf';
+import { describeRevisionChanges } from './describeRevisionChanges';
 import { fillOpponentSets } from './fillOpponentSets';
 import { findGameOrderProblem } from './findGameOrderProblem';
 import { findOffPasteMoves, type IOffPasteMoveRecord } from './findOffPasteMoves';
@@ -219,6 +222,80 @@ export class MatchesService {
 			storedPicks.filter((pick) => pick.side === 'SELF').map((pick) => pick.speciesId)
 		);
 		if (!(await this.matchesRepository.updateMatch(matchId, userId, edit))) {
+			throw staleVersion();
+		}
+		return this.get(userId, matchId);
+	}
+
+	/** A match's history, newest first, each version with what it changed from the one before. */
+	async revisions(userId: string, matchId: string): Promise<MatchRevision[]> {
+		const [own] = await this.matchesRepository.findOwnMatches(userId, [matchId]);
+		if (!own) {
+			throw new NotFoundError('Match not found', 'MATCH_NOT_FOUND');
+		}
+		const rows = await this.matchesRepository.findRevisions(matchId);
+		const speciesIds = rows.flatMap(({ snapshot }) =>
+			snapshot.opponentTeam.map((member) => member.speciesId)
+		);
+		const names = new Map(
+			(await this.matchesRepository.findSpecies(speciesIds)).map((record) => [
+				record.id,
+				record.name,
+			])
+		);
+		return rows
+			.map((row, index) => ({
+				revision: row.revision,
+				source: row.source,
+				createdAt: row.createdAt.toISOString(),
+				changes: describeRevisionChanges(
+					rows[index - 1]?.snapshot ?? null,
+					row.snapshot,
+					(speciesId) => names.get(speciesId) ?? speciesId
+				),
+			}))
+			.reverse();
+	}
+
+	/**
+	 * Brings back an older version of a match (business rule 3): its notes, opponent team, games with
+	 * their replays and picks, stored as a new revision, so nothing is lost. Made from the current
+	 * version (`STALE_VERSION` otherwise); the match stays in its team.
+	 */
+	async restore(
+		userId: string,
+		matchId: string,
+		revision: number,
+		{ version }: RestoreRevision
+	): Promise<MatchDetail> {
+		const [own] = await this.matchesRepository.findOwnMatches(userId, [matchId]);
+		if (!own) {
+			throw new NotFoundError('Match not found', 'MATCH_NOT_FOUND');
+		}
+		if (own.version !== version) {
+			throw staleVersion();
+		}
+		if (revision === own.version) {
+			throw new ConflictError('That is the current version of the match.', 'ALREADY_CURRENT');
+		}
+		const stored = (await this.matchesRepository.findRevisions(matchId)).find(
+			(row) => row.revision === revision
+		);
+		if (!stored) {
+			throw new NotFoundError('Revision not found', 'REVISION_NOT_FOUND');
+		}
+		const taken = await this.matchesRepository.findReplaysInOtherMatches(
+			userId,
+			matchId,
+			stored.snapshot.games.flatMap((game) => (game.replayId ? [game.replayId] : []))
+		);
+		if (taken.length) {
+			throw new ConflictError(
+				'A replay of that version is in another match now, so it cannot come back.',
+				'REPLAY_IN_ANOTHER_MATCH'
+			);
+		}
+		if (!(await this.matchesRepository.restoreMatch(matchId, userId, stored.snapshot, version))) {
 			throw staleVersion();
 		}
 		return this.get(userId, matchId);

@@ -9,6 +9,7 @@ import {
 	ilike,
 	inArray,
 	isNotNull,
+	ne,
 	notInArray,
 	or,
 	sql,
@@ -26,6 +27,7 @@ import {
 	gamePicks,
 	games,
 	items as itemsTable,
+	matchRevisions,
 	matches,
 	moves as movesTable,
 	opponentTeamMembers,
@@ -37,6 +39,7 @@ import {
 	teams,
 	type Database,
 	type DatabaseExecutor,
+	type IMatchSnapshot,
 } from '@focus-sash/db';
 import { toId, type ITeamCandidate } from '@focus-sash/integrations';
 import type { RawGame } from '@focus-sash/pasrs';
@@ -49,6 +52,8 @@ import type {
 	IListRestriction,
 	IMatchesRepository,
 	INewMatchRecord,
+	IRevisionRecord,
+	MatchRecord,
 	IPickRecord,
 	ITeamMemberMoves,
 } from './MatchesRepository.interface';
@@ -287,6 +292,97 @@ export class MatchesRepository implements IMatchesRepository {
 			.from(opponentTeamMembers)
 			.where(eq(opponentTeamMembers.matchId, matchId))
 			.orderBy(asc(opponentTeamMembers.slot));
+	}
+
+	findRevisions(matchId: string): Promise<IRevisionRecord[]> {
+		return this.db
+			.select({
+				revision: matchRevisions.revision,
+				source: matchRevisions.source,
+				createdAt: matchRevisions.createdAt,
+				snapshot: matchRevisions.snapshot,
+			})
+			.from(matchRevisions)
+			.where(eq(matchRevisions.matchId, matchId))
+			.orderBy(asc(matchRevisions.revision));
+	}
+
+	async findReplaysInOtherMatches(userId: string, matchId: string, replayIds: string[]) {
+		if (!replayIds.length) {
+			return [];
+		}
+		const rows = await this.db
+			.select({ replayId: games.replayId })
+			.from(games)
+			.where(
+				and(
+					eq(games.userId, userId),
+					ne(games.matchId, matchId),
+					inArray(games.replayId, replayIds)
+				)
+			);
+		return rows.flatMap((row) => (row.replayId ? [row.replayId] : []));
+	}
+
+	async restoreMatch(
+		matchId: string,
+		userId: string,
+		snapshot: IMatchSnapshot,
+		expectedVersion: number
+	) {
+		return this.db.transaction(async (tx) => {
+			const { match } = snapshot;
+			const [restored] = await tx
+				.update(matches)
+				.set({
+					opponentName: match.opponentName,
+					roundLabel: match.roundLabel,
+					bestOf: match.bestOf,
+					result: match.result as MatchRecord['result'],
+					playedAt: new Date(match.playedAt),
+					notes: match.notes,
+					version: sql`${matches.version} + 1`,
+				})
+				.where(and(eq(matches.id, matchId), eq(matches.version, expectedVersion)))
+				.returning({ id: matches.id });
+			if (!restored) {
+				return false;
+			}
+			await tx.delete(opponentTeamMembers).where(eq(opponentTeamMembers.matchId, matchId));
+			if (snapshot.opponentTeam.length) {
+				await tx
+					.insert(opponentTeamMembers)
+					.values(snapshot.opponentTeam.map((member) => ({ ...member, matchId })));
+			}
+			// The games come back as they were, each with its replay; their picks go with them.
+			await tx.delete(games).where(eq(games.matchId, matchId));
+			if (snapshot.games.length) {
+				const stored = await tx
+					.insert(games)
+					.values(
+						snapshot.games.map((game) => ({
+							matchId,
+							userId,
+							gameNumber: game.gameNumber,
+							result: game.result as MatchRecord['result'],
+							replayId: game.replayId,
+							playedAt: game.playedAt ? new Date(game.playedAt) : null,
+							notes: game.notes,
+						}))
+					)
+					.returning({ id: games.id, gameNumber: games.gameNumber });
+				const picks = stored.flatMap(({ id, gameNumber }) =>
+					(snapshot.games.find((game) => game.gameNumber === gameNumber)?.picks ?? []).map(
+						(pick) => ({ ...pick, gameId: id, side: pick.side as IPickRecord['side'] })
+					)
+				);
+				if (picks.length) {
+					await tx.insert(gamePicks).values(picks);
+				}
+			}
+			await recordMatchRevision(tx, { matchId, source: 'USER', authorId: userId });
+			return true;
+		});
 	}
 
 	async findReplayLogs(replayIds: string[]) {

@@ -17,10 +17,13 @@ import {
 	MatchDetailDto,
 	MatchDto,
 	MatchIdParamDto,
+	MatchRevisionDto,
 	MatchPageDto,
 	MatchesQueryDto,
 	MoveMatchesDto,
 	MoveMatchesResultDto,
+	RestoreRevisionDto,
+	RevisionParamDto,
 	SortMatchesResultDto,
 	UpdateMatchDto,
 } from './matches.dto';
@@ -108,6 +111,28 @@ export class MatchesController {
 		@Body() body: UpdateMatchDto
 	) {
 		return this.matchesService.update(user.id, id, body);
+	}
+
+	/** A match's history, newest first, each version with what it changed. */
+	@Get(':id/revisions')
+	@ApiOkResponse({ type: [MatchRevisionDto] })
+	revisions(@CurrentUser() user: ISessionUser, @Param() { id }: MatchIdParamDto) {
+		return this.matchesService.revisions(user.id, id);
+	}
+
+	/**
+	 * Brings back an older version of a match as a new revision, made from the current `version`
+	 * (`409 STALE_VERSION` otherwise).
+	 */
+	@Post(':id/revisions/:revision/restore')
+	@HttpCode(200)
+	@ApiOkResponse({ type: MatchDetailDto })
+	restore(
+		@CurrentUser() user: ISessionUser,
+		@Param() { id, revision }: RevisionParamDto,
+		@Body() body: RestoreRevisionDto
+	) {
+		return this.matchesService.restore(user.id, id, revision, body);
 	}
 
 	@Delete(':id')

@@ -6,6 +6,7 @@ import type {
 	Match,
 	MatchDetail,
 	MatchPage,
+	MatchRevision,
 	TeamMatchups,
 	TeamOverview,
 	TeamUsage,
@@ -298,6 +299,59 @@ describe('match notebook (integration)', () => {
 		const third = (await update(match.id, added)).body as MatchDetail;
 		expect(third).toMatchObject({ version: 3, result: 'WIN' });
 		expect(third.games.map((game) => game.gameNumber)).toEqual([1, 2, 3]);
+	});
+
+	it('lists what each version changed and brings an older one back as a new revision', async () => {
+		const created = (await create(notes(teamId))).body as Match;
+		const first = await detail(created.id);
+		const edit = unchanged(first);
+		edit.games = edit.games.slice(0, 2);
+		edit.opponentName = 'Trainer Green';
+		await update(created.id, edit);
+
+		const history = await request(server)
+			.get(`/api/v1/matches/${created.id}/revisions`)
+			.set('Cookie', red);
+		expect(history.status).toBe(200);
+		expect(history.body as MatchRevision[]).toEqual([
+			{
+				revision: 2,
+				source: 'USER',
+				createdAt: expect.any(String) as string,
+				changes: ['Opponent: Trainer Blue → Trainer Green', 'Game 3 removed'],
+			},
+			{ revision: 1, source: 'USER', createdAt: expect.any(String) as string, changes: [] },
+		]);
+
+		const restore = (revision: number, version: number, cookie = red) =>
+			request(server)
+				.post(`/api/v1/matches/${created.id}/revisions/${revision}/restore`)
+				.set('Cookie', cookie)
+				.send({ version });
+		const restored = await restore(1, 2);
+		expect(restored.status).toBe(200);
+		expect(restored.body as MatchDetail).toMatchObject({
+			version: 3,
+			opponentName: 'Trainer Blue',
+			result: 'WIN',
+			score: { wins: 2, losses: 1 },
+		});
+		const back = restored.body as MatchDetail;
+		expect(back.games.map((game) => game.gameNumber)).toEqual([1, 2, 3]);
+		expect(back.games[0]?.picks[0]).toMatchObject({ speciesId: 'charizard', megaEvolved: true });
+		expect(back.opponentTeam[0]).toMatchObject({
+			item: 'Sitrus Berry',
+			moves: ['Fake Out', 'Parting Shot'],
+		});
+		expect((await revisionsOf(created.id)).map((revision) => revision.revision)).toEqual([1, 2, 3]);
+
+		const stale = await restore(2, 2);
+		expect(stale.status).toBe(409);
+		expect(errorOf(stale).code).toBe('STALE_VERSION');
+		expect(errorOf(await restore(3, 3)).code).toBe('ALREADY_CURRENT');
+		expect(errorOf(await restore(9, 3)).code).toBe('REVISION_NOT_FOUND');
+		const gary = await signUp(server, 'gary-history@example.com');
+		expect((await restore(1, 3, gary)).status).toBe(404);
 	});
 
 	it('edits an imported match without losing its replay', async () => {

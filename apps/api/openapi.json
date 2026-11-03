@@ -911,6 +911,30 @@
 				"tags": ["imports"]
 			}
 		},
+		"/api/v1/imports/showdown/refile": {
+			"post": {
+				"operationId": "ImportsController_refile",
+				"parameters": [],
+				"responses": {
+					"200": {
+						"description": "",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/RefileImportedMatchesResultDto"
+								}
+							}
+						}
+					}
+				},
+				"security": [
+					{
+						"cookie": []
+					}
+				],
+				"tags": ["imports"]
+			}
+		},
 		"/api/v1/pasrs/report": {
 			"get": {
 				"operationId": "PasrsController_report",
@@ -2045,6 +2069,27 @@
 					}
 				},
 				"required": ["username", "formatId"]
+			},
+			"RefileImportedMatchesResultDto": {
+				"type": "object",
+				"properties": {
+					"moved": {
+						"type": "integer",
+						"minimum": -9007199254740991,
+						"maximum": 9007199254740991
+					},
+					"unchanged": {
+						"type": "integer",
+						"minimum": -9007199254740991,
+						"maximum": 9007199254740991
+					},
+					"unmatched": {
+						"type": "integer",
+						"minimum": -9007199254740991,
+						"maximum": 9007199254740991
+					}
+				},
+				"required": ["moved", "unchanged", "unmatched"]
 			},
 			"PasrsReportDto": {
 				"type": "object",

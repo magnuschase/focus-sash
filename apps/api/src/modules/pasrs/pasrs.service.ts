@@ -6,7 +6,7 @@ import { computePasrsReport } from './computePasrsReport';
 import { collectMonNames, toPasrsReportResponse } from './pasrs.mapper';
 import { PASRS_REPOSITORY } from './pasrs.tokens';
 import type { IPasrsRepository } from './PasrsRepository.interface';
-import { pickPlayerName } from './pickPlayerName';
+import { pickPlayerName } from '../../common/showdown/pickPlayerName';
 import { readPasrsTeam } from './readPasrsTeam';
 import { toFormsTable } from './toFormsTable';
 

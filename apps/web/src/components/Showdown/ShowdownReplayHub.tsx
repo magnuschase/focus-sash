@@ -6,6 +6,7 @@ import { useState } from 'react';
 import { ImportHistoryTable } from './ImportHistoryTable';
 import { ImportProgressCard } from './ImportProgressCard';
 import { ImportQueueCard } from './ImportQueueCard';
+import { RefileImportsCard } from './RefileImportsCard';
 import { ShowdownImportForm } from './ShowdownImportForm';
 
 const PAGE_SIZE = 10;
@@ -33,6 +34,7 @@ export const ShowdownReplayHub = () => {
 				onSelect={setSelectedJobId}
 				onPageChange={setPage}
 			/>
+			<RefileImportsCard />
 		</div>
 	);
 };

@@ -55,6 +55,7 @@ export class AnalyticsRepository implements IAnalyticsRepository {
 					source: matches.source,
 					result: games.result,
 					matchResult: matches.result,
+					bestOf: matches.bestOf,
 					playedAt: sql<Date>`coalesce(${games.playedAt}, ${matches.playedAt})`.mapWith(
 						(value: string | Date) => new Date(value)
 					),

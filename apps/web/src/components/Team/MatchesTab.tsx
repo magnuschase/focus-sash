@@ -27,7 +27,7 @@ const NO_FILTERS: IGameFilterValues = {
 	opponent: '',
 };
 
-/** Match by match: the record over matches, then every Bo3 set and Bo1 game, newest first. */
+/** Match by match: the record over Bo3 sets and Bo1 games, then every match, newest first. */
 export const MatchesTab = ({ teamId }: { teamId: string }) => {
 	const [filters, setFilters] = useState<IGameFilterValues>(NO_FILTERS);
 	const [page, setPage] = useState(1);
@@ -40,7 +40,9 @@ export const MatchesTab = ({ teamId }: { teamId: string }) => {
 		page,
 		pageSize: PAGE_SIZE,
 	});
-	const record = overview?.matches;
+	const sets = overview?.bo3Sets;
+	const bo1 = overview?.bo1Games;
+	const unfinished = overview?.unfinishedSets ?? 0;
 	const [selected, setSelected] = useState<Set<string>>(new Set());
 	const deleteMatch = useDeleteMatch();
 	const remove = async (matchId: string) => {
@@ -63,11 +65,25 @@ export const MatchesTab = ({ teamId }: { teamId: string }) => {
 
 	return (
 		<div className='flex flex-col gap-6'>
-			<div className='grid gap-3 sm:grid-cols-4'>
-				<StatTile label='Matches' value={record ? String(record.games) : '—'} />
-				<StatTile label='Won' value={record ? String(record.wins) : '—'} tone='success' />
-				<StatTile label='Lost' value={record ? String(record.losses) : '—'} tone='danger' />
-				<StatTile label='Win rate' value={formatPercent(record?.winPct ?? null)} />
+			{/* Bo3 sets and Bo1 games apart: a set and a single game are not the same kind of win. */}
+			<div className='grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-5'>
+				<StatTile
+					label='Bo3 sets'
+					value={sets ? String(sets.games + unfinished) : '—'}
+					detail={unfinished ? `${unfinished} not finished` : undefined}
+				/>
+				<StatTile label='Sets won' value={sets ? String(sets.wins) : '—'} tone='success' />
+				<StatTile label='Sets lost' value={sets ? String(sets.losses) : '—'} tone='danger' />
+				<StatTile
+					label='Set win rate'
+					value={formatPercent(sets?.winPct ?? null)}
+					detail={unfinished ? `over ${sets?.games ?? 0} finished sets` : undefined}
+				/>
+				<StatTile
+					label='Bo1 games'
+					value={bo1?.games ? `${bo1.wins}W–${bo1.losses}L` : '—'}
+					detail={bo1?.games ? `${formatPercent(bo1.winPct)} win rate` : 'none yet'}
+				/>
 			</div>
 			<Card>
 				<CardHeader className='justify-between'>

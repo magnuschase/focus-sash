@@ -12,12 +12,14 @@ export const teamGame = (
 		six = [],
 		matchId,
 		matchResult = result,
+		bestOf = 1,
 		source = 'SHOWDOWN',
 		playedAt = '2026-11-01T10:00:00Z',
 	}: {
 		six?: string[];
 		matchId?: string;
 		matchResult?: MatchResult | null;
+		bestOf?: number;
 		source?: MatchSource;
 		playedAt?: string;
 	} = {}
@@ -35,6 +37,7 @@ export const teamGame = (
 		source,
 		result,
 		matchResult,
+		bestOf,
 		playedAt: new Date(playedAt),
 		selfPicks: picks(self),
 		opponentPicks: picks(opponent),

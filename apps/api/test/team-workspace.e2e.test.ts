@@ -203,6 +203,9 @@ describe('team workspace over every source (integration)', () => {
 
 		expect(overview.games).toMatchObject({ games: 4, wins: 2, losses: 2, winPct: 50 });
 		expect(overview.matches).toMatchObject({ games: 2, wins: 1, losses: 1 });
+		// The replays are one Bo3 set, the manual note a Bo1 game.
+		expect(overview.bo3Sets.games + overview.unfinishedSets).toBe(1);
+		expect(overview.bo1Games.games).toBe(1);
 		expect(overview.sources).toEqual(
 			expect.arrayContaining([
 				{ source: 'SHOWDOWN', games: 3 },

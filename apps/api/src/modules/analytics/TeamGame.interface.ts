@@ -14,6 +14,8 @@ export interface ITeamGame {
 	source: MatchSource;
 	result: MatchResult | null;
 	matchResult: MatchResult | null;
+	/** 1 for a Bo1 game, 3 for a game of a Bo3 set. */
+	bestOf: number;
 	playedAt: Date;
 	/** In pick order. */
 	selfPicks: IGamePick[];

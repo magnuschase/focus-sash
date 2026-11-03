@@ -41,6 +41,7 @@ describe('sorting imported matches into teams (integration)', () => {
 	let redGame1: string;
 	let redGame3: string;
 	let blueMatch: string;
+	let userId: string;
 
 	const sort = (cookie: string) =>
 		request(server).post('/api/v1/matches/sort').set('Cookie', cookie);
@@ -72,7 +73,7 @@ describe('sorting imported matches into teams (integration)', () => {
 		};
 		almost = await createTeam([...RED_SIX.slice(0, 5), 'Kingambit']);
 		sun = await createTeam(RED_SIX);
-		const userId = (
+		userId = (
 			(await request(server).get('/api/v1/me').set('Cookie', ash)).body as {
 				id: string;
 			}
@@ -257,5 +258,69 @@ describe('sorting imported matches into teams (integration)', () => {
 		expect(
 			(await request(server).delete(`/api/v1/matches/${redGame1}`).set('Cookie', ash)).status
 		).toBe(204);
+	});
+
+	it('deletes single games: the rest are numbered again and the last one takes the match', async () => {
+		const [match] = await db
+			.insert(matches)
+			.values({
+				userId,
+				teamId: sun,
+				formatId: FORMAT,
+				source: 'SHOWDOWN',
+				opponentName: 'Trainer Blue',
+				bestOf: 3,
+				result: 'LOSS',
+				playedAt: new Date(),
+			})
+			.returning({ id: matches.id });
+		const matchId = match?.id ?? '';
+		const [first, second, third] = (
+			await db
+				.insert(games)
+				.values(
+					SET.map((replay, index) => ({
+						matchId,
+						userId,
+						gameNumber: index + 1,
+						replayId: replay.id,
+						result: index === 1 ? ('WIN' as const) : ('LOSS' as const),
+					}))
+				)
+				.returning({ id: games.id, gameNumber: games.gameNumber })
+		)
+			.sort((a, b) => a.gameNumber - b.gameNumber)
+			.map((game) => game.id);
+		const deleteGame = (gameId = '', cookie = ash) =>
+			request(server).delete(`/api/v1/games/${gameId}`).set('Cookie', cookie);
+		const numbers = async () =>
+			(await db.select().from(games).where(eq(games.matchId, matchId)))
+				.map((game) => [game.id, game.gameNumber])
+				.sort(([, a], [, b]) => Number(a) - Number(b));
+
+		expect((await deleteGame(first)).status).toBe(204);
+		expect(await numbers()).toEqual([
+			[second, 1],
+			[third, 2],
+		]);
+		// One win and one loss left: the set is no longer decided.
+		expect(await teamOf(matchId)).toMatchObject({ version: 2, result: null });
+		const revisions = await db
+			.select()
+			.from(matchRevisions)
+			.where(eq(matchRevisions.matchId, matchId));
+		expect(revisions.map((revision) => [revision.revision, revision.source])).toEqual([
+			[2, 'USER'],
+		]);
+
+		const gary = await signUp(server, 'gary3@example.com');
+		const foreign = await deleteGame(second, gary);
+		expect(foreign.status).toBe(404);
+		expect(errorOf(foreign).code).toBe('GAME_NOT_FOUND');
+
+		expect((await deleteGame(second)).status).toBe(204);
+		expect(await numbers()).toEqual([[third, 1]]);
+		expect((await deleteGame(third)).status).toBe(204);
+		expect(await teamOf(matchId)).toBeUndefined();
 	});
 });

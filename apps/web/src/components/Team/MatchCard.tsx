@@ -4,6 +4,7 @@ import { ExternalLink } from 'lucide-react';
 import Link from 'next/link';
 import { formatPlayedAt } from '@/lib/formatPlayedAt';
 import { FitBadge } from './FitBadge';
+import { InlineDeleteButton } from './InlineDeleteButton';
 import { MonSprites } from './MonSprites';
 import { PickRow } from './PickRow';
 import { ResultPill } from './ResultPill';
@@ -16,12 +17,14 @@ export const MatchCard = ({
 	filedUnder,
 	selected,
 	onToggle,
+	onDelete,
 }: {
 	match: Match;
 	/** Shown in lists across teams. */
 	filedUnder?: { id: string; name: string };
 	selected: boolean;
 	onToggle: () => void;
+	onDelete: () => Promise<unknown>;
 }) => {
 	const numbers = Array.from({ length: match.bestOf }, (_, index) => index + 1);
 
@@ -50,6 +53,11 @@ export const MatchCard = ({
 					<FitBadge fit={match.fit} fitTeamId={match.fitTeamId} />
 					<SourceBadge source={match.source} />
 					{formatPlayedAt(match.playedAt)}
+					<InlineDeleteButton
+						label={`Delete the match against ${match.opponentName}`}
+						confirmLabel={match.games.length > 1 ? 'Delete set?' : 'Delete?'}
+						onConfirm={onDelete}
+					/>
 				</span>
 			</header>
 			{/* Fixed column widths, so the sections line up from one card to the next. */}

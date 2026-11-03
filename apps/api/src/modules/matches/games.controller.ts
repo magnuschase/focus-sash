@@ -1,8 +1,8 @@
-import { Controller, Get, Query } from '@nestjs/common';
-import { ApiCookieAuth, ApiOkResponse, ApiTags } from '@nestjs/swagger';
+import { Controller, Delete, Get, HttpCode, Param, Query } from '@nestjs/common';
+import { ApiCookieAuth, ApiNoContentResponse, ApiOkResponse, ApiTags } from '@nestjs/swagger';
 import type { ISessionUser } from '../../auth/SessionUser.interface';
 import { CurrentUser } from '../../common/decorators/CurrentUser.decorator';
-import { GamesQueryDto, PlayedGamePageDto } from './matches.dto';
+import { GameIdParamDto, GamesQueryDto, PlayedGamePageDto } from './matches.dto';
 import { MatchesService } from './matches.service';
 
 @ApiTags('matches')
@@ -16,5 +16,16 @@ export class GamesController {
 	@ApiOkResponse({ type: PlayedGamePageDto })
 	list(@CurrentUser() user: ISessionUser, @Query() query: GamesQueryDto) {
 		return this.matchesService.listGames(user.id, query);
+	}
+
+	/**
+	 * Deletes one game of a match, e.g. one from a wrong import: the games left are numbered again
+	 * and the match's result recomputed; deleting the last game deletes the match.
+	 */
+	@Delete(':id')
+	@HttpCode(204)
+	@ApiNoContentResponse()
+	async deleteOne(@CurrentUser() user: ISessionUser, @Param() { id }: GameIdParamDto) {
+		await this.matchesService.deleteGame(user.id, id);
 	}
 }

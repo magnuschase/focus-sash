@@ -1,7 +1,15 @@
 'use client';
 
-import { useGames, useTeam } from '@focus-sash/hooks';
-import { Card, CardDescription, CardHeader, CardTitle, Pager, Spinner } from '@focus-sash/ui';
+import { useDeleteGame, useGames, useTeam } from '@focus-sash/hooks';
+import {
+	Card,
+	CardDescription,
+	CardHeader,
+	CardTitle,
+	Pager,
+	Spinner,
+	toast,
+} from '@focus-sash/ui';
 import { useSearchParams } from 'next/navigation';
 import { useState } from 'react';
 import { GameCard } from './GameCard';
@@ -42,6 +50,16 @@ export const GamesTab = ({ teamId }: { teamId: string }) => {
 			return next;
 		});
 	const selectedMatchIds = [...new Set(selected.values())];
+	const deleteGame = useDeleteGame();
+	const remove = async (gameId: string) => {
+		await deleteGame.mutateAsync(gameId);
+		setSelected((current) => {
+			const next = new Map(current);
+			next.delete(gameId);
+			return next;
+		});
+		toast.success('Game deleted');
+	};
 	const { data, isPending, isFetching } = useGames({
 		teamId,
 		...filterQuery,
@@ -100,6 +118,7 @@ export const GamesTab = ({ teamId }: { teamId: string }) => {
 						game={game}
 						selected={selected.has(game.id)}
 						onToggle={() => toggle(game.id, game.matchId)}
+						onDelete={() => remove(game.id)}
 					/>
 				))}
 				{data && !data.items.length && (

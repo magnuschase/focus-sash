@@ -26,6 +26,7 @@ import {
 	teamMembers,
 	teams,
 	type Database,
+	type DatabaseExecutor,
 } from '@focus-sash/db';
 import { toId, type ITeamCandidate } from '@focus-sash/integrations';
 import type { RawGame } from '@focus-sash/pasrs';
@@ -65,6 +66,38 @@ const toGameRecord = ({
 	playedAt: new Date(playedAt),
 	replay: replayId && replayRaw ? { id: replayId, password: replayPassword, raw: replayRaw } : null,
 });
+
+/**
+ * After the match's games changed: recomputes its result and when it was played from the games,
+ * bumps its version and stores a USER revision.
+ */
+const refreshMatch = async (tx: DatabaseExecutor, matchId: string, authorId: string) => {
+	const [match] = await tx
+		.select({ bestOf: matches.bestOf, playedAt: matches.playedAt })
+		.from(matches)
+		.where(eq(matches.id, matchId));
+	const setGames = await tx
+		.select({ result: games.result, playedAt: games.playedAt })
+		.from(games)
+		.where(eq(games.matchId, matchId))
+		.orderBy(asc(games.gameNumber));
+	const firstPlayed = setGames
+		.map((game) => game.playedAt)
+		.filter((date): date is Date => date !== null)
+		.reduce((earliest, date) => (date < earliest ? date : earliest), match?.playedAt ?? new Date());
+	await tx
+		.update(matches)
+		.set({
+			result: deriveMatchResult(
+				match?.bestOf ?? 3,
+				setGames.map((game) => game.result)
+			),
+			playedAt: firstPlayed,
+			version: sql`${matches.version} + 1`,
+		})
+		.where(eq(matches.id, matchId));
+	await recordMatchRevision(tx, { matchId, source: 'USER', authorId });
+};
 
 @Injectable()
 export class MatchesRepository implements IMatchesRepository {
@@ -369,35 +402,42 @@ export class MatchesRepository implements IMatchesRepository {
 			}
 			await tx.update(games).set({ matchId: keepId }).where(inArray(games.matchId, otherIds));
 			await tx.delete(matches).where(inArray(matches.id, otherIds));
+			await refreshMatch(tx, keepId, authorId);
+		});
+	}
 
-			const [keep] = await tx
-				.select({ bestOf: matches.bestOf, playedAt: matches.playedAt })
-				.from(matches)
-				.where(eq(matches.id, keepId));
+	async findOwnGame(userId: string, gameId: string) {
+		const [game] = await this.db
+			.select({ id: games.id, matchId: games.matchId })
+			.from(games)
+			.where(and(eq(games.userId, userId), eq(games.id, gameId)))
+			.limit(1);
+		return game ?? null;
+	}
+
+	async deleteGame(gameId: string, matchId: string, authorId: string) {
+		return this.db.transaction(async (tx) => {
 			const setGames = await tx
-				.select({ result: games.result, playedAt: games.playedAt })
+				.select({ id: games.id })
 				.from(games)
-				.where(eq(games.matchId, keepId))
+				.where(eq(games.matchId, matchId))
 				.orderBy(asc(games.gameNumber));
-			const firstPlayed = setGames
-				.map((game) => game.playedAt)
-				.filter((date): date is Date => date !== null)
-				.reduce(
-					(earliest, date) => (date < earliest ? date : earliest),
-					keep?.playedAt ?? new Date()
-				);
-			await tx
-				.update(matches)
-				.set({
-					result: deriveMatchResult(
-						keep?.bestOf ?? 3,
-						setGames.map((game) => game.result)
-					),
-					playedAt: firstPlayed,
-					version: sql`${matches.version} + 1`,
-				})
-				.where(eq(matches.id, keepId));
-			await recordMatchRevision(tx, { matchId: keepId, source: 'USER', authorId });
+			if (setGames.length <= 1) {
+				await tx.delete(matches).where(eq(matches.id, matchId));
+				return { matchDeleted: true };
+			}
+			await tx.delete(games).where(eq(games.id, gameId));
+			// Number the games left 1, 2… again; in order, so no two share a number on the way.
+			const left = setGames.filter((game) => game.id !== gameId);
+			for (const [index, game] of left.entries()) {
+				// eslint-disable-next-line no-await-in-loop -- one game at a time keeps numbers unique
+				await tx
+					.update(games)
+					.set({ gameNumber: index + 1 })
+					.where(eq(games.id, game.id));
+			}
+			await refreshMatch(tx, matchId, authorId);
+			return { matchDeleted: false };
 		});
 	}
 

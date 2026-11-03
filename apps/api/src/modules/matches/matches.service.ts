@@ -129,6 +129,18 @@ export class MatchesService {
 	}
 
 	/**
+	 * Deletes one game, e.g. one that came from a wrong import. Business rule: the games left in a
+	 * Bo3 set keep consecutive numbers and the set's result follows them; a match without games goes.
+	 */
+	async deleteGame(userId: string, gameId: string) {
+		const game = await this.matchesRepository.findOwnGame(userId, gameId);
+		if (!game) {
+			throw new NotFoundError('Game not found', 'GAME_NOT_FOUND');
+		}
+		return this.matchesRepository.deleteGame(game.id, game.matchId, userId);
+	}
+
+	/**
 	 * Business rules: the team must be the user's, in use and in the matches' format. Every move is
 	 * stored as a revision of the match.
 	 */

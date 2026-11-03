@@ -22,3 +22,4 @@ export class DeleteMatchesResultDto extends createZodDto(DeleteMatchesResultSche
 export class MoveMatchesDto extends createZodDto(MoveMatchesSchema) {}
 export class MoveMatchesResultDto extends createZodDto(MoveMatchesResultSchema) {}
 export class MatchIdParamDto extends createZodDto(z.object({ id: z.uuid() })) {}
+export class GameIdParamDto extends createZodDto(z.object({ id: z.uuid() })) {}

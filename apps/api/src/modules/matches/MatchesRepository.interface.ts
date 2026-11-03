@@ -116,4 +116,11 @@ export interface IMatchesRepository {
 	): Promise<Array<{ id: string; teamId: string; formatId: string }>>;
 	/** Deletes the matches with their games, picks, opponent sixes and revisions. */
 	deleteMatches(matchIds: string[]): Promise<void>;
+	/** The user's game, or null when it does not exist or belongs to someone else. */
+	findOwnGame(userId: string, gameId: string): Promise<{ id: string; matchId: string } | null>;
+	/**
+	 * Deletes the game in one transaction: the last game deletes its match; otherwise the games left
+	 * are numbered again, the match is recomputed and a USER revision is stored.
+	 */
+	deleteGame(gameId: string, matchId: string, authorId: string): Promise<{ matchDeleted: boolean }>;
 }

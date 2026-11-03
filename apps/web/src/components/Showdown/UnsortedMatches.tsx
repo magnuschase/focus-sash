@@ -1,7 +1,7 @@
 'use client';
 
 import { TEAM_FIT, type TeamFit } from '@focus-sash/contracts';
-import { useDebounceValue, useMatches, useTeams } from '@focus-sash/hooks';
+import { useDebounceValue, useDeleteMatch, useMatches, useTeams } from '@focus-sash/hooks';
 import {
 	Card,
 	CardDescription,
@@ -11,6 +11,7 @@ import {
 	Pager,
 	SelectFormField,
 	Spinner,
+	toast,
 } from '@focus-sash/ui';
 import { ArrowLeft } from 'lucide-react';
 import Link from 'next/link';
@@ -58,6 +59,16 @@ export const UnsortedMatches = () => {
 	});
 	/** Selected matches with their format: moving needs a team of that format. */
 	const [selected, setSelected] = useState<Map<string, string>>(new Map());
+	const deleteMatch = useDeleteMatch();
+	const remove = async (matchId: string) => {
+		await deleteMatch.mutateAsync(matchId);
+		setSelected((current) => {
+			const next = new Map(current);
+			next.delete(matchId);
+			return next;
+		});
+		toast.success('Match deleted');
+	};
 	const toggle = (matchId: string, formatId: string) =>
 		setSelected((current) => {
 			const next = new Map(current);
@@ -161,6 +172,7 @@ export const UnsortedMatches = () => {
 							filedUnder={{ id: match.teamId, name: teamName(match.teamId) }}
 							selected={selected.has(match.id)}
 							onToggle={() => toggle(match.id, match.formatId)}
+							onDelete={() => remove(match.id)}
 						/>
 					))}
 					{data && !data.items.length && (

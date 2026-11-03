@@ -3,6 +3,7 @@ import { MonoLabel } from '@focus-sash/ui';
 import { ExternalLink } from 'lucide-react';
 import { formatPlayedAt } from '@/lib/formatPlayedAt';
 import { FitBadge } from './FitBadge';
+import { InlineDeleteButton } from './InlineDeleteButton';
 import { MonSprites } from './MonSprites';
 import { PickRow } from './PickRow';
 import { ResultPill } from './ResultPill';
@@ -29,17 +30,25 @@ export const GameCard = ({
 	game,
 	selected,
 	onToggle,
+	onDelete,
 }: {
 	game: PlayedGame;
 	selected: boolean;
 	onToggle: () => void;
+	onDelete: () => Promise<unknown>;
 }) => {
 	const mega = game.picks.find((pick) => pick.megaEvolved);
 	const opponentMega = game.opponentPicks.find((pick) => pick.megaEvolved);
 
 	return (
 		// Fixed column widths, so the sections line up from one card to the next.
-		<article className='grid gap-5 rounded-xl border border-border/70 bg-background/60 p-4 sm:grid-cols-2 xl:grid-cols-[11rem_minmax(13.5rem,1fr)_10.5rem_10.5rem_12rem]'>
+		<article className='relative grid gap-5 rounded-xl border border-border/70 bg-background/60 p-4 pr-12 sm:grid-cols-2 xl:grid-cols-[11rem_minmax(13.5rem,1fr)_10.5rem_10.5rem_12rem]'>
+			<InlineDeleteButton
+				label={`Delete the game against ${game.opponentName}`}
+				confirmLabel='Delete?'
+				onConfirm={onDelete}
+				className='absolute top-3 right-3'
+			/>
 			<header className='flex min-w-0 flex-col items-start gap-1.5'>
 				<span className='flex items-center gap-2'>
 					<SelectCheckbox

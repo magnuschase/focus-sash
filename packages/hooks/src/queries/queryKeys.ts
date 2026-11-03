@@ -1,6 +1,7 @@
 import type {
 	AdminUsersQuery,
 	AnalyticsQuery,
+	ArchetypesQuery,
 	GamesQuery,
 	ImportJobReplaysQuery,
 	ImportJobsQuery,
@@ -69,6 +70,11 @@ export const matchKeys = {
 export const gameKeys = {
 	all: ['games'] as const,
 	list: (query: Partial<GamesQuery>) => [...gameKeys.all, 'list', query] as const,
+};
+
+export const archetypeKeys = {
+	all: ['archetypes'] as const,
+	list: (query: Partial<ArchetypesQuery>) => [...archetypeKeys.all, 'list', query] as const,
 };
 
 /** Everything a finished import or a re-sort of games can change. */

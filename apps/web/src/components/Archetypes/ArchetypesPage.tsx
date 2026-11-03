@@ -1,0 +1,158 @@
+'use client';
+
+import { USER_ROLE, type Archetype } from '@focus-sash/contracts';
+import { useArchetypes, useDeleteArchetype, useFormats, useMe } from '@focus-sash/hooks';
+import {
+	Button,
+	Card,
+	CardDescription,
+	CardHeader,
+	CardTitle,
+	Spinner,
+	toast,
+} from '@focus-sash/ui';
+import { Pencil, Plus } from 'lucide-react';
+import { useState } from 'react';
+import { InlineDeleteButton } from '../Team/InlineDeleteButton';
+import { MonSprites } from '../Team/MonSprites';
+import { ArchetypeForm } from './ArchetypeForm';
+
+const ALL = { page: 1, pageSize: 100 } as const;
+const NEW = 'new';
+
+/** One archetype: its Pokémon with their weights, the threshold and the matches it tags. */
+const ArchetypeSummary = ({
+	archetype,
+	formatName,
+	editable,
+	onEdit,
+	onDelete,
+}: {
+	archetype: Archetype;
+	formatName: string;
+	editable: boolean;
+	onEdit: () => void;
+	onDelete: () => Promise<unknown>;
+}) => (
+	<article className='flex flex-col gap-3 rounded-xl border border-border/70 bg-background/60 p-4'>
+		<header className='flex flex-wrap items-center justify-between gap-3'>
+			<span className='flex flex-wrap items-center gap-3'>
+				<span className='font-heading text-lg'>{archetype.name}</span>
+				{archetype.preset && (
+					<span className='rounded bg-accent-muted px-1.5 py-0.5 font-mono text-[0.65rem] tracking-wider text-accent-soft uppercase'>
+						preset
+					</span>
+				)}
+				<span className='font-mono text-xs text-muted'>{formatName}</span>
+			</span>
+			<span className='flex items-center gap-2 text-xs text-muted'>
+				{`${archetype.matches} ${archetype.matches === 1 ? 'match' : 'matches'} tagged`}
+				{editable && (
+					<>
+						<Button
+							type='button'
+							size='sm'
+							variant='ghost'
+							className='w-8 px-0'
+							aria-label={`Edit ${archetype.name}`}
+							onClick={onEdit}
+						>
+							<Pencil aria-hidden />
+						</Button>
+						<InlineDeleteButton
+							label={`Delete ${archetype.name}`}
+							confirmLabel='Delete?'
+							onConfirm={onDelete}
+						/>
+					</>
+				)}
+			</span>
+		</header>
+		{archetype.description && <p className='text-sm text-muted'>{archetype.description}</p>}
+		<ul className='flex flex-wrap items-center gap-3'>
+			{archetype.species.map(({ mon, weight }) => (
+				<li key={mon.speciesId} className='flex items-center gap-1'>
+					<MonSprites mons={[mon]} size={32} />
+					<span className='font-mono text-xs text-muted' title={`${mon.name} weighs ${weight}`}>
+						{`×${weight}`}
+					</span>
+				</li>
+			))}
+		</ul>
+		<p className='text-xs text-subtle'>{`Tags an opponent team whose Pokémon weigh ${archetype.tagThreshold} or more.`}</p>
+	</article>
+);
+
+/**
+ * Archetypes: kinds of opposing team that matches are tagged with, the presets every user has and
+ * the user's own. Editing one opens its form in place.
+ */
+export const ArchetypesPage = () => {
+	const { data: me } = useMe();
+	const { data, isPending } = useArchetypes(ALL);
+	const { data: formats = [] } = useFormats();
+	const deleteArchetype = useDeleteArchetype();
+	/** The archetype being edited, or `new` for one being added. */
+	const [editing, setEditing] = useState<string | null>(null);
+	const isAdmin = me?.role === USER_ROLE.Admin;
+	const formatName = (formatId: string) => {
+		const format = formats.find((candidate) => candidate.id === formatId);
+		return format?.regulation ? `Reg ${format.regulation}` : (format?.name ?? formatId);
+	};
+
+	return (
+		<Card>
+			<CardHeader className='justify-between gap-4'>
+				<span className='flex flex-col gap-1'>
+					<CardTitle>archetypes</CardTitle>
+					<CardDescription>
+						Kinds of opposing team, told apart by the Pokémon they bring. A match is tagged with
+						every archetype its opponent team fits; on a match you can add or take off tags.
+					</CardDescription>
+				</span>
+				<Button
+					variant='primary'
+					size='sm'
+					disabled={editing === NEW}
+					onClick={() => setEditing(NEW)}
+				>
+					<Plus aria-hidden />
+					Add an archetype
+				</Button>
+			</CardHeader>
+			<div className='flex flex-col gap-3'>
+				{editing === NEW && (
+					<ArchetypeForm archetype={null} canAddPreset={isAdmin} onDone={() => setEditing(null)} />
+				)}
+				{isPending && <Spinner className='mx-auto size-6' />}
+				{data?.items.map((archetype) =>
+					editing === archetype.id ? (
+						<ArchetypeForm
+							key={archetype.id}
+							archetype={archetype}
+							canAddPreset={isAdmin}
+							onDone={() => setEditing(null)}
+						/>
+					) : (
+						<ArchetypeSummary
+							key={archetype.id}
+							archetype={archetype}
+							formatName={formatName(archetype.formatId)}
+							editable={!archetype.preset || isAdmin}
+							onEdit={() => setEditing(archetype.id)}
+							onDelete={async () => {
+								await deleteArchetype.mutateAsync(archetype.id);
+								toast.success(`Deleted ${archetype.name}`);
+							}}
+						/>
+					)
+				)}
+				{data && !data.items.length && editing !== NEW && (
+					<p className='py-6 text-center text-sm text-muted'>
+						No archetypes yet. Add one, e.g. Sun: Charizard and Torkoal weighing 2, Venusaur 1.
+					</p>
+				)}
+			</div>
+		</Card>
+	);
+};

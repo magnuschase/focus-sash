@@ -11,7 +11,7 @@ import {
 	Spinner,
 	StatusPill,
 } from '@focus-sash/ui';
-import { LogOut, ShieldCheck, Swords } from 'lucide-react';
+import { LogOut, ShieldCheck, Swords, Tags } from 'lucide-react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { AliasesCard } from './AliasesCard';
@@ -49,6 +49,12 @@ export const UserProfile = () => {
 						<Link href='/teams'>
 							<Swords aria-hidden />
 							Manage teams
+						</Link>
+					</Button>
+					<Button asChild variant='secondary'>
+						<Link href='/archetypes'>
+							<Tags aria-hidden />
+							Archetypes
 						</Link>
 					</Button>
 					{me.role === USER_ROLE.Admin && (

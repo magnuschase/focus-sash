@@ -1,5 +1,5 @@
 import { Inject, Injectable } from '@nestjs/common';
-import { and, asc, eq, inArray, sql } from 'drizzle-orm';
+import { and, asc, eq, inArray, lt, or, sql } from 'drizzle-orm';
 import {
 	formats,
 	gamePicks,
@@ -79,6 +79,33 @@ export class ImportsRepository {
 			.update(importJobs)
 			.set({ ...progress, status, finishedAt })
 			.where(eq(importJobs.id, jobId));
+	}
+
+	/**
+	 * Fails jobs that stopped making progress: still queued, or running, since before `before`
+	 * (the message was lost or the worker died). Returns them so their owners can be notified.
+	 */
+	failStalledJobs(before: Date, finishedAt: Date) {
+		return this.db
+			.update(importJobs)
+			.set({
+				status: 'FAILED',
+				finishedAt,
+				errors: sql`${importJobs.errors} || ${JSON.stringify([
+					{
+						target: 'import',
+						code: 'IMPORT_INTERRUPTED',
+						message: 'The import was interrupted. Start it again.',
+					},
+				])}::jsonb`,
+			})
+			.where(
+				or(
+					and(eq(importJobs.status, 'QUEUED'), lt(importJobs.createdAt, before)),
+					and(eq(importJobs.status, 'RUNNING'), lt(importJobs.startedAt, before))
+				)
+			)
+			.returning({ id: importJobs.id, userId: importJobs.userId });
 	}
 
 	async findShowdownNames(userId: string) {

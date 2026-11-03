@@ -5,6 +5,7 @@ import { ImportsRepository } from './imports.repository';
 import { SHOWDOWN_SOURCE } from './imports.tokens';
 import { ShowdownImportConsumer } from './showdown-import.consumer';
 import { ShowdownImportService } from './showdown-import.service';
+import { StalledImportsJob } from './stalled-imports.job';
 import type { IShowdownSource } from './ShowdownSource.interface';
 
 const showdownSource: IShowdownSource = {
@@ -16,6 +17,7 @@ const showdownSource: IShowdownSource = {
 	providers: [
 		ShowdownImportConsumer,
 		ShowdownImportService,
+		StalledImportsJob,
 		ImportsRepository,
 		clockProvider,
 		{ provide: SHOWDOWN_SOURCE, useValue: showdownSource },

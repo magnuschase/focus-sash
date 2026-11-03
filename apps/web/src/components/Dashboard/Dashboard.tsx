@@ -42,12 +42,12 @@ export const Dashboard = () => (
 			</CardHeader>
 			<div className='grid gap-4 md:grid-cols-3'>
 				<ModuleCard
-					href='/team/matchups'
+					href='/team/planner'
 					icon={LayoutGrid}
-					label='Matchups'
-					title='Matchup Matrix'
-					description='Archetype analysis, lead rates & plans vs top opposing teams.'
-					meta={['Archetype tags', 'Reg M-C']}
+					label='Planner'
+					title='Matchup Planner'
+					description='Opposing teams to prepare for: lead and back plans with notes, and the games you played against each.'
+					meta={['Plans per team', 'Archetypes']}
 				/>
 				<ModuleCard
 					href='/team/usage'

@@ -235,8 +235,8 @@ describe('team workspace over every source (integration)', () => {
 
 		const matchups = await get<TeamMatchups>('matchups');
 		const kingambit = matchups.table.find((row) => row.mon.speciesId === 'kingambit');
-		expect(kingambit?.present).toBe(4);
-		expect(kingambit?.faced).toBeGreaterThanOrEqual(1);
+		expect(kingambit?.vs.games).toBe(4);
+		expect(kingambit?.brought.games).toBeGreaterThanOrEqual(1);
 		expect(kingambit?.mon.spriteId).toBe('kingambit');
 	});
 

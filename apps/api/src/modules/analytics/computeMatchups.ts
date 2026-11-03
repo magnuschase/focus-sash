@@ -1,102 +1,78 @@
-import type { Matchup, TeamMatchups } from '@focus-sash/contracts';
+import type { MatchResult, Matchup, TeamMatchups } from '@focus-sash/contracts';
 import type { MonLookup } from './MonLookup.type';
 import type { ITeamGame } from './TeamGame.interface';
 import { toPercent } from './toPercent';
+import { toWinRecord } from './toWinRecord';
 
-/** Encounters a Pokémon needs before it is ranked among the best, worst or most brought. */
+/** Games a Pokémon needs to be seen in before it is ranked among the best, worst or most brought. */
 export const MIN_ENCOUNTERS = 3;
 const RANKED_SHOWN = 5;
 
-interface ICounts {
-	present: number;
-	faced: number;
-	wins: number;
-	losses: number;
+interface IResults {
+	/** Results of the games it was in the six (or brought). */
+	seen: MatchResult[];
+	/** Result of each match it was in. */
+	matches: Map<string, MatchResult | null>;
+	/** Results of the games it was brought. */
+	brought: MatchResult[];
 }
 
 /**
- * How the team does against each Pokémon its opponents had: games it was in their six, games they
- * brought it and how those went. Games without a result are left out.
+ * How the team does against each Pokémon its opponents had: the record in the games it was in their
+ * six (the matchup against teams with it), by match, and in the games they brought it. Rankings
+ * use the first, so a Pokémon that only came in the games the team lost does not read as unbeaten
+ * or unbeatable. Games without a result are left out.
  */
 export const computeMatchups = (games: ITeamGame[], mon: MonLookup): TeamMatchups => {
-	const played = games.filter((game) => game.result !== null);
-	const counts = new Map<string, ICounts>();
-	const countsOf = (speciesId: string) => {
-		const existing = counts.get(speciesId);
+	const results = new Map<string, IResults>();
+	const resultsOf = (speciesId: string) => {
+		const existing = results.get(speciesId);
 		if (existing) {
 			return existing;
 		}
-		const created = { present: 0, faced: 0, wins: 0, losses: 0 };
-		counts.set(speciesId, created);
+		const created: IResults = { seen: [], matches: new Map(), brought: [] };
+		results.set(speciesId, created);
 		return created;
 	};
-	played.forEach((game) => {
-		const faced = new Set(game.opponentPicks.map((pick) => pick.speciesId));
-		new Set([...game.opponentSix, ...faced]).forEach((speciesId) => {
-			countsOf(speciesId).present += 1;
+	let played = 0;
+	games.forEach((game) => {
+		const { result } = game;
+		if (result === null) {
+			return;
+		}
+		played += 1;
+		const brought = new Set(game.opponentPicks.map((pick) => pick.speciesId));
+		new Set([...game.opponentSix, ...brought]).forEach((speciesId) => {
+			const entry = resultsOf(speciesId);
+			entry.seen.push(result);
+			entry.matches.set(game.matchId, game.matchResult);
 		});
-		faced.forEach((speciesId) => {
-			const entry = countsOf(speciesId);
-			entry.faced += 1;
-			entry.wins += game.result === 'WIN' ? 1 : 0;
-			entry.losses += game.result === 'LOSS' ? 1 : 0;
-		});
+		brought.forEach((speciesId) => resultsOf(speciesId).brought.push(result));
 	});
 
-	const table: Matchup[] = [...counts]
+	const table: Matchup[] = [...results]
 		.map(([speciesId, entry]) => ({
 			mon: mon(speciesId),
-			...entry,
-			winPct: toPercent(entry.wins, entry.faced),
-			attendancePct: toPercent(entry.faced, entry.present),
+			vs: toWinRecord(entry.seen),
+			matches: toWinRecord([...entry.matches.values()]),
+			brought: toWinRecord(entry.brought),
+			attendancePct: toPercent(entry.brought.length, entry.seen.length),
 		}))
-		.sort((a, b) => b.present - a.present || a.mon.name.localeCompare(b.mon.name));
-	const met = table.filter((row) => row.faced >= MIN_ENCOUNTERS);
-	const seen = table.filter((row) => row.present >= MIN_ENCOUNTERS);
+		.sort((a, b) => b.vs.games - a.vs.games || a.mon.name.localeCompare(b.mon.name));
+	const ranked = table.filter((row) => row.vs.games >= MIN_ENCOUNTERS);
 	const by =
-		(value: (row: Matchup) => number | null, direction: 1 | -1, count: (row: Matchup) => number) =>
-		(a: Matchup, b: Matchup) =>
-			direction * ((value(a) ?? 0) - (value(b) ?? 0)) || count(b) - count(a);
+		(value: (row: Matchup) => number | null, direction: 1 | -1) => (a: Matchup, b: Matchup) =>
+			direction * ((value(a) ?? 0) - (value(b) ?? 0)) || b.vs.games - a.vs.games;
+	const top = (value: (row: Matchup) => number | null, direction: 1 | -1) =>
+		[...ranked].sort(by(value, direction)).slice(0, RANKED_SHOWN);
 
 	return {
-		games: played.length,
+		games: played,
 		minEncounters: MIN_ENCOUNTERS,
 		table,
-		best: [...met]
-			.sort(
-				by(
-					(row) => row.winPct,
-					-1,
-					(row) => row.faced
-				)
-			)
-			.slice(0, RANKED_SHOWN),
-		worst: [...met]
-			.sort(
-				by(
-					(row) => row.winPct,
-					1,
-					(row) => row.faced
-				)
-			)
-			.slice(0, RANKED_SHOWN),
-		highestAttendance: [...seen]
-			.sort(
-				by(
-					(row) => row.attendancePct,
-					-1,
-					(row) => row.present
-				)
-			)
-			.slice(0, RANKED_SHOWN),
-		lowestAttendance: [...seen]
-			.sort(
-				by(
-					(row) => row.attendancePct,
-					1,
-					(row) => row.present
-				)
-			)
-			.slice(0, RANKED_SHOWN),
+		best: top((row) => row.vs.winPct, -1),
+		worst: top((row) => row.vs.winPct, 1),
+		highestAttendance: top((row) => row.attendancePct, -1),
+		lowestAttendance: top((row) => row.attendancePct, 1),
 	};
 };

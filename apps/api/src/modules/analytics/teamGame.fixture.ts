@@ -11,9 +11,16 @@ export const teamGame = (
 	{
 		six = [],
 		matchId,
+		matchResult = result,
 		source = 'SHOWDOWN',
 		playedAt = '2026-11-01T10:00:00Z',
-	}: { six?: string[]; matchId?: string; source?: MatchSource; playedAt?: string } = {}
+	}: {
+		six?: string[];
+		matchId?: string;
+		matchResult?: MatchResult | null;
+		source?: MatchSource;
+		playedAt?: string;
+	} = {}
 ): ITeamGame => {
 	const picks = (names: string[]) =>
 		names.map((name, index) => ({
@@ -27,7 +34,7 @@ export const teamGame = (
 		matchId: matchId ?? id,
 		source,
 		result,
-		matchResult: result,
+		matchResult,
 		playedAt: new Date(playedAt),
 		selfPicks: picks(self),
 		opponentPicks: picks(opponent),

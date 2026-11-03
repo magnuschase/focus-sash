@@ -24,9 +24,9 @@ export const CustomTeamAnalysis = ({ table }: { table: Matchup[] }) => {
 			.map((row) => ({ value: row.mon.speciesId, label: row.mon.name })),
 	];
 	const chosen = picked.flatMap((speciesId) => byId.get(speciesId) ?? []);
-	const rated = chosen.filter((row) => row.winPct !== null);
+	const rated = chosen.filter((row) => row.vs.winPct !== null);
 	const average = rated.length
-		? rated.reduce((total, row) => total + (row.winPct ?? 0), 0) / rated.length
+		? rated.reduce((total, row) => total + (row.vs.winPct ?? 0), 0) / rated.length
 		: null;
 
 	return (
@@ -60,8 +60,10 @@ export const CustomTeamAnalysis = ({ table }: { table: Matchup[] }) => {
 								<span className='flex items-center justify-between gap-2 text-sm'>
 									<MonLabel mon={row.mon} size={28} />
 									<span className='flex flex-col items-end'>
-										<WinRate value={row.winPct} />
-										<span className='font-mono text-xs text-subtle'>{`${row.faced} faced`}</span>
+										<WinRate value={row.vs.winPct} />
+										<span className='font-mono text-xs text-subtle'>
+											{`${row.vs.wins}W–${row.vs.losses}L`}
+										</span>
 									</span>
 								</span>
 							)}
@@ -71,7 +73,7 @@ export const CustomTeamAnalysis = ({ table }: { table: Matchup[] }) => {
 			</div>
 			<p className='mt-4 text-sm'>
 				{chosen.length
-					? `Average win rate against them: ${formatPercent(average)}${rated.length < chosen.length ? ' (some were never brought against you)' : ''}`
+					? `Average win rate against teams with them: ${formatPercent(average)}`
 					: 'Pick at least one Pokémon.'}
 			</p>
 		</Card>

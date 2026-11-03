@@ -1,5 +1,6 @@
 'use client';
 
+import type { Matchup } from '@focus-sash/contracts';
 import { useTeamMatchups } from '@focus-sash/hooks';
 import { Card, CardDescription, CardHeader, CardTitle, Spinner } from '@focus-sash/ui';
 import { formatPercent } from '@/lib/formatPercent';
@@ -17,8 +18,8 @@ export const MatchupsTab = ({ teamId }: { teamId: string }) => {
 	if (isPending || !matchups) {
 		return <Spinner className='mx-auto size-6' />;
 	}
-	const record = (row: (typeof matchups.table)[number]) => `${row.wins}W–${row.losses}L`;
-	const attendance = (row: (typeof matchups.table)[number]) => `${row.faced}/${row.present}`;
+	const record = ({ vs }: Matchup) => `${vs.wins}W–${vs.losses}L`;
+	const attendance = ({ brought, vs }: Matchup) => `${brought.games}/${vs.games}`;
 
 	return (
 		<div className='flex flex-col gap-6'>
@@ -26,20 +27,20 @@ export const MatchupsTab = ({ teamId }: { teamId: string }) => {
 				<CardHeader className='flex-col items-start gap-1'>
 					<CardTitle>matchups</CardTitle>
 					<CardDescription>
-						{`Over ${matchups.games} games. Rankings need a Pokémon met at least ${matchups.minEncounters} times.`}
+						{`Over ${matchups.games} games. Win rates count every game a Pokémon was in the opponent's six, brought or not; rankings need it seen in at least ${matchups.minEncounters}.`}
 					</CardDescription>
 				</CardHeader>
 				<div className='grid gap-3 sm:grid-cols-2 xl:grid-cols-4'>
 					<MatchupHighlights
 						label='Best matchups'
 						rows={matchups.best}
-						value={(row) => <WinRate value={row.winPct} />}
+						value={(row) => <WinRate value={row.vs.winPct} />}
 						detail={record}
 					/>
 					<MatchupHighlights
 						label='Worst matchups'
 						rows={matchups.worst}
-						value={(row) => <WinRate value={row.winPct} />}
+						value={(row) => <WinRate value={row.vs.winPct} />}
 						detail={record}
 					/>
 					<MatchupHighlights

@@ -1,16 +1,18 @@
 import { z } from 'zod';
 import { StatsMonSchema } from './statsMon.schema';
+import { WinRecordSchema } from './winRecord.schema';
 
 export const MatchupSchema = z.object({
 	mon: StatsMonSchema,
-	/** Games it was in the opponent's six. */
-	present: z.number().int(),
-	/** Games the opponent brought it. */
-	faced: z.number().int(),
-	wins: z.number().int(),
-	losses: z.number().int(),
-	/** Win rate in the games it was brought, 0–100. */
-	winPct: z.number().nullable(),
+	/**
+	 * The games it was in the opponent's six (or brought, where the six is not known) and how they
+	 * went: the record against teams with it.
+	 */
+	vs: WinRecordSchema,
+	/** The same by match: Bo3 sets and Bo1 games it was in, by the match result. */
+	matches: WinRecordSchema,
+	/** The games the opponent brought it and how they went. */
+	brought: WinRecordSchema,
 	/** How often it was brought when it was in the six, 0–100. */
 	attendancePct: z.number().nullable(),
 });
@@ -18,7 +20,7 @@ export const MatchupSchema = z.object({
 /** How the team does against every Pokémon its opponents had. */
 export const TeamMatchupsSchema = z.object({
 	games: z.number().int(),
-	/** Encounters a Pokémon needs before it is ranked below. */
+	/** Games a Pokémon needs to be seen in before it is ranked below. */
 	minEncounters: z.number().int(),
 	/** Most often seen first. */
 	table: z.array(MatchupSchema),

@@ -1,0 +1,230 @@
+import { Inject, Injectable } from '@nestjs/common';
+import { and, asc, eq, inArray, sql } from 'drizzle-orm';
+import {
+	formats,
+	gamePicks,
+	games,
+	importJobs,
+	matches,
+	opponentTeamMembers,
+	playerAliases,
+	recordMatchRevision,
+	replays,
+	species,
+	type Database,
+	type DatabaseExecutor,
+} from '@focus-sash/db';
+import { toId } from '@focus-sash/integrations';
+import { DATABASE } from '../database/database.tokens';
+import type { IImportedPick } from './ImportedGame.interface';
+import type { IImportProgress } from './ImportProgress.interface';
+import { matchResult } from './matchResult';
+import type { ISaveGameInput } from './SaveGameInput.interface';
+
+export type ReplayRecord = typeof replays.$inferSelect;
+export type ImportJobRecord = typeof importJobs.$inferSelect;
+
+/** Pick rows for one side: unknown species are left out, a species is kept once. */
+const toPickRows = (
+	gameId: string,
+	side: 'SELF' | 'OPPONENT',
+	picks: IImportedPick[],
+	known: Set<string>
+) => {
+	const seen = new Set<string>();
+	return picks.flatMap((pick, index) => {
+		const speciesId = toId(pick.name);
+		if (!known.has(speciesId) || seen.has(speciesId)) {
+			return [];
+		}
+		seen.add(speciesId);
+		return [
+			{
+				gameId,
+				side,
+				pickOrder: index + 1,
+				speciesId,
+				megaEvolved: pick.megaEvolved,
+				megaTurn: pick.megaEvolved ? pick.megaTurn : null,
+			},
+		];
+	});
+};
+
+@Injectable()
+export class ImportsRepository {
+	constructor(@Inject(DATABASE) private readonly db: Database) {}
+
+	/** Moves a queued job to RUNNING; null when it is not queued (already handled or failed). */
+	async claimJob(jobId: string, startedAt: Date): Promise<ImportJobRecord | null> {
+		const [job] = await this.db
+			.update(importJobs)
+			.set({ status: 'RUNNING', startedAt })
+			.where(and(eq(importJobs.id, jobId), eq(importJobs.status, 'QUEUED')))
+			.returning();
+		return job ?? null;
+	}
+
+	async saveProgress(jobId: string, progress: IImportProgress) {
+		await this.db.update(importJobs).set(progress).where(eq(importJobs.id, jobId));
+	}
+
+	async finishJob(
+		jobId: string,
+		status: 'SUCCEEDED' | 'FAILED',
+		finishedAt: Date,
+		progress: IImportProgress
+	) {
+		await this.db
+			.update(importJobs)
+			.set({ ...progress, status, finishedAt })
+			.where(eq(importJobs.id, jobId));
+	}
+
+	async findShowdownNames(userId: string) {
+		const rows = await this.db
+			.select({ handle: playerAliases.handle })
+			.from(playerAliases)
+			.where(and(eq(playerAliases.userId, userId), eq(playerAliases.platform, 'SHOWDOWN')));
+		return rows.map((row) => row.handle);
+	}
+
+	findFormats() {
+		return this.db
+			.select({ id: formats.id, showdownIds: formats.showdownIds })
+			.from(formats)
+			.where(eq(formats.isActive, true));
+	}
+
+	async isReplayImported(userId: string, replayId: string) {
+		const [row] = await this.db
+			.select({ id: games.id })
+			.from(games)
+			.where(and(eq(games.userId, userId), eq(games.replayId, replayId)))
+			.limit(1);
+		return Boolean(row);
+	}
+
+	async findReplay(replayId: string): Promise<ReplayRecord | null> {
+		const [replay] = await this.db.select().from(replays).where(eq(replays.id, replayId)).limit(1);
+		return replay ?? null;
+	}
+
+	async saveReplay(replay: typeof replays.$inferInsert) {
+		await this.db.insert(replays).values(replay).onConflictDoNothing();
+	}
+
+	/**
+	 * Files a game under the user's match in one transaction: Bo3 games join the match of their set,
+	 * anything else starts a new match with the opponent's team preview. The match result and date
+	 * follow the games, and the change is stored as an IMPORT revision.
+	 */
+	async saveGame({ userId, teamId, formatId, replayId, game }: ISaveGameInput) {
+		await this.db.transaction(async (tx) => {
+			const known = await this.findKnownSpecies(tx, [
+				...game.opponentSix,
+				...game.selfPicks.map((pick) => pick.name),
+				...game.opponentPicks.map((pick) => pick.name),
+			]);
+			const existingMatchId = game.setId ? await this.findSetMatch(tx, userId, game.setId) : null;
+			const matchId =
+				existingMatchId ?? (await this.createMatch(tx, { userId, teamId, formatId, game, known }));
+
+			const [gameRow] = await tx
+				.insert(games)
+				.values({
+					matchId,
+					userId,
+					gameNumber: game.gameNumber,
+					result: game.result,
+					replayId,
+					playedAt: game.playedAt,
+				})
+				.returning({ id: games.id });
+			if (!gameRow) {
+				throw new Error('Game insert returned no row');
+			}
+			const picks = [
+				...toPickRows(gameRow.id, 'SELF', game.selfPicks, known),
+				...toPickRows(gameRow.id, 'OPPONENT', game.opponentPicks, known),
+			];
+			if (picks.length) {
+				await tx.insert(gamePicks).values(picks);
+			}
+
+			const matchGames = await tx
+				.select({ result: games.result, playedAt: games.playedAt })
+				.from(games)
+				.where(eq(games.matchId, matchId))
+				.orderBy(asc(games.gameNumber));
+			const firstPlayed = matchGames
+				.map((row) => row.playedAt)
+				.filter((date): date is Date => date !== null)
+				.reduce((earliest, date) => (date < earliest ? date : earliest), game.playedAt);
+			await tx
+				.update(matches)
+				.set({
+					result: matchResult(
+						game.bestOf,
+						matchGames.map((row) => row.result)
+					),
+					playedAt: firstPlayed,
+					...(existingMatchId ? { version: sql`${matches.version} + 1` } : {}),
+				})
+				.where(eq(matches.id, matchId));
+			await recordMatchRevision(tx, { matchId, source: 'IMPORT' });
+		});
+	}
+
+	private async findKnownSpecies(tx: DatabaseExecutor, names: string[]) {
+		const ids = [...new Set(names.map(toId))];
+		const rows = ids.length
+			? await tx.select({ id: species.id }).from(species).where(inArray(species.id, ids))
+			: [];
+		return new Set(rows.map((row) => row.id));
+	}
+
+	private async findSetMatch(tx: DatabaseExecutor, userId: string, setId: string) {
+		const [row] = await tx
+			.select({ matchId: games.matchId })
+			.from(games)
+			.innerJoin(replays, eq(games.replayId, replays.id))
+			.where(and(eq(games.userId, userId), eq(replays.bestOfSetId, setId)))
+			.limit(1);
+		return row?.matchId ?? null;
+	}
+
+	private async createMatch(
+		tx: DatabaseExecutor,
+		{
+			userId,
+			teamId,
+			formatId,
+			game,
+			known,
+		}: Omit<ISaveGameInput, 'replayId'> & { known: Set<string> }
+	) {
+		const [match] = await tx
+			.insert(matches)
+			.values({
+				userId,
+				teamId,
+				formatId,
+				source: 'SHOWDOWN',
+				opponentName: game.opponentName.slice(0, 100) || 'Unknown',
+				bestOf: game.bestOf,
+				playedAt: game.playedAt,
+			})
+			.returning({ id: matches.id });
+		if (!match) {
+			throw new Error('Match insert returned no row');
+		}
+		const six = [...new Set(game.opponentSix.map(toId))].filter((id) => known.has(id));
+		if (six.length) {
+			await tx
+				.insert(opponentTeamMembers)
+				.values(six.map((speciesId, index) => ({ matchId: match.id, slot: index + 1, speciesId })));
+		}
+		return match.id;
+	}
+}

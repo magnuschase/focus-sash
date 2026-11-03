@@ -13,6 +13,7 @@ export * from './messaging/Exchange.enum';
 export * from './messaging/RoutingKey.enum';
 export * from './messaging/systemPing.schema';
 export * from './messaging/importJobMessage.schema';
+export * from './messaging/importProgressEvent.schema';
 export * from './dex/Game.enum';
 export * from './dex/species.schema';
 export * from './dex/format.schema';

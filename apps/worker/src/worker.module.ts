@@ -1,11 +1,12 @@
 import path from 'node:path';
-import { RabbitMQModule, type RabbitMQConfig } from '@golevelup/nestjs-rabbitmq';
 import { Module } from '@nestjs/common';
 import { ConfigModule, ConfigService } from '@nestjs/config';
 import { ScheduleModule } from '@nestjs/schedule';
-import { EXCHANGE } from '@focus-sash/contracts';
 import { LoggerModule } from 'nestjs-pino';
 import { validateWorkerEnv, type WorkerEnv } from './config/env.schema';
+import { DatabaseModule } from './database/database.module';
+import { ImportsModule } from './imports/imports.module';
+import { MessagingModule } from './messaging/messaging.module';
 import { SystemPingConsumer } from './system/system-ping.consumer';
 
 @Module({
@@ -28,21 +29,9 @@ import { SystemPingConsumer } from './system/system-ping.consumer';
 				},
 			}),
 		}),
-		RabbitMQModule.forRootAsync({
-			inject: [ConfigService],
-			useFactory: (config: ConfigService<WorkerEnv, true>): RabbitMQConfig => {
-				// Read into a typed constant: as a direct `uri:` value the getter is inferred as `any`.
-				const uri: string = config.get('RABBITMQ_URL', { infer: true });
-				return {
-					uri,
-					exchanges: [
-						{ name: EXCHANGE.Jobs, type: 'topic' },
-						{ name: EXCHANGE.Events, type: 'topic' },
-					],
-					connectionInitOptions: { wait: true, timeout: 30_000 },
-				};
-			},
-		}),
+		MessagingModule,
+		DatabaseModule,
+		ImportsModule,
 		ScheduleModule.forRoot(),
 	],
 	providers: [SystemPingConsumer],

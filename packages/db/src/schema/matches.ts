@@ -1,4 +1,5 @@
 import { sql } from 'drizzle-orm';
+import type { Operation } from 'fast-json-patch';
 import {
 	boolean,
 	check,
@@ -20,6 +21,7 @@ import { user } from './auth';
 import { formats, species } from './dex';
 import { replays } from './imports';
 import { teams } from './teams';
+import type { IMatchSnapshot } from '../matches/MatchSnapshot.interface';
 
 export const matchSourceEnum = pgEnum('match_source', [
 	'SHOWDOWN',
@@ -183,9 +185,9 @@ export const matchRevisions = pgTable(
 		revision: integer().notNull(),
 		source: revisionSourceEnum().notNull(),
 		authorId: text().references(() => user.id, { onDelete: 'set null' }),
-		snapshot: jsonb().$type<Record<string, unknown>>().notNull(),
+		snapshot: jsonb().$type<IMatchSnapshot>().notNull(),
 		/** RFC 6902 operations from the previous revision; null for the first one. */
-		diff: jsonb().$type<Array<Record<string, unknown>>>(),
+		diff: jsonb().$type<Operation[]>(),
 		createdAt: timestamp({ withTimezone: true }).notNull().defaultNow(),
 	},
 	(table) => [

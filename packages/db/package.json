@@ -36,6 +36,7 @@
 	"dependencies": {
 		"@focus-sash/pasrs": "workspace:*",
 		"drizzle-orm": "^0.45.4",
+		"fast-json-patch": "^3.1.1",
 		"pg": "^8.23.1"
 	},
 	"devDependencies": {

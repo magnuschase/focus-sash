@@ -1,0 +1,236 @@
+import { and, asc, eq } from 'drizzle-orm';
+import {
+	createDatabase,
+	gamePicks,
+	games,
+	importJobs,
+	matchRevisions,
+	matches,
+	opponentTeamMembers,
+	playerAliases,
+	runMigrations,
+	species,
+	teams,
+	user,
+	type Database,
+	type IDatabaseConnection,
+	type ImportJobPayload,
+} from '@focus-sash/db';
+import { HttpError, replayUrl, type IReplayRef } from '@focus-sash/integrations';
+import type { PinoLogger } from 'nestjs-pino';
+import { afterAll, beforeAll, beforeEach, describe, expect, inject, it, vi } from 'vitest';
+import { ImportsRepository } from '../src/imports/imports.repository';
+import { ShowdownImportService } from '../src/imports/showdown-import.service';
+import type { IShowdownSource } from '../src/imports/ShowdownSource.interface';
+import type { IEventPublisher } from '../src/messaging/EventPublisher.interface';
+import { loadReplayFixture } from './loadReplayFixture';
+
+const FORMAT = 'gen9championsvgc2026regmc';
+const RED = 'user-red';
+const GREEN = 'user-green';
+const PRIVATE_ID = 'gen9championsvgc2026regmc-2700000001';
+const FIXTURES = new Map(
+	(['bo3-game1', 'bo3-game2', 'bo3-game3', 'bo1'] as const).map((name) => {
+		const replay = loadReplayFixture(name);
+		return [replay.id, replay];
+	})
+);
+const fixtureUrl = (name: Parameters<typeof loadReplayFixture>[0]) =>
+	replayUrl({ id: loadReplayFixture(name).id, password: null });
+const G1 = fixtureUrl('bo3-game1');
+const G2 = fixtureUrl('bo3-game2');
+const G3 = fixtureUrl('bo3-game3');
+const BO1 = fixtureUrl('bo1');
+
+const fetchReplay = vi.fn<IShowdownSource['fetchReplay']>((ref: IReplayRef) => {
+	if (ref.id === PRIVATE_ID && ref.password === 'secret') {
+		return Promise.resolve({ ...loadReplayFixture('bo1'), id: PRIVATE_ID });
+	}
+	const replay = FIXTURES.get(ref.id);
+	return replay ? Promise.resolve(replay) : Promise.reject(new HttpError(replayUrl(ref), 404));
+});
+const searchReplays = vi.fn<IShowdownSource['searchReplays']>(({ formatId }) =>
+	Promise.resolve({
+		replays:
+			formatId === FORMAT
+				? [{ id: 'gen9championsvgc2026regmc-2708522212', format: '', players: [], uploadtime: 1 }]
+				: [],
+		nextBefore: null,
+	})
+);
+const events = { publish: vi.fn<IEventPublisher['publish']>(() => Promise.resolve()) };
+const logger = { info: vi.fn(), warn: vi.fn(), error: vi.fn() } as unknown as PinoLogger;
+
+describe('Showdown import (integration)', () => {
+	let connection: IDatabaseConnection;
+	let db: Database;
+	let service: ShowdownImportService;
+	const teamIds = new Map<string, string>();
+
+	const runJob = async (userId: string, payload: ImportJobPayload) => {
+		const [job] = await db
+			.insert(importJobs)
+			.values({
+				userId,
+				teamId: teamIds.get(userId) ?? '',
+				kind: 'urls' in payload ? 'SHOWDOWN_REPLAYS' : 'SHOWDOWN_USER',
+				payload,
+			})
+			.returning();
+		await service.run(job?.id ?? '');
+		const [finished] = await db
+			.select()
+			.from(importJobs)
+			.where(eq(importJobs.id, job?.id ?? ''));
+		return finished;
+	};
+
+	const matchesOf = (userId: string) =>
+		db.select().from(matches).where(eq(matches.userId, userId)).orderBy(asc(matches.playedAt));
+
+	beforeAll(async () => {
+		connection = createDatabase(inject('databaseUrl'));
+		db = connection.db;
+		await runMigrations(db);
+		service = new ShowdownImportService(
+			new ImportsRepository(db),
+			{ fetchReplay, searchReplays },
+			events,
+			{ now: () => new Date('2026-11-03T10:00:00Z') },
+			logger
+		);
+
+		await db.insert(species).values(
+			['Staraptor', 'Indeedee', 'Garchomp', 'Glimmora', 'Charizard', 'Whimsicott', 'Salamence']
+				.concat(['Sneasler', 'Kingambit', 'Basculegion', 'Gengar', 'Incineroar'])
+				.map((name, index) => ({
+					id: name.toLowerCase(),
+					num: index + 1,
+					name,
+					baseSpecies: name,
+					types: ['Normal'],
+					spriteId: name.toLowerCase(),
+				}))
+		);
+		await Promise.all(
+			[RED, GREEN].map(async (id) => {
+				await db.insert(user).values({ id, name: id, email: `${id}@example.com` });
+				const [team] = await db
+					.insert(teams)
+					.values({ userId: id, formatId: FORMAT, name: 'Team', isActive: true })
+					.returning({ id: teams.id });
+				teamIds.set(id, team?.id ?? '');
+			})
+		);
+		await db
+			.insert(playerAliases)
+			.values({ userId: RED, platform: 'SHOWDOWN', handle: 'Trainer Red' });
+	});
+
+	beforeEach(() => {
+		vi.clearAllMocks();
+	});
+
+	afterAll(async () => {
+		await connection?.pool.end();
+	});
+
+	it('files the games of a Bo3 set under one match, in any order, and explains failures', async () => {
+		const job = await runJob(RED, {
+			urls: [G3, G1, replayUrl({ id: 'gen9championsvgc2026regmc-1', password: null }), BO1],
+		});
+
+		expect(job).toMatchObject({ status: 'SUCCEEDED', total: 4, processed: 4, imported: 2 });
+		expect(job?.errors.map((error) => error.code).sort()).toEqual([
+			'NOT_YOUR_REPLAY',
+			'REPLAY_NOT_FOUND',
+		]);
+		const [match, ...others] = await matchesOf(RED);
+		expect(others).toHaveLength(0);
+		expect(match).toMatchObject({
+			source: 'SHOWDOWN',
+			formatId: FORMAT,
+			opponentName: 'Trainer Blue',
+			bestOf: 3,
+			result: 'LOSS',
+			version: 2,
+		});
+		const matchGames = await db
+			.select()
+			.from(games)
+			.where(eq(games.matchId, match?.id ?? ''))
+			.orderBy(asc(games.gameNumber));
+		expect(matchGames.map((game) => [game.gameNumber, game.result])).toEqual([
+			[1, 'LOSS'],
+			[3, 'LOSS'],
+		]);
+		const revisions = await db
+			.select()
+			.from(matchRevisions)
+			.where(eq(matchRevisions.matchId, match?.id ?? ''))
+			.orderBy(asc(matchRevisions.revision));
+		expect(revisions.map((revision) => [revision.revision, revision.source])).toEqual([
+			[1, 'IMPORT'],
+			[2, 'IMPORT'],
+		]);
+		expect(revisions[0]?.diff).toBeNull();
+		expect(revisions[1]?.snapshot.games).toHaveLength(2);
+		expect(events.publish).toHaveBeenCalledWith('import.progress', {
+			jobId: job?.id,
+			userId: RED,
+		});
+	});
+
+	it('adds later games to the same match and skips replays already imported', async () => {
+		const job = await runJob(RED, { urls: [G1, G2] });
+
+		expect(job).toMatchObject({ status: 'SUCCEEDED', imported: 1, skipped: 1, errors: [] });
+		const [match] = await matchesOf(RED);
+		expect(match).toMatchObject({ version: 3, result: 'LOSS' });
+		const opponentSix = await db
+			.select({ speciesId: opponentTeamMembers.speciesId })
+			.from(opponentTeamMembers)
+			.where(eq(opponentTeamMembers.matchId, match?.id ?? ''));
+		expect(opponentSix).toHaveLength(6);
+
+		const [game2] = await db
+			.select()
+			.from(games)
+			.where(and(eq(games.matchId, match?.id ?? ''), eq(games.gameNumber, 2)));
+		expect(game2?.result).toBe('WIN');
+		const megas = await db
+			.select({ side: gamePicks.side, speciesId: gamePicks.speciesId, turn: gamePicks.megaTurn })
+			.from(gamePicks)
+			.where(and(eq(gamePicks.gameId, game2?.id ?? ''), eq(gamePicks.megaEvolved, true)))
+			.orderBy(asc(gamePicks.side));
+		expect(megas).toEqual([
+			{ side: 'SELF', speciesId: 'charizard', turn: 1 },
+			{ side: 'OPPONENT', speciesId: 'salamence', turn: 2 },
+		]);
+	});
+
+	it('serves a cached private replay only to someone with its password', async () => {
+		const withPassword = await runJob(RED, {
+			urls: [replayUrl({ id: PRIVATE_ID, password: 'secret' })],
+		});
+		expect(withPassword?.errors.map((error) => error.code)).toEqual(['NOT_YOUR_REPLAY']);
+
+		const without = await runJob(RED, { urls: [replayUrl({ id: PRIVATE_ID, password: null })] });
+
+		expect(without).toMatchObject({ status: 'FAILED', imported: 0 });
+		expect(without?.errors.map((error) => error.code)).toEqual(['REPLAY_NOT_FOUND']);
+		expect(fetchReplay).toHaveBeenCalledTimes(1);
+	});
+
+	it("imports a Showdown name's replays from every ladder of the format", async () => {
+		const job = await runJob(GREEN, { username: 'Trainer Green', formatId: FORMAT });
+
+		expect(searchReplays.mock.calls.map(([query]) => query.formatId)).toEqual([
+			'gen9championsvgc2026regmc',
+			'gen9championsvgc2026regmcbo3',
+		]);
+		expect(job).toMatchObject({ status: 'SUCCEEDED', total: 1, imported: 1 });
+		const [match] = await matchesOf(GREEN);
+		expect(match).toMatchObject({ bestOf: 1, result: 'WIN', opponentName: 'Trainer Yellow' });
+	});
+});

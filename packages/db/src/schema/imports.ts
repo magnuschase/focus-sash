@@ -35,11 +35,13 @@ export const replays = pgTable(
 		log: text().notNull(),
 		/** PASRS parser output (team preview, leads, picks, megas, Bo3 position). */
 		raw: jsonb().$type<RawGame>().notNull(),
+		/** Showdown's id of the whole Bo3 set (every game links to it); null for Bo1 games. */
+		bestOfSetId: text(),
 		/** Lets a parser fix re-derive `raw` from `log` for older rows. */
 		parserVersion: smallint().notNull(),
 		createdAt: timestamp({ withTimezone: true }).notNull().defaultNow(),
 	},
-	(table) => [index().on(table.uploadedAt)]
+	(table) => [index().on(table.uploadedAt), index().on(table.bestOfSetId)]
 );
 
 export const importJobKindEnum = pgEnum('import_job_kind', ['SHOWDOWN_REPLAYS', 'SHOWDOWN_USER']);

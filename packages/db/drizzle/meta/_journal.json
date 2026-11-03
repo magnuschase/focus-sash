@@ -120,6 +120,13 @@
 			"when": 1793744038199,
 			"tag": "0016_dex_abilities_and_moves",
 			"breakpoints": true
+		},
+		{
+			"idx": 17,
+			"version": "7",
+			"when": 1793745908352,
+			"tag": "0017_items_in_champions",
+			"breakpoints": true
 		}
 	]
 }

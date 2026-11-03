@@ -15,6 +15,8 @@ export const ItemsQuerySchema = PaginationQuerySchema.extend({
 	q: z.string().trim().min(1).max(50).optional(),
 	/** Only mega stones. */
 	megaStone: BooleanQuerySchema.optional(),
+	/** Only the items Pokémon Champions has. */
+	champions: BooleanQuerySchema.optional(),
 });
 
 export const ItemPageSchema = createPageSchema(ItemSchema);

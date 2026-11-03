@@ -32,7 +32,10 @@ export class DexController {
 		return this.dexService.getSpecies(id);
 	}
 
-	/** Held items by name, names starting with `q` first; `megaStone=true` for mega stones only. */
+	/**
+	 * Held items by name, names starting with `q` first; `megaStone=true` for mega stones only,
+	 * `champions=true` for those Pokémon Champions has.
+	 */
 	@Get('items')
 	@ApiOkResponse({ type: ItemPageDto })
 	listItems(@Query() query: ItemsQueryDto) {

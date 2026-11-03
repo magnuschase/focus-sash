@@ -63,11 +63,12 @@ export class DexService {
 		return (await this.dexRepository.findFormats()).map(toFormatResponse);
 	}
 
-	/** True while species, items or moves have never been synced. */
+	/** True while species, items (or which of them Champions has) or moves have never been synced. */
 	async needsSync() {
 		const counts = await Promise.all([
 			this.dexRepository.countSpecies(),
 			this.dexRepository.countItems(),
+			this.dexRepository.countChampionsItems(),
 			this.dexRepository.countMoves(),
 		]);
 		return counts.some((total) => total === 0);

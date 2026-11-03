@@ -17,6 +17,8 @@ export interface IDexRepository {
 	countSpecies(): Promise<number>;
 	upsertItems(records: IItemRecord[]): Promise<number>;
 	countItems(): Promise<number>;
+	/** Items marked as available in Pokémon Champions. */
+	countChampionsItems(): Promise<number>;
 	upsertMoves(records: IMoveRecord[]): Promise<number>;
 	countMoves(): Promise<number>;
 }

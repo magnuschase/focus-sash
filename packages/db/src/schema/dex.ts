@@ -60,6 +60,8 @@ export const items = pgTable('items', {
 	spriteNum: integer().notNull(),
 	/** For mega stones: the mega form it unlocks (e.g. "Charizard-Mega-Y"). */
 	megaEvolvesTo: text(),
+	/** Pokémon Champions has it (its teambuilder offers it). */
+	champions: boolean().notNull().default(false),
 	isNonstandard: text(),
 	updatedAt: timestamp({ withTimezone: true })
 		.notNull()

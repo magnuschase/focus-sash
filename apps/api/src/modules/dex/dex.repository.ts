@@ -42,9 +42,13 @@ export class DexRepository implements IDexRepository {
 		return row ?? null;
 	}
 
-	async findItemsPage({ page, pageSize, q, megaStone }: ItemsQuery) {
+	async findItemsPage({ page, pageSize, q, megaStone, champions }: ItemsQuery) {
 		const search = nameSearch(items.name, q);
-		const where = and(search.where, megaStone ? isNotNull(items.megaEvolvesTo) : undefined);
+		const where = and(
+			search.where,
+			megaStone ? isNotNull(items.megaEvolvesTo) : undefined,
+			champions ? eq(items.champions, true) : undefined
+		);
 		const [rows, totals] = await Promise.all([
 			this.db
 				.select()
@@ -114,6 +118,14 @@ export class DexRepository implements IDexRepository {
 		return row?.total ?? 0;
 	}
 
+	async countChampionsItems() {
+		const [row] = await this.db
+			.select({ total: count() })
+			.from(items)
+			.where(eq(items.champions, true));
+		return row?.total ?? 0;
+	}
+
 	async upsertItems(records: IItemRecord[]) {
 		await this.db.transaction(async (tx) => {
 			for (let start = 0; start < records.length; start += UPSERT_CHUNK_SIZE) {
@@ -128,6 +140,7 @@ export class DexRepository implements IDexRepository {
 							name: sql`excluded.name`,
 							spriteNum: sql`excluded.sprite_num`,
 							megaEvolvesTo: sql`excluded.mega_evolves_to`,
+							champions: sql`excluded.champions`,
 							isNonstandard: sql`excluded.is_nonstandard`,
 							updatedAt: sql`now()`,
 						},

@@ -1,5 +1,6 @@
 import { Module } from '@nestjs/common';
 import {
+	fetchChampionsItemIds,
 	fetchShowdownItems,
 	fetchShowdownMoves,
 	fetchShowdownPokedex,
@@ -20,7 +21,10 @@ import type { SpeciesSource } from './SpeciesSource.type';
 const showdownSpeciesSource: SpeciesSource = async () =>
 	toSpeciesRecords(await fetchShowdownPokedex());
 
-const showdownItemsSource: ItemsSource = async () => toItemRecords(await fetchShowdownItems());
+const showdownItemsSource: ItemsSource = async () => {
+	const [items, championsIds] = await Promise.all([fetchShowdownItems(), fetchChampionsItemIds()]);
+	return toItemRecords(items, new Set(championsIds));
+};
 
 const showdownMovesSource: MovesSource = async () => toMoveRecords(await fetchShowdownMoves());
 

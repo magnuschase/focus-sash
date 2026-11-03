@@ -38,8 +38,21 @@ describe('Showdown items', () => {
 			name: 'Garchompite Z',
 			spriteNum: 501,
 			megaEvolvesTo: 'Garchomp-Mega-Z',
+			champions: false,
 			isNonstandard: 'Future',
 		});
 		expect(records.find((record) => record.id === 'leftovers')?.megaEvolvesTo).toBeNull();
+	});
+
+	it('marks the items Pokémon Champions has', () => {
+		const records = toItemRecords(
+			parseShowdownItems(SAMPLE),
+			new Set(['focussash', 'garchompitez'])
+		);
+
+		expect(records.filter((record) => record.champions).map((record) => record.id)).toEqual([
+			'garchompitez',
+			'focussash',
+		]);
 	});
 });

@@ -50,6 +50,16 @@ const ITEMS: IItemRecord[] = [
 		name: 'Sitrus Berry',
 		spriteNum: 448,
 		megaEvolvesTo: null,
+		champions: true,
+		isNonstandard: null,
+	},
+	{
+		id: 'choiceband',
+		num: 220,
+		name: 'Choice Band',
+		spriteNum: 68,
+		megaEvolvesTo: null,
+		champions: false,
 		isNonstandard: null,
 	},
 	{
@@ -58,6 +68,7 @@ const ITEMS: IItemRecord[] = [
 		name: 'Charizardite X',
 		spriteNum: 585,
 		megaEvolvesTo: 'Charizard-Mega-X',
+		champions: true,
 		isNonstandard: 'Past',
 	},
 ];
@@ -124,7 +135,7 @@ describe('dex (integration)', () => {
 		const first = await request(server).post('/api/v1/admin/dex/sync').set('Cookie', adminCookie);
 		const second = await request(server).post('/api/v1/admin/dex/sync').set('Cookie', adminCookie);
 		expect(first.status).toBe(200);
-		expect(second.body as DexSyncResult).toMatchObject({ species: 3, items: 2, moves: 3 });
+		expect(second.body as DexSyncResult).toMatchObject({ species: 3, items: 3, moves: 3 });
 
 		const all = await request(server).get('/api/v1/species').set('Cookie', userCookie);
 		expect((all.body as SpeciesPage).total).toBe(3);
@@ -182,6 +193,10 @@ describe('dex (integration)', () => {
 		expect(((await get('/items?q=sitrus')).body as ItemPage).items.map((i) => i.name)).toEqual([
 			'Sitrus Berry',
 		]);
+		// Pokémon Champions has no Choice Band.
+		expect(
+			((await get('/items?champions=true')).body as ItemPage).items.map((i) => i.name)
+		).toEqual(['Charizardite X', 'Sitrus Berry']);
 		// "Tailwind" starts with "t"; "Protect" merely contains it, so it comes second.
 		expect(((await get('/moves?q=t')).body as MovePage).items.map((m) => m.name)).toEqual([
 			'Tailwind',

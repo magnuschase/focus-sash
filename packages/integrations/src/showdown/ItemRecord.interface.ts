@@ -5,5 +5,7 @@ export interface IItemRecord {
 	name: string;
 	spriteNum: number;
 	megaEvolvesTo: string | null;
+	/** Pokémon Champions has it. */
+	champions: boolean;
 	isNonstandard: string | null;
 }

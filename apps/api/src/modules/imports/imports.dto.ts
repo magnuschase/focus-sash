@@ -1,5 +1,7 @@
 import {
 	ImportJobPageSchema,
+	ImportJobReplayPageSchema,
+	ImportJobReplaysQuerySchema,
 	ImportJobSchema,
 	ImportShowdownReplaysSchema,
 	ImportShowdownUserSchema,
@@ -10,6 +12,8 @@ import { z } from 'zod';
 
 export class ImportJobDto extends createZodDto(ImportJobSchema) {}
 export class ImportJobPageDto extends createZodDto(ImportJobPageSchema) {}
+export class ImportJobReplayPageDto extends createZodDto(ImportJobReplayPageSchema) {}
+export class ImportJobReplaysQueryDto extends createZodDto(ImportJobReplaysQuerySchema) {}
 export class ImportJobsQueryDto extends createZodDto(PaginationQuerySchema) {}
 export class ImportShowdownReplaysDto extends createZodDto(ImportShowdownReplaysSchema) {}
 export class ImportShowdownUserDto extends createZodDto(ImportShowdownUserSchema) {}

@@ -13,6 +13,8 @@ import {
 	ImportJobDto,
 	ImportJobIdParamDto,
 	ImportJobPageDto,
+	ImportJobReplayPageDto,
+	ImportJobReplaysQueryDto,
 	ImportJobsQueryDto,
 	ImportShowdownReplaysDto,
 	ImportShowdownUserDto,
@@ -36,6 +38,17 @@ export class ImportsController {
 	@ApiOkResponse({ type: ImportJobDto })
 	get(@CurrentUser() user: ISessionUser, @Param() { id }: ImportJobIdParamDto) {
 		return this.importsService.get(user.id, id);
+	}
+
+	/** The import's replays in order; `?status=FAILED` lists the ones that failed and why. */
+	@Get(':id/replays')
+	@ApiOkResponse({ type: ImportJobReplayPageDto })
+	listReplays(
+		@CurrentUser() user: ISessionUser,
+		@Param() { id }: ImportJobIdParamDto,
+		@Query() query: ImportJobReplaysQueryDto
+	) {
+		return this.importsService.listReplays(user.id, id, query);
 	}
 
 	/**

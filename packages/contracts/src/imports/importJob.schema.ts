@@ -3,9 +3,8 @@ import { createPageSchema } from '../common/pagination.schema';
 import { IMPORT_JOB_KIND } from './ImportJobKind.enum';
 import { IMPORT_JOB_STATUS } from './ImportJobStatus.enum';
 
+/** e.g. { code: "NOT_YOUR_REPLAY", message: "None of your Showdown names played in this replay (…)" }. */
 export const ImportJobErrorSchema = z.object({
-	/** The replay link or id that failed. */
-	target: z.string(),
 	code: z.string(),
 	message: z.string(),
 });
@@ -15,13 +14,16 @@ export const ImportJobSchema = z.object({
 	kind: z.enum(IMPORT_JOB_KIND),
 	status: z.enum(IMPORT_JOB_STATUS),
 	teamId: z.uuid(),
-	/** Replays found so far (a username search grows it page by page). */
+	/** Replays to import; 0 while a username import is still searching. */
 	total: z.number().int(),
 	processed: z.number().int(),
 	imported: z.number().int(),
 	/** Replays already in the user's notes. */
 	skipped: z.number().int(),
-	errors: z.array(ImportJobErrorSchema),
+	/** Replays that could not be imported; `GET /imports/:id/replays?status=FAILED` says why. */
+	failed: z.number().int(),
+	/** Why the whole import stopped; null when it ran to the end. */
+	error: ImportJobErrorSchema.nullable(),
 	createdAt: z.iso.datetime(),
 	startedAt: z.iso.datetime().nullable(),
 	finishedAt: z.iso.datetime().nullable(),

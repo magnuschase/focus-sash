@@ -1,6 +1,6 @@
 import http, { type Server } from 'node:http';
 import type { AddressInfo } from 'node:net';
-import type { ImportJob, ImportJobPage } from '@focus-sash/contracts';
+import type { ImportJob, ImportJobPage, ImportJobReplayPage } from '@focus-sash/contracts';
 import { importJobs, type Database } from '@focus-sash/db';
 import type { NestExpressApplication } from '@nestjs/platform-express';
 import { eq } from 'drizzle-orm';
@@ -91,6 +91,38 @@ describe('imports (integration)', () => {
 
 		const list = await request(server).get('/api/v1/imports').set('Cookie', ash);
 		expect((list.body as ImportJobPage).items.map((item) => item.id)).toEqual([job.id]);
+	});
+
+	it('lists the replays of an import in order, filtered by status', async () => {
+		const [job] = (
+			(await request(server).get('/api/v1/imports').set('Cookie', ash)).body as ImportJobPage
+		).items;
+
+		const replays = await request(server)
+			.get(`/api/v1/imports/${job?.id}/replays`)
+			.set('Cookie', ash);
+		expect(replays.status).toBe(200);
+		expect(replays.body).toEqual({
+			items: [{ position: 1, url: REPLAY, status: 'PENDING', error: null, processedAt: null }],
+			page: 1,
+			pageSize: 20,
+			total: 1,
+		});
+
+		const failed = await request(server)
+			.get(`/api/v1/imports/${job?.id}/replays?status=FAILED`)
+			.set('Cookie', ash);
+		expect((failed.body as ImportJobReplayPage).total).toBe(0);
+
+		const invalidStatus = await request(server)
+			.get(`/api/v1/imports/${job?.id}/replays?status=LOST`)
+			.set('Cookie', ash);
+		expect(invalidStatus.status).toBe(400);
+
+		const foreign = await request(server)
+			.get(`/api/v1/imports/${job?.id}/replays`)
+			.set('Cookie', gary);
+		expect(foreign.status).toBe(404);
 	});
 
 	it("keeps users out of each other's teams and imports", async () => {

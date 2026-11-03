@@ -58,7 +58,6 @@ describe('stalled imports (integration)', () => {
 				...values,
 				teamId: teamIds[index] ?? '',
 				kind: 'SHOWDOWN_REPLAYS' as const,
-				payload: { urls: [] },
 			}))
 		);
 		const events = { publish: vi.fn<IEventPublisher['publish']>(() => Promise.resolve()) };
@@ -74,9 +73,7 @@ describe('stalled imports (integration)', () => {
 		const rows = await db.select().from(importJobs);
 		const statusOf = (userId: string) => rows.find((row) => row.userId === userId);
 		expect(statusOf('stalled-queued')).toMatchObject({ status: 'FAILED', finishedAt: NOW });
-		expect(statusOf('stalled-running')?.errors).toEqual([
-			expect.objectContaining({ code: 'IMPORT_INTERRUPTED' }),
-		]);
+		expect(statusOf('stalled-running')?.errorCode).toBe('IMPORT_INTERRUPTED');
 		expect(statusOf('fresh-running')?.status).toBe('RUNNING');
 		expect(events.publish).toHaveBeenCalledTimes(2);
 	});

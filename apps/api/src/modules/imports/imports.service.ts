@@ -6,6 +6,8 @@ import {
 	type ImportJob,
 	type ImportJobMessage,
 	type ImportJobPage,
+	type ImportJobReplayPage,
+	type ImportJobReplaysQuery,
 	type ImportShowdownReplays,
 	type ImportShowdownUser,
 	type PaginationQuery,
@@ -32,7 +34,7 @@ import type { IJobPublisher } from '../../messaging/JobPublisher.interface';
 import { JOB_PUBLISHER } from '../../messaging/messaging.tokens';
 import { ImportEventsBus } from './import-events.bus';
 import type { IServerSentEvent } from './ServerSentEvent.interface';
-import { toImportJobResponse } from './imports.mapper';
+import { toImportJobReplayResponse, toImportJobResponse } from './imports.mapper';
 import { parseReplayLinks, toReplayLinks } from './imports.rules';
 import { IMPORTS_REPOSITORY } from './imports.tokens';
 import type { IImportsRepository, INewImportJob } from './ImportsRepository.interface';
@@ -69,6 +71,22 @@ export class ImportsService {
 			throw new NotFoundError('Import not found', 'IMPORT_NOT_FOUND');
 		}
 		return toImportJobResponse(job);
+	}
+
+	/** The import's replays in order, e.g. only the failed ones with the reason for each. */
+	async listReplays(
+		userId: string,
+		jobId: string,
+		query: ImportJobReplaysQuery
+	): Promise<ImportJobReplayPage> {
+		await this.get(userId, jobId);
+		const { items, total } = await this.importsRepository.findReplayPage(jobId, query);
+		return {
+			items: items.map(toImportJobReplayResponse),
+			page: query.page,
+			pageSize: query.pageSize,
+			total,
+		};
 	}
 
 	/**
@@ -122,8 +140,8 @@ export class ImportsService {
 			userId,
 			teamId,
 			kind: IMPORT_JOB_KIND.ShowdownReplays,
-			payload: { urls: toReplayLinks(refs) },
-			total: refs.length,
+			payload: null,
+			urls: toReplayLinks(refs),
 		});
 	}
 
@@ -143,7 +161,7 @@ export class ImportsService {
 			teamId,
 			kind: IMPORT_JOB_KIND.ShowdownUser,
 			payload: { username, formatId },
-			total: 0,
+			urls: [],
 		});
 	}
 

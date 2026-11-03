@@ -1,6 +1,5 @@
 import { Inject, Injectable } from '@nestjs/common';
-import { ROUTING_KEY, type ImportProgressEvent } from '@focus-sash/contracts';
-import type { IImportJobError } from '@focus-sash/db';
+import { ROUTING_KEY, type ImportJobError, type ImportProgressEvent } from '@focus-sash/contracts';
 import {
 	findBestOfSetId,
 	HttpError,
@@ -16,15 +15,17 @@ import type { IEventPublisher } from '../messaging/EventPublisher.interface';
 import { EVENT_PUBLISHER } from '../messaging/messaging.tokens';
 import { createSerialQueue } from './createSerialQueue';
 import type { IImportedGame } from './ImportedGame.interface';
-import type { IImportProgress } from './ImportProgress.interface';
 import { ImportsRepository, type ImportJobRecord, type ReplayRecord } from './imports.repository';
 import { SHOWDOWN_SOURCE } from './imports.tokens';
+import type { ReplayResult } from './ReplayResult.type';
 import { runWithConcurrency } from './runWithConcurrency';
 import type { IShowdownSource } from './ShowdownSource.interface';
 import { toImportedGame } from './toImportedGame';
 
 /** Replays downloaded at the same time. */
 const CONCURRENCY = 4;
+/** Pending replays read from the database at a time. */
+const BATCH_SIZE = 100;
 /** A username import takes at most this many of the newest replays. */
 export const MAX_USER_REPLAYS = 200;
 /** Bump when the replay parser changes, so cached replays can be parsed again. */
@@ -32,8 +33,13 @@ export const PARSER_VERSION = 1;
 
 type Outcome =
 	| { kind: 'skipped' }
-	| { kind: 'failed'; error: IImportJobError }
+	| { kind: 'failed'; error: ImportJobError }
 	| { kind: 'game'; replayId: string; formatId: string; game: IImportedGame };
+
+interface IImportContext {
+	names: string[];
+	formatByShowdownId: Map<string, string>;
+}
 
 class ImportFailure extends Error {
 	constructor(
@@ -44,31 +50,29 @@ class ImportFailure extends Error {
 	}
 }
 
-const toImportError = (target: string, error: unknown): IImportJobError => {
+const toImportError = (error: unknown): ImportJobError => {
 	if (error instanceof ImportFailure) {
-		return { target, code: error.code, message: error.message };
+		return { code: error.code, message: error.message };
 	}
 	if (error instanceof HttpError && error.status === 404) {
 		return {
-			target,
 			code: 'REPLAY_NOT_FOUND',
 			message: 'Replay not found. Private replays need the full link, including the password.',
 		};
 	}
 	if (error instanceof HttpError) {
 		return {
-			target,
 			code: 'SHOWDOWN_UNAVAILABLE',
 			message: `Pokémon Showdown answered with HTTP ${error.status}`,
 		};
 	}
-	return { target, code: 'IMPORT_ERROR', message: 'The replay could not be imported' };
+	return { code: 'IMPORT_ERROR', message: 'The replay could not be imported' };
 };
 
 /**
- * Runs a Showdown import job: collects the replays (pasted links or a username search), downloads
- * them (replays are cached for every user), parses them and files each as a game of a match.
- * Progress is saved after every replay and announced on `import.progress`.
+ * Runs a Showdown import job: a username import first stores the replays its search finds, then
+ * every pending replay row is downloaded (replays are cached for every user), parsed and filed as a
+ * game of a match. Each replay's outcome is saved on its row and announced on `import.progress`.
  */
 @Injectable()
 export class ShowdownImportService {
@@ -86,13 +90,6 @@ export class ShowdownImportService {
 			this.logger.info({ jobId }, 'Import job is no longer queued, skipping it');
 			return;
 		}
-		const progress: IImportProgress = {
-			total: 0,
-			processed: 0,
-			imported: 0,
-			skipped: 0,
-			errors: [],
-		};
 
 		try {
 			const formats = await this.importsRepository.findFormats();
@@ -103,57 +100,65 @@ export class ShowdownImportService {
 			);
 			const names = await this.importsRepository.findShowdownNames(job.userId);
 			const { payload } = job;
-			let refs: IReplayRef[];
-			if ('urls' in payload) {
-				refs = payload.urls.flatMap((url) => parseReplayUrl(url) ?? []);
-			} else {
+			if (payload) {
 				names.push(payload.username);
-				const showdownIds =
-					formats.find((format) => format.id === payload.formatId)?.showdownIds ?? [];
-				refs = await this.searchReplays(payload.username, showdownIds);
+				if (!(await this.importsRepository.hasReplays(job.id))) {
+					const showdownIds =
+						formats.find((format) => format.id === payload.formatId)?.showdownIds ?? [];
+					const refs = await this.searchReplays(payload.username, showdownIds);
+					await this.importsRepository.addReplays(job.id, refs.map(replayUrl));
+					await this.publishProgress(job);
+				}
 			}
-			progress.total = refs.length;
-			await this.report(job, progress);
 
-			const serially = createSerialQueue();
-			await runWithConcurrency(refs, CONCURRENCY, async (ref) => {
-				const outcome = await this.prepare(job.userId, ref, names, formatByShowdownId).catch(
-					(error: unknown): Outcome => ({
-						kind: 'failed',
-						error: toImportError(replayUrl(ref), error),
-					})
-				);
-				// Writes go one at a time, so games of one Bo3 set always find each other's match.
-				await serially(async () => {
-					const result = await this.save(job, ref, outcome);
-					if (result === 'imported') {
-						progress.imported += 1;
-					} else if (result === 'skipped') {
-						progress.skipped += 1;
-					} else {
-						progress.errors.push(result);
-					}
-					progress.processed += 1;
-					await this.report(job, progress);
-				});
-			});
+			await this.importPending(job, { names, formatByShowdownId });
 
-			const nothingImported = progress.imported + progress.skipped === 0;
-			const status = progress.total > 0 && nothingImported ? 'FAILED' : 'SUCCEEDED';
-			await this.importsRepository.finishJob(job.id, status, this.clock.now(), progress);
+			const counts = await this.importsRepository.findJob(job.id);
+			const nothingImported = !counts || counts.imported + counts.skipped === 0;
+			const status = counts && counts.total > 0 && nothingImported ? 'FAILED' : 'SUCCEEDED';
+			await this.importsRepository.finishJob(job.id, status, this.clock.now());
 		} catch (error) {
 			this.logger.error({ err: error, jobId }, 'Import job failed');
-			progress.errors.push({
-				target: 'import',
+			await this.importsRepository.finishJob(job.id, 'FAILED', this.clock.now(), {
 				code: 'IMPORT_FAILED',
 				message:
 					error instanceof HttpError
 						? `Pokémon Showdown answered with HTTP ${error.status}`
 						: 'The import stopped unexpectedly',
 			});
-			await this.importsRepository.finishJob(job.id, 'FAILED', this.clock.now(), progress);
 		}
 		await this.publishProgress(job);
+	}
+
+	/** Imports the job's pending replays batch by batch, in the order they were pasted or found. */
+	private async importPending(job: ImportJobRecord, context: IImportContext) {
+		// Writes go one at a time, so games of one Bo3 set always find each other's match.
+		const serially = createSerialQueue();
+		let afterPosition = 0;
+		let batch: Array<{ position: number; url: string }>;
+		do {
+			// eslint-disable-next-line no-await-in-loop -- batches run one after another
+			batch = await this.importsRepository.findPendingReplays(job.id, afterPosition, BATCH_SIZE);
+			afterPosition = batch.at(-1)?.position ?? afterPosition;
+			// eslint-disable-next-line no-await-in-loop -- batches run one after another
+			await runWithConcurrency(batch, CONCURRENCY, async ({ position, url }) => {
+				const ref = parseReplayUrl(url);
+				const outcome: Outcome = ref
+					? await this.prepare(job.userId, ref, context).catch((error: unknown): Outcome => ({
+							kind: 'failed',
+							error: toImportError(error),
+						}))
+					: {
+							kind: 'failed',
+							error: { code: 'INVALID_LINK', message: 'Not a Pokémon Showdown replay link' },
+						};
+				await serially(async () => {
+					const result = await this.save(job, url, outcome);
+					await this.importsRepository.recordReplay(job.id, position, result, this.clock.now());
+					await this.publishProgress(job);
+				});
+			});
+		} while (batch.length === BATCH_SIZE);
 	}
 
 	/** Newest public replays of `username` across the format's ladders, up to MAX_USER_REPLAYS. */
@@ -180,8 +185,7 @@ export class ShowdownImportService {
 	private async prepare(
 		userId: string,
 		ref: IReplayRef,
-		names: string[],
-		formatByShowdownId: Map<string, string>
+		{ names, formatByShowdownId }: IImportContext
 	): Promise<Outcome> {
 		if (await this.importsRepository.isReplayImported(userId, ref.id)) {
 			return { kind: 'skipped' };
@@ -231,16 +235,12 @@ export class ShowdownImportService {
 		return record;
 	}
 
-	private async save(
-		job: ImportJobRecord,
-		ref: IReplayRef,
-		outcome: Outcome
-	): Promise<'imported' | 'skipped' | IImportJobError> {
+	private async save(job: ImportJobRecord, url: string, outcome: Outcome): Promise<ReplayResult> {
 		if (outcome.kind === 'skipped') {
-			return 'skipped';
+			return { status: 'SKIPPED' };
 		}
 		if (outcome.kind === 'failed') {
-			return outcome.error;
+			return { status: 'FAILED', error: outcome.error };
 		}
 		try {
 			await this.importsRepository.saveGame({
@@ -250,16 +250,11 @@ export class ShowdownImportService {
 				replayId: outcome.replayId,
 				game: outcome.game,
 			});
-			return 'imported';
+			return { status: 'IMPORTED' };
 		} catch (error) {
-			this.logger.warn({ err: error, replayId: ref.id }, 'Could not save an imported game');
-			return toImportError(replayUrl(ref), error);
+			this.logger.warn({ err: error, url }, 'Could not save an imported game');
+			return { status: 'FAILED', error: toImportError(error) };
 		}
-	}
-
-	private async report(job: ImportJobRecord, progress: IImportProgress) {
-		await this.importsRepository.saveProgress(job.id, progress);
-		await this.publishProgress(job);
 	}
 
 	private async publishProgress(job: ImportJobRecord) {
@@ -267,7 +262,7 @@ export class ShowdownImportService {
 		try {
 			await this.events.publish(ROUTING_KEY.ImportProgress, event);
 		} catch (error) {
-			// Progress is saved in the job row either way; the browser can still poll it.
+			// Progress is saved in the database either way; the browser can still poll it.
 			this.logger.warn({ err: error, jobId: job.id }, 'Could not publish import progress');
 		}
 	}

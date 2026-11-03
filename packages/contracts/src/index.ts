@@ -29,5 +29,8 @@ export * from './aliases/playerAlias.schema';
 export * from './imports/ImportJobKind.enum';
 export * from './imports/ImportJobStatus.enum';
 export * from './imports/importJob.schema';
+export * from './imports/ImportReplayStatus.enum';
+export * from './imports/importJobReplay.schema';
+export * from './imports/importJobReplaysQuery.schema';
 export * from './imports/importShowdownReplays.schema';
 export * from './imports/importShowdownUser.schema';

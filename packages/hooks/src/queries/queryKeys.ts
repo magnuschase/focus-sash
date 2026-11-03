@@ -1,5 +1,6 @@
 import type {
 	AdminUsersQuery,
+	ImportJobReplaysQuery,
 	PaginationQuery,
 	SpeciesQuery,
 	TeamsQuery,
@@ -39,4 +40,7 @@ export const importKeys = {
 	lists: () => [...importKeys.all, 'list'] as const,
 	list: (query: Partial<PaginationQuery>) => [...importKeys.lists(), query] as const,
 	detail: (jobId: string) => [...importKeys.all, 'detail', jobId] as const,
+	replayLists: (jobId: string) => [...importKeys.detail(jobId), 'replays'] as const,
+	replays: (jobId: string, query: Partial<ImportJobReplaysQuery>) =>
+		[...importKeys.replayLists(jobId), query] as const,
 };

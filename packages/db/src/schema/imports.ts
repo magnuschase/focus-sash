@@ -7,6 +7,7 @@ import {
 	jsonb,
 	pgEnum,
 	pgTable,
+	primaryKey,
 	smallint,
 	text,
 	timestamp,
@@ -53,14 +54,17 @@ export const importJobStatusEnum = pgEnum('import_job_status', [
 	'FAILED',
 ]);
 
-/** What the user asked to import: replay links, or every replay of a Showdown name in a format. */
-export type ImportJobPayload = { urls: string[] } | { username: string; formatId: string };
+export const importReplayStatusEnum = pgEnum('import_replay_status', [
+	'PENDING',
+	'IMPORTED',
+	'SKIPPED',
+	'FAILED',
+]);
 
-/** One replay the job could not import, e.g. { target: "<url>", code: "NOT_YOUR_REPLAY", … }. */
-export interface IImportJobError {
-	target: string;
-	code: string;
-	message: string;
+/** A username import: every replay of a Showdown name in a format (link imports list their replays as rows). */
+export interface IImportJobPayload {
+	username: string;
+	formatId: string;
 }
 
 /** A replay import run by the worker; progress is streamed to the browser while it runs. */
@@ -77,17 +81,18 @@ export const importJobs = pgTable(
 			.references(() => teams.id, { onDelete: 'cascade' }),
 		kind: importJobKindEnum().notNull(),
 		status: importJobStatusEnum().notNull().default('QUEUED'),
-		payload: jsonb().$type<ImportJobPayload>().notNull(),
-		/** Replays found; grows while a username search pages through results. */
+		/** Set for username imports; link imports list their replays in import_job_replays. */
+		payload: jsonb().$type<IImportJobPayload>(),
+		/** Replays to import; a username import knows it once its search has finished. */
 		total: integer().notNull().default(0),
 		processed: integer().notNull().default(0),
 		imported: integer().notNull().default(0),
 		/** Replays the user had already imported. */
 		skipped: integer().notNull().default(0),
-		errors: jsonb()
-			.$type<IImportJobError[]>()
-			.notNull()
-			.default(sql`'[]'::jsonb`),
+		failed: integer().notNull().default(0),
+		/** Why the whole import stopped (e.g. IMPORT_FAILED); failures of single replays are on their rows. */
+		errorCode: text(),
+		errorMessage: text(),
 		createdAt: timestamp({ withTimezone: true }).notNull().defaultNow(),
 		startedAt: timestamp({ withTimezone: true }),
 		finishedAt: timestamp({ withTimezone: true }),
@@ -100,7 +105,34 @@ export const importJobs = pgTable(
 			.where(sql`${table.status} in ('QUEUED', 'RUNNING')`),
 		check(
 			'import_jobs_counts_non_negative',
-			sql`least(${table.total}, ${table.processed}, ${table.imported}, ${table.skipped}) >= 0`
+			sql`least(${table.total}, ${table.processed}, ${table.imported}, ${table.skipped}, ${table.failed}) >= 0`
+		),
+	]
+);
+
+/** One replay of an import, in the order it was pasted or found; the worker resumes from the pending ones. */
+export const importJobReplays = pgTable(
+	'import_job_replays',
+	{
+		jobId: uuid()
+			.notNull()
+			.references(() => importJobs.id, { onDelete: 'cascade' }),
+		position: integer().notNull(),
+		/** Canonical replay link; private replays keep their password. */
+		url: text().notNull(),
+		status: importReplayStatusEnum().notNull().default('PENDING'),
+		/** Set when the replay failed, e.g. NOT_YOUR_REPLAY. */
+		errorCode: text(),
+		errorMessage: text(),
+		processedAt: timestamp({ withTimezone: true }),
+	},
+	(table) => [
+		primaryKey({ columns: [table.jobId, table.position] }),
+		// Pending rows in order (the worker) and failed rows in order (the import details).
+		index().on(table.jobId, table.status, table.position),
+		check(
+			'import_job_replays_error_when_failed',
+			sql`(${table.status} = 'FAILED') = (${table.errorCode} is not null)`
 		),
 	]
 );

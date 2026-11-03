@@ -1,7 +1,8 @@
 'use client';
 
 import { isImportFinished, useImportJob } from '@focus-sash/hooks';
-import { Card, CardDescription, CardHeader, CardTitle, MonoLabel, Spinner } from '@focus-sash/ui';
+import { Card, CardDescription, CardHeader, CardTitle, Spinner } from '@focus-sash/ui';
+import { FailedReplaysTable } from './FailedReplaysTable';
 import { ImportStatus } from './ImportStatus';
 import { importSummary } from './importSummary';
 
@@ -55,22 +56,16 @@ export const ImportProgressCard = ({ jobId }: { jobId: string }) => {
 				</div>
 			)}
 
-			{job.errors.length > 0 && (
-				<div className='mt-5 flex flex-col gap-2'>
-					<MonoLabel>Not imported</MonoLabel>
-					<ul className='flex max-h-64 flex-col gap-1.5 overflow-y-auto text-sm'>
-						{job.errors.map((error, index) => (
-							<li
-								key={`${error.target}-${index}`}
-								className='rounded-md bg-surface-raised px-3 py-2'
-							>
-								<span className='block truncate font-mono text-xs text-subtle'>{error.target}</span>
-								{error.message}
-							</li>
-						))}
-					</ul>
-				</div>
+			{job.error && (
+				<p
+					role='alert'
+					className='mt-5 rounded-lg border border-danger/40 bg-danger/10 px-4 py-3 text-sm'
+				>
+					{job.error.message}
+				</p>
 			)}
+
+			{job.failed > 0 && <FailedReplaysTable jobId={job.id} />}
 		</Card>
 	);
 };

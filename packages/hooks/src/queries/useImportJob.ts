@@ -10,7 +10,8 @@ const FALLBACK_POLL_MS = 5_000;
 
 /**
  * One import, kept live while it runs: progress arrives as server-sent events and is written into
- * the query cache. When it finishes, the import list refreshes.
+ * the query cache. Its replay lists refresh when another replay fails, and the import list when it
+ * finishes.
  */
 export const useImportJob = (jobId: string | null) => {
 	const queryClient = useQueryClient();
@@ -31,7 +32,13 @@ export const useImportJob = (jobId: string | null) => {
 		const source = new EventSource(`${API_BASE_PATH}/imports/${encodeURIComponent(jobId)}/events`);
 		source.addEventListener('progress', (event) => {
 			const job = JSON.parse((event as MessageEvent<string>).data) as ImportJob;
+			const previous = queryClient.getQueryData<ImportJob>(importKeys.detail(jobId));
 			queryClient.setQueryData(importKeys.detail(jobId), job);
+			if (job.failed !== previous?.failed) {
+				queryClient
+					.invalidateQueries({ queryKey: importKeys.replayLists(jobId) })
+					.catch(() => undefined);
+			}
 			if (isImportFinished(job)) {
 				// The server ends the stream; without close() EventSource would reconnect.
 				source.close();

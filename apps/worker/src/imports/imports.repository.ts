@@ -1,9 +1,11 @@
 import { Inject, Injectable } from '@nestjs/common';
-import { and, asc, eq, inArray, lt, or, sql } from 'drizzle-orm';
+import type { ImportJobError } from '@focus-sash/contracts';
+import { and, asc, eq, gt, inArray, lt, or, sql } from 'drizzle-orm';
 import {
 	formats,
 	gamePicks,
 	games,
+	importJobReplays,
 	importJobs,
 	matches,
 	opponentTeamMembers,
@@ -17,12 +19,15 @@ import {
 import { toId } from '@focus-sash/integrations';
 import { DATABASE } from '../database/database.tokens';
 import type { IImportedPick } from './ImportedGame.interface';
-import type { IImportProgress } from './ImportProgress.interface';
 import { matchResult } from './matchResult';
+import type { ReplayResult } from './ReplayResult.type';
 import type { ISaveGameInput } from './SaveGameInput.interface';
 
 export type ReplayRecord = typeof replays.$inferSelect;
 export type ImportJobRecord = typeof importJobs.$inferSelect;
+
+/** Replay rows per insert statement (three bind parameters each, well under Postgres' limit). */
+const INSERT_CHUNK_SIZE = 1_000;
 
 /** Pick rows for one side: unknown species are left out, a species is kept once. */
 const toPickRows = (
@@ -65,20 +70,105 @@ export class ImportsRepository {
 		return job ?? null;
 	}
 
-	async saveProgress(jobId: string, progress: IImportProgress) {
-		await this.db.update(importJobs).set(progress).where(eq(importJobs.id, jobId));
+	async findJob(jobId: string): Promise<ImportJobRecord | null> {
+		const [job] = await this.db.select().from(importJobs).where(eq(importJobs.id, jobId)).limit(1);
+		return job ?? null;
 	}
 
+	/** `error` says why the whole import stopped; failures of single replays are on their rows. */
 	async finishJob(
 		jobId: string,
 		status: 'SUCCEEDED' | 'FAILED',
 		finishedAt: Date,
-		progress: IImportProgress
+		error: ImportJobError | null = null
 	) {
 		await this.db
 			.update(importJobs)
-			.set({ ...progress, status, finishedAt })
+			.set({
+				status,
+				finishedAt,
+				errorCode: error?.code ?? null,
+				errorMessage: error?.message ?? null,
+			})
 			.where(eq(importJobs.id, jobId));
+	}
+
+	async hasReplays(jobId: string) {
+		const [row] = await this.db
+			.select({ position: importJobReplays.position })
+			.from(importJobReplays)
+			.where(eq(importJobReplays.jobId, jobId))
+			.limit(1);
+		return Boolean(row);
+	}
+
+	/** Stores the replays a username search found, in order, and sets the job's total. */
+	async addReplays(jobId: string, urls: string[]) {
+		await this.db.transaction(async (tx) => {
+			for (let start = 0; start < urls.length; start += INSERT_CHUNK_SIZE) {
+				// eslint-disable-next-line no-await-in-loop -- chunks run sequentially inside one transaction
+				await tx.insert(importJobReplays).values(
+					urls.slice(start, start + INSERT_CHUNK_SIZE).map((url, index) => ({
+						jobId,
+						position: start + index + 1,
+						url,
+					}))
+				);
+			}
+			await tx.update(importJobs).set({ total: urls.length }).where(eq(importJobs.id, jobId));
+		});
+	}
+
+	/** Up to `limit` replays still to import, in order, after `afterPosition`. */
+	findPendingReplays(jobId: string, afterPosition: number, limit: number) {
+		return this.db
+			.select({ position: importJobReplays.position, url: importJobReplays.url })
+			.from(importJobReplays)
+			.where(
+				and(
+					eq(importJobReplays.jobId, jobId),
+					eq(importJobReplays.status, 'PENDING'),
+					gt(importJobReplays.position, afterPosition)
+				)
+			)
+			.orderBy(asc(importJobReplays.position))
+			.limit(limit);
+	}
+
+	/**
+	 * Stores what happened to a replay and counts it on the job, in one transaction. A replay that
+	 * is no longer pending (already recorded) is left alone, so it is never counted twice.
+	 */
+	async recordReplay(jobId: string, position: number, result: ReplayResult, processedAt: Date) {
+		const counter = {
+			IMPORTED: { imported: sql`${importJobs.imported} + 1` },
+			SKIPPED: { skipped: sql`${importJobs.skipped} + 1` },
+			FAILED: { failed: sql`${importJobs.failed} + 1` },
+		}[result.status];
+		await this.db.transaction(async (tx) => {
+			const recorded = await tx
+				.update(importJobReplays)
+				.set({
+					status: result.status,
+					errorCode: result.status === 'FAILED' ? result.error.code : null,
+					errorMessage: result.status === 'FAILED' ? result.error.message : null,
+					processedAt,
+				})
+				.where(
+					and(
+						eq(importJobReplays.jobId, jobId),
+						eq(importJobReplays.position, position),
+						eq(importJobReplays.status, 'PENDING')
+					)
+				)
+				.returning({ position: importJobReplays.position });
+			if (recorded.length) {
+				await tx
+					.update(importJobs)
+					.set({ processed: sql`${importJobs.processed} + 1`, ...counter })
+					.where(eq(importJobs.id, jobId));
+			}
+		});
 	}
 
 	/**
@@ -91,13 +181,8 @@ export class ImportsRepository {
 			.set({
 				status: 'FAILED',
 				finishedAt,
-				errors: sql`${importJobs.errors} || ${JSON.stringify([
-					{
-						target: 'import',
-						code: 'IMPORT_INTERRUPTED',
-						message: 'The import was interrupted. Start it again.',
-					},
-				])}::jsonb`,
+				errorCode: 'IMPORT_INTERRUPTED',
+				errorMessage: 'The import was interrupted. Start it again.',
 			})
 			.where(
 				or(

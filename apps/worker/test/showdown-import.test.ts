@@ -3,6 +3,7 @@ import {
 	createDatabase,
 	gamePicks,
 	games,
+	importJobReplays,
 	importJobs,
 	matchRevisions,
 	matches,
@@ -14,7 +15,7 @@ import {
 	user,
 	type Database,
 	type IDatabaseConnection,
-	type ImportJobPayload,
+	type IImportJobPayload,
 } from '@focus-sash/db';
 import { HttpError, replayUrl, type IReplayRef } from '@focus-sash/integrations';
 import type { PinoLogger } from 'nestjs-pino';
@@ -67,22 +68,38 @@ describe('Showdown import (integration)', () => {
 	let service: ShowdownImportService;
 	const teamIds = new Map<string, string>();
 
-	const runJob = async (userId: string, payload: ImportJobPayload) => {
+	/** Queues a job the way the API does (link imports list their replays as rows) and runs it. */
+	const runJob = async (userId: string, input: { urls: string[] } | IImportJobPayload) => {
+		const urls = 'urls' in input ? input.urls : [];
 		const [job] = await db
 			.insert(importJobs)
 			.values({
 				userId,
 				teamId: teamIds.get(userId) ?? '',
-				kind: 'urls' in payload ? 'SHOWDOWN_REPLAYS' : 'SHOWDOWN_USER',
-				payload,
+				kind: 'urls' in input ? 'SHOWDOWN_REPLAYS' : 'SHOWDOWN_USER',
+				payload: 'urls' in input ? null : input,
+				total: urls.length,
 			})
 			.returning();
-		await service.run(job?.id ?? '');
-		const [finished] = await db
-			.select()
-			.from(importJobs)
-			.where(eq(importJobs.id, job?.id ?? ''));
+		const jobId = job?.id ?? '';
+		if (urls.length) {
+			await db
+				.insert(importJobReplays)
+				.values(urls.map((url, index) => ({ jobId, position: index + 1, url })));
+		}
+		await service.run(jobId);
+		const [finished] = await db.select().from(importJobs).where(eq(importJobs.id, jobId));
 		return finished;
+	};
+
+	/** Error codes of the job's failed replays, in the order they were pasted. */
+	const failuresOf = async (jobId = '') => {
+		const rows = await db
+			.select({ code: importJobReplays.errorCode })
+			.from(importJobReplays)
+			.where(and(eq(importJobReplays.jobId, jobId), eq(importJobReplays.status, 'FAILED')))
+			.orderBy(asc(importJobReplays.position));
+		return rows.map((row) => row.code);
 	};
 
 	const matchesOf = (userId: string) =>
@@ -140,11 +157,22 @@ describe('Showdown import (integration)', () => {
 			urls: [G3, G1, replayUrl({ id: 'gen9championsvgc2026regmc-1', password: null }), BO1],
 		});
 
-		expect(job).toMatchObject({ status: 'SUCCEEDED', total: 4, processed: 4, imported: 2 });
-		expect(job?.errors.map((error) => error.code).sort()).toEqual([
-			'NOT_YOUR_REPLAY',
-			'REPLAY_NOT_FOUND',
-		]);
+		expect(job).toMatchObject({
+			status: 'SUCCEEDED',
+			total: 4,
+			processed: 4,
+			imported: 2,
+			failed: 2,
+			errorCode: null,
+		});
+		expect(await failuresOf(job?.id)).toEqual(['REPLAY_NOT_FOUND', 'NOT_YOUR_REPLAY']);
+		const rows = await db
+			.select({ status: importJobReplays.status, processedAt: importJobReplays.processedAt })
+			.from(importJobReplays)
+			.where(eq(importJobReplays.jobId, job?.id ?? ''))
+			.orderBy(asc(importJobReplays.position));
+		expect(rows.map((row) => row.status)).toEqual(['IMPORTED', 'IMPORTED', 'FAILED', 'FAILED']);
+		expect(rows.every((row) => row.processedAt !== null)).toBe(true);
 		const [match, ...others] = await matchesOf(RED);
 		expect(others).toHaveLength(0);
 		expect(match).toMatchObject({
@@ -184,7 +212,7 @@ describe('Showdown import (integration)', () => {
 	it('adds later games to the same match and skips replays already imported', async () => {
 		const job = await runJob(RED, { urls: [G1, G2] });
 
-		expect(job).toMatchObject({ status: 'SUCCEEDED', imported: 1, skipped: 1, errors: [] });
+		expect(job).toMatchObject({ status: 'SUCCEEDED', imported: 1, skipped: 1, failed: 0 });
 		const [match] = await matchesOf(RED);
 		expect(match).toMatchObject({ version: 3, result: 'LOSS' });
 		const opponentSix = await db
@@ -213,12 +241,12 @@ describe('Showdown import (integration)', () => {
 		const withPassword = await runJob(RED, {
 			urls: [replayUrl({ id: PRIVATE_ID, password: 'secret' })],
 		});
-		expect(withPassword?.errors.map((error) => error.code)).toEqual(['NOT_YOUR_REPLAY']);
+		expect(await failuresOf(withPassword?.id)).toEqual(['NOT_YOUR_REPLAY']);
 
 		const without = await runJob(RED, { urls: [replayUrl({ id: PRIVATE_ID, password: null })] });
 
-		expect(without).toMatchObject({ status: 'FAILED', imported: 0 });
-		expect(without?.errors.map((error) => error.code)).toEqual(['REPLAY_NOT_FOUND']);
+		expect(without).toMatchObject({ status: 'FAILED', imported: 0, failed: 1 });
+		expect(await failuresOf(without?.id)).toEqual(['REPLAY_NOT_FOUND']);
 		expect(fetchReplay).toHaveBeenCalledTimes(1);
 	});
 

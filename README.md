@@ -124,6 +124,7 @@ erDiagram
   items |o..o{ team_members : "held (matched by name)"
   users ||--o{ import_jobs : "runs"
   teams ||--o{ import_jobs : "files games under"
+  import_jobs ||--|{ import_job_replays : "replays in order"
   users ||--o{ matches : "takes notes on"
   teams ||--o{ matches : "played with"
   formats ||--o{ matches : "played in"
@@ -274,10 +275,21 @@ erDiagram
     uuid team_id FK
     import_job_kind kind "SHOWDOWN_REPLAYS | SHOWDOWN_USER"
     import_job_status status "QUEUED | RUNNING | SUCCEEDED | FAILED"
-    jsonb payload "urls or username + format"
+    jsonb payload "username + format (username imports)"
     int total
     int processed
-    jsonb errors
+    int imported
+    int skipped
+    int failed
+    text error_code "why the whole import stopped"
+  }
+  import_job_replays {
+    uuid job_id PK, FK
+    int position PK
+    text url
+    import_replay_status status "PENDING | IMPORTED | SKIPPED | FAILED"
+    text error_code "why the replay failed"
+    timestamptz processed_at
   }
 ```
 
@@ -302,7 +314,8 @@ Full documentation: Scalar at `/api/docs`, plus a copy of the document in [`apps
 | `GET` / `POST`             | `/api/v1/me/aliases`                                     | signed in | Showdown / Limitless / RK9 names (max 10 per platform, no duplicates)                                                           |
 | `DELETE`                   | `/api/v1/me/aliases/:id`                                 | owner     | remove a name                                                                                                                   |
 | `GET`                      | `/api/v1/imports?page&pageSize`                          | signed in | the user's replay imports, newest first                                                                                         |
-| `GET`                      | `/api/v1/imports/:id`                                    | owner     | import progress and the replays that failed                                                                                     |
+| `GET`                      | `/api/v1/imports/:id`                                    | owner     | import progress: replays imported, already imported and failed                                                                  |
+| `GET`                      | `/api/v1/imports/:id/replays?page&pageSize&status`       | owner     | the import's replays in order; `status=FAILED` lists the failed ones with the reason                                            |
 | `GET`                      | `/api/v1/imports/:id/events`                             | owner     | live progress as server-sent events (`progress` with the job, `ping` keep-alives) until the import finishes                     |
 | `POST`                     | `/api/v1/imports/showdown/replays`                       | signed in | queue an import of replay links, `202` (rules: valid links, a Showdown name on the profile, one import at a time)               |
 | `POST`                     | `/api/v1/imports/showdown/user`                          | signed in | queue an import of every public replay of a Showdown name in a format, `202`                                                    |

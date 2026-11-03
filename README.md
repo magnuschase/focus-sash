@@ -12,16 +12,16 @@ currently juggle separately:
 
 ## Features
 
-| Module                                                                                                          | Status                         |
-| --------------------------------------------------------------------------------------------------------------- | ------------------------------ |
-| User accounts (e-mail + password, optional Discord), USER / ADMIN roles, admin panel with pagination and search | ✅ stage 0                     |
-| REST API with Zod validation, global error handling, `X-Request-Id` and OpenAPI docs (Scalar)                   | ✅ stage 0                     |
-| RabbitMQ worker (separate process)                                                                              | ✅ stage 0 (skeleton)          |
-| Teams (pokepaste import), player aliases and species database                                                   | 🚧 stage 1 (API done, UI next) |
-| Showdown replay import (URLs or a whole username) via the queue, PASRS report                                   | ⏳ stage 2                     |
-| Match Notebook: opposing team, Bo3 picks and leads, mega evolutions, notes, revision history                    | ⏳ stage 3                     |
-| Opponent archetypes (auto-tagging) and the Matchup Analyzer                                                     | ⏳ stage 4                     |
-| Limitless tournament import and live sync of followed tournaments                                               | ⏳ stage 5                     |
+| Module                                                                                                          | Status                |
+| --------------------------------------------------------------------------------------------------------------- | --------------------- |
+| User accounts (e-mail + password, optional Discord), USER / ADMIN roles, admin panel with pagination and search | ✅ stage 0            |
+| REST API with Zod validation, global error handling, `X-Request-Id` and OpenAPI docs (Scalar)                   | ✅ stage 0            |
+| RabbitMQ worker (separate process)                                                                              | ✅ stage 0 (skeleton) |
+| Teams (pokepaste import), player aliases and species database                                                   | ✅ stage 1            |
+| Showdown replay import (URLs or a whole username) via the queue, PASRS report                                   | 🚧 stage 2            |
+| Match Notebook: opposing team, Bo3 picks and leads, mega evolutions, notes, revision history                    | ⏳ stage 3            |
+| Opponent archetypes (auto-tagging) and the Matchup Analyzer                                                     | ⏳ stage 4            |
+| Limitless tournament import and live sync of followed tournaments                                               | ⏳ stage 5            |
 
 ## Tech stack
 
@@ -107,8 +107,8 @@ Integration tests start their own PostgreSQL container, so Docker has to be runn
 
 ## Data model (ERD)
 
-Current state: Better Auth tables, the dex (species, items, formats) and teams. Matches, games, picks,
-archetypes, tournaments and replays are added in the following stages. Held items are matched to
+Current state: Better Auth tables, the dex (species, items, formats), teams, the replay cache and import
+jobs. Matches, games, picks, archetypes and tournaments are added in the following stages. Held items are matched to
 `items` by name, so a team keeps its items even before the dex knows them.
 
 ```mermaid
@@ -121,6 +121,8 @@ erDiagram
   teams ||--|{ team_members : "slots 1-6"
   species ||--o{ team_members : "is"
   items |o..o{ team_members : "held (matched by name)"
+  users ||--o{ import_jobs : "runs"
+  teams ||--o{ import_jobs : "files games under"
   users {
     text id PK
     text name
@@ -196,6 +198,27 @@ erDiagram
     jsonb evs
     jsonb ivs
     text_array moves "max 4"
+  }
+  replays {
+    text id PK "Showdown replay id, shared cache"
+    text format_id "Showdown format"
+    text_array players
+    timestamptz uploaded_at
+    text password "private replays only"
+    text log
+    jsonb raw "PASRS parser output"
+    smallint parser_version
+  }
+  import_jobs {
+    uuid id PK
+    text user_id FK
+    uuid team_id FK
+    import_job_kind kind "SHOWDOWN_REPLAYS | SHOWDOWN_USER"
+    import_job_status status "QUEUED | RUNNING | SUCCEEDED | FAILED"
+    jsonb payload "urls or username + format"
+    int total
+    int processed
+    jsonb errors
   }
 ```
 

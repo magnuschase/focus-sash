@@ -43,6 +43,13 @@
 			"when": 1793658736093,
 			"tag": "0005_items",
 			"breakpoints": true
+		},
+		{
+			"idx": 6,
+			"version": "7",
+			"when": 1793692709392,
+			"tag": "0006_replays_and_import_jobs",
+			"breakpoints": true
 		}
 	]
 }

@@ -34,6 +34,7 @@ export * from './mutations/useSignUp';
 export * from './mutations/useSignOut';
 export * from './mutations/useChangeUserRole';
 export * from './mutations/useImportTeam';
+export * from './mutations/useParsePaste';
 export * from './mutations/useUpdateTeam';
 export * from './mutations/useTeamAction';
 export * from './mutations/useDeleteTeam';

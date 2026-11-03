@@ -22,6 +22,8 @@ import type { ISessionUser } from '../../auth/SessionUser.interface';
 import { CurrentUser } from '../../common/decorators/CurrentUser.decorator';
 import {
 	ImportTeamDto,
+	ParsedPasteDto,
+	ParsePasteDto,
 	TeamDto,
 	TeamIdParamDto,
 	TeamPageDto,
@@ -46,6 +48,17 @@ export class TeamsController {
 	@ApiOkResponse({ type: TeamDto })
 	get(@CurrentUser() user: ISessionUser, @Param() { id }: TeamIdParamDto) {
 		return this.teamsService.get(user.id, id);
+	}
+
+	/**
+	 * Reads a pokepast.es link or Showdown export text without saving a team, e.g. an opponent's open
+	 * team sheet for match notes.
+	 */
+	@Post('parse')
+	@HttpCode(200)
+	@ApiOkResponse({ type: ParsedPasteDto })
+	parse(@Body() body: ParsePasteDto) {
+		return this.teamsService.parsePaste(body);
 	}
 
 	/** Imports a team from a pokepast.es link or pasted Showdown export text. */

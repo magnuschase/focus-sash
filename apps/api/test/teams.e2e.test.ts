@@ -1,5 +1,5 @@
 import type { Server } from 'node:http';
-import type { Team, TeamPage } from '@focus-sash/contracts';
+import type { ParsedPaste, Team, TeamPage } from '@focus-sash/contracts';
 import { HttpError, type Pokepaste } from '@focus-sash/integrations';
 import type { NestExpressApplication } from '@nestjs/platform-express';
 import request from 'supertest';
@@ -127,6 +127,32 @@ describe('teams (integration)', () => {
 		});
 		expect(clause.status).toBe(400);
 		expect(errorOf(clause).code).toBe('SPECIES_CLAUSE');
+	});
+
+	it('reads a paste without saving a team, e.g. an opponent sheet for match notes', async () => {
+		const parse = (body: object) =>
+			request(server).post('/api/v1/teams/parse').set('Cookie', gary).send(body);
+
+		const fromLink = await parse({ pasteUrl: `https://pokepast.es/${SUN_PASTE_ID}` });
+		expect(fromLink.status).toBe(200);
+		expect(fromLink.body as ParsedPaste).toEqual({
+			title: 'Sun Room',
+			members: ['Torkoal', 'Lilligant'].map((name) => ({
+				species: { id: name.toLowerCase(), name, spriteId: name.toLowerCase() },
+				item: 'Sitrus Berry',
+				ability: 'Intimidate',
+				nature: null,
+				moves: ['Protect', 'Fake Out'],
+			})),
+		});
+		const teams = await request(server).get('/api/v1/teams').set('Cookie', gary);
+		expect((teams.body as TeamPage).total).toBe(0);
+
+		const fromText = await parse({ pasteText: paste('Incineroar') });
+		expect((fromText.body as ParsedPaste).members.map((m) => m.species.name)).toEqual([
+			'Incineroar',
+		]);
+		expect(errorOf(await parse({ pasteText: paste('Missingno') })).code).toBe('UNKNOWN_SPECIES');
 	});
 
 	it('lists, filters and paginates only the signed-in user’s teams; others get 404', async () => {

@@ -1,5 +1,13 @@
 import { Inject, Injectable } from '@nestjs/common';
-import type { ImportTeam, Team, TeamPage, TeamsQuery, UpdateTeam } from '@focus-sash/contracts';
+import type {
+	ImportTeam,
+	ParsedPaste,
+	ParsePaste,
+	Team,
+	TeamPage,
+	TeamsQuery,
+	UpdateTeam,
+} from '@focus-sash/contracts';
 import {
 	HttpError,
 	parsePokepasteId,
@@ -53,28 +61,7 @@ export class TeamsService {
 		const paste = input.pasteUrl ? await this.fetchPaste(input.pasteUrl) : null;
 		const pasteText = paste?.paste ?? input.pasteText ?? '';
 		const members = this.parse(pasteText);
-
-		const known = await this.teamsRepository.findSpeciesByIds(
-			members.map((member) => member.speciesId)
-		);
-		const unknown = findUnknownSpecies(members, known);
-		if (unknown.length && (await this.teamsRepository.countSpecies()) === 0) {
-			throw new ServiceUnavailableError(
-				'The species list has not been loaded yet. It syncs automatically when the API starts; an admin can also sync it from the admin panel.',
-				'DEX_NOT_SYNCED'
-			);
-		}
-		if (unknown.length) {
-			throw new BadRequestError(
-				`Unknown species: ${unknown.map((member) => member.speciesName).join(', ')}`,
-				'UNKNOWN_SPECIES',
-				unknown.map((member) => ({
-					location: 'body',
-					field: `members.${member.slot}`,
-					message: `Unknown species "${member.speciesName}"`,
-				}))
-			);
-		}
+		const known = await this.knownSpecies(members);
 		const clashes = findSpeciesClauseViolations(known, members);
 		if (clashes.length) {
 			throw new BadRequestError(clashes.join('; '), 'SPECIES_CLAUSE');
@@ -92,6 +79,33 @@ export class TeamsService {
 			members.map(({ speciesName: _speciesName, ...member }) => member)
 		);
 		return this.get(userId, teamId);
+	}
+
+	/**
+	 * Reads a paste without saving a team, e.g. an opponent's open team sheet for match notes. Every
+	 * species must be in the dex.
+	 */
+	async parsePaste(input: ParsePaste): Promise<ParsedPaste> {
+		const paste = input.pasteUrl ? await this.fetchPaste(input.pasteUrl) : null;
+		const members = this.parse(paste?.paste ?? input.pasteText ?? '');
+		const known = new Map((await this.knownSpecies(members)).map((record) => [record.id, record]));
+		return {
+			title: paste?.title ?? null,
+			members: members.flatMap(({ speciesId, item, ability, nature, moves }) => {
+				const record = known.get(speciesId);
+				return record
+					? [
+							{
+								species: { id: record.id, name: record.name, spriteId: record.spriteId },
+								item,
+								ability,
+								nature,
+								moves,
+							},
+						]
+					: [];
+			}),
+		};
 	}
 
 	async update(userId: string, teamId: string, patch: UpdateTeam): Promise<Team> {
@@ -155,6 +169,32 @@ export class TeamsService {
 			}
 			throw new BadGatewayError('pokepast.es is not reachable right now');
 		}
+	}
+
+	/** The dex records of the paste's species; a species the dex does not know is refused. */
+	private async knownSpecies(members: IParsedTeamMember[]) {
+		const known = await this.teamsRepository.findSpeciesByIds(
+			members.map((member) => member.speciesId)
+		);
+		const unknown = findUnknownSpecies(members, known);
+		if (unknown.length && (await this.teamsRepository.countSpecies()) === 0) {
+			throw new ServiceUnavailableError(
+				'The species list has not been loaded yet. It syncs automatically when the API starts; an admin can also sync it from the admin panel.',
+				'DEX_NOT_SYNCED'
+			);
+		}
+		if (unknown.length) {
+			throw new BadRequestError(
+				`Unknown species: ${unknown.map((member) => member.speciesName).join(', ')}`,
+				'UNKNOWN_SPECIES',
+				unknown.map((member) => ({
+					location: 'body',
+					field: `members.${member.slot}`,
+					message: `Unknown species "${member.speciesName}"`,
+				}))
+			);
+		}
+		return known;
 	}
 
 	private parse(pasteText: string): IParsedTeamMember[] {

@@ -329,7 +329,7 @@ Full documentation: Scalar at `/api/docs`, plus a copy of the document in [`apps
 | `GET`                      | `/api/v1/imports/:id`                                    | owner     | import progress: replays imported, already imported and failed                                                                  |
 | `GET`                      | `/api/v1/imports/:id/replays?page&pageSize&status`       | owner     | the import's replays in order; `status=FAILED` lists the failed ones with the reason                                            |
 | `GET`                      | `/api/v1/imports/:id/events`                             | owner     | live progress as server-sent events (`progress` with the job, `ping` keep-alives) until the import finishes                     |
-| `POST`                     | `/api/v1/imports/showdown/replays`                       | signed in | queue an import of replay links, `202` (rules: valid links, a Showdown name on the profile; imports run one at a time)          |
+| `POST`                     | `/api/v1/imports/showdown/replays`                       | signed in | queue up to 5,000 replay links, `202` (rules: valid links, a Showdown name on the profile; imports run one at a time)           |
 | `POST`                     | `/api/v1/imports/showdown/user`                          | signed in | queue an import of every public replay of a Showdown name in a format, `202`                                                    |
 | `*`                        | `/api/auth/*`                                            | —         | Better Auth: sign-up, sign-in, sign-out, session (separate source in Scalar)                                                    |
 

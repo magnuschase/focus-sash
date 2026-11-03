@@ -16,6 +16,7 @@ export * from './showdown/ReplayRef.interface';
 export * from './showdown/ReplaySearchPage.interface';
 export * from './showdown/replayUrl';
 export * from './showdown/parseReplayUrl';
+export * from './showdown/findReplayLinks';
 export * from './showdown/fetchShowdownReplay';
 export * from './showdown/searchShowdownReplays';
 export * from './showdown/findBestOfSetId';

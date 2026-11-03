@@ -218,4 +218,24 @@ describe('imports (integration)', () => {
 		const list = await request(server).get('/api/v1/imports').set('Cookie', gary);
 		expect((list.body as ImportJobPage).items[0]).toMatchObject({ status: 'QUEUED' });
 	});
+
+	it('takes thousands of links in one request and pages through their rows', async () => {
+		const urls = Array.from(
+			{ length: 2_500 },
+			(_, index) =>
+				`https://replay.pokemonshowdown.com/gen9championsvgc2026regmc-${2_700_000_000 + index}`
+		);
+
+		const response = await importReplays(ash, urls);
+
+		expect(response.status).toBe(202);
+		const job = response.body as ImportJob;
+		expect(job).toMatchObject({ status: 'QUEUED', total: 2_500 });
+		const lastPage = await request(server)
+			.get(`/api/v1/imports/${job.id}/replays?page=25&pageSize=100`)
+			.set('Cookie', ash);
+		const { items, total } = lastPage.body as ImportJobReplayPage;
+		expect(total).toBe(2_500);
+		expect(items.at(-1)).toMatchObject({ position: 2_500, url: urls.at(-1), status: 'PENDING' });
+	});
 });

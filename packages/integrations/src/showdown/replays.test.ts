@@ -3,6 +3,7 @@ import { describe, expect, it, vi } from 'vitest';
 import type { FetchLike } from '../http/fetchJson';
 import { fetchShowdownReplay } from './fetchShowdownReplay';
 import { findBestOfSetId } from './findBestOfSetId';
+import { findReplayLinks } from './findReplayLinks';
 import { findMegaTurns } from './findMegaTurns';
 import { parseReplayUrl } from './parseReplayUrl';
 import { replayUrl } from './replayUrl';
@@ -18,6 +19,27 @@ const jsonFetch = (body: unknown) =>
 	vi.fn<FetchLike>(() =>
 		Promise.resolve(new Response(typeof body === 'string' ? body : JSON.stringify(body)))
 	);
+
+describe('findReplayLinks', () => {
+	it('finds replays anywhere in pasted text, once each, in order', () => {
+		const text = [
+			`GG! https://replay.pokemonshowdown.com/${ID}?p2.`,
+			'<a href="https://replay.pokemonshowdown.com/gen9championsvgc2026regmc-2700000001">G1</a>',
+			`[game 3](replay.pokemonshowdown.com/${ID}-a1b2c3d4pw), round 4-2, bo3-1`,
+			'gen9championsvgc2026regmc-2700000002 https://pokepast.es/8a4d3c2b1e0f9a77',
+		].join('\n');
+
+		expect(findReplayLinks(text)).toEqual([
+			{ id: ID, password: 'a1b2c3d4' },
+			{ id: 'gen9championsvgc2026regmc-2700000001', password: null },
+			{ id: 'gen9championsvgc2026regmc-2700000002', password: null },
+		]);
+	});
+
+	it('finds nothing in text without replays', () => {
+		expect(findReplayLinks('lost to sneasler again, 2-1 in game-3')).toEqual([]);
+	});
+});
 
 describe('parseReplayUrl', () => {
 	it.each([

@@ -1975,7 +1975,7 @@
 					},
 					"urls": {
 						"minItems": 1,
-						"maxItems": 50,
+						"maxItems": 5000,
 						"type": "array",
 						"items": {
 							"type": "string",

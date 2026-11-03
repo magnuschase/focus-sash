@@ -267,4 +267,34 @@ describe('Showdown import (integration)', () => {
 		const [match] = await matchesOf(GREEN);
 		expect(match).toMatchObject({ bestOf: 1, result: 'WIN', opponentName: 'Trainer Yellow' });
 	});
+
+	it('pages through every search result and stops on a cursor that does not move on', async () => {
+		const result = (id: number, uploadtime: number) => ({
+			id: `gen9championsvgc2026regmc-${id}`,
+			format: '',
+			players: [],
+			uploadtime,
+		});
+		searchReplays.mockImplementation(({ formatId, before }) => {
+			if (formatId !== FORMAT) {
+				return Promise.resolve({ replays: [], nextBefore: null });
+			}
+			if (before === undefined) {
+				return Promise.resolve({ replays: [result(4, 400), result(3, 300)], nextBefore: 300 });
+			}
+			// Same cursor again: a third request would loop forever.
+			return Promise.resolve({ replays: [result(2, 200), result(3, 300)], nextBefore: 300 });
+		});
+
+		const job = await runJob(GREEN, { username: 'Trainer Green', formatId: FORMAT });
+
+		expect(searchReplays).toHaveBeenCalledTimes(3);
+		expect(job).toMatchObject({ total: 3, processed: 3, failed: 3 });
+		const rows = await db
+			.select({ url: importJobReplays.url })
+			.from(importJobReplays)
+			.where(eq(importJobReplays.jobId, job?.id ?? ''))
+			.orderBy(asc(importJobReplays.position));
+		expect(rows.map((row) => row.url.split('-').at(-1))).toEqual(['4', '3', '2']);
+	});
 });

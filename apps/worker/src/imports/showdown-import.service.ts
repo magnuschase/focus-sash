@@ -28,8 +28,6 @@ const CONCURRENCY = 4;
 const BATCH_SIZE = 100;
 /** How often a running job proves its worker is alive (see ImportQueueJob's stall timeout). */
 export const HEARTBEAT_MS = 20_000;
-/** A username import takes at most this many of the newest replays. */
-export const MAX_USER_REPLAYS = 200;
 /** Bump when the replay parser changes, so cached replays can be parsed again. */
 export const PARSER_VERSION = 1;
 
@@ -201,24 +199,21 @@ export class ShowdownImportService {
 		} while (batch.length === BATCH_SIZE);
 	}
 
-	/** Newest public replays of `username` across the format's ladders, up to MAX_USER_REPLAYS. */
+	/** Every public replay of `username` across the format's ladders, newest first. */
 	private async searchReplays(username: string, showdownIds: string[]): Promise<IReplayRef[]> {
-		const found: Array<{ id: string; uploadtime: number }> = [];
+		const found = new Map<string, number>();
 		for (const formatId of showdownIds) {
 			let before: number | undefined;
-			let collected = 0;
 			do {
 				// eslint-disable-next-line no-await-in-loop -- pages depend on the previous page
 				const page = await this.showdown.searchReplays({ username, formatId, before });
-				found.push(...page.replays);
-				collected += page.replays.length;
-				before = page.nextBefore ?? undefined;
-			} while (before !== undefined && collected < MAX_USER_REPLAYS);
+				page.replays.forEach((replay) => found.set(replay.id, replay.uploadtime));
+				// Stop if Showdown ever hands back a cursor that does not move on.
+				const next: number | undefined = page.nextBefore ?? undefined;
+				before = next !== undefined && (before === undefined || next < before) ? next : undefined;
+			} while (before !== undefined);
 		}
-		return found
-			.sort((a, b) => b.uploadtime - a.uploadtime)
-			.slice(0, MAX_USER_REPLAYS)
-			.map(({ id }) => ({ id, password: null }));
+		return [...found].sort(([, a], [, b]) => b - a).map(([id]) => ({ id, password: null }));
 	}
 
 	/** Downloads (or reuses) and parses one replay; no database writes besides the replay cache. */

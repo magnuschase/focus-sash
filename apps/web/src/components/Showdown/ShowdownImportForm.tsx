@@ -1,6 +1,6 @@
 'use client';
 
-import { PLAYER_PLATFORM } from '@focus-sash/contracts';
+import { MAX_REPLAY_LINKS_PER_REQUEST, PLAYER_PLATFORM } from '@focus-sash/contracts';
 import {
 	ApiRequestError,
 	useActiveTeam,
@@ -25,8 +25,9 @@ import {
 } from '@focus-sash/ui';
 import { zodResolver } from '@hookform/resolvers/zod';
 import Link from 'next/link';
-import { useEffect, useState } from 'react';
-import { FormProvider, useForm } from 'react-hook-form';
+import { useEffect, useMemo, useState } from 'react';
+import { FormProvider, useForm, useWatch } from 'react-hook-form';
+import { findReplayLinks } from '@/lib/findReplayLinks';
 import { pickDefaultFormatId, toFormatOptions } from '@/lib/formats';
 import {
 	SHOWDOWN_IMPORT_MODE,
@@ -34,7 +35,6 @@ import {
 	type ShowdownImportFormValues,
 	type ShowdownImportMode,
 } from '@/lib/schemas/imports/showdownImportForm.schema';
-import { splitReplayLinks } from '@/lib/splitReplayLinks';
 
 const MODES: Array<{ value: ShowdownImportMode; label: string }> = [
 	{ value: SHOWDOWN_IMPORT_MODE.Links, label: 'replay links' },
@@ -44,6 +44,9 @@ const MODES: Array<{ value: ShowdownImportMode; label: string }> = [
 const SELECTABLE_TEAMS = { page: 1, pageSize: 50 } as const;
 const URL_FIELD = /^urls\.(\d+)$/;
 
+const replays = (count: number) =>
+	`${count.toLocaleString('en-US')} replay${count === 1 ? '' : 's'}`;
+
 export const ShowdownImportForm = ({ onQueued }: { onQueued: (jobId: string) => void }) => {
 	const [mode, setMode] = useState<ShowdownImportMode>(SHOWDOWN_IMPORT_MODE.Links);
 	const { data: formats = [] } = useFormats();
@@ -52,7 +55,6 @@ export const ShowdownImportForm = ({ onQueued }: { onQueued: (jobId: string) => 
 	const { data: aliases } = useAliases();
 	const importReplays = useImportShowdownReplays();
 	const importUser = useImportShowdownUser();
-	const isPending = importReplays.isPending || importUser.isPending;
 	const showdownNames = (aliases ?? [])
 		.filter((alias) => alias.platform === PLAYER_PLATFORM.Showdown)
 		.map((alias) => alias.handle);
@@ -64,6 +66,9 @@ export const ShowdownImportForm = ({ onQueued }: { onQueued: (jobId: string) => 
 		resolver: zodResolver(createShowdownImportFormSchema(mode)),
 		defaultValues: { teamId: '', links: '', username: '', formatId: '' },
 	});
+	const isPending = form.formState.isSubmitting;
+	const linksText = useWatch({ control: form.control, name: 'links' });
+	const foundLinks = useMemo(() => findReplayLinks(linksText), [linksText]);
 
 	// Pre-fill the active team, the newest format and the user's first Showdown name.
 	useEffect(() => {
@@ -78,30 +83,58 @@ export const ShowdownImportForm = ({ onQueued }: { onQueued: (jobId: string) => 
 		}
 	}, [form, activeTeam, formats, firstShowdownName]);
 
-	const queue = ({ teamId, links, username, formatId }: ShowdownImportFormValues) =>
-		mode === SHOWDOWN_IMPORT_MODE.Links
-			? importReplays.mutateAsync({ teamId, urls: splitReplayLinks(links) })
-			: importUser.mutateAsync({ teamId, username: username.trim(), formatId });
-
-	const onSubmit = async (values: ShowdownImportFormValues) => {
+	const queueUser = async ({ teamId, username, formatId }: ShowdownImportFormValues) => {
 		try {
-			const job = await queue(values);
-			toast.success('Import started');
-			form.setValue('links', '');
+			const job = await importUser.mutateAsync({ teamId, username: username.trim(), formatId });
+			toast.success('Import queued');
 			onQueued(job.id);
-		} catch (error) {
-			// The API names the links it rejected (`urls.<index>`); point at them in the field too.
-			const rejected =
-				error instanceof ApiRequestError
-					? error.details.flatMap((detail) => URL_FIELD.exec(detail.field)?.[1] ?? [])
-					: [];
-			if (rejected.length) {
-				form.setError('links', {
-					message: `Not a replay link: entry ${rejected.map((index) => Number(index) + 1).join(', ')}`,
-				});
-			}
+		} catch {
+			// useImportShowdownUser shows the error.
 		}
 	};
+
+	/**
+	 * Queues every link found in the field. A paste longer than one request allows becomes several
+	 * imports, queued in order; if one fails, the links not queued yet stay in the field.
+	 */
+	const queueLinks = async ({ teamId }: ShowdownImportFormValues) => {
+		let firstJobId: string | null = null;
+		for (let start = 0; start < foundLinks.length; start += MAX_REPLAY_LINKS_PER_REQUEST) {
+			try {
+				// eslint-disable-next-line no-await-in-loop -- imports queue in the order they were pasted
+				const job = await importReplays.mutateAsync({
+					teamId,
+					urls: foundLinks.slice(start, start + MAX_REPLAY_LINKS_PER_REQUEST),
+				});
+				firstJobId ??= job.id;
+			} catch (error) {
+				form.setValue('links', foundLinks.slice(start).join('\n'));
+				// The API names the links it rejected (`urls.<index>`); point at them in the field too.
+				const rejected =
+					error instanceof ApiRequestError
+						? error.details.flatMap((detail) => URL_FIELD.exec(detail.field)?.[1] ?? [])
+						: [];
+				if (rejected.length) {
+					form.setError('links', {
+						message: `Not a replay link: entry ${rejected.map((index) => Number(index) + 1).join(', ')}`,
+					});
+				}
+				if (firstJobId) {
+					toast.success(`Queued ${replays(start)}; the rest are still in the field`);
+					onQueued(firstJobId);
+				}
+				return;
+			}
+		}
+		toast.success(`Queued ${replays(foundLinks.length)}`);
+		form.setValue('links', '');
+		if (firstJobId) {
+			onQueued(firstJobId);
+		}
+	};
+
+	const onSubmit = (values: ShowdownImportFormValues) =>
+		mode === SHOWDOWN_IMPORT_MODE.Links ? queueLinks(values) : queueUser(values);
 
 	const teamOptions = (teams?.items ?? []).map((team) => ({ value: team.id, label: team.name }));
 
@@ -110,8 +143,8 @@ export const ShowdownImportForm = ({ onQueued }: { onQueued: (jobId: string) => 
 			<CardHeader className='flex-col items-start gap-1'>
 				<CardTitle>import replays</CardTitle>
 				<CardDescription>
-					Games are filed under the team you pick; Bo3 games are grouped into one match. Imports run
-					in the background, so you can leave this page.
+					Games are filed under the team you pick; Bo3 games are grouped into one match. Imports
+					wait in a queue and run in the background, so you can leave this page.
 				</CardDescription>
 			</CardHeader>
 			<div role='tablist' aria-label='Import from' className='mb-5 flex gap-1'>
@@ -162,16 +195,20 @@ export const ShowdownImportForm = ({ onQueued }: { onQueued: (jobId: string) => 
 						<TextareaFormFieldRHF<ShowdownImportFormValues>
 							name='links'
 							label='Replay links'
-							description='One per line. Private replays need the full link, including the password.'
+							description={
+								foundLinks.length
+									? `${replays(foundLinks.length)} found. Private replays need the full link, including the password.`
+									: 'Paste as many as you like: a list of links, a chat log or a page. Private replays need the full link, including the password.'
+							}
 							placeholder='https://replay.pokemonshowdown.com/gen9championsvgc2026regmcbo3-…'
-							rows={6}
+							rows={8}
 						/>
 					) : (
 						<div className='grid gap-5 sm:grid-cols-2'>
 							<InputFormFieldRHF<ShowdownImportFormValues>
 								name='username'
 								label='Showdown name'
-								description='Imports its newest public replays (up to 200).'
+								description='Imports every public replay of this name in the format.'
 								maxLength={18}
 								autocomplete={false}
 							/>

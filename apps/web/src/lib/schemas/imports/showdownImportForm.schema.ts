@@ -1,6 +1,5 @@
-import { MAX_REPLAYS_PER_IMPORT } from '@focus-sash/contracts';
 import { z } from 'zod';
-import { splitReplayLinks } from '@/lib/splitReplayLinks';
+import { findReplayLinks } from '@/lib/findReplayLinks';
 
 export const SHOWDOWN_IMPORT_MODE = {
 	Links: 'links',
@@ -17,10 +16,9 @@ export const createShowdownImportFormSchema = (mode: ShowdownImportMode) =>
 			mode === SHOWDOWN_IMPORT_MODE.Links
 				? z
 						.string()
-						.refine((text) => splitReplayLinks(text).length > 0, 'Paste at least one replay link')
 						.refine(
-							(text) => splitReplayLinks(text).length <= MAX_REPLAYS_PER_IMPORT,
-							`At most ${MAX_REPLAYS_PER_IMPORT} replays per import`
+							(text) => findReplayLinks(text).length > 0,
+							'No Pokémon Showdown replay links found'
 						)
 				: z.string(),
 		username:

@@ -12,21 +12,24 @@ import { TestMessagingModule } from './TestMessagingModule';
 export interface ICreateTestAppOptions {
 	/** Swap providers, e.g. external data sources, before the module is compiled. */
 	override?: (builder: TestingModuleBuilder) => TestingModuleBuilder;
+	/** Connect to the Testcontainers RabbitMQ instead of recording jobs in memory. */
+	rabbitmq?: boolean;
 }
 
 /**
  * Boots the real AppModule against the Testcontainers Postgres started in globalSetup, with RabbitMQ
- * replaced by an in-memory publisher (`app.get(JOB_PUBLISHER)`). Every test file
- * starts without users, teams, species and items, so files do not depend on each other's data.
+ * replaced by an in-memory publisher (`app.get(JOB_PUBLISHER)`) unless `rabbitmq` is set. Every test
+ * file starts without users, teams, species and items, so files do not depend on each other's data.
  */
-export const createTestApp = async ({ override }: ICreateTestAppOptions = {}) => {
+export const createTestApp = async ({ override, rabbitmq = false }: ICreateTestAppOptions = {}) => {
 	if (process.env.DATABASE_URL !== inject('databaseUrl')) {
 		throw new Error('Integration tests must run against the Testcontainers database');
 	}
 
-	const builder = Test.createTestingModule({ imports: [AppModule] })
-		.overrideModule(MessagingModule)
-		.useModule(TestMessagingModule);
+	const testing = Test.createTestingModule({ imports: [AppModule] });
+	const builder = rabbitmq
+		? testing
+		: testing.overrideModule(MessagingModule).useModule(TestMessagingModule);
 	const moduleRef = await (override ? override(builder) : builder).compile();
 	const app = moduleRef.createNestApplication<NestExpressApplication>({ bodyParser: false });
 	configureApp(app);

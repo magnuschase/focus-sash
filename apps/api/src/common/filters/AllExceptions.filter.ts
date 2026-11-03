@@ -10,6 +10,12 @@ export class AllExceptionsFilter implements ExceptionFilter {
 	constructor(@InjectPinoLogger('AllExceptionsFilter') private readonly logger: PinoLogger) {}
 
 	catch(exception: unknown, host: ArgumentsHost) {
+		if (host.getType() !== 'http') {
+			// A RabbitMQ handler failed: there is no response to write. The message is acknowledged, so
+			// a broken message cannot loop through redeliveries.
+			this.logger.error({ err: exception }, 'Unhandled error in a message handler');
+			return;
+		}
 		const http = host.switchToHttp();
 		const request = http.getRequest<IAppRequest>();
 		const response = http.getResponse<Response>();

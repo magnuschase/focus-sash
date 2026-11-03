@@ -18,7 +18,8 @@ pnpm db:generate --name <change>   # after editing packages/db/src/schema
 docker compose up --build          # everything in containers
 ```
 
-Integration tests (`apps/api/test`) start their own Postgres with Testcontainers — Docker must be running.
+Integration tests (`apps/api/test`, `apps/worker/test`) start their own Postgres (and RabbitMQ for the API) with
+Testcontainers — Docker must be running.
 
 ## Verifying changes
 

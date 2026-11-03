@@ -6,8 +6,8 @@ process.env.NODE_ENV = 'test';
 process.env.LOG_LEVEL = 'silent';
 process.env.DATABASE_URL = inject('databaseUrl');
 process.env.DB_MIGRATE_ON_BOOT = 'true';
-// Never contacted: createTestApp swaps the messaging module for an in-memory fake.
-process.env.RABBITMQ_URL = 'amqp://localhost:1';
+// The Testcontainers broker; most files swap the messaging module for an in-memory fake anyway.
+process.env.RABBITMQ_URL = inject('rabbitmqUrl');
 // Tests seed species themselves; a background sync would race with that and reach the network.
 process.env.DEX_SYNC_ON_BOOT = 'false';
 process.env.BETTER_AUTH_SECRET = 'test-secret-test-secret-test-secret-123';

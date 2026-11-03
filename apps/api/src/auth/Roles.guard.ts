@@ -5,12 +5,15 @@ import type { IAppRequest } from '../common/AppRequest.interface';
 import { ROLES_KEY } from '../common/decorators/Roles.decorator';
 import { ForbiddenError } from '../common/errors/ForbiddenError';
 
-/** Runs after AuthGuard; rejects users whose role is not listed in `@Roles(...)`. */
+/** Runs after AuthGuard; rejects users whose role is not listed in `@Roles(...)` (HTTP requests only). */
 @Injectable()
 export class RolesGuard implements CanActivate {
 	constructor(private readonly reflector: Reflector) {}
 
 	canActivate(context: ExecutionContext) {
+		if (context.getType() !== 'http') {
+			return true;
+		}
 		const roles = this.reflector.getAllAndOverride<UserRole[] | undefined>(ROLES_KEY, [
 			context.getHandler(),
 			context.getClass(),

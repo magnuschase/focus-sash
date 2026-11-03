@@ -1,0 +1,172 @@
+'use client';
+
+import { CheckIcon, ChevronsUpDownIcon, XIcon } from 'lucide-react';
+import { useId, useState } from 'react';
+import { cn } from '../../lib/cn';
+import {
+	allComboOptions,
+	ComboboxList,
+	comboboxTriggerClassName,
+	type ComboboxOptionsProps,
+	type IComboboxCommonProps,
+} from './combobox';
+import { Command, CommandInput, CommandItem } from './command';
+import type { ComboOption } from './option.type';
+import { Popover, PopoverContent, PopoverTrigger } from './popover';
+
+export type MultiComboboxProps = IComboboxCommonProps &
+	ComboboxOptionsProps & {
+		value?: string[];
+		onChange: (value: string[]) => void;
+		/** At most this many; the other options are disabled once it is reached. */
+		max?: number;
+		/** The selected options as removable pills under the field instead of in it. */
+		showSelectedAsPills?: boolean;
+	};
+
+/** A combobox picking several options, in the order they were picked. */
+export const MultiCombobox = ({
+	id,
+	options,
+	groups,
+	value = [],
+	onChange,
+	placeholder = 'Select…',
+	emptyLabel = 'No results',
+	disabled = false,
+	invalid = false,
+	className,
+	searchable = true,
+	searchPlaceholder = 'Search…',
+	contentClassName,
+	isLoading = false,
+	onSearchChange,
+	renderOption,
+	size = 'default',
+	max,
+	showSelectedAsPills = false,
+	onBlur,
+	'data-testid': dataTestId,
+}: MultiComboboxProps) => {
+	const [open, setOpen] = useState(false);
+	const listId = useId();
+	const [search, setSearch] = useState('');
+	const list = (groups ? { groups } : { options }) as ComboboxOptionsProps;
+	const byValue = new Map(allComboOptions(list).map((option) => [option.value, option]));
+	const selected = value.map(
+		(selectedValue): ComboOption =>
+			byValue.get(selectedValue) ?? { value: selectedValue, label: selectedValue }
+	);
+	const full = max !== undefined && value.length >= max;
+	const show = renderOption ?? ((option: ComboOption) => option.label);
+	const changeSearch = (next: string) => {
+		setSearch(next);
+		onSearchChange?.(next);
+	};
+	const toggle = (optionValue: string) =>
+		onChange(
+			value.includes(optionValue)
+				? value.filter((current) => current !== optionValue)
+				: [...value, optionValue]
+		);
+	const summary =
+		selected.length && !showSelectedAsPills
+			? selected.map((option) => option.label).join(', ')
+			: placeholder;
+
+	return (
+		<div className='flex w-full min-w-0 flex-col gap-2'>
+			<Popover
+				open={open}
+				onOpenChange={(next) => {
+					setOpen(next);
+					if (!next) {
+						changeSearch('');
+						onBlur?.();
+					}
+				}}
+			>
+				<PopoverTrigger asChild>
+					<button
+						type='button'
+						id={id}
+						role='combobox'
+						aria-expanded={open}
+						aria-controls={listId}
+						aria-invalid={invalid || undefined}
+						data-size={size}
+						disabled={disabled}
+						data-testid={dataTestId}
+						className={cn(comboboxTriggerClassName, className)}
+					>
+						<span
+							className={cn(
+								'min-w-0 truncate',
+								(!selected.length || showSelectedAsPills) && 'text-subtle'
+							)}
+						>
+							{summary}
+						</span>
+						<ChevronsUpDownIcon aria-hidden className='size-4 text-muted' />
+					</button>
+				</PopoverTrigger>
+				<PopoverContent
+					id={listId}
+					align='start'
+					className={cn('w-(--radix-popover-trigger-width) min-w-48 p-0', contentClassName)}
+				>
+					<Command shouldFilter={!onSearchChange}>
+						{searchable && (
+							<CommandInput
+								placeholder={searchPlaceholder}
+								value={search}
+								onValueChange={changeSearch}
+							/>
+						)}
+						<ComboboxList
+							{...list}
+							isLoading={isLoading}
+							emptyLabel={emptyLabel}
+							item={(option) => {
+								const checked = value.includes(option.value);
+								return (
+									<CommandItem
+										key={option.value}
+										value={option.value}
+										keywords={[option.label]}
+										disabled={option.disabled || (full && !checked)}
+										onSelect={() => toggle(option.value)}
+									>
+										<CheckIcon aria-hidden className={cn(checked ? 'opacity-100' : 'opacity-0')} />
+										{show(option)}
+									</CommandItem>
+								);
+							}}
+						/>
+					</Command>
+				</PopoverContent>
+			</Popover>
+			{showSelectedAsPills && selected.length > 0 && (
+				<ul className='flex flex-wrap gap-2'>
+					{selected.map((option) => (
+						<li
+							key={option.value}
+							className='inline-flex items-center gap-1.5 rounded-md bg-surface-raised px-2 py-1 font-mono text-xs'
+						>
+							{show(option)}
+							<button
+								type='button'
+								aria-label={`Remove ${option.label}`}
+								disabled={disabled}
+								className='text-muted hover:text-danger disabled:opacity-40'
+								onClick={() => toggle(option.value)}
+							>
+								<XIcon aria-hidden className='size-3' />
+							</button>
+						</li>
+					))}
+				</ul>
+			)}
+		</div>
+	);
+};

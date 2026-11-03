@@ -25,7 +25,7 @@ export const useTeamMatchupColumns = () =>
 					header: 'Opponent Pokémon',
 					cell: ({ row }) => <MonLabel mon={row.original.mon} />,
 				}),
-				columnHelper.accessor((row) => row.vs.games, { id: 'present', header: 'In their six' }),
+				columnHelper.accessor((row) => row.vs.games, { id: 'present', header: 'In opponent team' }),
 				columnHelper.display({
 					id: 'record',
 					header: 'Record vs',

@@ -4,6 +4,7 @@ import type { MatchDetail, ParsedPaste } from '@focus-sash/contracts';
 import { ApiRequestError, useCreateMatch, useTeam, useUpdateMatch } from '@focus-sash/hooks';
 import {
 	Button,
+	FormFieldWrapper,
 	InputFormFieldRHF,
 	MonoLabel,
 	Spinner,
@@ -119,7 +120,7 @@ export const MatchNotebookForm = ({
 			}),
 			{ shouldDirty: true }
 		);
-		toast.success(`Filled their six from the paste (${members.length} Pokémon)`);
+		toast.success(`Filled the opponent team from the paste (${members.length} Pokémon)`);
 	};
 
 	const onSubmit = async (values: MatchNotebookFormValues) => {
@@ -198,11 +199,14 @@ export const MatchNotebookForm = ({
 							{ value: '3', label: 'Bo3' },
 						]}
 					/>
-					<PasteImportButton onImport={fillFromPaste} />
+					{/* In a field of its own, so it lines up with the inputs beside it. */}
+					<FormFieldWrapper name='opponentPaste' label='Team sheet' error={null}>
+						<PasteImportButton id='opponentPaste' onImport={fillFromPaste} />
+					</FormFieldWrapper>
 				</div>
 
 				<section className='flex flex-col gap-3'>
-					<MonoLabel>Their six</MonoLabel>
+					<MonoLabel>Opponent Team</MonoLabel>
 					<OpponentTeamGrid />
 				</section>
 

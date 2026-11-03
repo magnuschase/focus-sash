@@ -43,7 +43,7 @@ export const MatchupsTab = ({ teamId }: { teamId: string }) => {
 				<CardHeader className='flex-col items-start gap-1'>
 					<CardTitle>matchups</CardTitle>
 					<CardDescription>
-						{`Over ${matchups.games} games. Win rates count every game a Pokémon was in the opponent's six, brought or not; rankings need it seen in at least ${matchups.minEncounters}.`}
+						{`Over ${matchups.games} games. Win rates count every game a Pokémon was in the opponent team, brought or not; rankings need it seen in at least ${matchups.minEncounters}.`}
 					</CardDescription>
 				</CardHeader>
 				<div className='grid gap-3 sm:grid-cols-2 xl:grid-cols-4'>

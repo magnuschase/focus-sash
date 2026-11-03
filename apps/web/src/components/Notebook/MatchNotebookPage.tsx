@@ -79,7 +79,7 @@ export const MatchNotebookPage = ({ teamId, matchId }: { teamId: string; matchId
 				<CardDescription>
 					{matchId
 						? 'Every change is kept in the match’s history.'
-						: 'Who you played, their six and what both sides brought in each game. Unsaved notes stay in this browser.'}
+						: 'Who you played, the opponent team and what both sides brought in each game. Unsaved notes stay in this browser.'}
 				</CardDescription>
 			</CardHeader>
 			{matchId ? (

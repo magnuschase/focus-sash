@@ -55,7 +55,9 @@ export const SideFields = ({
 			value={monOf(slots[index] ?? '')}
 			options={six}
 			taken={slots.filter((speciesId, at) => at !== index && speciesId)}
-			emptyHint={whose === 'your' ? 'The team has no Pokémon.' : 'Note their six above first.'}
+			emptyHint={
+				whose === 'your' ? 'The team has no Pokémon.' : 'Note the opponent team above first.'
+			}
 			onChange={(speciesId) => setSlot(index, speciesId)}
 		/>
 	);

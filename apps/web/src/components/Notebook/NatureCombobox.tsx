@@ -22,6 +22,8 @@ export const NatureCombobox = ({
 }) => (
 	<Combobox
 		aria-label={label}
+		multiline
+		contentClassName='w-72'
 		options={OPTIONS}
 		value={value || undefined}
 		onChange={(name) => onChange(name ?? '')}
@@ -31,6 +33,6 @@ export const NatureCombobox = ({
 		placeholder='—'
 		searchPlaceholder='Search natures…'
 		emptyLabel='No nature by that name'
-		renderOption={(option) => <span className='truncate'>{option.label}</span>}
+		renderOption={(option) => <span className='break-words'>{option.label}</span>}
 	/>
 );

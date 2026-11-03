@@ -40,7 +40,7 @@ export const OpponentTeamGrid = () => {
 		`#${slot + 1}${team[slot]?.mon ? ` (${team[slot]?.mon?.name})` : ''}`;
 
 	return (
-		<section aria-label='Their six' className='overflow-x-auto pb-1'>
+		<section aria-label='Opponent team' className='overflow-x-auto pb-1'>
 			<div className='grid min-w-[60rem] grid-cols-[5.5rem_repeat(6,minmax(0,1fr))] gap-2'>
 				<Row
 					label='Pokémon'

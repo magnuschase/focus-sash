@@ -19,7 +19,13 @@ const PASTE_LINK = /^https?:\/\/pokepast\.es\/\S+$/;
  * Fills their six from a pokepast.es link or Showdown export text (e.g. their open team sheet):
  * species, items, abilities, natures and moves.
  */
-export const PasteImportButton = ({ onImport }: { onImport: (paste: ParsedPaste) => void }) => {
+export const PasteImportButton = ({
+	id,
+	onImport,
+}: {
+	id?: string;
+	onImport: (paste: ParsedPaste) => void;
+}) => {
 	const [open, setOpen] = useState(false);
 	const [text, setText] = useState('');
 	const parsePaste = useParsePaste();
@@ -37,7 +43,7 @@ export const PasteImportButton = ({ onImport }: { onImport: (paste: ParsedPaste)
 	return (
 		<Popover open={open} onOpenChange={setOpen}>
 			<PopoverTrigger asChild>
-				<Button type='button' variant='secondary'>
+				<Button id={id} type='button' variant='outline'>
 					<ClipboardPaste aria-hidden />
 					Import pokepaste
 				</Button>
@@ -62,7 +68,7 @@ export const PasteImportButton = ({ onImport }: { onImport: (paste: ParsedPaste)
 					}}
 				>
 					{parsePaste.isPending && <Spinner className='text-white' />}
-					Fill their six
+					Fill the opponent team
 				</Button>
 			</PopoverContent>
 		</Popover>

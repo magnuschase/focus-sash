@@ -54,6 +54,8 @@ export const SpeciesCombobox = ({
 
 	return (
 		<Combobox
+			multiline
+			contentClassName='w-72'
 			id={id}
 			aria-label={label}
 			size={size}
@@ -77,7 +79,7 @@ export const SpeciesCombobox = ({
 				return (
 					<span className='flex min-w-0 items-center gap-2'>
 						{spriteId && <PokemonSprite spriteId={spriteId} name={option.label} size={24} />}
-						<span className='truncate'>{option.label}</span>
+						<span className='break-words'>{option.label}</span>
 					</span>
 				);
 			}}

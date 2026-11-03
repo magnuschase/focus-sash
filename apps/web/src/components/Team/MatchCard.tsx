@@ -124,7 +124,7 @@ export const MatchCard = ({
 					})}
 				</ol>
 				<div className='flex flex-col gap-2'>
-					<MonoLabel>Their six</MonoLabel>
+					<MonoLabel>Opponent team</MonoLabel>
 					<MonSprites mons={match.opponentSix} />
 					{match.fit !== null && match.fit !== 'TEAM' && (
 						<>

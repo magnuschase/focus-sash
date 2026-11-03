@@ -38,6 +38,8 @@ export const MoveCombobox = ({
 
 	return (
 		<Combobox
+			multiline
+			contentClassName='w-72'
 			aria-label={label}
 			options={options}
 			value={value || undefined}
@@ -52,7 +54,7 @@ export const MoveCombobox = ({
 			emptyLabel='No move by that name'
 			renderOption={(option) => (
 				<span className='flex min-w-0 items-center justify-between gap-2'>
-					<span className='truncate'>{option.label}</span>
+					<span className='break-words'>{option.label}</span>
 					{types.has(option.value) && (
 						<span className='text-[0.65rem] text-subtle'>{types.get(option.value)}</span>
 					)}

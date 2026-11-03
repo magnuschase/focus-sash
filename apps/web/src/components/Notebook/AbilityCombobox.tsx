@@ -25,6 +25,8 @@ export const AbilityCombobox = ({
 
 	return (
 		<Combobox
+			multiline
+			contentClassName='w-72'
 			aria-label={label}
 			options={options}
 			value={value || undefined}

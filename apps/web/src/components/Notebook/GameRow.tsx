@@ -24,7 +24,7 @@ export const GameRow = ({
 	return (
 		<section
 			aria-label={`Game ${index + 1}`}
-			className='grid gap-5 border-t border-border/70 pt-6 first:border-t-0 first:pt-0 lg:grid-cols-[6rem_minmax(0,1fr)_minmax(14rem,20rem)]'
+			className='grid gap-5 border-t border-border/70 pt-6 first:border-t-0 first:pt-0 lg:grid-cols-[6rem_auto_minmax(14rem,1fr)]'
 		>
 			<div className='flex flex-col gap-2'>
 				<span className='font-heading text-lg'>{`game ${index + 1}`}</span>

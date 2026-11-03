@@ -20,7 +20,7 @@ export const comboboxTriggerClassName = cn(
 	'flex h-10 w-full min-w-0 items-center justify-between gap-2 rounded-lg border border-border bg-background px-3.5 py-2 text-left font-mono text-sm text-foreground shadow-xs transition-[color,box-shadow] outline-none',
 	'hover:bg-surface-raised focus-visible:border-accent focus-visible:ring-[3px] focus-visible:ring-accent/25',
 	'aria-invalid:border-danger aria-invalid:ring-danger/20 disabled:cursor-not-allowed disabled:opacity-50',
-	'data-[size=sm]:h-8 [&_svg]:pointer-events-none [&_svg]:shrink-0'
+	'data-[size=sm]:h-8 data-[size=sm]:px-2.5 [&_svg]:pointer-events-none [&_svg]:shrink-0'
 );
 
 /** Props shared by the single and multiple combobox. */
@@ -46,6 +46,8 @@ export interface IComboboxCommonProps {
 	/** e.g. a sprite next to the name; the trigger shows the selected option the same way. */
 	renderOption?: (option: ComboOption) => ReactNode;
 	size?: 'sm' | 'default';
+	/** Long values wrap onto more lines instead of being cut off, e.g. in a narrow table cell. */
+	multiline?: boolean;
 	onBlur?: () => void;
 	'data-testid'?: string;
 }
@@ -121,6 +123,7 @@ export const Combobox = ({
 	onSearchChange,
 	renderOption,
 	size = 'default',
+	multiline = false,
 	onBlur,
 	'data-testid': dataTestId,
 }: ComboboxProps) => {
@@ -159,10 +162,19 @@ export const Combobox = ({
 						data-size={size}
 						disabled={disabled}
 						data-testid={dataTestId}
-						className={cn(comboboxTriggerClassName, clearable && selected && 'pr-16', className)}
+						className={cn(
+							comboboxTriggerClassName,
+							clearable && selected && (size === 'sm' ? 'pr-13' : 'pr-16'),
+							multiline && 'h-auto min-h-10 py-1.5 data-[size=sm]:h-auto data-[size=sm]:min-h-8',
+							className
+						)}
 					>
 						<span
-							className={cn('flex min-w-0 items-center gap-2 truncate', !selected && 'text-subtle')}
+							className={cn(
+								'flex min-w-0 items-center gap-2',
+								multiline ? 'break-words whitespace-normal' : 'truncate',
+								!selected && 'text-subtle'
+							)}
 						>
 							{selected ? show(selected) : placeholder}
 						</span>
@@ -213,7 +225,10 @@ export const Combobox = ({
 				<button
 					type='button'
 					aria-label='Clear'
-					className='absolute top-1/2 right-9 -translate-y-1/2 rounded p-0.5 text-muted hover:text-foreground'
+					className={cn(
+						'absolute top-1/2 -translate-y-1/2 rounded p-0.5 text-muted hover:text-foreground',
+						size === 'sm' ? 'right-7' : 'right-9'
+					)}
 					onClick={() => onChange(undefined)}
 				>
 					<XIcon aria-hidden className='size-4' />

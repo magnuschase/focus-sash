@@ -10,6 +10,9 @@ export const buttonVariants = cva(
 			variant: {
 				primary: 'bg-accent text-white hover:bg-accent-strong shadow-glow',
 				secondary: 'bg-surface-raised text-foreground hover:bg-border',
+				/** Bordered like an input, e.g. next to form fields. */
+				outline:
+					'border border-border bg-background text-foreground shadow-xs hover:bg-surface-raised',
 				ghost: 'text-muted hover:bg-surface-raised hover:text-foreground',
 				link: 'text-link hover:underline underline-offset-4',
 				danger: 'bg-danger/15 text-danger hover:bg-danger/25',

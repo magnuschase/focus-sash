@@ -81,7 +81,7 @@ export const GameCard = ({
 					)}
 				</span>
 			</header>
-			<Section label='Their six'>
+			<Section label='Opponent team'>
 				<MonSprites mons={game.opponentSix} size={32} />
 			</Section>
 			<Section label='Your picks'>

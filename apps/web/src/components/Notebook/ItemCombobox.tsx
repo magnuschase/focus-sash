@@ -7,7 +7,10 @@ import { useState } from 'react';
 const TYPING_DELAY_MS = 250;
 const RESULTS = 20;
 
-/** A held item out of the dex, searched on the server as the user types; the value is its name. */
+/**
+ * A held item Pokémon Champions has, searched on the server as the user types; the value is its
+ * name.
+ */
 export const ItemCombobox = ({
 	value,
 	onChange,
@@ -21,7 +24,12 @@ export const ItemCombobox = ({
 }) => {
 	const [search, setSearch] = useState('');
 	const query = useDebounceValue(search.trim(), TYPING_DELAY_MS);
-	const { data, isFetching } = useItems({ q: query || undefined, page: 1, pageSize: RESULTS });
+	const { data, isFetching } = useItems({
+		q: query || undefined,
+		champions: true,
+		page: 1,
+		pageSize: RESULTS,
+	});
 	const found = data?.items ?? [];
 	const sprites = new Map(found.map((item) => [item.name, item.spriteNum]));
 	const options = [
@@ -31,6 +39,8 @@ export const ItemCombobox = ({
 
 	return (
 		<Combobox
+			multiline
+			contentClassName='w-72'
 			aria-label={label}
 			options={options}
 			value={value || undefined}
@@ -48,7 +58,7 @@ export const ItemCombobox = ({
 				return (
 					<span className='flex min-w-0 items-center gap-2'>
 						{spriteNum !== undefined && <ItemIcon spriteNum={spriteNum} name={option.label} />}
-						<span className='truncate'>{option.label}</span>
+						<span className='break-words'>{option.label}</span>
 					</span>
 				);
 			}}

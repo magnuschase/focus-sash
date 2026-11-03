@@ -14,8 +14,11 @@ import {
 } from '@focus-sash/ui';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { Plus } from 'lucide-react';
+import { useState } from 'react';
 import { FormProvider, useFieldArray, useForm, useWatch, type Path } from 'react-hook-form';
+import { formatPlayedAt } from '@/lib/formatPlayedAt';
 import { newNotebookGame } from '@/lib/newNotebookGame';
+import { notebookDrafts } from '@/lib/notebookDrafts';
 import {
 	MatchNotebookFormSchema,
 	NOT_FINISHED,
@@ -27,6 +30,7 @@ import { toNotebookValues } from '@/lib/toNotebookValues';
 import { GameFields } from './GameFields';
 import type { INotebookMon } from './NotebookMon.interface';
 import { OpponentSixFields } from './OpponentSixFields';
+import { useNotebookDraft } from './useNotebookDraft';
 
 const MAX_GAMES = 3;
 
@@ -45,10 +49,15 @@ export const MatchNotebookForm = ({
 	onSaved: () => void;
 	onCancel: () => void;
 }) => {
+	const draftKey = match ? `${match.id}@${match.version}` : `new:${teamId}`;
+	// Read once: what was typed here before and not saved comes back.
+	const [draft] = useState(() => notebookDrafts.read(draftKey));
+	const [restored, setRestored] = useState(draft !== null);
 	const form = useForm<MatchNotebookFormValues>({
 		resolver: zodResolver(MatchNotebookFormSchema),
-		defaultValues: toNotebookValues(match),
+		defaultValues: draft?.values ?? toNotebookValues(match),
 	});
+	const { clear: clearDraft } = useNotebookDraft(draftKey, form);
 	const games = useFieldArray({ control: form.control, name: 'games' });
 	const bestOf = useWatch({ control: form.control, name: 'bestOf' });
 	const results = useWatch({ control: form.control, name: 'games' }).map((game) =>
@@ -95,6 +104,7 @@ export const MatchNotebookForm = ({
 					games: notes.games.map(({ id: _id, ...game }) => game),
 				});
 			}
+			clearDraft();
 			toast.success(match ? 'Match saved' : 'Match noted');
 			onSaved();
 		} catch (error) {
@@ -113,6 +123,26 @@ export const MatchNotebookForm = ({
 	return (
 		<FormProvider {...form}>
 			<form className='flex flex-col gap-6' onSubmit={form.handleSubmit(onSubmit)} noValidate>
+				{restored && draft && (
+					<p
+						role='status'
+						className='flex flex-wrap items-center justify-between gap-3 rounded-lg border border-accent/40 bg-accent-muted px-4 py-3 text-sm'
+					>
+						{`Restored what you noted on ${formatPlayedAt(draft.savedAt)} without saving.`}
+						<Button
+							type='button'
+							size='sm'
+							variant='secondary'
+							onClick={() => {
+								clearDraft();
+								form.reset(toNotebookValues(match));
+								setRestored(false);
+							}}
+						>
+							Discard it
+						</Button>
+					</p>
+				)}
 				<div className='grid gap-4 sm:grid-cols-2 lg:grid-cols-4'>
 					<InputFormFieldRHF<MatchNotebookFormValues>
 						name='opponentName'

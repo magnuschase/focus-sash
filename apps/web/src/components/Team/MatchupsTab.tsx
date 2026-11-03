@@ -2,7 +2,16 @@
 
 import type { Matchup } from '@focus-sash/contracts';
 import { useTeamMatchups } from '@focus-sash/hooks';
-import { Card, CardDescription, CardHeader, CardTitle, Spinner } from '@focus-sash/ui';
+import { toId } from '@focus-sash/integrations';
+import {
+	Card,
+	CardDescription,
+	CardHeader,
+	CardTitle,
+	InputFormField,
+	Spinner,
+} from '@focus-sash/ui';
+import { useState } from 'react';
 import { formatPercent } from '@/lib/formatPercent';
 import { ClientPagedTable } from './ClientPagedTable';
 import { CustomTeamAnalysis } from './CustomTeamAnalysis';
@@ -14,12 +23,19 @@ import { WinRate } from './WinRate';
 export const MatchupsTab = ({ teamId }: { teamId: string }) => {
 	const { data: matchups, isPending } = useTeamMatchups({ teamId });
 	const columns = useTeamMatchupColumns();
+	const [search, setSearch] = useState('');
 
 	if (isPending || !matchups) {
 		return <Spinner className='mx-auto size-6' />;
 	}
 	const record = ({ vs }: Matchup) => `${vs.wins}W–${vs.losses}L`;
 	const attendance = ({ brought, vs }: Matchup) => `${brought.games}/${vs.games}`;
+	const query = toId(search);
+	const shown = query
+		? matchups.table.filter(
+				(row) => toId(row.mon.name).includes(query) || row.mon.speciesId.includes(query)
+			)
+		: matchups.table;
 
 	return (
 		<div className='flex flex-col gap-6'>
@@ -59,14 +75,24 @@ export const MatchupsTab = ({ teamId }: { teamId: string }) => {
 			</Card>
 			<CustomTeamAnalysis table={matchups.table} />
 			<Card>
-				<CardHeader>
+				<CardHeader className='justify-between gap-4'>
 					<CardTitle>every opponent pokémon</CardTitle>
+					<span className='w-full sm:w-64'>
+						<InputFormField
+							name='opponentPokemonSearch'
+							label='Search'
+							placeholder='Pokémon name'
+							value={search}
+							onChange={setSearch}
+							error={null}
+						/>
+					</span>
 				</CardHeader>
 				<ClientPagedTable
 					columns={columns}
-					data={matchups.table}
+					data={shown}
 					getRowId={(row) => row.mon.speciesId}
-					emptyMessage='No opponents yet'
+					emptyMessage={query ? 'No opponent Pokémon by that name' : 'No opponents yet'}
 				/>
 			</Card>
 		</div>

@@ -1,7 +1,13 @@
 'use client';
 
 import { TEAM_FIT, type TeamFit } from '@focus-sash/contracts';
-import { useDebounceValue, useDeleteMatch, useMatches, useTeams } from '@focus-sash/hooks';
+import {
+	useDebounceValue,
+	useDeleteMatch,
+	useKeepMatches,
+	useMatches,
+	useTeams,
+} from '@focus-sash/hooks';
 import {
 	Card,
 	CardDescription,
@@ -60,6 +66,22 @@ export const UnsortedMatches = () => {
 	/** Selected matches with their format: moving needs a team of that format. */
 	const [selected, setSelected] = useState<Map<string, string>>(new Map());
 	const deleteMatch = useDeleteMatch();
+	const keepMatches = useKeepMatches();
+	const keep = (matchId: string, filedUnder: string) => {
+		keepMatches.mutate(
+			{ matchIds: [matchId] },
+			{
+				onSuccess: () => {
+					setSelected((current) => {
+						const next = new Map(current);
+						next.delete(matchId);
+						return next;
+					});
+					toast.success(`Kept in ${filedUnder}`);
+				},
+			}
+		);
+	};
 	const remove = async (matchId: string) => {
 		await deleteMatch.mutateAsync(matchId);
 		setSelected((current) => {
@@ -106,7 +128,9 @@ export const UnsortedMatches = () => {
 						<CardTitle>matches outside their team</CardTitle>
 						<CardDescription>
 							Imported matches whose six in team preview is not the six of the team they are filed
-							under. Move each to the team you played, or delete it if it came from a wrong import.
+							under. They are left out of that team&apos;s games and statistics: keep each in its
+							team (e.g. games of an earlier version of it), move it to the team you played, or
+							delete it if it came from a wrong import.
 						</CardDescription>
 					</span>
 					{isFetching && <Spinner />}
@@ -145,6 +169,7 @@ export const UnsortedMatches = () => {
 							formatId={formats.size === 1 ? [...formats][0] : null}
 							matchIds={[...selected.keys()]}
 							label={`${selected.size} selected`}
+							keepable
 							onDone={() => setSelected(new Map())}
 						/>
 					)}
@@ -173,6 +198,7 @@ export const UnsortedMatches = () => {
 							selected={selected.has(match.id)}
 							onToggle={() => toggle(match.id, match.formatId)}
 							onDelete={() => remove(match.id)}
+							onKeep={() => keep(match.id, teamName(match.teamId))}
 						/>
 					))}
 					{data && !data.items.length && (

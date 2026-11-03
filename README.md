@@ -70,7 +70,9 @@ Replay imports:
    per user at a time (a partial unique index allows one `RUNNING` job per user), oldest first. Different users'
    imports run side by side, with at most 6 requests to Pokémon Showdown at once.
 3. Each replay is filed under the user's team whose six matches its team preview (compared by base species; a
-   team picked in the import overrides it). Replays no team matches fail with `NO_MATCHING_TEAM`.
+   team picked in the import overrides it). Replays no team matches fail with `NO_MATCHING_TEAM`. A match whose six
+   is not its team's (e.g. picked by hand) is left out of that team's games and statistics and listed at
+   `/import/unsorted` until the user keeps it there, moves it or deletes it.
 4. Each replay's outcome is saved on its row and counted on the job in one transaction; `import.progress` goes back
    to the API, which streams the job to the browser as server-sent events.
 5. A running import sends a heartbeat every 20 s. Every 30 s the worker takes back imports without a heartbeat for
@@ -238,6 +240,7 @@ erDiagram
     match_result result "derived from games"
     timestamptz played_at
     text notes
+    boolean filed_by_user "kept in its team whatever its six"
     int version "optimistic locking"
   }
   opponent_team_members {
@@ -335,10 +338,11 @@ Full documentation: Scalar at `/api/docs`, plus a copy of the document in [`apps
 | `POST`                     | `/api/v1/imports/showdown/replays`                       | signed in | queue up to 5,000 replay links, `202` (rules: valid links, a Showdown name on the profile; imports run one at a time)           |
 | `POST`                     | `/api/v1/imports/showdown/user`                          | signed in | queue an import of every public replay of a Showdown name in a format, `202`                                                    |
 | `GET`                      | `/api/v1/pasrs/report?teamId`                            | owner     | the PASRS spreadsheet's report over the team's replays, quirks included (no page: kept to check parity)                         |
-| `GET`                      | `/api/v1/matches?teamId&page&pageSize&…`                 | owner     | matches of a team (or every team), newest first (filters: source, result, opponent, opponentSpecies, fit)                       |
+| `GET`                      | `/api/v1/matches?teamId&page&pageSize&…`                 | owner     | matches of a team (or every team), newest first; with `fit`, only those outside their team (filters: source, result, opponent…) |
 | `GET`                      | `/api/v1/games?teamId&page&pageSize&…`                   | owner     | the team's games, newest first, with picks, megas, replay, ELO, moves off the paste (filters: result, move…)                    |
 | `POST`                     | `/api/v1/matches/sort`                                   | signed in | merge Bo3 sets split over several matches, move every imported match to the team its six fits (revisions)                       |
 | `POST`                     | `/api/v1/matches/move`                                   | owner     | move up to 100 matches to another team in use of the same format (rules: `FORMAT_MISMATCH`, `TEAM_ARCHIVED`)                    |
+| `POST`                     | `/api/v1/matches/keep`                                   | owner     | keep up to 100 matches outside their team in it: they count for the team again and sorting leaves them                          |
 | `POST`                     | `/api/v1/matches/delete`                                 | owner     | delete up to 100 matches with their games, e.g. a wrong import (others' ids are ignored)                                        |
 | `DELETE`                   | `/api/v1/matches/:id`                                    | owner     | delete a match with its games, picks, opponent six and revisions, `204`                                                         |
 | `DELETE`                   | `/api/v1/games/:id`                                      | owner     | delete one game: the rest are numbered again and the result recomputed (revision); the last one takes its match, `204`          |

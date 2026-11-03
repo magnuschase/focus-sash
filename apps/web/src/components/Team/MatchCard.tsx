@@ -1,5 +1,5 @@
 import type { Match } from '@focus-sash/contracts';
-import { MonoLabel } from '@focus-sash/ui';
+import { Button, MonoLabel } from '@focus-sash/ui';
 import { ExternalLink } from 'lucide-react';
 import Link from 'next/link';
 import { formatPlayedAt } from '@/lib/formatPlayedAt';
@@ -18,6 +18,7 @@ export const MatchCard = ({
 	selected,
 	onToggle,
 	onDelete,
+	onKeep,
 }: {
 	match: Match;
 	/** Shown in lists across teams. */
@@ -25,6 +26,8 @@ export const MatchCard = ({
 	selected: boolean;
 	onToggle: () => void;
 	onDelete: () => Promise<unknown>;
+	/** Keeps a match outside its team in it; offered where such matches are listed. */
+	onKeep?: () => void;
 }) => {
 	const numbers = Array.from({ length: match.bestOf }, (_, index) => index + 1);
 
@@ -53,6 +56,11 @@ export const MatchCard = ({
 					<FitBadge fit={match.fit} fitTeamId={match.fitTeamId} />
 					<SourceBadge source={match.source} />
 					{formatPlayedAt(match.playedAt)}
+					{onKeep && (
+						<Button size='sm' variant='ghost' onClick={onKeep}>
+							Keep in team
+						</Button>
+					)}
 					<InlineDeleteButton
 						label={`Delete the match against ${match.opponentName}`}
 						confirmLabel={match.games.length > 1 ? 'Delete set?' : 'Delete?'}

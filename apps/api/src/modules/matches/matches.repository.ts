@@ -9,6 +9,7 @@ import {
 	ilike,
 	inArray,
 	isNotNull,
+	notInArray,
 	or,
 	sql,
 	type SQL,
@@ -36,6 +37,7 @@ import type {
 	IGameMovesRecord,
 	IGameRecord,
 	IImportedMatchRecord,
+	IListRestriction,
 	IMatchesRepository,
 	IPickRecord,
 	ITeamMemberMoves,
@@ -114,7 +116,12 @@ export class MatchesRepository implements IMatchesRepository {
 
 	findOwnMatches(userId: string, matchIds: string[]) {
 		return this.db
-			.select({ id: matches.id, teamId: matches.teamId, formatId: matches.formatId })
+			.select({
+				id: matches.id,
+				teamId: matches.teamId,
+				formatId: matches.formatId,
+				filedByUser: matches.filedByUser,
+			})
 			.from(matches)
 			.where(and(eq(matches.userId, userId), inArray(matches.id, matchIds)));
 	}
@@ -132,13 +139,14 @@ export class MatchesRepository implements IMatchesRepository {
 		return Boolean(team);
 	}
 
-	async findMatchPage(userId: string, query: MatchesQuery, onlyMatchIds?: string[]) {
-		if (onlyMatchIds && !onlyMatchIds.length) {
+	async findMatchPage(userId: string, query: MatchesQuery, only: IListRestriction) {
+		if (only.matchIds?.length === 0) {
 			return { items: [], total: 0 };
 		}
 		const where = and(
 			this.teamFilter(userId, query),
-			onlyMatchIds ? inArray(matches.id, onlyMatchIds) : undefined,
+			only.matchIds ? inArray(matches.id, only.matchIds) : undefined,
+			only.excludeMatchIds?.length ? notInArray(matches.id, only.excludeMatchIds) : undefined,
 			query.result ? eq(matches.result, query.result) : undefined,
 			query.opponent ? ilike(matches.opponentName, `%${escapeLike(query.opponent)}%`) : undefined,
 			query.opponentSpecies ? this.opponentHad(query.opponentSpecies) : undefined
@@ -156,13 +164,14 @@ export class MatchesRepository implements IMatchesRepository {
 		return { items, total: totals[0]?.total ?? 0 };
 	}
 
-	async findGamePage(userId: string, query: GamesQuery, onlyGameIds?: string[]) {
-		if (onlyGameIds && !onlyGameIds.length) {
+	async findGamePage(userId: string, query: GamesQuery, only: IListRestriction) {
+		if (only.gameIds?.length === 0) {
 			return { items: [], total: 0 };
 		}
 		const where = and(
 			this.teamFilter(userId, query),
-			onlyGameIds ? inArray(games.id, onlyGameIds) : undefined,
+			only.gameIds ? inArray(games.id, only.gameIds) : undefined,
+			only.excludeMatchIds?.length ? notInArray(games.matchId, only.excludeMatchIds) : undefined,
 			query.result ? eq(games.result, query.result) : undefined,
 			query.opponentSpecies ? this.opponentHad(query.opponentSpecies) : undefined
 		);
@@ -291,6 +300,7 @@ export class MatchesRepository implements IMatchesRepository {
 			.selectDistinctOn([matches.id], {
 				matchId: matches.id,
 				teamId: matches.teamId,
+				filedByUser: matches.filedByUser,
 				formatId: matches.formatId,
 				opponentName: matches.opponentName,
 				raw: sql<Pick<RawGame, 'p1' | 'p2' | 'team1' | 'team2'>>`jsonb_build_object(
@@ -350,13 +360,31 @@ export class MatchesRepository implements IMatchesRepository {
 		return new Map(rows.map((row) => [row.id, toId(row.baseSpecies)]));
 	}
 
-	async moveMatches(moves: Array<{ matchId: string; teamId: string }>, authorId: string) {
+	async moveMatches(
+		moves: Array<{ matchId: string; teamId: string }>,
+		authorId: string,
+		filedByUser: boolean
+	) {
 		await this.db.transaction(async (tx) => {
 			for (const { matchId, teamId } of moves) {
 				// eslint-disable-next-line no-await-in-loop -- one revision per match, in one transaction
 				await tx
 					.update(matches)
-					.set({ teamId, version: sql`${matches.version} + 1` })
+					.set({ teamId, filedByUser, version: sql`${matches.version} + 1` })
+					.where(eq(matches.id, matchId));
+				// eslint-disable-next-line no-await-in-loop -- one revision per match, in one transaction
+				await recordMatchRevision(tx, { matchId, source: 'USER', authorId });
+			}
+		});
+	}
+
+	async keepMatches(matchIds: string[], authorId: string) {
+		await this.db.transaction(async (tx) => {
+			for (const matchId of matchIds) {
+				// eslint-disable-next-line no-await-in-loop -- one revision per match, in one transaction
+				await tx
+					.update(matches)
+					.set({ filedByUser: true, version: sql`${matches.version} + 1` })
 					.where(eq(matches.id, matchId));
 				// eslint-disable-next-line no-await-in-loop -- one revision per match, in one transaction
 				await recordMatchRevision(tx, { matchId, source: 'USER', authorId });

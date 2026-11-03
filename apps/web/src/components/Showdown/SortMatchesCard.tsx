@@ -29,7 +29,8 @@ export const SortMatchesCard = ({ reviewLink = false }: { reviewLink?: boolean }
 					<CardDescription>
 						Puts Bo3 sets that were split over several matches back together and moves every
 						imported match to the team whose six it shows in team preview. Matches that fit none of
-						your teams stay where they are.
+						your teams stay where they are, left out of that team until you keep, move or delete
+						them.
 					</CardDescription>
 				</span>
 				<Button

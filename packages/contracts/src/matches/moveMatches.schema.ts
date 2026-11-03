@@ -8,7 +8,7 @@ export const MoveMatchesSchema = z.object({
 });
 
 export const MoveMatchesResultSchema = z.object({
-	/** Matches moved; those already under the team are left alone. */
+	/** Matches moved, or kept in the team they were under already; others are left alone. */
 	moved: z.number().int(),
 });
 

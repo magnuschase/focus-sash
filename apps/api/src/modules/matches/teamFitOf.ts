@@ -15,7 +15,10 @@ export interface ITeamFit {
 	six: string[];
 }
 
-/** Which of the user's teams an imported match's six, as team preview shows it, belongs to. */
+/**
+ * Which of the user's teams an imported match's six, as team preview shows it, belongs to. A match
+ * the user filed under its team themselves fits that team.
+ */
 export const teamFitOf = (
 	match: IImportedMatchRecord,
 	teams: ITeamCandidate[],
@@ -27,6 +30,10 @@ export const teamFitOf = (
 	let six: string[] = [];
 	if (player !== null) {
 		six = player === raw.p1 ? raw.team1 : raw.team2;
+	}
+	// The user's own call beats team preview.
+	if (match.filedByUser) {
+		return { fit: 'TEAM', teamId: match.teamId, six };
 	}
 	const teamId = player === null ? null : findTeamForSix(six, match.formatId, teams, baseOf);
 	if (!teamId) {

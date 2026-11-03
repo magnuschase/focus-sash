@@ -2,6 +2,8 @@ import {
 	DeleteMatchesResultSchema,
 	DeleteMatchesSchema,
 	GamesQuerySchema,
+	KeepMatchesResultSchema,
+	KeepMatchesSchema,
 	MatchPageSchema,
 	MatchesQuerySchema,
 	MoveMatchesResultSchema,
@@ -19,6 +21,8 @@ export class PlayedGamePageDto extends createZodDto(PlayedGamePageSchema) {}
 export class SortMatchesResultDto extends createZodDto(SortMatchesResultSchema) {}
 export class DeleteMatchesDto extends createZodDto(DeleteMatchesSchema) {}
 export class DeleteMatchesResultDto extends createZodDto(DeleteMatchesResultSchema) {}
+export class KeepMatchesDto extends createZodDto(KeepMatchesSchema) {}
+export class KeepMatchesResultDto extends createZodDto(KeepMatchesResultSchema) {}
 export class MoveMatchesDto extends createZodDto(MoveMatchesSchema) {}
 export class MoveMatchesResultDto extends createZodDto(MoveMatchesResultSchema) {}
 export class MatchIdParamDto extends createZodDto(z.object({ id: z.uuid() })) {}

@@ -1,0 +1,1 @@
+ALTER TABLE "matches" ADD COLUMN "filed_by_user" boolean DEFAULT false NOT NULL;

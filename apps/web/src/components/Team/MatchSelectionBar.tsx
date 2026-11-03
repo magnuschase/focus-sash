@@ -1,7 +1,7 @@
 'use client';
 
 import { MAX_MATCHES_PER_ACTION } from '@focus-sash/contracts';
-import { useDeleteMatches, useMoveMatches, useTeams } from '@focus-sash/hooks';
+import { useDeleteMatches, useKeepMatches, useMoveMatches, useTeams } from '@focus-sash/hooks';
 import { Button, SelectFormField, Spinner, toast } from '@focus-sash/ui';
 import { useState } from 'react';
 
@@ -10,14 +10,15 @@ const TEAMS = { page: 1, pageSize: 50 } as const;
 const matchCount = (count: number) => `${count} match${count === 1 ? '' : 'es'}`;
 
 /**
- * Moves the selected matches to another team of their format, or deletes them (on a second click),
- * e.g. the games of a wrong import.
+ * Moves the selected matches to another team of their format, keeps them in their team, or deletes
+ * them (on a second click), e.g. the games of a wrong import.
  */
 export const MatchSelectionBar = ({
 	formatId,
 	excludeTeamId,
 	matchIds,
 	label,
+	keepable = false,
 	onDone,
 }: {
 	/** The selected matches' format; null when they are of several. */
@@ -27,14 +28,17 @@ export const MatchSelectionBar = ({
 	matchIds: string[];
 	/** e.g. "4 games selected (2 matches)". */
 	label: string;
+	/** Offers to keep matches outside their team in it. */
+	keepable?: boolean;
 	onDone: () => void;
 }) => {
 	const { data: teams } = useTeams(TEAMS);
 	const moveMatches = useMoveMatches();
 	const deleteMatches = useDeleteMatches();
+	const keepMatches = useKeepMatches();
 	const [targetTeamId, setTargetTeamId] = useState<string | undefined>();
 	const [confirmDelete, setConfirmDelete] = useState(false);
-	const busy = moveMatches.isPending || deleteMatches.isPending;
+	const busy = moveMatches.isPending || deleteMatches.isPending || keepMatches.isPending;
 	const tooMany = matchIds.length > MAX_MATCHES_PER_ACTION;
 	const targets = (teams?.items ?? [])
 		.filter((candidate) => candidate.id !== excludeTeamId && candidate.formatId === formatId)
@@ -53,6 +57,11 @@ export const MatchSelectionBar = ({
 		}
 		const { moved } = await moveMatches.mutateAsync({ matchIds, teamId: targetTeamId });
 		toast.success(`Moved ${matchCount(moved)}`);
+		onDone();
+	};
+	const keep = async () => {
+		const { kept } = await keepMatches.mutateAsync({ matchIds });
+		toast.success(`Kept ${matchCount(kept)} in their team`);
 		onDone();
 	};
 	const remove = async () => {
@@ -102,6 +111,20 @@ export const MatchSelectionBar = ({
 				{moveMatches.isPending && <Spinner />}
 				Move
 			</Button>
+			{keepable && (
+				<Button
+					size='sm'
+					variant='secondary'
+					disabled={busy || tooMany}
+					title='They count for the team they are in, e.g. games of an earlier version of it'
+					onClick={() => {
+						keep().catch(() => undefined);
+					}}
+				>
+					{keepMatches.isPending && <Spinner />}
+					Keep in their team
+				</Button>
+			)}
 			<Button
 				size='sm'
 				variant='danger'

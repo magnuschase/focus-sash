@@ -36,6 +36,8 @@ export interface IPickRecord {
 export interface IImportedMatchRecord {
 	matchId: string;
 	teamId: string;
+	/** The user moved or kept the match there themselves. */
+	filedByUser: boolean;
 	formatId: string;
 	opponentName: string;
 	raw: Pick<RawGame, 'p1' | 'p2' | 'team1' | 'team2'>;
@@ -66,19 +68,26 @@ export interface IGameMovesRecord {
 	raw: Pick<RawGame, 'p1' | 'p2' | 'p1Moves' | 'p2Moves'>;
 }
 
+/** Restricts a list to some matches or games and/or leaves some matches out. */
+export interface IListRestriction {
+	matchIds?: string[];
+	gameIds?: string[];
+	excludeMatchIds?: string[];
+}
+
 export interface IMatchesRepository {
 	isOwnTeam(userId: string, teamId: string): Promise<boolean>;
-	/** The team's matches (every team's without one), newest first; only `onlyMatchIds` when given. */
+	/** The team's matches (every team's without one), newest first, within `only`. */
 	findMatchPage(
 		userId: string,
 		query: MatchesQuery,
-		onlyMatchIds?: string[]
+		only: IListRestriction
 	): Promise<{ items: MatchRecord[]; total: number }>;
-	/** The team's games, newest first; only `onlyGameIds` when given. */
+	/** The team's games, newest first, within `only`. */
 	findGamePage(
 		userId: string,
 		query: GamesQuery,
-		onlyGameIds?: string[]
+		only: IListRestriction
 	): Promise<{ items: IGameRecord[]; total: number }>;
 	findMembers(teamId: string): Promise<ITeamMemberMoves[]>;
 	/** Move counts of the team's replay games (of `gameIds` when given). */
@@ -95,8 +104,17 @@ export interface IMatchesRepository {
 	findTeamCandidates(userId: string): Promise<ITeamCandidate[]>;
 	/** Base species id of every species, e.g. "urshifurapidstrike" → "urshifu". */
 	findBaseSpecies(): Promise<Map<string, string>>;
-	/** Moves each match to its team in one transaction, storing a USER revision for each. */
-	moveMatches(moves: Array<{ matchId: string; teamId: string }>, authorId: string): Promise<void>;
+	/**
+	 * Moves each match to its team in one transaction, storing a USER revision for each;
+	 * `filedByUser` when the user picked the team (sorting by team preview does not).
+	 */
+	moveMatches(
+		moves: Array<{ matchId: string; teamId: string }>,
+		authorId: string,
+		filedByUser: boolean
+	): Promise<void>;
+	/** Marks the matches as filed by the user in one transaction, storing a USER revision for each. */
+	keepMatches(matchIds: string[], authorId: string): Promise<void>;
 	/** Every game of the user's that belongs to a Bo3 set. */
 	findSetGames(userId: string): Promise<ISetGameRecord[]>;
 	/**
@@ -113,7 +131,7 @@ export interface IMatchesRepository {
 	findOwnMatches(
 		userId: string,
 		matchIds: string[]
-	): Promise<Array<{ id: string; teamId: string; formatId: string }>>;
+	): Promise<Array<{ id: string; teamId: string; formatId: string; filedByUser: boolean }>>;
 	/** Deletes the matches with their games, picks, opponent sixes and revisions. */
 	deleteMatches(matchIds: string[]): Promise<void>;
 	/** The user's game, or null when it does not exist or belongs to someone else. */

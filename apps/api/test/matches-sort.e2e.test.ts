@@ -153,6 +153,19 @@ describe('sorting imported matches into teams (integration)', () => {
 		]);
 		expect((await list('TEAM')).total).toBe(0);
 
+		// Not one of them is the team's own: its games and statistics leave them out.
+		const get = (url: string) =>
+			request(server)
+				.get(url)
+				.set('Cookie', ash)
+				.then((response) => response.body as { total: number });
+		expect((await get(`/api/v1/matches?teamId=${almost}`)).total).toBe(0);
+		expect((await get(`/api/v1/games?teamId=${almost}`)).total).toBe(0);
+		const overview = (await get(`/api/v1/analytics/overview?teamId=${almost}`)) as unknown as {
+			games: { games: number };
+		};
+		expect(overview.games.games).toBe(0);
+
 		// Without a team: every match of the user's outside the team it is filed under.
 		const outside = await request(server)
 			.get('/api/v1/matches?fit=OTHER_TEAM&fit=NONE')
@@ -214,15 +227,39 @@ describe('sorting imported matches into teams (integration)', () => {
 		expect(await teamOf(redGame1)).toMatchObject({ teamId: sun, version: 3 });
 	});
 
+	it('keeps a match outside its team in it: it counts there and sorting leaves it', async () => {
+		const keep = () =>
+			request(server)
+				.post('/api/v1/matches/keep')
+				.set('Cookie', ash)
+				.send({ matchIds: [blueMatch] });
+
+		const kept = await keep();
+		expect(kept.status).toBe(200);
+		expect(kept.body).toEqual({ kept: 1 });
+		const own = await request(server).get(`/api/v1/matches?teamId=${almost}`).set('Cookie', ash);
+		expect((own.body as MatchPage).items.map((match) => [match.id, match.fit])).toEqual([
+			[blueMatch, 'TEAM'],
+		]);
+		expect(await teamOf(blueMatch)).toMatchObject({
+			teamId: almost,
+			version: 2,
+			filedByUser: true,
+		});
+		expect((await sort(ash)).body).toMatchObject({ moved: 0, unchanged: 2, unmatched: 0 });
+		expect((await keep()).body).toEqual({ kept: 0 });
+	});
+
 	it('moves matches to another team of the same format, and deletes them', async () => {
 		const move = (body: object, cookie = ash) =>
 			request(server).post('/api/v1/matches/move').set('Cookie', cookie).send(body);
 
 		const moved = await move({ matchIds: [blueMatch, redGame1], teamId: sun });
 		expect(moved.status).toBe(200);
-		// The merged set is under Sun already.
-		expect(moved.body).toEqual({ moved: 1 });
-		expect(await teamOf(blueMatch)).toMatchObject({ teamId: sun, version: 2 });
+		// The merged set is under Sun already: moving it there keeps it there.
+		expect(moved.body).toEqual({ moved: 2 });
+		expect(await teamOf(redGame1)).toMatchObject({ teamId: sun, filedByUser: true });
+		expect(await teamOf(blueMatch)).toMatchObject({ teamId: sun, version: 3, filedByUser: true });
 
 		const otherFormat = await request(server)
 			.post('/api/v1/teams')

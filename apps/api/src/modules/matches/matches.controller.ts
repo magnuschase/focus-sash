@@ -5,6 +5,8 @@ import { CurrentUser } from '../../common/decorators/CurrentUser.decorator';
 import {
 	DeleteMatchesDto,
 	DeleteMatchesResultDto,
+	KeepMatchesDto,
+	KeepMatchesResultDto,
 	MatchIdParamDto,
 	MatchPageDto,
 	MatchesQueryDto,
@@ -42,12 +44,23 @@ export class MatchesController {
 		return this.matchesService.sort(user.id);
 	}
 
-	/** Moves matches to another of the user's teams in the same format, e.g. a misfiled set. */
+	/**
+	 * Moves matches to another of the user's teams in the same format, e.g. a misfiled set; they
+	 * count for that team whatever their six.
+	 */
 	@Post('move')
 	@HttpCode(200)
 	@ApiOkResponse({ type: MoveMatchesResultDto })
 	move(@CurrentUser() user: ISessionUser, @Body() body: MoveMatchesDto) {
 		return this.matchesService.move(user.id, body);
+	}
+
+	/** Keeps matches outside their team in it, e.g. games of an earlier version of the team. */
+	@Post('keep')
+	@HttpCode(200)
+	@ApiOkResponse({ type: KeepMatchesResultDto })
+	keep(@CurrentUser() user: ISessionUser, @Body() body: KeepMatchesDto) {
+		return this.matchesService.keep(user.id, body);
 	}
 
 	/** Deletes matches with their games, e.g. the games of a wrong import. */

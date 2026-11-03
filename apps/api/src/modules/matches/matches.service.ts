@@ -3,13 +3,14 @@ import type {
 	DeleteMatches,
 	DeleteMatchesResult,
 	GamesQuery,
+	KeepMatches,
+	KeepMatchesResult,
 	MatchPage,
 	MatchesQuery,
 	MoveMatches,
 	MoveMatchesResult,
 	PlayedGamePage,
 	SortMatchesResult,
-	TeamFit,
 } from '@focus-sash/contracts';
 import { teamPreviewSpeciesId, toId } from '@focus-sash/integrations';
 import { ConflictError } from '../../common/errors/ConflictError';
@@ -20,7 +21,8 @@ import { findOffPasteMoves, type IOffPasteMoveRecord } from './findOffPasteMoves
 import { toMatchResponse, toPlayedGameResponse, type IMatchesLookups } from './matches.mapper';
 import { MATCHES_REPOSITORY } from './matches.tokens';
 import type { IGameRecord, IMatchesRepository, IPickRecord } from './MatchesRepository.interface';
-import { teamFitOf, type ITeamFit } from './teamFitOf';
+import { OUTSIDE_FITS, TeamFitsService, withFit } from './team-fits.service';
+import type { ITeamFit } from './teamFitOf';
 
 /** Ids of the games where the user's side used the move, or a move that is not in the paste. */
 const withMoves = (
@@ -35,13 +37,12 @@ const withMoves = (
 		)
 		.map(([gameId]) => gameId);
 
-/** Ids of the matches with one of the given fits. */
-const withFit = (fits: Map<string, ITeamFit>, fit: TeamFit[]) =>
-	[...fits].filter(([, entry]) => fit.includes(entry.fit)).map(([matchId]) => matchId);
-
 @Injectable()
 export class MatchesService {
-	constructor(@Inject(MATCHES_REPOSITORY) private readonly matchesRepository: IMatchesRepository) {}
+	constructor(
+		@Inject(MATCHES_REPOSITORY) private readonly matchesRepository: IMatchesRepository,
+		private readonly teamFits: TeamFitsService
+	) {}
 
 	/**
 	 * The matches of a team (of every team without one) from every source, newest first, with their
@@ -51,11 +52,14 @@ export class MatchesService {
 		if (query.teamId) {
 			await this.assertOwnTeam(userId, query.teamId);
 		}
-		const fits = await this.teamFits(userId, query.teamId);
+		const fits = await this.teamFits.fits(userId, query.teamId);
+		// Without a fit asked for, the matches outside their team are left out.
 		const { items, total } = await this.matchesRepository.findMatchPage(
 			userId,
 			query,
-			query.fit?.length ? withFit(fits, query.fit) : undefined
+			query.fit?.length
+				? { matchIds: withFit(fits, query.fit) }
+				: { excludeMatchIds: withFit(fits, OUTSIDE_FITS) }
 		);
 		const matchGames = await this.matchesRepository.findGamesOfMatches(items.map((m) => m.id));
 		const lookups = await this.lookups(
@@ -81,15 +85,14 @@ export class MatchesService {
 	/** The team's games from every source, newest first. */
 	async listGames(userId: string, query: GamesQuery): Promise<PlayedGamePage> {
 		await this.assertOwnTeam(userId, query.teamId);
-		const fits = await this.teamFits(userId, query.teamId);
+		const fits = await this.teamFits.fits(userId, query.teamId);
 		const byMoves = Boolean(query.move) || query.offPaste === true;
 		// Filtering by moves reads every replay of the team; otherwise only the page's.
 		const teamMoves = byMoves ? await this.gameMoves(userId, query.teamId) : null;
-		const { items, total } = await this.matchesRepository.findGamePage(
-			userId,
-			query,
-			teamMoves ? withMoves(teamMoves, query) : undefined
-		);
+		const { items, total } = await this.matchesRepository.findGamePage(userId, query, {
+			gameIds: teamMoves ? withMoves(teamMoves, query) : undefined,
+			excludeMatchIds: withFit(fits, OUTSIDE_FITS),
+		});
 		const moves =
 			teamMoves ??
 			(await this.gameMoves(
@@ -159,13 +162,27 @@ export class MatchesService {
 				'FORMAT_MISMATCH'
 			);
 		}
+		// Moving a match outside its team to the team it is in already keeps it there.
 		const moves = own
-			.filter((match) => match.teamId !== teamId)
+			.filter((match) => match.teamId !== teamId || !match.filedByUser)
 			.map((match) => ({ matchId: match.id, teamId }));
 		if (moves.length) {
-			await this.matchesRepository.moveMatches(moves, userId);
+			await this.matchesRepository.moveMatches(moves, userId, true);
 		}
 		return { moved: moves.length };
+	}
+
+	/**
+	 * Keeps matches in the team they are filed under although their six is another one (e.g. an
+	 * earlier version of the team): they count for it again and sorting leaves them alone.
+	 */
+	async keep(userId: string, { matchIds }: KeepMatches): Promise<KeepMatchesResult> {
+		const own = await this.matchesRepository.findOwnMatches(userId, matchIds);
+		const keep = own.filter((match) => !match.filedByUser).map((match) => match.id);
+		if (keep.length) {
+			await this.matchesRepository.keepMatches(keep, userId);
+		}
+		return { kept: keep.length };
 	}
 
 	/**
@@ -175,7 +192,7 @@ export class MatchesService {
 	 */
 	async sort(userId: string): Promise<SortMatchesResult> {
 		const merged = await this.mergeSplitSets(userId);
-		const fits = await this.teamFits(userId);
+		const fits = await this.teamFits.fits(userId);
 		const moves: Array<{ matchId: string; teamId: string }> = [];
 		const unmatchedByTeam = new Map<string, number>();
 		fits.forEach(({ fit, teamId, filedUnder }, matchId) => {
@@ -186,7 +203,7 @@ export class MatchesService {
 			}
 		});
 		if (moves.length) {
-			await this.matchesRepository.moveMatches(moves, userId);
+			await this.matchesRepository.moveMatches(moves, userId, false);
 		}
 		const unmatched = [...unmatchedByTeam.values()].reduce((total, count) => total + count, 0);
 		return {
@@ -211,23 +228,6 @@ export class MatchesService {
 				const tallies = playerMovesOf(raw, opponentName, showdownNames);
 				return [gameId, { tallies, offPaste: findOffPasteMoves(tallies, memberOf) }];
 			})
-		);
-	}
-
-	/** How every imported match of the user's (of one team when given) fits their teams. */
-	private async teamFits(userId: string, teamId?: string) {
-		const [imported, teams, baseSpecies, showdownNames] = await Promise.all([
-			this.matchesRepository.findImportedMatches(userId, teamId),
-			this.matchesRepository.findTeamCandidates(userId),
-			this.matchesRepository.findBaseSpecies(),
-			this.matchesRepository.findShowdownNames(userId),
-		]);
-		const baseOf = (speciesId: string) => baseSpecies.get(speciesId) ?? speciesId;
-		return new Map(
-			imported.map((match): [string, ITeamFit & { filedUnder: string }] => [
-				match.matchId,
-				{ ...teamFitOf(match, teams, baseOf, showdownNames), filedUnder: match.teamId },
-			])
 		);
 	}
 

@@ -46,3 +46,4 @@ export * from './mutations/useDeleteMatches';
 export * from './mutations/useDeleteMatch';
 export * from './mutations/useDeleteGame';
 export * from './mutations/useMoveMatches';
+export * from './mutations/useKeepMatches';

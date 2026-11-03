@@ -79,7 +79,7 @@ export const TeamHeader = ({ team }: { team: Team }) => {
 			</p>
 			{outside && outside.total > 0 && (
 				<p role='status' className='text-sm text-muted'>
-					{`${outside.total} ${outside.total === 1 ? 'match' : 'matches'} filed here ${outside.total === 1 ? 'shows' : 'show'} another six in team preview. `}
+					{`${outside.total} ${outside.total === 1 ? 'match' : 'matches'} filed here ${outside.total === 1 ? 'is' : 'are'} left out: ${outside.total === 1 ? 'its' : 'their'} six in team preview is another one. `}
 					<Link href={`/import/unsorted?teamId=${team.id}`} className='text-link hover:underline'>
 						Review them
 					</Link>

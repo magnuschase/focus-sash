@@ -9,6 +9,8 @@ export interface ITeamGamesFilter {
 	teamId: string;
 	/** All sources when empty. */
 	sources: MatchSource[];
+	/** Matches filed under the team that are not its own (another six in team preview). */
+	excludeMatchIds: string[];
 }
 
 export interface IAnalyticsRepository {

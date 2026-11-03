@@ -8,6 +8,7 @@ import type {
 } from '@focus-sash/contracts';
 import { toId } from '@focus-sash/integrations';
 import { NotFoundError } from '../../common/errors/NotFoundError';
+import { TeamFitsService } from '../matches/team-fits.service';
 import { ANALYTICS_REPOSITORY } from './analytics.tokens';
 import type { IAnalyticsRepository, ITeamGamesFilter } from './AnalyticsRepository.interface';
 import { computeMatchups } from './computeMatchups';
@@ -27,12 +28,13 @@ const opponentSpecies = (games: ITeamGame[]) =>
 /**
  * Team statistics over every source of games (Showdown replays, manual notes, tournaments): they
  * come from the stored picks and opponent sixes, so manual notes count like replays. Move usage is
- * the exception: only replay logs record moves.
+ * the exception: only replay logs record moves. Imported matches outside the team are left out.
  */
 @Injectable()
 export class AnalyticsService {
 	constructor(
-		@Inject(ANALYTICS_REPOSITORY) private readonly analyticsRepository: IAnalyticsRepository
+		@Inject(ANALYTICS_REPOSITORY) private readonly analyticsRepository: IAnalyticsRepository,
+		private readonly teamFits: TeamFitsService
 	) {}
 
 	async overview(userId: string, query: AnalyticsQuery): Promise<TeamOverview> {
@@ -75,7 +77,13 @@ export class AnalyticsService {
 		if (!(await this.analyticsRepository.isOwnTeam(userId, teamId))) {
 			throw new NotFoundError('Team not found', 'TEAM_NOT_FOUND');
 		}
-		const filter: ITeamGamesFilter = { userId, teamId, sources: source ?? [] };
+		// Imported matches whose six is another team's are not this team's games.
+		const filter: ITeamGamesFilter = {
+			userId,
+			teamId,
+			sources: source ?? [],
+			excludeMatchIds: await this.teamFits.outsideMatchIds(userId, teamId),
+		};
 		return filter;
 	}
 

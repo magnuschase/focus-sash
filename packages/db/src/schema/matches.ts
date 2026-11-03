@@ -62,6 +62,11 @@ export const matches = pgTable(
 		playedAt: timestamp({ withTimezone: true }).notNull(),
 		/** Free-form notes: key calcs, turn flow, speed tiers. */
 		notes: text().notNull().default(''),
+		/**
+		 * The user filed the match under its team themselves (moved or kept it there), so it counts
+		 * for that team even when its six in team preview is another one.
+		 */
+		filedByUser: boolean().notNull().default(false),
 		/** Optimistic locking: every change bumps it and stores a revision. */
 		version: integer().notNull().default(1),
 		createdAt: timestamp({ withTimezone: true }).notNull().defaultNow(),

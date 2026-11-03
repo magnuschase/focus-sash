@@ -1,5 +1,5 @@
 import { Inject, Injectable } from '@nestjs/common';
-import { and, asc, eq, inArray, sql } from 'drizzle-orm';
+import { and, asc, eq, inArray, notInArray, sql } from 'drizzle-orm';
 import {
 	gamePicks,
 	games,
@@ -139,11 +139,12 @@ export class AnalyticsRepository implements IAnalyticsRepository {
 			.where(inArray(species.id, [...new Set(ids)]));
 	}
 
-	private teamMatches({ userId, teamId, sources }: ITeamGamesFilter) {
+	private teamMatches({ userId, teamId, sources, excludeMatchIds }: ITeamGamesFilter) {
 		return and(
 			eq(matches.userId, userId),
 			eq(matches.teamId, teamId),
-			sources.length ? inArray(matches.source, sources) : undefined
+			sources.length ? inArray(matches.source, sources) : undefined,
+			excludeMatchIds.length ? notInArray(matches.id, excludeMatchIds) : undefined
 		);
 	}
 }

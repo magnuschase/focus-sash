@@ -107,8 +107,9 @@ Integration tests start their own PostgreSQL container, so Docker has to be runn
 
 ## Data model (ERD)
 
-Current state: Better Auth tables, the dex (species, items, formats), teams, the replay cache and import
-jobs. Matches, games, picks, archetypes and tournaments are added in the following stages. Held items are matched to
+Current state: Better Auth tables, the dex (species, items, formats), teams, matches with their games and
+picks, the replay cache and import jobs. Archetypes, matchup plans and tournaments are added in the following
+stages. Held items are matched to
 `items` by name, so a team keeps its items even before the dex knows them.
 
 ```mermaid
@@ -123,6 +124,16 @@ erDiagram
   items |o..o{ team_members : "held (matched by name)"
   users ||--o{ import_jobs : "runs"
   teams ||--o{ import_jobs : "files games under"
+  users ||--o{ matches : "takes notes on"
+  teams ||--o{ matches : "played with"
+  formats ||--o{ matches : "played in"
+  matches ||--o{ opponent_team_members : "opponent's six"
+  matches ||--|{ games : "games 1-3"
+  matches ||--o{ match_revisions : "history"
+  games ||--o{ game_picks : "4 per side"
+  replays |o--o{ games : "imported from"
+  species ||--o{ opponent_team_members : "is"
+  species ||--o{ game_picks : "is"
   users {
     text id PK
     text name
@@ -198,6 +209,54 @@ erDiagram
     jsonb evs
     jsonb ivs
     text_array moves "max 4"
+  }
+  matches {
+    uuid id PK
+    text user_id FK
+    uuid team_id FK "restrict: archive instead"
+    text format_id FK
+    match_source source "SHOWDOWN | CHAMPIONS_MANUAL | LIMITLESS | POKEDATA"
+    text opponent_name
+    text round_label
+    smallint best_of "1 | 3"
+    match_result result "derived from games"
+    timestamptz played_at
+    text notes
+    int version "optimistic locking"
+  }
+  opponent_team_members {
+    uuid match_id PK,FK
+    smallint slot PK "1-6"
+    text species_id FK
+    text item
+    text ability
+    text nature
+    text_array moves "max 4"
+  }
+  games {
+    uuid id PK
+    uuid match_id FK
+    text user_id FK "with match_id; one game per replay per user"
+    smallint game_number "1-3"
+    match_result result
+    text replay_id FK
+    text notes
+  }
+  game_picks {
+    uuid game_id PK,FK
+    pick_side side PK "SELF | OPPONENT"
+    smallint pick_order PK "1-2 lead, 3-4 back"
+    text species_id FK
+    boolean mega_evolved "one per side"
+    smallint mega_turn
+  }
+  match_revisions {
+    uuid match_id PK,FK
+    int revision PK
+    revision_source source "USER | IMPORT | SYNC"
+    text author_id FK
+    jsonb snapshot
+    jsonb diff "JSON Patch"
   }
   replays {
     text id PK "Showdown replay id, shared cache"

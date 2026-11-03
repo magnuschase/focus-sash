@@ -1,10 +1,12 @@
 import { defineConfig } from 'tsup';
 
-export default defineConfig({
+export default defineConfig((options) => ({
 	entry: { index: 'src/lib/index.ts' },
 	format: ['esm', 'cjs'],
 	dts: true,
-	clean: true,
+	// Watch mode overwrites the previous build: cleaning would leave dependants without type declarations
+	// until the first rebuild finishes.
+	clean: !options.watch,
 	sourcemap: true,
 	target: 'node24',
-});
+}));

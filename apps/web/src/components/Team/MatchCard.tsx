@@ -1,6 +1,7 @@
 import type { Match } from '@focus-sash/contracts';
 import { MonoLabel } from '@focus-sash/ui';
 import { ExternalLink } from 'lucide-react';
+import Link from 'next/link';
 import { formatPlayedAt } from '@/lib/formatPlayedAt';
 import { FitBadge } from './FitBadge';
 import { MonSprites } from './MonSprites';
@@ -12,10 +13,13 @@ import { SourceBadge } from './SourceBadge';
 /** A Bo3 set or a Bo1 game: its games with both sides' picks, the opponent's six and notes. */
 export const MatchCard = ({
 	match,
+	filedUnder,
 	selected,
 	onToggle,
 }: {
 	match: Match;
+	/** Shown in lists across teams. */
+	filedUnder?: { id: string; name: string };
 	selected: boolean;
 	onToggle: () => void;
 }) => {
@@ -33,6 +37,14 @@ export const MatchCard = ({
 					<ResultPill result={match.result} score={match.bestOf === 3 ? match.score : undefined} />
 					<span className='font-heading text-lg'>{`vs ${match.opponentName}`}</span>
 					{match.roundLabel && <span className='text-sm text-muted'>{match.roundLabel}</span>}
+					{filedUnder && (
+						<span className='text-sm text-muted'>
+							{'in '}
+							<Link href={`/teams/${filedUnder.id}/matches`} className='text-link hover:underline'>
+								{filedUnder.name}
+							</Link>
+						</span>
+					)}
 				</span>
 				<span className='flex flex-wrap items-center gap-2 text-xs text-muted'>
 					<FitBadge fit={match.fit} fitTeamId={match.fitTeamId} />

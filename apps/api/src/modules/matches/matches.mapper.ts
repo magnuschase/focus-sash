@@ -86,6 +86,7 @@ export const toMatchResponse = (
 ): Match => ({
 	id: match.id,
 	teamId: match.teamId,
+	formatId: match.formatId,
 	source: match.source,
 	opponentName: match.opponentName,
 	roundLabel: match.roundLabel,

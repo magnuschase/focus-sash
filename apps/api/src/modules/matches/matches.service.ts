@@ -10,7 +10,6 @@ import type {
 	PlayedGamePage,
 	SortMatchesResult,
 	TeamFit,
-	TeamGamesFilter,
 } from '@focus-sash/contracts';
 import { teamPreviewSpeciesId, toId } from '@focus-sash/integrations';
 import { ConflictError } from '../../common/errors/ConflictError';
@@ -36,22 +35,27 @@ const withMoves = (
 		)
 		.map(([gameId]) => gameId);
 
-/** Ids of the matches with the given fit. */
-const withFit = (fits: Map<string, ITeamFit>, fit: TeamFit) =>
-	[...fits].filter(([, entry]) => entry.fit === fit).map(([matchId]) => matchId);
+/** Ids of the matches with one of the given fits. */
+const withFit = (fits: Map<string, ITeamFit>, fit: TeamFit[]) =>
+	[...fits].filter(([, entry]) => fit.includes(entry.fit)).map(([matchId]) => matchId);
 
 @Injectable()
 export class MatchesService {
 	constructor(@Inject(MATCHES_REPOSITORY) private readonly matchesRepository: IMatchesRepository) {}
 
-	/** The team's matches from every source, newest first, with their games and picks. */
+	/**
+	 * The matches of a team (of every team without one) from every source, newest first, with their
+	 * games and picks.
+	 */
 	async list(userId: string, query: MatchesQuery): Promise<MatchPage> {
-		await this.assertOwnTeam(userId, query);
+		if (query.teamId) {
+			await this.assertOwnTeam(userId, query.teamId);
+		}
 		const fits = await this.teamFits(userId, query.teamId);
 		const { items, total } = await this.matchesRepository.findMatchPage(
 			userId,
 			query,
-			query.fit ? withFit(fits, query.fit) : undefined
+			query.fit?.length ? withFit(fits, query.fit) : undefined
 		);
 		const matchGames = await this.matchesRepository.findGamesOfMatches(items.map((m) => m.id));
 		const lookups = await this.lookups(
@@ -76,15 +80,16 @@ export class MatchesService {
 
 	/** The team's games from every source, newest first. */
 	async listGames(userId: string, query: GamesQuery): Promise<PlayedGamePage> {
-		await this.assertOwnTeam(userId, query);
+		await this.assertOwnTeam(userId, query.teamId);
 		const fits = await this.teamFits(userId, query.teamId);
 		const byMoves = Boolean(query.move) || query.offPaste === true;
 		// Filtering by moves reads every replay of the team; otherwise only the page's.
 		const teamMoves = byMoves ? await this.gameMoves(userId, query.teamId) : null;
-		const { items, total } = await this.matchesRepository.findGamePage(userId, query, {
-			matchIds: query.fit ? withFit(fits, query.fit) : undefined,
-			gameIds: teamMoves ? withMoves(teamMoves, query) : undefined,
-		});
+		const { items, total } = await this.matchesRepository.findGamePage(
+			userId,
+			query,
+			teamMoves ? withMoves(teamMoves, query) : undefined
+		);
 		const moves =
 			teamMoves ??
 			(await this.gameMoves(
@@ -245,7 +250,7 @@ export class MatchesService {
 		return merges.length;
 	}
 
-	private async assertOwnTeam(userId: string, { teamId }: TeamGamesFilter) {
+	private async assertOwnTeam(userId: string, teamId: string) {
 		if (!(await this.matchesRepository.isOwnTeam(userId, teamId))) {
 			throw new NotFoundError('Team not found', 'TEAM_NOT_FOUND');
 		}

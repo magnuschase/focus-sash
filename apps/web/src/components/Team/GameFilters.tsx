@@ -3,10 +3,8 @@
 import {
 	MATCH_RESULT,
 	MATCH_SOURCE,
-	TEAM_FIT,
 	type MatchResult,
 	type MatchSource,
-	type TeamFit,
 } from '@focus-sash/contracts';
 import { InputFormField, SelectFormField } from '@focus-sash/ui';
 import { MATCH_SOURCE_LABEL } from '@/lib/matchSourceLabel';
@@ -16,7 +14,6 @@ const ALL = 'all';
 export interface IGameFilterValues {
 	result: MatchResult | null;
 	source: MatchSource | null;
-	fit: TeamFit | null;
 	/** As typed; turned into a species id for the query. */
 	opponentPokemon: string;
 	/** Matches only: part of the opponent's name. */
@@ -32,19 +29,6 @@ const RESULT_OPTIONS = [
 	{ value: MATCH_RESULT.Win, label: 'Wins' },
 	{ value: MATCH_RESULT.Loss, label: 'Losses' },
 ];
-const FIT_OPTIONS = [
-	{ value: ALL, label: 'Any six' },
-	{ value: TEAM_FIT.Team, label: "This team's six" },
-	{ value: TEAM_FIT.OtherTeam, label: "Another team's six" },
-	{ value: TEAM_FIT.None, label: 'Fits none of your teams' },
-];
-
-const isTeamFit = (value: string | null): value is TeamFit =>
-	Object.values(TEAM_FIT).includes(value as TeamFit);
-
-/** The `?fit=` of a link (e.g. from sorting imported games), when it is a valid one. */
-export const fitFromSearch = (value: string | null) => (isTeamFit(value) ? value : null);
-
 const MOVE_OPTIONS = [
 	{ value: ALL, label: 'Any moves' },
 	{ value: 'offPaste', label: 'Not in the paste' },
@@ -58,7 +42,7 @@ const SOURCE_OPTIONS = [
 	})),
 ];
 
-/** Result, source, six and opponent filters shared by the team's games and matches. */
+/** Result, source and opponent filters shared by the team's games and matches. */
 export const GameFilters = ({
 	values,
 	onChange,
@@ -86,14 +70,6 @@ export const GameFilters = ({
 			onChange={(value) =>
 				onChange({ ...values, source: value === ALL ? null : (value as MatchSource) })
 			}
-			error={null}
-		/>
-		<SelectFormField
-			name='fit'
-			label='Six from team preview'
-			options={FIT_OPTIONS}
-			value={values.fit ?? ALL}
-			onChange={(value) => onChange({ ...values, fit: isTeamFit(value) ? value : null })}
 			error={null}
 		/>
 		<InputFormField

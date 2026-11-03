@@ -14,7 +14,7 @@ const matchCount = (count: number) => `${count} match${count === 1 ? '' : 'es'}`
  * Repairs how imported games are filed: merges Bo3 sets split over several matches and moves every
  * match to the team whose six it shows, then says where the matches that fit no team are.
  */
-export const SortMatchesCard = () => {
+export const SortMatchesCard = ({ reviewLink = false }: { reviewLink?: boolean }) => {
 	const sort = useSortMatches();
 	const { data: teams } = useTeams(TEAMS);
 	const [result, setResult] = useState<SortMatchesResult | null>(null);
@@ -44,8 +44,15 @@ export const SortMatchesCard = () => {
 					Sort into teams
 				</Button>
 			</CardHeader>
+			{reviewLink && (
+				<p className='text-sm'>
+					<Link href='/import/unsorted' className='text-link hover:underline'>
+						Review the matches outside their team →
+					</Link>
+				</p>
+			)}
 			{result && (
-				<div role='status' className='flex flex-col gap-2 text-sm'>
+				<div role='status' className='mt-3 flex flex-col gap-2 text-sm'>
 					<p>
 						{[
 							result.merged
@@ -64,7 +71,7 @@ export const SortMatchesCard = () => {
 								<span key={teamId}>
 									{index > 0 && ', '}
 									<Link
-										href={`/teams/${teamId}/matches?fit=NONE`}
+										href={`/import/unsorted?teamId=${teamId}&fit=NONE`}
 										className='text-link hover:underline'
 									>
 										{`${teamName(teamId)} (${matches})`}

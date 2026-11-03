@@ -10,6 +10,7 @@ import { TEAM_FIT } from './TeamFit.enum';
 export const MatchSchema = z.object({
 	id: z.uuid(),
 	teamId: z.uuid(),
+	formatId: z.string(),
 	source: z.enum(MATCH_SOURCE),
 	opponentName: z.string(),
 	/** e.g. "Swiss R3"; null for ladder games. */

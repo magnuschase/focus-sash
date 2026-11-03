@@ -20,7 +20,10 @@ import { MatchesService } from './matches.service';
 export class MatchesController {
 	constructor(private readonly matchesService: MatchesService) {}
 
-	/** A team's matches from every source, newest first, filtered by source, result and opponent. */
+	/**
+	 * The matches of one team (of every team without `teamId`) from every source, newest first,
+	 * filtered by source, result, opponent and how their six fits the team they are filed under.
+	 */
 	@Get()
 	@ApiOkResponse({ type: MatchPageDto })
 	list(@CurrentUser() user: ISessionUser, @Query() query: MatchesQueryDto) {

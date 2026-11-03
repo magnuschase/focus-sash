@@ -1,7 +1,7 @@
 'use client';
 
 import { MAX_MATCHES_PER_ACTION } from '@focus-sash/contracts';
-import { useDeleteMatches, useMoveMatches, useTeam, useTeams } from '@focus-sash/hooks';
+import { useDeleteMatches, useMoveMatches, useTeams } from '@focus-sash/hooks';
 import { Button, SelectFormField, Spinner, toast } from '@focus-sash/ui';
 import { useState } from 'react';
 
@@ -10,22 +10,25 @@ const TEAMS = { page: 1, pageSize: 50 } as const;
 const matchCount = (count: number) => `${count} match${count === 1 ? '' : 'es'}`;
 
 /**
- * Moves the selected matches to another team of the same format, or deletes them (on a second
- * click), e.g. the games of a wrong import.
+ * Moves the selected matches to another team of their format, or deletes them (on a second click),
+ * e.g. the games of a wrong import.
  */
 export const MatchSelectionBar = ({
-	teamId,
+	formatId,
+	excludeTeamId,
 	matchIds,
 	label,
 	onDone,
 }: {
-	teamId: string;
+	/** The selected matches' format; null when they are of several. */
+	formatId: string | null | undefined;
+	/** The team they are in, which is no target. */
+	excludeTeamId?: string;
 	matchIds: string[];
 	/** e.g. "4 games selected (2 matches)". */
 	label: string;
 	onDone: () => void;
 }) => {
-	const { data: team } = useTeam(teamId);
 	const { data: teams } = useTeams(TEAMS);
 	const moveMatches = useMoveMatches();
 	const deleteMatches = useDeleteMatches();
@@ -34,8 +37,15 @@ export const MatchSelectionBar = ({
 	const busy = moveMatches.isPending || deleteMatches.isPending;
 	const tooMany = matchIds.length > MAX_MATCHES_PER_ACTION;
 	const targets = (teams?.items ?? [])
-		.filter((candidate) => candidate.id !== teamId && candidate.formatId === team?.formatId)
+		.filter((candidate) => candidate.id !== excludeTeamId && candidate.formatId === formatId)
 		.map((candidate) => ({ value: candidate.id, label: candidate.name }));
+
+	const placeholder = (() => {
+		if (formatId === null) {
+			return 'Pick matches of one format';
+		}
+		return targets.length ? 'Pick a team' : 'No other team in this format';
+	})();
 
 	const move = async () => {
 		if (!targetTeamId) {
@@ -72,7 +82,7 @@ export const MatchSelectionBar = ({
 				<SelectFormField
 					name='moveTo'
 					label='Move to'
-					placeholder={targets.length ? 'Pick a team' : 'No other team in this format'}
+					placeholder={placeholder}
 					options={targets}
 					value={targetTeamId}
 					onChange={setTargetTeamId}

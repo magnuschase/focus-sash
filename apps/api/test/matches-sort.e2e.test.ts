@@ -151,6 +151,19 @@ describe('sorting imported matches into teams (integration)', () => {
 			[blueMatch, 'NONE', null],
 		]);
 		expect((await list('TEAM')).total).toBe(0);
+
+		// Without a team: every match of the user's outside the team it is filed under.
+		const outside = await request(server)
+			.get('/api/v1/matches?fit=OTHER_TEAM&fit=NONE')
+			.set('Cookie', ash);
+		expect(outside.status).toBe(200);
+		expect((outside.body as MatchPage).items.map((match) => match.id).sort()).toEqual(
+			[redGame1, redGame3, blueMatch].sort()
+		);
+		expect((outside.body as MatchPage).items[0]).toMatchObject({
+			teamId: almost,
+			formatId: FORMAT,
+		});
 	});
 
 	it('merges a split Bo3 set, moves matches to their team and keeps revisions', async () => {

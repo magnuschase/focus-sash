@@ -1,20 +1,19 @@
 'use client';
 
-import { useGames } from '@focus-sash/hooks';
+import { useGames, useTeam } from '@focus-sash/hooks';
 import { Card, CardDescription, CardHeader, CardTitle, Pager, Spinner } from '@focus-sash/ui';
 import { useSearchParams } from 'next/navigation';
 import { useState } from 'react';
 import { GameCard } from './GameCard';
 import { MatchSelectionBar } from './MatchSelectionBar';
 import { SelectPageCheckbox } from './SelectPageCheckbox';
-import { GameFilters, fitFromSearch, type IGameFilterValues } from './GameFilters';
+import { GameFilters, type IGameFilterValues } from './GameFilters';
 import { useGameFilterQuery } from './useGameFilterQuery';
 
 const PAGE_SIZE = 20;
 const NO_FILTERS: IGameFilterValues = {
 	result: null,
 	source: null,
-	fit: null,
 	opponentPokemon: '',
 	move: '',
 	offPaste: false,
@@ -26,11 +25,11 @@ export const GamesTab = ({ teamId }: { teamId: string }) => {
 	// Links from other tabs pre-set filters, e.g. ?move=Snarl from move usage.
 	const [filters, setFilters] = useState<IGameFilterValues>({
 		...NO_FILTERS,
-		fit: fitFromSearch(searchParams.get('fit')),
 		move: searchParams.get('move') ?? '',
 		offPaste: searchParams.get('offPaste') === 'true',
 	});
 	const [page, setPage] = useState(1);
+	const { data: team } = useTeam(teamId);
 	const { opponent: _opponent, ...filterQuery } = useGameFilterQuery(filters);
 	/** Selected games, with the match each belongs to: moving and deleting work on whole matches. */
 	const [selected, setSelected] = useState<Map<string, string>>(new Map());
@@ -71,7 +70,8 @@ export const GamesTab = ({ teamId }: { teamId: string }) => {
 			<div className='mt-5 flex flex-col gap-3'>
 				{selected.size > 0 && (
 					<MatchSelectionBar
-						teamId={teamId}
+						formatId={team?.formatId}
+						excludeTeamId={teamId}
 						matchIds={selectedMatchIds}
 						label={`${selected.size} game${selected.size === 1 ? '' : 's'} selected: moving or deleting works on their ${selectedMatchIds.length} match${selectedMatchIds.length === 1 ? '' : 'es'}`}
 						onDone={() => setSelected(new Map())}

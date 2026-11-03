@@ -1,7 +1,7 @@
 'use client';
 
-import { PLAYER_PLATFORM, type Team } from '@focus-sash/contracts';
-import { useAliases, useFormats, useTeamOverview } from '@focus-sash/hooks';
+import { PLAYER_PLATFORM, TEAM_FIT, type Team } from '@focus-sash/contracts';
+import { useAliases, useFormats, useMatches, useTeamOverview } from '@focus-sash/hooks';
 import { Button, Card, CardTitle, TeamStrip } from '@focus-sash/ui';
 import { Plus } from 'lucide-react';
 import Link from 'next/link';
@@ -19,6 +19,13 @@ export const TeamHeader = ({ team }: { team: Team }) => {
 		.filter((alias) => alias.platform === PLAYER_PLATFORM.Showdown)
 		.map((alias) => alias.handle);
 	const games = overview?.games;
+	// Only the count: the matches themselves are listed with every team's on their own page.
+	const { data: outside } = useMatches({
+		teamId: team.id,
+		fit: [TEAM_FIT.OtherTeam, TEAM_FIT.None],
+		page: 1,
+		pageSize: 1,
+	});
 
 	return (
 		<Card className='flex flex-col gap-4'>
@@ -69,6 +76,14 @@ export const TeamHeader = ({ team }: { team: Team }) => {
 				)}
 				{showdownNames.length > 0 && <span>{`Showdown: ${showdownNames.join(', ')}`}</span>}
 			</p>
+			{outside && outside.total > 0 && (
+				<p role='status' className='text-sm text-muted'>
+					{`${outside.total} ${outside.total === 1 ? 'match' : 'matches'} filed here ${outside.total === 1 ? 'shows' : 'show'} another six in team preview. `}
+					<Link href={`/import/unsorted?teamId=${team.id}`} className='text-link hover:underline'>
+						Review them
+					</Link>
+				</p>
+			)}
 		</Card>
 	);
 };

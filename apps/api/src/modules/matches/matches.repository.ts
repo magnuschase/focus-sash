@@ -13,12 +13,7 @@ import {
 	sql,
 	type SQL,
 } from 'drizzle-orm';
-import {
-	deriveMatchResult,
-	type GamesQuery,
-	type MatchesQuery,
-	type TeamGamesFilter,
-} from '@focus-sash/contracts';
+import { deriveMatchResult, type GamesQuery, type MatchesQuery } from '@focus-sash/contracts';
 import {
 	gamePicks,
 	games,
@@ -40,7 +35,6 @@ import type {
 	IGameMovesRecord,
 	IGameRecord,
 	IImportedMatchRecord,
-	IListRestriction,
 	IMatchesRepository,
 	IPickRecord,
 	ITeamMemberMoves,
@@ -129,14 +123,13 @@ export class MatchesRepository implements IMatchesRepository {
 		return { items, total: totals[0]?.total ?? 0 };
 	}
 
-	async findGamePage(userId: string, query: GamesQuery, only: IListRestriction = {}) {
-		if (only.matchIds?.length === 0 || only.gameIds?.length === 0) {
+	async findGamePage(userId: string, query: GamesQuery, onlyGameIds?: string[]) {
+		if (onlyGameIds && !onlyGameIds.length) {
 			return { items: [], total: 0 };
 		}
 		const where = and(
 			this.teamFilter(userId, query),
-			only.matchIds ? inArray(games.matchId, only.matchIds) : undefined,
-			only.gameIds ? inArray(games.id, only.gameIds) : undefined,
+			onlyGameIds ? inArray(games.id, onlyGameIds) : undefined,
 			query.result ? eq(games.result, query.result) : undefined,
 			query.opponentSpecies ? this.opponentHad(query.opponentSpecies) : undefined
 		);
@@ -408,10 +401,10 @@ export class MatchesRepository implements IMatchesRepository {
 		});
 	}
 
-	private teamFilter(userId: string, { teamId, source }: TeamGamesFilter) {
+	private teamFilter(userId: string, { teamId, source }: Pick<MatchesQuery, 'teamId' | 'source'>) {
 		return and(
 			eq(matches.userId, userId),
-			eq(matches.teamId, teamId),
+			teamId ? eq(matches.teamId, teamId) : undefined,
 			source?.length ? inArray(matches.source, source) : undefined
 		);
 	}

@@ -66,25 +66,19 @@ export interface IGameMovesRecord {
 	raw: Pick<RawGame, 'p1' | 'p2' | 'p1Moves' | 'p2Moves'>;
 }
 
-/** Restricts a list to these matches and/or games. */
-export interface IListRestriction {
-	matchIds?: string[];
-	gameIds?: string[];
-}
-
 export interface IMatchesRepository {
 	isOwnTeam(userId: string, teamId: string): Promise<boolean>;
-	/** The team's matches, newest first; only `onlyMatchIds` when given. */
+	/** The team's matches (every team's without one), newest first; only `onlyMatchIds` when given. */
 	findMatchPage(
 		userId: string,
 		query: MatchesQuery,
 		onlyMatchIds?: string[]
 	): Promise<{ items: MatchRecord[]; total: number }>;
-	/** The team's games, newest first, within `only` when given. */
+	/** The team's games, newest first; only `onlyGameIds` when given. */
 	findGamePage(
 		userId: string,
 		query: GamesQuery,
-		only?: IListRestriction
+		onlyGameIds?: string[]
 	): Promise<{ items: IGameRecord[]; total: number }>;
 	findMembers(teamId: string): Promise<ITeamMemberMoves[]>;
 	/** Move counts of the team's replay games (of `gameIds` when given). */

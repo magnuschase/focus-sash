@@ -30,7 +30,7 @@ export const ShowdownReplayHub = () => {
 				onSelect={setSelectedJobId}
 				onPageChange={setPage}
 			/>
-			<SortMatchesCard />
+			<SortMatchesCard reviewLink />
 		</div>
 	);
 };

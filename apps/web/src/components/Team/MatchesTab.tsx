@@ -1,11 +1,10 @@
 'use client';
 
-import { useMatches, useTeamOverview } from '@focus-sash/hooks';
+import { useMatches, useTeam, useTeamOverview } from '@focus-sash/hooks';
 import { Card, CardDescription, CardHeader, CardTitle, Pager, Spinner } from '@focus-sash/ui';
-import { useSearchParams } from 'next/navigation';
 import { useState } from 'react';
 import { formatPercent } from '@/lib/formatPercent';
-import { GameFilters, fitFromSearch, type IGameFilterValues } from './GameFilters';
+import { GameFilters, type IGameFilterValues } from './GameFilters';
 import { MatchCard } from './MatchCard';
 import { MatchSelectionBar } from './MatchSelectionBar';
 import { SelectPageCheckbox } from './SelectPageCheckbox';
@@ -16,20 +15,16 @@ const PAGE_SIZE = 10;
 const NO_FILTERS: IGameFilterValues = {
 	result: null,
 	source: null,
-	fit: null,
 	opponentPokemon: '',
 	opponent: '',
 };
 
 /** Match by match: the record over matches, then every Bo3 set and Bo1 game, newest first. */
 export const MatchesTab = ({ teamId }: { teamId: string }) => {
-	const searchParams = useSearchParams();
-	const [filters, setFilters] = useState<IGameFilterValues>({
-		...NO_FILTERS,
-		fit: fitFromSearch(searchParams.get('fit')),
-	});
+	const [filters, setFilters] = useState<IGameFilterValues>(NO_FILTERS);
 	const [page, setPage] = useState(1);
 	const query = useGameFilterQuery(filters);
+	const { data: team } = useTeam(teamId);
 	const { data: overview } = useTeamOverview({ teamId });
 	const { data, isPending, isFetching } = useMatches({
 		teamId,
@@ -76,7 +71,8 @@ export const MatchesTab = ({ teamId }: { teamId: string }) => {
 				<div className='mt-5 flex flex-col gap-3'>
 					{selected.size > 0 && (
 						<MatchSelectionBar
-							teamId={teamId}
+							formatId={team?.formatId}
+							excludeTeamId={teamId}
 							matchIds={[...selected]}
 							label={`${selected.size} selected`}
 							onDone={() => setSelected(new Set())}

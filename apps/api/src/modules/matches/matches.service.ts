@@ -1,26 +1,38 @@
 import { Inject, Injectable } from '@nestjs/common';
-import type {
-	DeleteMatches,
-	DeleteMatchesResult,
-	GamesQuery,
-	KeepMatches,
-	KeepMatchesResult,
-	MatchPage,
-	MatchesQuery,
-	MoveMatches,
-	MoveMatchesResult,
-	PlayedGamePage,
-	SortMatchesResult,
+import {
+	VALIDATION_LOCATION,
+	type CreateMatch,
+	type DeleteMatches,
+	type DeleteMatchesResult,
+	type GamesQuery,
+	type KeepMatches,
+	type KeepMatchesResult,
+	type Match,
+	type MatchesQuery,
+	type MatchNotes,
+	type MatchPage,
+	type MoveMatches,
+	type MoveMatchesResult,
+	type PlayedGamePage,
+	type SortMatchesResult,
 } from '@focus-sash/contracts';
 import { teamPreviewSpeciesId, toId } from '@focus-sash/integrations';
+import { BadRequestError } from '../../common/errors/BadRequestError';
 import { ConflictError } from '../../common/errors/ConflictError';
 import { NotFoundError } from '../../common/errors/NotFoundError';
 import { createBattleNameLookup } from '../../common/showdown/createBattleNameLookup';
 import { playerMovesOf } from '../../common/showdown/playerMovesOf';
 import { findOffPasteMoves, type IOffPasteMoveRecord } from './findOffPasteMoves';
+import { findPickProblems } from './findPickProblems';
+import { findSetProblem } from './findSetProblem';
 import { toMatchResponse, toPlayedGameResponse, type IMatchesLookups } from './matches.mapper';
 import { MATCHES_REPOSITORY } from './matches.tokens';
-import type { IGameRecord, IMatchesRepository, IPickRecord } from './MatchesRepository.interface';
+import type {
+	IGameRecord,
+	IMatchesRepository,
+	IPickRecord,
+	MatchRecord,
+} from './MatchesRepository.interface';
 import { OUTSIDE_FITS, TeamFitsService, withFit } from './team-fits.service';
 import type { ITeamFit } from './teamFitOf';
 
@@ -61,25 +73,41 @@ export class MatchesService {
 				? { matchIds: withFit(fits, query.fit) }
 				: { excludeMatchIds: withFit(fits, OUTSIDE_FITS) }
 		);
-		const matchGames = await this.matchesRepository.findGamesOfMatches(items.map((m) => m.id));
-		const lookups = await this.lookups(
-			userId,
-			matchGames,
-			items.map((m) => m.id),
-			fits
-		);
 		return {
-			items: items.map((match) =>
-				toMatchResponse(
-					match,
-					matchGames.filter((game) => game.matchId === match.id),
-					lookups
-				)
-			),
+			items: await this.present(userId, items, fits),
 			page: query.page,
 			pageSize: query.pageSize,
 			total,
 		};
+	}
+
+	/**
+	 * Notes a match by hand, e.g. at a Pokémon Champions tournament. Business rules: the team must be
+	 * the user's and in use; the picks must be valid (rule 1, `INVALID_PICKS`) and the games must make
+	 * a set (rule 2, `INVALID_GAMES`, `SET_ALREADY_DECIDED`). The match starts its revision history.
+	 */
+	async create(userId: string, { teamId, ...notes }: CreateMatch): Promise<Match> {
+		const team = await this.matchesRepository.findTeam(userId, teamId);
+		if (!team) {
+			throw new NotFoundError('Team not found', 'TEAM_NOT_FOUND');
+		}
+		if (team.archivedAt) {
+			throw new ConflictError('Restore the team before adding games to it.', 'TEAM_ARCHIVED');
+		}
+		await this.assertValidNotes(notes, teamId);
+		const matchId = await this.matchesRepository.createMatch(
+			{ userId, teamId, formatId: team.formatId, notes },
+			userId
+		);
+		const [match] = await this.present(
+			userId,
+			await this.matchesRepository.findMatches([matchId]),
+			new Map()
+		);
+		if (!match) {
+			throw new NotFoundError('Match not found', 'MATCH_NOT_FOUND');
+		}
+		return match;
 	}
 
 	/** The team's games from every source, newest first. */
@@ -260,6 +288,74 @@ export class MatchesService {
 			await this.matchesRepository.mergeMatches(keepId, otherIds, userId);
 		}
 		return merges.length;
+	}
+
+	/** Rules 1 and 2 for notes on a match of the team, and that every species exists. */
+	private async assertValidNotes(notes: MatchNotes, teamId: string) {
+		const setProblem = findSetProblem(
+			notes.bestOf,
+			notes.games.map((game) => game.result)
+		);
+		if (setProblem) {
+			const detail = { location: VALIDATION_LOCATION.Body, field: setProblem.field };
+			throw setProblem.code === 'SET_ALREADY_DECIDED'
+				? new ConflictError(setProblem.message, setProblem.code, [
+						{ ...detail, message: setProblem.message },
+					])
+				: new BadRequestError(setProblem.message, setProblem.code, [
+						{ ...detail, message: setProblem.message },
+					]);
+		}
+		const speciesIds = [
+			...notes.opponentTeam.map((member) => member.speciesId),
+			...notes.games.flatMap((game) =>
+				[...game.picks, ...game.opponentPicks].map((pick) => pick.speciesId)
+			),
+		];
+		const [members, known, baseSpecies] = await Promise.all([
+			this.matchesRepository.findMembers(teamId),
+			this.matchesRepository.findSpecies(speciesIds),
+			this.matchesRepository.findBaseSpecies(),
+		]);
+		const names = new Map(known.map((record) => [record.id, record.name]));
+		const unknown = [...new Set(speciesIds)].filter((speciesId) => !names.has(speciesId));
+		if (unknown.length) {
+			throw new BadRequestError(
+				`Unknown Pokémon: ${unknown.join(', ')}`,
+				'UNKNOWN_SPECIES',
+				unknown.map((speciesId) => ({
+					location: VALIDATION_LOCATION.Body,
+					field: speciesId,
+					message: 'Not a Pokémon of the dex',
+				}))
+			);
+		}
+		const problems = findPickProblems(notes, {
+			teamSpecies: members.map((member) => member.speciesId),
+			baseOf: (speciesId) => baseSpecies.get(speciesId) ?? speciesId,
+			nameOf: (speciesId) => names.get(speciesId) ?? speciesId,
+		});
+		if (problems.length) {
+			throw new BadRequestError(problems[0]?.message ?? 'Invalid picks', 'INVALID_PICKS', problems);
+		}
+	}
+
+	/** List items for the matches: their games with picks, sixes and how they fit the teams. */
+	private async present(userId: string, records: MatchRecord[], fits: Map<string, ITeamFit>) {
+		const matchGames = await this.matchesRepository.findGamesOfMatches(records.map((m) => m.id));
+		const lookups = await this.lookups(
+			userId,
+			matchGames,
+			records.map((m) => m.id),
+			fits
+		);
+		return records.map((match) =>
+			toMatchResponse(
+				match,
+				matchGames.filter((game) => game.matchId === match.id),
+				lookups
+			)
+		);
 	}
 
 	private async assertOwnTeam(userId: string, teamId: string) {

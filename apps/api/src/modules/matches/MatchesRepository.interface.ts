@@ -1,4 +1,4 @@
-import type { GamesQuery, MatchesQuery } from '@focus-sash/contracts';
+import type { GamesQuery, MatchesQuery, MatchNotes } from '@focus-sash/contracts';
 import type { games, matches } from '@focus-sash/db';
 import type { ITeamCandidate } from '@focus-sash/integrations';
 import type { RawGame } from '@focus-sash/pasrs';
@@ -75,6 +75,14 @@ export interface IListRestriction {
 	excludeMatchIds?: string[];
 }
 
+/** A match noted by hand, with everything to store for it. */
+export interface INewMatchRecord {
+	userId: string;
+	teamId: string;
+	formatId: string;
+	notes: MatchNotes;
+}
+
 export interface IMatchesRepository {
 	isOwnTeam(userId: string, teamId: string): Promise<boolean>;
 	/** The team's matches (every team's without one), newest first, within `only`. */
@@ -132,6 +140,12 @@ export interface IMatchesRepository {
 		userId: string,
 		matchIds: string[]
 	): Promise<Array<{ id: string; teamId: string; formatId: string; filedByUser: boolean }>>;
+	/**
+	 * Stores a match noted by hand with its opponent six, games and picks, and its first revision
+	 * (USER), in one transaction. Returns its id.
+	 */
+	createMatch(match: INewMatchRecord, authorId: string): Promise<string>;
+	findMatches(matchIds: string[]): Promise<MatchRecord[]>;
 	/** Deletes the matches with their games, picks, opponent sixes and revisions. */
 	deleteMatches(matchIds: string[]): Promise<void>;
 	/** The user's game, or null when it does not exist or belongs to someone else. */

@@ -1,10 +1,12 @@
 import {
+	CreateMatchSchema,
 	DeleteMatchesResultSchema,
 	DeleteMatchesSchema,
 	GamesQuerySchema,
 	KeepMatchesResultSchema,
 	KeepMatchesSchema,
 	MatchPageSchema,
+	MatchSchema,
 	MatchesQuerySchema,
 	MoveMatchesResultSchema,
 	MoveMatchesSchema,
@@ -16,6 +18,8 @@ import { z } from 'zod';
 
 export class MatchesQueryDto extends createZodDto(MatchesQuerySchema) {}
 export class MatchPageDto extends createZodDto(MatchPageSchema) {}
+export class MatchDto extends createZodDto(MatchSchema) {}
+export class CreateMatchDto extends createZodDto(CreateMatchSchema) {}
 export class GamesQueryDto extends createZodDto(GamesQuerySchema) {}
 export class PlayedGamePageDto extends createZodDto(PlayedGamePageSchema) {}
 export class SortMatchesResultDto extends createZodDto(SortMatchesResultSchema) {}

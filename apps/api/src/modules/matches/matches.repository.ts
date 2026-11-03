@@ -14,7 +14,12 @@ import {
 	sql,
 	type SQL,
 } from 'drizzle-orm';
-import { deriveMatchResult, type GamesQuery, type MatchesQuery } from '@focus-sash/contracts';
+import {
+	deriveMatchResult,
+	type GamePickInput,
+	type GamesQuery,
+	type MatchesQuery,
+} from '@focus-sash/contracts';
 import {
 	gamePicks,
 	games,
@@ -39,6 +44,7 @@ import type {
 	IImportedMatchRecord,
 	IListRestriction,
 	IMatchesRepository,
+	INewMatchRecord,
 	IPickRecord,
 	ITeamMemberMoves,
 } from './MatchesRepository.interface';
@@ -124,6 +130,74 @@ export class MatchesRepository implements IMatchesRepository {
 			})
 			.from(matches)
 			.where(and(eq(matches.userId, userId), inArray(matches.id, matchIds)));
+	}
+
+	async createMatch({ userId, teamId, formatId, notes }: INewMatchRecord, authorId: string) {
+		return this.db.transaction(async (tx) => {
+			const [match] = await tx
+				.insert(matches)
+				.values({
+					userId,
+					teamId,
+					formatId,
+					source: 'CHAMPIONS_MANUAL',
+					opponentName: notes.opponentName,
+					roundLabel: notes.roundLabel,
+					bestOf: notes.bestOf,
+					result: deriveMatchResult(
+						notes.bestOf,
+						notes.games.map((game) => game.result)
+					),
+					playedAt: new Date(notes.playedAt),
+					notes: notes.notes,
+				})
+				.returning({ id: matches.id });
+			const matchId = match?.id ?? '';
+			if (notes.opponentTeam.length) {
+				await tx
+					.insert(opponentTeamMembers)
+					.values(
+						notes.opponentTeam.map((member, index) => ({ ...member, matchId, slot: index + 1 }))
+					);
+			}
+			const stored = await tx
+				.insert(games)
+				.values(
+					notes.games.map((game, index) => ({
+						matchId,
+						userId,
+						gameNumber: index + 1,
+						result: game.result,
+						notes: game.notes,
+					}))
+				)
+				.returning({ id: games.id, gameNumber: games.gameNumber });
+			const picks = stored.flatMap(({ id, gameNumber }) => {
+				const game = notes.games[gameNumber - 1];
+				const side = (which: 'SELF' | 'OPPONENT', list: GamePickInput[]) =>
+					list.map((pick, order) => ({
+						gameId: id,
+						side: which,
+						pickOrder: order + 1,
+						speciesId: pick.speciesId,
+						megaEvolved: pick.megaEvolved,
+						megaTurn: pick.megaEvolved ? pick.megaTurn : null,
+					}));
+				return game ? [...side('SELF', game.picks), ...side('OPPONENT', game.opponentPicks)] : [];
+			});
+			if (picks.length) {
+				await tx.insert(gamePicks).values(picks);
+			}
+			await recordMatchRevision(tx, { matchId, source: 'USER', authorId });
+			return matchId;
+		});
+	}
+
+	findMatches(matchIds: string[]) {
+		if (!matchIds.length) {
+			return Promise.resolve([]);
+		}
+		return this.db.select().from(matches).where(inArray(matches.id, matchIds));
 	}
 
 	async deleteMatches(matchIds: string[]) {

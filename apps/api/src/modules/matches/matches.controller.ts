@@ -1,12 +1,20 @@
 import { Body, Controller, Delete, Get, HttpCode, Param, Post, Query } from '@nestjs/common';
-import { ApiCookieAuth, ApiNoContentResponse, ApiOkResponse, ApiTags } from '@nestjs/swagger';
+import {
+	ApiCookieAuth,
+	ApiCreatedResponse,
+	ApiNoContentResponse,
+	ApiOkResponse,
+	ApiTags,
+} from '@nestjs/swagger';
 import type { ISessionUser } from '../../auth/SessionUser.interface';
 import { CurrentUser } from '../../common/decorators/CurrentUser.decorator';
 import {
+	CreateMatchDto,
 	DeleteMatchesDto,
 	DeleteMatchesResultDto,
 	KeepMatchesDto,
 	KeepMatchesResultDto,
+	MatchDto,
 	MatchIdParamDto,
 	MatchPageDto,
 	MatchesQueryDto,
@@ -30,6 +38,14 @@ export class MatchesController {
 	@ApiOkResponse({ type: MatchPageDto })
 	list(@CurrentUser() user: ISessionUser, @Query() query: MatchesQueryDto) {
 		return this.matchesService.list(user.id, query);
+	}
+
+	/** Notes a match by hand, e.g. from a Pokémon Champions tournament, with its games and picks. */
+	@Post()
+	@HttpCode(201)
+	@ApiCreatedResponse({ type: MatchDto })
+	create(@CurrentUser() user: ISessionUser, @Body() body: CreateMatchDto) {
+		return this.matchesService.create(user.id, body);
 	}
 
 	/**

@@ -17,6 +17,7 @@ import { AnalyticsModule } from './modules/analytics/analytics.module';
 import { DexModule } from './modules/dex/dex.module';
 import { ImportsModule } from './modules/imports/imports.module';
 import { HealthModule } from './modules/health/health.module';
+import { MatchesModule } from './modules/matches/matches.module';
 import { MeModule } from './modules/me/me.module';
 import { PasrsModule } from './modules/pasrs/pasrs.module';
 import { TeamsModule } from './modules/teams/teams.module';
@@ -58,6 +59,7 @@ import { TeamsModule } from './modules/teams/teams.module';
 		ImportsModule,
 		PasrsModule,
 		AnalyticsModule,
+		MatchesModule,
 	],
 	providers: [
 		{ provide: APP_FILTER, useClass: AllExceptionsFilter },

@@ -1,7 +1,14 @@
 import { readFileSync } from 'node:fs';
 import path from 'node:path';
 import type { Server } from 'node:http';
-import type { TeamMatchups, TeamMoves, TeamOverview, TeamUsage } from '@focus-sash/contracts';
+import type {
+	MatchPage,
+	PlayedGamePage,
+	TeamMatchups,
+	TeamMoves,
+	TeamOverview,
+	TeamUsage,
+} from '@focus-sash/contracts';
 import {
 	gamePicks,
 	games,
@@ -45,7 +52,7 @@ const RED_PASTE = [
 	.map(([name, move]) => `${name}\n- ${move}\n- Protect\n`)
 	.join('\n');
 
-describe('team analytics over every source (integration)', () => {
+describe('team workspace over every source (integration)', () => {
 	let app: NestExpressApplication;
 	let server: Server;
 	let red: string;
@@ -54,6 +61,11 @@ describe('team analytics over every source (integration)', () => {
 	const get = <T>(endpoint: string, query = '') =>
 		request(server)
 			.get(`/api/v1/analytics/${endpoint}?teamId=${teamId}${query}`)
+			.set('Cookie', red)
+			.then((response) => response.body as T);
+	const list = <T>(resource: 'games' | 'matches', query = '') =>
+		request(server)
+			.get(`/api/v1/${resource}?teamId=${teamId}${query}`)
 			.set('Cookie', red)
 			.then((response) => response.body as T);
 
@@ -238,6 +250,55 @@ describe('team analytics over every source (integration)', () => {
 		);
 	});
 
+	it("lists the team's matches from every source with their games", async () => {
+		const page = await list<MatchPage>('matches');
+
+		expect(page.total).toBe(2);
+		const set = page.items.find((match) => match.source === 'SHOWDOWN');
+		expect(set).toMatchObject({
+			opponentName: 'Trainer Blue',
+			bestOf: 3,
+			result: 'LOSS',
+			score: { wins: 1, losses: 2 },
+		});
+		expect(set?.games.map((game) => game.gameNumber)).toEqual([1, 2, 3]);
+		expect(set?.games[0]?.replayUrl).toBe(`https://replay.pokemonshowdown.com/${SET[0]?.id}`);
+		expect(set?.games[0]?.picks).toHaveLength(4);
+		expect(set?.opponentSix).toContainEqual({
+			speciesId: 'salamence',
+			name: 'Salamence',
+			spriteId: 'salamence',
+		});
+
+		const manual = await list<MatchPage>('matches', '&source=CHAMPIONS_MANUAL');
+		expect(manual.items.map((match) => match.opponentName)).toEqual(['Rival']);
+		const byName = await list<MatchPage>('matches', '&opponent=blue');
+		expect(byName.items.map((match) => match.opponentName)).toEqual(['Trainer Blue']);
+		const won = await list<MatchPage>('matches', '&result=WIN');
+		expect(won.items.map((match) => match.opponentName)).toEqual(['Rival']);
+	});
+
+	it("lists the team's games, filtered by result and the opponent's Pokémon", async () => {
+		const page = await list<PlayedGamePage>('games', '&pageSize=2');
+
+		expect(page).toMatchObject({ total: 4, page: 1, pageSize: 2 });
+		expect(page.items).toHaveLength(2);
+
+		const losses = await list<PlayedGamePage>('games', '&result=LOSS');
+		expect(losses.items.map((game) => [game.opponentName, game.gameNumber])).toEqual([
+			['Trainer Blue', 3],
+			['Trainer Blue', 1],
+		]);
+		const withMega = losses.items.find((game) => game.gameNumber === 1);
+		expect(withMega?.picks.every((pick) => typeof pick.megaEvolved === 'boolean')).toBe(true);
+
+		const versusKingambit = await list<PlayedGamePage>('games', '&opponentSpecies=kingambit');
+		expect(versusKingambit.total).toBe(4);
+		const manual = versusKingambit.items.find((game) => game.source === 'CHAMPIONS_MANUAL');
+		expect(manual).toMatchObject({ replayUrl: null, elo: null, result: 'WIN' });
+		expect(manual?.picks.find((pick) => pick.megaEvolved)?.speciesId).toBe('charizard');
+	});
+
 	it('keeps other users out and checks the query', async () => {
 		const gary = await signUp(server, 'gary@example.com');
 		const foreign = await request(server)
@@ -245,6 +306,11 @@ describe('team analytics over every source (integration)', () => {
 			.set('Cookie', gary);
 		expect(foreign.status).toBe(404);
 		expect(errorOf(foreign).code).toBe('TEAM_NOT_FOUND');
+
+		const foreignGames = await request(server)
+			.get(`/api/v1/games?teamId=${teamId}`)
+			.set('Cookie', gary);
+		expect(foreignGames.status).toBe(404);
 
 		const badSource = await request(server)
 			.get(`/api/v1/analytics/usage?teamId=${teamId}&source=VHS`)

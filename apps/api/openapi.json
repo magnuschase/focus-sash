@@ -1157,6 +1157,192 @@
 				],
 				"tags": ["analytics"]
 			}
+		},
+		"/api/v1/matches": {
+			"get": {
+				"operationId": "MatchesController_list",
+				"parameters": [
+					{
+						"name": "page",
+						"required": false,
+						"in": "query",
+						"schema": {
+							"minimum": 1,
+							"maximum": 9007199254740991,
+							"default": 1,
+							"type": "integer"
+						}
+					},
+					{
+						"name": "pageSize",
+						"required": false,
+						"in": "query",
+						"schema": {
+							"minimum": 1,
+							"maximum": 100,
+							"default": 20,
+							"type": "integer"
+						}
+					},
+					{
+						"name": "teamId",
+						"required": true,
+						"in": "query",
+						"schema": {
+							"format": "uuid",
+							"pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+							"type": "string"
+						}
+					},
+					{
+						"name": "source",
+						"required": false,
+						"in": "query",
+						"schema": {
+							"type": "array",
+							"items": {
+								"type": "string",
+								"enum": ["SHOWDOWN", "CHAMPIONS_MANUAL", "LIMITLESS", "POKEDATA"]
+							}
+						}
+					},
+					{
+						"name": "result",
+						"required": false,
+						"in": "query",
+						"schema": {
+							"type": "string",
+							"enum": ["WIN", "LOSS", "TIE"]
+						}
+					},
+					{
+						"name": "opponentSpecies",
+						"required": false,
+						"in": "query",
+						"schema": {
+							"minLength": 1,
+							"maxLength": 60,
+							"type": "string"
+						}
+					},
+					{
+						"name": "opponent",
+						"required": false,
+						"in": "query",
+						"schema": {
+							"minLength": 1,
+							"maxLength": 100,
+							"type": "string"
+						}
+					}
+				],
+				"responses": {
+					"200": {
+						"description": "",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/MatchPageDto"
+								}
+							}
+						}
+					}
+				},
+				"security": [
+					{
+						"cookie": []
+					}
+				],
+				"tags": ["matches"]
+			}
+		},
+		"/api/v1/games": {
+			"get": {
+				"operationId": "GamesController_list",
+				"parameters": [
+					{
+						"name": "page",
+						"required": false,
+						"in": "query",
+						"schema": {
+							"minimum": 1,
+							"maximum": 9007199254740991,
+							"default": 1,
+							"type": "integer"
+						}
+					},
+					{
+						"name": "pageSize",
+						"required": false,
+						"in": "query",
+						"schema": {
+							"minimum": 1,
+							"maximum": 100,
+							"default": 20,
+							"type": "integer"
+						}
+					},
+					{
+						"name": "teamId",
+						"required": true,
+						"in": "query",
+						"schema": {
+							"format": "uuid",
+							"pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+							"type": "string"
+						}
+					},
+					{
+						"name": "source",
+						"required": false,
+						"in": "query",
+						"schema": {
+							"type": "array",
+							"items": {
+								"type": "string",
+								"enum": ["SHOWDOWN", "CHAMPIONS_MANUAL", "LIMITLESS", "POKEDATA"]
+							}
+						}
+					},
+					{
+						"name": "result",
+						"required": false,
+						"in": "query",
+						"schema": {
+							"type": "string",
+							"enum": ["WIN", "LOSS", "TIE"]
+						}
+					},
+					{
+						"name": "opponentSpecies",
+						"required": false,
+						"in": "query",
+						"schema": {
+							"minLength": 1,
+							"maxLength": 60,
+							"type": "string"
+						}
+					}
+				],
+				"responses": {
+					"200": {
+						"description": "",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/PlayedGamePageDto"
+								}
+							}
+						}
+					}
+				},
+				"security": [
+					{
+						"cookie": []
+					}
+				],
+				"tags": ["matches"]
+			}
 		}
 	},
 	"info": {
@@ -3608,6 +3794,394 @@
 					}
 				},
 				"required": ["replayGames", "members"]
+			},
+			"MatchPageDto": {
+				"type": "object",
+				"properties": {
+					"items": {
+						"type": "array",
+						"items": {
+							"type": "object",
+							"properties": {
+								"id": {
+									"type": "string",
+									"format": "uuid",
+									"pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+								},
+								"teamId": {
+									"type": "string",
+									"format": "uuid",
+									"pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+								},
+								"source": {
+									"type": "string",
+									"enum": ["SHOWDOWN", "CHAMPIONS_MANUAL", "LIMITLESS", "POKEDATA"]
+								},
+								"opponentName": {
+									"type": "string"
+								},
+								"roundLabel": {
+									"type": ["string", "null"]
+								},
+								"bestOf": {
+									"type": "integer",
+									"minimum": -9007199254740991,
+									"maximum": 9007199254740991
+								},
+								"result": {
+									"type": "string",
+									"enum": ["WIN", "LOSS", "TIE", null],
+									"nullable": true
+								},
+								"score": {
+									"type": "object",
+									"properties": {
+										"wins": {
+											"type": "integer",
+											"minimum": -9007199254740991,
+											"maximum": 9007199254740991
+										},
+										"losses": {
+											"type": "integer",
+											"minimum": -9007199254740991,
+											"maximum": 9007199254740991
+										}
+									},
+									"required": ["wins", "losses"]
+								},
+								"playedAt": {
+									"type": "string",
+									"format": "date-time",
+									"pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$"
+								},
+								"notes": {
+									"type": "string"
+								},
+								"version": {
+									"type": "integer",
+									"minimum": -9007199254740991,
+									"maximum": 9007199254740991
+								},
+								"opponentSix": {
+									"type": "array",
+									"items": {
+										"type": "object",
+										"properties": {
+											"speciesId": {
+												"type": "string"
+											},
+											"name": {
+												"type": "string"
+											},
+											"spriteId": {
+												"type": ["string", "null"]
+											}
+										},
+										"required": ["speciesId", "name", "spriteId"]
+									}
+								},
+								"games": {
+									"type": "array",
+									"items": {
+										"type": "object",
+										"properties": {
+											"id": {
+												"type": "string",
+												"format": "uuid",
+												"pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+											},
+											"gameNumber": {
+												"type": "integer",
+												"minimum": -9007199254740991,
+												"maximum": 9007199254740991
+											},
+											"result": {
+												"type": "string",
+												"enum": ["WIN", "LOSS", "TIE", null],
+												"nullable": true
+											},
+											"replayUrl": {
+												"type": ["string", "null"]
+											},
+											"picks": {
+												"type": "array",
+												"items": {
+													"type": "object",
+													"properties": {
+														"speciesId": {
+															"type": "string"
+														},
+														"name": {
+															"type": "string"
+														},
+														"spriteId": {
+															"type": ["string", "null"]
+														},
+														"megaEvolved": {
+															"type": "boolean"
+														}
+													},
+													"required": ["speciesId", "name", "spriteId", "megaEvolved"]
+												}
+											},
+											"opponentPicks": {
+												"type": "array",
+												"items": {
+													"type": "object",
+													"properties": {
+														"speciesId": {
+															"type": "string"
+														},
+														"name": {
+															"type": "string"
+														},
+														"spriteId": {
+															"type": ["string", "null"]
+														},
+														"megaEvolved": {
+															"type": "boolean"
+														}
+													},
+													"required": ["speciesId", "name", "spriteId", "megaEvolved"]
+												}
+											}
+										},
+										"required": [
+											"id",
+											"gameNumber",
+											"result",
+											"replayUrl",
+											"picks",
+											"opponentPicks"
+										]
+									}
+								}
+							},
+							"required": [
+								"id",
+								"teamId",
+								"source",
+								"opponentName",
+								"roundLabel",
+								"bestOf",
+								"result",
+								"score",
+								"playedAt",
+								"notes",
+								"version",
+								"opponentSix",
+								"games"
+							]
+						}
+					},
+					"page": {
+						"type": "integer",
+						"minimum": -9007199254740991,
+						"maximum": 9007199254740991
+					},
+					"pageSize": {
+						"type": "integer",
+						"minimum": -9007199254740991,
+						"maximum": 9007199254740991
+					},
+					"total": {
+						"type": "integer",
+						"minimum": -9007199254740991,
+						"maximum": 9007199254740991
+					}
+				},
+				"required": ["items", "page", "pageSize", "total"]
+			},
+			"PlayedGamePageDto": {
+				"type": "object",
+				"properties": {
+					"items": {
+						"type": "array",
+						"items": {
+							"type": "object",
+							"properties": {
+								"id": {
+									"type": "string",
+									"format": "uuid",
+									"pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+								},
+								"matchId": {
+									"type": "string",
+									"format": "uuid",
+									"pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+								},
+								"source": {
+									"type": "string",
+									"enum": ["SHOWDOWN", "CHAMPIONS_MANUAL", "LIMITLESS", "POKEDATA"]
+								},
+								"opponentName": {
+									"type": "string"
+								},
+								"bestOf": {
+									"type": "integer",
+									"minimum": -9007199254740991,
+									"maximum": 9007199254740991
+								},
+								"gameNumber": {
+									"type": "integer",
+									"minimum": -9007199254740991,
+									"maximum": 9007199254740991
+								},
+								"result": {
+									"type": "string",
+									"enum": ["WIN", "LOSS", "TIE", null],
+									"nullable": true
+								},
+								"playedAt": {
+									"type": "string",
+									"format": "date-time",
+									"pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$"
+								},
+								"replayUrl": {
+									"type": ["string", "null"]
+								},
+								"opponentSix": {
+									"type": "array",
+									"items": {
+										"type": "object",
+										"properties": {
+											"speciesId": {
+												"type": "string"
+											},
+											"name": {
+												"type": "string"
+											},
+											"spriteId": {
+												"type": ["string", "null"]
+											}
+										},
+										"required": ["speciesId", "name", "spriteId"]
+									}
+								},
+								"picks": {
+									"type": "array",
+									"items": {
+										"type": "object",
+										"properties": {
+											"speciesId": {
+												"type": "string"
+											},
+											"name": {
+												"type": "string"
+											},
+											"spriteId": {
+												"type": ["string", "null"]
+											},
+											"megaEvolved": {
+												"type": "boolean"
+											}
+										},
+										"required": ["speciesId", "name", "spriteId", "megaEvolved"]
+									}
+								},
+								"opponentPicks": {
+									"type": "array",
+									"items": {
+										"type": "object",
+										"properties": {
+											"speciesId": {
+												"type": "string"
+											},
+											"name": {
+												"type": "string"
+											},
+											"spriteId": {
+												"type": ["string", "null"]
+											},
+											"megaEvolved": {
+												"type": "boolean"
+											}
+										},
+										"required": ["speciesId", "name", "spriteId", "megaEvolved"]
+									}
+								},
+								"elo": {
+									"type": "object",
+									"properties": {
+										"self": {
+											"type": "object",
+											"properties": {
+												"before": {
+													"type": "integer",
+													"minimum": -9007199254740991,
+													"maximum": 9007199254740991,
+													"nullable": true
+												},
+												"after": {
+													"type": "integer",
+													"minimum": -9007199254740991,
+													"maximum": 9007199254740991,
+													"nullable": true
+												}
+											},
+											"required": ["before", "after"]
+										},
+										"opponent": {
+											"type": "object",
+											"properties": {
+												"before": {
+													"type": "integer",
+													"minimum": -9007199254740991,
+													"maximum": 9007199254740991,
+													"nullable": true
+												},
+												"after": {
+													"type": "integer",
+													"minimum": -9007199254740991,
+													"maximum": 9007199254740991,
+													"nullable": true
+												}
+											},
+											"required": ["before", "after"]
+										}
+									},
+									"required": ["self", "opponent"],
+									"nullable": true
+								},
+								"notes": {
+									"type": "string"
+								}
+							},
+							"required": [
+								"id",
+								"matchId",
+								"source",
+								"opponentName",
+								"bestOf",
+								"gameNumber",
+								"result",
+								"playedAt",
+								"replayUrl",
+								"opponentSix",
+								"picks",
+								"opponentPicks",
+								"elo",
+								"notes"
+							]
+						}
+					},
+					"page": {
+						"type": "integer",
+						"minimum": -9007199254740991,
+						"maximum": 9007199254740991
+					},
+					"pageSize": {
+						"type": "integer",
+						"minimum": -9007199254740991,
+						"maximum": 9007199254740991
+					},
+					"total": {
+						"type": "integer",
+						"minimum": -9007199254740991,
+						"maximum": 9007199254740991
+					}
+				},
+				"required": ["items", "page", "pageSize", "total"]
 			}
 		}
 	}

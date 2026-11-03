@@ -11,6 +11,8 @@ const bootstrap = async () => {
 	const app = await NestFactory.create<NestExpressApplication>(AppModule, {
 		bodyParser: false,
 		bufferLogs: true,
+		// Browsers keep the import progress stream open; without this a restart waits for it forever.
+		forceCloseConnections: true,
 	});
 	app.useLogger(app.get(Logger));
 	configureApp(app);

@@ -3,7 +3,6 @@
 import { MAX_REPLAY_LINKS_PER_REQUEST, PLAYER_PLATFORM } from '@focus-sash/contracts';
 import {
 	ApiRequestError,
-	useActiveTeam,
 	useAliases,
 	useFormats,
 	useImportShowdownReplays,
@@ -31,6 +30,7 @@ import { findReplayLinks } from '@/lib/findReplayLinks';
 import { formatReplayCount } from '@/lib/formatReplayCount';
 import { pickDefaultFormatId, toFormatOptions } from '@/lib/formats';
 import {
+	MATCH_TEAM_BY_PREVIEW,
 	SHOWDOWN_IMPORT_MODE,
 	createShowdownImportFormSchema,
 	type ShowdownImportFormValues,
@@ -49,7 +49,6 @@ export const ShowdownImportForm = ({ onQueued }: { onQueued: (jobId: string) => 
 	const [mode, setMode] = useState<ShowdownImportMode>(SHOWDOWN_IMPORT_MODE.Links);
 	const { data: formats = [] } = useFormats();
 	const { data: teams } = useTeams(SELECTABLE_TEAMS);
-	const { data: activeTeam } = useActiveTeam();
 	const { data: aliases } = useAliases();
 	const importReplays = useImportShowdownReplays();
 	const importUser = useImportShowdownUser();
@@ -62,28 +61,31 @@ export const ShowdownImportForm = ({ onQueued }: { onQueued: (jobId: string) => 
 
 	const form = useForm<ShowdownImportFormValues>({
 		resolver: zodResolver(createShowdownImportFormSchema(mode)),
-		defaultValues: { teamId: '', links: '', username: '', formatId: '' },
+		defaultValues: { teamId: MATCH_TEAM_BY_PREVIEW, links: '', username: '', formatId: '' },
 	});
 	const isPending = form.formState.isSubmitting;
 	const linksText = useWatch({ control: form.control, name: 'links' });
 	const foundLinks = useMemo(() => findReplayLinks(linksText), [linksText]);
 
-	// Pre-fill the active team, the newest format and the user's first Showdown name.
+	// Pre-fill the newest format and the user's first Showdown name.
 	useEffect(() => {
-		if (!form.getValues('teamId') && activeTeam) {
-			form.setValue('teamId', activeTeam.id);
-		}
 		if (!form.getValues('formatId') && formats.length) {
 			form.setValue('formatId', pickDefaultFormatId(formats));
 		}
 		if (!form.getValues('username') && firstShowdownName) {
 			form.setValue('username', firstShowdownName);
 		}
-	}, [form, activeTeam, formats, firstShowdownName]);
+	}, [form, formats, firstShowdownName]);
+
+	const toTeamId = (teamId: string) => (teamId === MATCH_TEAM_BY_PREVIEW ? null : teamId);
 
 	const queueUser = async ({ teamId, username, formatId }: ShowdownImportFormValues) => {
 		try {
-			const job = await importUser.mutateAsync({ teamId, username: username.trim(), formatId });
+			const job = await importUser.mutateAsync({
+				teamId: toTeamId(teamId),
+				username: username.trim(),
+				formatId,
+			});
 			toast.success('Import queued');
 			onQueued(job.id);
 		} catch {
@@ -101,7 +103,7 @@ export const ShowdownImportForm = ({ onQueued }: { onQueued: (jobId: string) => 
 			try {
 				// eslint-disable-next-line no-await-in-loop -- imports queue in the order they were pasted
 				const job = await importReplays.mutateAsync({
-					teamId,
+					teamId: toTeamId(teamId),
 					urls: foundLinks.slice(start, start + MAX_REPLAY_LINKS_PER_REQUEST),
 				});
 				firstJobId ??= job.id;
@@ -134,15 +136,18 @@ export const ShowdownImportForm = ({ onQueued }: { onQueued: (jobId: string) => 
 	const onSubmit = (values: ShowdownImportFormValues) =>
 		mode === SHOWDOWN_IMPORT_MODE.Links ? queueLinks(values) : queueUser(values);
 
-	const teamOptions = (teams?.items ?? []).map((team) => ({ value: team.id, label: team.name }));
+	const teamOptions = [
+		{ value: MATCH_TEAM_BY_PREVIEW, label: 'The team I brought (matched by team preview)' },
+		...(teams?.items ?? []).map((team) => ({ value: team.id, label: team.name })),
+	];
 
 	return (
 		<Card>
 			<CardHeader className='flex-col items-start gap-1'>
 				<CardTitle>import replays</CardTitle>
 				<CardDescription>
-					Games are filed under the team you pick; Bo3 games are grouped into one match. Imports
-					wait in a queue and run in the background, so you can leave this page.
+					Each game is filed under the team you brought to it and Bo3 games are grouped into one
+					match. Imports wait in a queue and run in the background, so you can leave this page.
 				</CardDescription>
 			</CardHeader>
 			<div role='tablist' aria-label='Import from' className='mb-5 flex gap-1'>
@@ -176,7 +181,7 @@ export const ShowdownImportForm = ({ onQueued }: { onQueued: (jobId: string) => 
 					first: it tells the import which side of each replay you played.
 				</p>
 			)}
-			{teams && teamOptions.length === 0 && (
+			{teams && teams.items.length === 0 && (
 				<p
 					role='status'
 					className='mb-5 rounded-lg border border-accent/40 bg-accent-muted px-4 py-3 text-sm'
@@ -221,6 +226,7 @@ export const ShowdownImportForm = ({ onQueued }: { onQueued: (jobId: string) => 
 					<SelectFormFieldRHF<ShowdownImportFormValues>
 						name='teamId'
 						label='Team'
+						description='Replays whose six matches none of your teams are listed as failed. Pick a team to put every replay under it.'
 						placeholder='Pick the team you played'
 						options={teamOptions}
 					/>

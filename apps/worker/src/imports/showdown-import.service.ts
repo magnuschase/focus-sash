@@ -2,10 +2,13 @@ import { Inject, Injectable } from '@nestjs/common';
 import { ROUTING_KEY, type ImportJobError, type ImportProgressEvent } from '@focus-sash/contracts';
 import {
 	findBestOfSetId,
+	findTeamForSix,
 	HttpError,
 	parseReplayUrl,
 	replayUrl,
+	type BaseSpeciesLookup,
 	type IReplayRef,
+	type ITeamCandidate,
 } from '@focus-sash/integrations';
 import { parseReplay } from '@focus-sash/pasrs';
 import { InjectPinoLogger, PinoLogger } from 'nestjs-pino';
@@ -34,11 +37,15 @@ export const PARSER_VERSION = 1;
 type Outcome =
 	| { kind: 'skipped' }
 	| { kind: 'failed'; error: ImportJobError }
-	| { kind: 'game'; replayId: string; formatId: string; game: IImportedGame };
+	| { kind: 'game'; replayId: string; formatId: string; teamId: string; game: IImportedGame };
 
 interface IImportContext {
 	names: string[];
 	formatByShowdownId: Map<string, string>;
+	/** Set when the job files every game under one team; otherwise each replay's team is matched. */
+	teamId: string | null;
+	teams: ITeamCandidate[];
+	baseOf: BaseSpeciesLookup;
 }
 
 /** Thrown inside a run that lost its job to another worker; the run stops without finishing it. */
@@ -97,7 +104,13 @@ export class ShowdownImportService {
 					format.showdownIds.map((showdownId): [string, string] => [showdownId, format.id])
 				)
 			);
-			const names = await this.importsRepository.findShowdownNames(job.userId);
+			const [names, teams, baseSpecies] = await Promise.all([
+				this.importsRepository.findShowdownNames(job.userId),
+				job.teamId ? Promise.resolve([]) : this.importsRepository.findTeamCandidates(job.userId),
+				job.teamId
+					? Promise.resolve(new Map<string, string>())
+					: this.importsRepository.findBaseSpecies(),
+			]);
 			const { payload } = job;
 			if (payload) {
 				names.push(payload.username);
@@ -111,7 +124,17 @@ export class ShowdownImportService {
 				}
 			}
 
-			await this.importPending(job, { names, formatByShowdownId }, lease.assertOwned);
+			await this.importPending(
+				job,
+				{
+					names,
+					formatByShowdownId,
+					teamId: job.teamId,
+					teams,
+					baseOf: (speciesId) => baseSpecies.get(speciesId) ?? speciesId,
+				},
+				lease.assertOwned
+			);
 
 			const counts = await this.importsRepository.findJob(job.id);
 			const nothingImported = !counts || counts.imported + counts.skipped === 0;
@@ -216,11 +239,14 @@ export class ShowdownImportService {
 		return [...found].sort(([, a], [, b]) => b - a).map(([id]) => ({ id, password: null }));
 	}
 
-	/** Downloads (or reuses) and parses one replay; no database writes besides the replay cache. */
+	/**
+	 * Downloads (or reuses) and parses one replay and picks the team it is filed under; no database
+	 * writes besides the replay cache.
+	 */
 	private async prepare(
 		userId: string,
 		ref: IReplayRef,
-		{ names, formatByShowdownId }: IImportContext
+		{ names, formatByShowdownId, teamId, teams, baseOf }: IImportContext
 	): Promise<Outcome> {
 		if (await this.importsRepository.isReplayImported(userId, ref.id)) {
 			return { kind: 'skipped' };
@@ -240,7 +266,14 @@ export class ShowdownImportService {
 				`None of your Showdown names played in this replay (${replay.players.join(' vs ')})`
 			);
 		}
-		return { kind: 'game', replayId: replay.id, formatId, game };
+		const team = teamId ?? findTeamForSix(game.selfSix, formatId, teams, baseOf);
+		if (!team) {
+			throw new ImportFailure(
+				'NO_MATCHING_TEAM',
+				`None of your teams has this six: ${game.selfSix.join(', ')}. Import the team, then this replay again.`
+			);
+		}
+		return { kind: 'game', replayId: replay.id, formatId, teamId: team, game };
 	}
 
 	private async loadReplay(ref: IReplayRef): Promise<ReplayRecord> {
@@ -280,7 +313,7 @@ export class ShowdownImportService {
 		try {
 			await this.importsRepository.saveGame({
 				userId: job.userId,
-				teamId: job.teamId,
+				teamId: outcome.teamId,
 				formatId: outcome.formatId,
 				replayId: outcome.replayId,
 				game: outcome.game,

@@ -75,10 +75,8 @@ export const importJobs = pgTable(
 		userId: text()
 			.notNull()
 			.references(() => user.id, { onDelete: 'cascade' }),
-		/** Team the imported games are filed under. */
-		teamId: uuid()
-			.notNull()
-			.references(() => teams.id, { onDelete: 'cascade' }),
+		/** Team every imported game is filed under; null files each replay under the team whose six matches its team preview. */
+		teamId: uuid().references(() => teams.id, { onDelete: 'cascade' }),
 		kind: importJobKindEnum().notNull(),
 		status: importJobStatusEnum().notNull().default('QUEUED'),
 		/** Set for username imports; link imports list their replays in import_job_replays. */

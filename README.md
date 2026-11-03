@@ -68,9 +68,11 @@ Replay imports:
 2. The worker acknowledges the message at once and works through the owner's queue in the background: one import
    per user at a time (a partial unique index allows one `RUNNING` job per user), oldest first. Different users'
    imports run side by side, with at most 6 requests to Pokémon Showdown at once.
-3. Each replay's outcome is saved on its row and counted on the job in one transaction; `import.progress` goes back
+3. Each replay is filed under the user's team whose six matches its team preview (compared by base species; a
+   team picked in the import overrides it). Replays no team matches fail with `NO_MATCHING_TEAM`.
+4. Each replay's outcome is saved on its row and counted on the job in one transaction; `import.progress` goes back
    to the API, which streams the job to the browser as server-sent events.
-4. A running import sends a heartbeat every 20 s. Every 30 s the worker takes back imports without a heartbeat for
+5. A running import sends a heartbeat every 20 s. Every 30 s the worker takes back imports without a heartbeat for
    2 minutes (they resume from their pending replays, and fail after 3 runs) and starts the queue of every user with
    imports waiting, so a lost message or a restart only delays an import.
 

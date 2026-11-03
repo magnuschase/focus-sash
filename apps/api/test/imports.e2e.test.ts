@@ -141,6 +141,24 @@ describe('imports (integration)', () => {
 		expect(foreign.status).toBe(404);
 	});
 
+	it('matches each replay to a team by team preview when no team is picked', async () => {
+		const response = await request(server)
+			.post('/api/v1/imports/showdown/replays')
+			.set('Cookie', ash)
+			.send({ urls: [REPLAY] });
+
+		expect(response.status).toBe(202);
+		expect(response.body as ImportJob).toMatchObject({ status: 'QUEUED', teamId: null, total: 1 });
+
+		// Gary has no team yet, so no replay could find its team.
+		const withoutTeams = await request(server)
+			.post('/api/v1/imports/showdown/user')
+			.set('Cookie', gary)
+			.send({ username: 'Trainer Blue', formatId: FORMAT });
+		expect(withoutTeams.status).toBe(409);
+		expect(errorOf(withoutTeams).code).toBe('NO_TEAMS');
+	});
+
 	it("keeps users out of each other's teams and imports", async () => {
 		const [job] = (
 			(await request(server).get('/api/v1/imports').set('Cookie', ash)).body as ImportJobPage

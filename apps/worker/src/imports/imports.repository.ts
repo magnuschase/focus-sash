@@ -15,10 +15,12 @@ import {
 	recordMatchRevision,
 	replays,
 	species,
+	teamMembers,
+	teams,
 	type Database,
 	type DatabaseExecutor,
 } from '@focus-sash/db';
-import { toId } from '@focus-sash/integrations';
+import { toId, type ITeamCandidate } from '@focus-sash/integrations';
 import { DATABASE } from '../database/database.tokens';
 import type { IImportedPick } from './ImportedGame.interface';
 import { matchResult } from './matchResult';
@@ -292,6 +294,46 @@ export class ImportsRepository {
 					.where(eq(importJobs.id, jobId));
 			}
 		});
+	}
+
+	/** The user's teams with their members' species, for matching replays to the team played. */
+	async findTeamCandidates(userId: string): Promise<ITeamCandidate[]> {
+		const rows = await this.db
+			.select({
+				id: teams.id,
+				formatId: teams.formatId,
+				isActive: teams.isActive,
+				archivedAt: teams.archivedAt,
+				updatedAt: teams.updatedAt,
+				speciesId: teamMembers.speciesId,
+			})
+			.from(teams)
+			.leftJoin(teamMembers, eq(teamMembers.teamId, teams.id))
+			.where(eq(teams.userId, userId));
+		const byId = new Map<string, ITeamCandidate>();
+		rows.forEach(({ id, formatId, isActive, archivedAt, updatedAt, speciesId }) => {
+			const team = byId.get(id) ?? {
+				id,
+				formatId,
+				speciesIds: [],
+				isActive,
+				archived: archivedAt !== null,
+				updatedAt,
+			};
+			if (speciesId) {
+				team.speciesIds.push(speciesId);
+			}
+			byId.set(id, team);
+		});
+		return [...byId.values()];
+	}
+
+	/** Base species id of every species, e.g. "urshifurapidstrike" → "urshifu". */
+	async findBaseSpecies() {
+		const rows = await this.db
+			.select({ id: species.id, baseSpecies: species.baseSpecies })
+			.from(species);
+		return new Map(rows.map((row) => [row.id, toId(row.baseSpecies)]));
 	}
 
 	async findShowdownNames(userId: string) {

@@ -7,8 +7,8 @@ import { z } from 'zod';
 export const MAX_REPLAY_LINKS_PER_REQUEST = 5_000;
 
 export const ImportShowdownReplaysSchema = z.object({
-	/** Team the games are filed under. */
-	teamId: z.uuid(),
+	/** Team every game is filed under; leave it out to file each replay under the team whose six matches its team preview. */
+	teamId: z.uuid().nullable().optional(),
 	/** replay.pokemonshowdown.com links (private ones with their password) or bare replay ids. */
 	urls: z.array(z.string().trim().min(1).max(300)).min(1).max(MAX_REPLAY_LINKS_PER_REQUEST),
 });

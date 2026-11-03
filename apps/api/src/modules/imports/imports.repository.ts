@@ -37,6 +37,15 @@ export class ImportsRepository implements IImportsRepository {
 		return Boolean(alias);
 	}
 
+	async hasTeams(userId: string) {
+		const [team] = await this.db
+			.select({ id: teams.id })
+			.from(teams)
+			.where(eq(teams.userId, userId))
+			.limit(1);
+		return Boolean(team);
+	}
+
 	async isFormatAvailable(formatId: string) {
 		const [format] = await this.db
 			.select({ id: formats.id })

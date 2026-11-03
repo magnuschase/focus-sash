@@ -49,6 +49,7 @@ export const toImportedGame = (
 		gameNumber,
 		setId: raw.bo3 ? findBestOfSetId(log) : null,
 		playedAt: new Date(raw.uploadtime * 1000),
+		selfSix: self ? raw.team1 : raw.team2,
 		opponentSix: self ? raw.team2 : raw.team1,
 		selfPicks: self
 			? toPicks(raw.p1Used, raw.p1Mega, megaTurns.p1)

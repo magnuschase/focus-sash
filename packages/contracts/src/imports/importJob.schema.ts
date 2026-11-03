@@ -13,7 +13,8 @@ export const ImportJobSchema = z.object({
 	id: z.uuid(),
 	kind: z.enum(IMPORT_JOB_KIND),
 	status: z.enum(IMPORT_JOB_STATUS),
-	teamId: z.uuid(),
+	/** Null when each replay is filed under the team whose six matches its team preview. */
+	teamId: z.uuid().nullable(),
 	/** Replays to import; 0 while a username import is still searching. */
 	total: z.number().int(),
 	processed: z.number().int(),

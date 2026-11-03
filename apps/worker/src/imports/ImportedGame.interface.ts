@@ -14,6 +14,8 @@ export interface IImportedGame {
 	/** Showdown's id of the Bo3 set; games sharing it belong to one match. */
 	setId: string | null;
 	playedAt: Date;
+	/** The user's team preview, in order: tells which of their teams they played. */
+	selfSix: string[];
 	/** Opponent's team preview, in order. */
 	opponentSix: string[];
 	/** In bring order: 1–2 lead, 3–4 back (only the Pokémon that actually came out). */

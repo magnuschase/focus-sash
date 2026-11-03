@@ -107,10 +107,11 @@ export class ImportsService {
 
 	/**
 	 * Business rules: links must be Showdown replays (duplicates are dropped) and the user needs a
-	 * Showdown name to tell which side they played. Imports queue up and run one at a time.
+	 * Showdown name to tell which side they played. Without a team, each replay goes to the user's
+	 * team whose six matches its team preview. Imports queue up and run one at a time.
 	 */
 	async importReplays(userId: string, { teamId, urls }: ImportShowdownReplays): Promise<ImportJob> {
-		await this.assertTeamAcceptsGames(userId, teamId);
+		await this.assertTeamAcceptsGames(userId, teamId ?? null);
 		const { refs, invalid } = parseReplayLinks(urls);
 		if (invalid.length) {
 			throw new ValidationError(
@@ -129,7 +130,7 @@ export class ImportsService {
 		}
 		return this.enqueue({
 			userId,
-			teamId,
+			teamId: teamId ?? null,
 			kind: IMPORT_JOB_KIND.ShowdownReplays,
 			payload: null,
 			urls: toReplayLinks(refs),
@@ -141,7 +142,7 @@ export class ImportsService {
 		userId: string,
 		{ teamId, username, formatId }: ImportShowdownUser
 	): Promise<ImportJob> {
-		await this.assertTeamAcceptsGames(userId, teamId);
+		await this.assertTeamAcceptsGames(userId, teamId ?? null);
 		if (!(await this.importsRepository.isFormatAvailable(formatId))) {
 			throw new ValidationError([
 				{ location: 'body', field: 'formatId', message: 'Unknown format' },
@@ -149,14 +150,24 @@ export class ImportsService {
 		}
 		return this.enqueue({
 			userId,
-			teamId,
+			teamId: teamId ?? null,
 			kind: IMPORT_JOB_KIND.ShowdownUser,
 			payload: { username, formatId },
 			urls: [],
 		});
 	}
 
-	private async assertTeamAcceptsGames(userId: string, teamId: string) {
+	/** A chosen team must be the user's and in use; matching by team preview needs some team. */
+	private async assertTeamAcceptsGames(userId: string, teamId: string | null) {
+		if (teamId === null) {
+			if (!(await this.importsRepository.hasTeams(userId))) {
+				throw new ConflictError(
+					'Import your team first: replays are filed under the team whose six they show.',
+					'NO_TEAMS'
+				);
+			}
+			return;
+		}
 		const team = await this.importsRepository.findTeam(userId, teamId);
 		if (!team) {
 			throw new NotFoundError('Team not found', 'TEAM_NOT_FOUND');

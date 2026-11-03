@@ -11,6 +11,7 @@ import {
 	playerAliases,
 	runMigrations,
 	species,
+	teamMembers,
 	teams,
 	user,
 	type Database,
@@ -70,13 +71,17 @@ describe('Showdown import (integration)', () => {
 	const teamIds = new Map<string, string>();
 
 	/** Queues a job the way the API does (link imports list their replays as rows) and runs it. */
-	const runJob = async (userId: string, input: { urls: string[] } | IImportJobPayload) => {
+	const runJob = async (
+		userId: string,
+		input: { urls: string[] } | IImportJobPayload,
+		teamId = teamIds.get(userId) ?? null
+	) => {
 		const urls = 'urls' in input ? input.urls : [];
 		const [job] = await db
 			.insert(importJobs)
 			.values({
 				userId,
-				teamId: teamIds.get(userId) ?? '',
+				teamId,
 				kind: 'urls' in input ? 'SHOWDOWN_REPLAYS' : 'SHOWDOWN_USER',
 				payload: 'urls' in input ? null : input,
 				total: urls.length,
@@ -296,5 +301,36 @@ describe('Showdown import (integration)', () => {
 			.where(eq(importJobReplays.jobId, job?.id ?? ''))
 			.orderBy(asc(importJobReplays.position));
 		expect(rows.map((row) => row.url.split('-').at(-1))).toEqual(['4', '3', '2']);
+	});
+
+	it('files each replay under the team whose six matches its team preview', async () => {
+		const AUTO = 'user-auto';
+		await db.insert(user).values({ id: AUTO, name: AUTO, email: `${AUTO}@example.com` });
+		await db.insert(playerAliases).values([
+			{ userId: AUTO, platform: 'SHOWDOWN', handle: 'Trainer Red' },
+			{ userId: AUTO, platform: 'SHOWDOWN', handle: 'Trainer Green' },
+		]);
+		const createTeam = async (name: string, six: string[]) => {
+			const [team] = await db
+				.insert(teams)
+				.values({ userId: AUTO, formatId: FORMAT, name })
+				.returning({ id: teams.id });
+			const teamId = team?.id ?? '';
+			await db
+				.insert(teamMembers)
+				.values(six.map((speciesId, index) => ({ teamId, slot: index + 1, speciesId })));
+			return teamId;
+		};
+		const redSix = ['staraptor', 'indeedee', 'garchomp', 'glimmora', 'charizard', 'whimsicott'];
+		await createTeam('Almost', [...redSix.slice(0, 5), 'kingambit']);
+		const sun = await createTeam('Sun', [...redSix].reverse());
+
+		// G1 is Trainer Red's team; the Bo1 is Trainer Green's, which no team of the user's matches.
+		const job = await runJob(AUTO, { urls: [G1, BO1] }, null);
+
+		expect(job).toMatchObject({ status: 'SUCCEEDED', imported: 1, failed: 1 });
+		expect(await failuresOf(job?.id)).toEqual(['NO_MATCHING_TEAM']);
+		const filed = await matchesOf(AUTO);
+		expect(filed.map((match) => match.teamId)).toEqual([sun]);
 	});
 });

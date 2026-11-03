@@ -1,8 +1,17 @@
-import { Controller, Get, HttpCode, Post, Query } from '@nestjs/common';
-import { ApiCookieAuth, ApiOkResponse, ApiTags } from '@nestjs/swagger';
+import { Body, Controller, Delete, Get, HttpCode, Param, Post, Query } from '@nestjs/common';
+import { ApiCookieAuth, ApiNoContentResponse, ApiOkResponse, ApiTags } from '@nestjs/swagger';
 import type { ISessionUser } from '../../auth/SessionUser.interface';
 import { CurrentUser } from '../../common/decorators/CurrentUser.decorator';
-import { MatchPageDto, MatchesQueryDto, SortMatchesResultDto } from './matches.dto';
+import {
+	DeleteMatchesDto,
+	DeleteMatchesResultDto,
+	MatchIdParamDto,
+	MatchPageDto,
+	MatchesQueryDto,
+	MoveMatchesDto,
+	MoveMatchesResultDto,
+	SortMatchesResultDto,
+} from './matches.dto';
 import { MatchesService } from './matches.service';
 
 @ApiTags('matches')
@@ -28,5 +37,28 @@ export class MatchesController {
 	@ApiOkResponse({ type: SortMatchesResultDto })
 	sort(@CurrentUser() user: ISessionUser) {
 		return this.matchesService.sort(user.id);
+	}
+
+	/** Moves matches to another of the user's teams in the same format, e.g. a misfiled set. */
+	@Post('move')
+	@HttpCode(200)
+	@ApiOkResponse({ type: MoveMatchesResultDto })
+	move(@CurrentUser() user: ISessionUser, @Body() body: MoveMatchesDto) {
+		return this.matchesService.move(user.id, body);
+	}
+
+	/** Deletes matches with their games, e.g. the games of a wrong import. */
+	@Post('delete')
+	@HttpCode(200)
+	@ApiOkResponse({ type: DeleteMatchesResultDto })
+	deleteMany(@CurrentUser() user: ISessionUser, @Body() body: DeleteMatchesDto) {
+		return this.matchesService.delete(user.id, body);
+	}
+
+	@Delete(':id')
+	@HttpCode(204)
+	@ApiNoContentResponse()
+	async deleteOne(@CurrentUser() user: ISessionUser, @Param() { id }: MatchIdParamDto) {
+		await this.matchesService.deleteOne(user.id, id);
 	}
 }

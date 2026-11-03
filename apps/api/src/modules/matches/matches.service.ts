@@ -1,14 +1,19 @@
 import { Inject, Injectable } from '@nestjs/common';
 import type {
+	DeleteMatches,
+	DeleteMatchesResult,
 	GamesQuery,
 	MatchPage,
 	MatchesQuery,
+	MoveMatches,
+	MoveMatchesResult,
 	PlayedGamePage,
 	SortMatchesResult,
 	TeamFit,
 	TeamGamesFilter,
 } from '@focus-sash/contracts';
 import { teamPreviewSpeciesId, toId } from '@focus-sash/integrations';
+import { ConflictError } from '../../common/errors/ConflictError';
 import { NotFoundError } from '../../common/errors/NotFoundError';
 import { createBattleNameLookup } from '../../common/showdown/createBattleNameLookup';
 import { playerMovesOf } from '../../common/showdown/playerMovesOf';
@@ -100,6 +105,50 @@ export class MatchesService {
 			pageSize: query.pageSize,
 			total,
 		};
+	}
+
+	/** Deletes those of the matches that are the user's, with everything that hangs off them. */
+	async delete(userId: string, { matchIds }: DeleteMatches): Promise<DeleteMatchesResult> {
+		const own = await this.matchesRepository.findOwnMatches(userId, matchIds);
+		if (own.length) {
+			await this.matchesRepository.deleteMatches(own.map((match) => match.id));
+		}
+		return { deleted: own.length };
+	}
+
+	async deleteOne(userId: string, matchId: string) {
+		const { deleted } = await this.delete(userId, { matchIds: [matchId] });
+		if (!deleted) {
+			throw new NotFoundError('Match not found', 'MATCH_NOT_FOUND');
+		}
+	}
+
+	/**
+	 * Business rules: the team must be the user's, in use and in the matches' format. Every move is
+	 * stored as a revision of the match.
+	 */
+	async move(userId: string, { matchIds, teamId }: MoveMatches): Promise<MoveMatchesResult> {
+		const team = await this.matchesRepository.findTeam(userId, teamId);
+		if (!team) {
+			throw new NotFoundError('Team not found', 'TEAM_NOT_FOUND');
+		}
+		if (team.archivedAt) {
+			throw new ConflictError('Restore the team before moving games into it.', 'TEAM_ARCHIVED');
+		}
+		const own = await this.matchesRepository.findOwnMatches(userId, matchIds);
+		if (own.some((match) => match.formatId !== team.formatId)) {
+			throw new ConflictError(
+				'The team is for another format than some of these matches.',
+				'FORMAT_MISMATCH'
+			);
+		}
+		const moves = own
+			.filter((match) => match.teamId !== teamId)
+			.map((match) => ({ matchId: match.id, teamId }));
+		if (moves.length) {
+			await this.matchesRepository.moveMatches(moves, userId);
+		}
+		return { moved: moves.length };
 	}
 
 	/**

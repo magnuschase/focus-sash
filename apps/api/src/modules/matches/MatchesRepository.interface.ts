@@ -110,4 +110,16 @@ export interface IMatchesRepository {
 	 * and stores a USER revision, all in one transaction.
 	 */
 	mergeMatches(keepId: string, otherIds: string[], authorId: string): Promise<void>;
+	/** The user's team, or null when it does not exist or belongs to someone else. */
+	findTeam(
+		userId: string,
+		teamId: string
+	): Promise<{ formatId: string; archivedAt: Date | null } | null>;
+	/** Those of the matches that are the user's. */
+	findOwnMatches(
+		userId: string,
+		matchIds: string[]
+	): Promise<Array<{ id: string; teamId: string; formatId: string }>>;
+	/** Deletes the matches with their games, picks, opponent sixes and revisions. */
+	deleteMatches(matchIds: string[]): Promise<void>;
 }

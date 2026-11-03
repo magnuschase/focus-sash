@@ -43,6 +43,8 @@ export * from './matches/MatchResult.enum';
 export * from './matches/deriveMatchResult';
 export * from './matches/TeamFit.enum';
 export * from './matches/sortMatchesResult.schema';
+export * from './matches/deleteMatches.schema';
+export * from './matches/moveMatches.schema';
 export * from './matches/pickMon.schema';
 export * from './matches/teamGamesFilter.schema';
 export * from './matches/playedGame.schema';

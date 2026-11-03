@@ -1,12 +1,21 @@
 'use client';
 
 import { useMatches, useTeamOverview } from '@focus-sash/hooks';
-import { Card, CardDescription, CardHeader, CardTitle, Pager, Spinner } from '@focus-sash/ui';
+import {
+	Button,
+	Card,
+	CardDescription,
+	CardHeader,
+	CardTitle,
+	Pager,
+	Spinner,
+} from '@focus-sash/ui';
 import { useSearchParams } from 'next/navigation';
 import { useState } from 'react';
 import { formatPercent } from '@/lib/formatPercent';
 import { GameFilters, fitFromSearch, type IGameFilterValues } from './GameFilters';
 import { MatchCard } from './MatchCard';
+import { MatchSelectionBar } from './MatchSelectionBar';
 import { StatTile } from './StatTile';
 import { useGameFilterQuery } from './useGameFilterQuery';
 
@@ -36,6 +45,15 @@ export const MatchesTab = ({ teamId }: { teamId: string }) => {
 		pageSize: PAGE_SIZE,
 	});
 	const record = overview?.matches;
+	const [selected, setSelected] = useState<Set<string>>(new Set());
+	const toggle = (matchId: string) =>
+		setSelected((current) => {
+			const next = new Set(current);
+			if (!next.delete(matchId)) {
+				next.add(matchId);
+			}
+			return next;
+		});
 
 	return (
 		<div className='flex flex-col gap-6'>
@@ -63,9 +81,36 @@ export const MatchesTab = ({ teamId }: { teamId: string }) => {
 					}}
 				/>
 				<div className='mt-5 flex flex-col gap-3'>
+					{selected.size > 0 && (
+						<MatchSelectionBar
+							teamId={teamId}
+							matchIds={[...selected]}
+							label={`${selected.size} selected`}
+							onDone={() => setSelected(new Set())}
+						/>
+					)}
+					{data && data.items.length > 0 && (
+						<Button
+							size='sm'
+							variant='ghost'
+							className='self-start'
+							onClick={() =>
+								setSelected(
+									(current) => new Set([...current, ...data.items.map((match) => match.id)])
+								)
+							}
+						>
+							Select all on this page
+						</Button>
+					)}
 					{isPending && <Spinner className='mx-auto size-6' />}
 					{data?.items.map((match) => (
-						<MatchCard key={match.id} match={match} />
+						<MatchCard
+							key={match.id}
+							match={match}
+							selected={selected.has(match.id)}
+							onToggle={() => toggle(match.id)}
+						/>
 					))}
 					{data && !data.items.length && (
 						<p className='py-6 text-center text-sm text-muted'>No matches here yet.</p>

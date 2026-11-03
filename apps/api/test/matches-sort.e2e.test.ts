@@ -10,6 +10,7 @@ import { eq } from 'drizzle-orm';
 import request from 'supertest';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { DATABASE } from '../src/database/database.tokens';
+import { errorOf } from './apiError';
 import { signUp } from './auth';
 import { createTestApp } from './createTestApp';
 import { seedSpecies } from './seedSpecies';
@@ -197,5 +198,51 @@ describe('sorting imported matches into teams (integration)', () => {
 			unmatchedByTeam: [],
 		});
 		expect(await teamOf(redGame1)).toMatchObject({ teamId: sun, version: 3 });
+	});
+
+	it('moves matches to another team of the same format, and deletes them', async () => {
+		const move = (body: object, cookie = ash) =>
+			request(server).post('/api/v1/matches/move').set('Cookie', cookie).send(body);
+
+		const moved = await move({ matchIds: [blueMatch, redGame1], teamId: sun });
+		expect(moved.status).toBe(200);
+		// The merged set is under Sun already.
+		expect(moved.body).toEqual({ moved: 1 });
+		expect(await teamOf(blueMatch)).toMatchObject({ teamId: sun, version: 2 });
+
+		const otherFormat = await request(server)
+			.post('/api/v1/teams')
+			.set('Cookie', ash)
+			.send({ formatId: 'gen9championsvgc2026regmb', pasteText: paste(RED_SIX) });
+		const mismatch = await move({
+			matchIds: [blueMatch],
+			teamId: (otherFormat.body as { id: string }).id,
+		});
+		expect(mismatch.status).toBe(409);
+		expect(errorOf(mismatch).code).toBe('FORMAT_MISMATCH');
+
+		const gary = await signUp(server, 'gary2@example.com');
+		const foreignTeam = await move({ matchIds: [blueMatch], teamId: sun }, gary);
+		expect(foreignTeam.status).toBe(404);
+
+		// Someone else's ids are ignored.
+		const deleteForeign = await request(server)
+			.post('/api/v1/matches/delete')
+			.set('Cookie', gary)
+			.send({ matchIds: [blueMatch] });
+		expect(deleteForeign.body).toEqual({ deleted: 0 });
+		const deleted = await request(server)
+			.post('/api/v1/matches/delete')
+			.set('Cookie', ash)
+			.send({ matchIds: [blueMatch] });
+		expect(deleted.body).toEqual({ deleted: 1 });
+		expect(await teamOf(blueMatch)).toBeUndefined();
+
+		const gone = await request(server).delete(`/api/v1/matches/${blueMatch}`).set('Cookie', ash);
+		expect(gone.status).toBe(404);
+		expect(errorOf(gone).code).toBe('MATCH_NOT_FOUND');
+		expect(
+			(await request(server).delete(`/api/v1/matches/${redGame1}`).set('Cookie', ash)).status
+		).toBe(204);
 	});
 });

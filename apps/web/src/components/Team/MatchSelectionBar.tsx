@@ -1,0 +1,111 @@
+'use client';
+
+import { MAX_MATCHES_PER_ACTION } from '@focus-sash/contracts';
+import { useDeleteMatches, useMoveMatches, useTeam, useTeams } from '@focus-sash/hooks';
+import { Button, SelectFormField, Spinner, toast } from '@focus-sash/ui';
+import { useState } from 'react';
+
+const TEAMS = { page: 1, pageSize: 50 } as const;
+
+const matchCount = (count: number) => `${count} match${count === 1 ? '' : 'es'}`;
+
+/**
+ * Moves the selected matches to another team of the same format, or deletes them (on a second
+ * click), e.g. the games of a wrong import.
+ */
+export const MatchSelectionBar = ({
+	teamId,
+	matchIds,
+	label,
+	onDone,
+}: {
+	teamId: string;
+	matchIds: string[];
+	/** e.g. "4 games selected (2 matches)". */
+	label: string;
+	onDone: () => void;
+}) => {
+	const { data: team } = useTeam(teamId);
+	const { data: teams } = useTeams(TEAMS);
+	const moveMatches = useMoveMatches();
+	const deleteMatches = useDeleteMatches();
+	const [targetTeamId, setTargetTeamId] = useState<string | undefined>();
+	const [confirmDelete, setConfirmDelete] = useState(false);
+	const busy = moveMatches.isPending || deleteMatches.isPending;
+	const tooMany = matchIds.length > MAX_MATCHES_PER_ACTION;
+	const targets = (teams?.items ?? [])
+		.filter((candidate) => candidate.id !== teamId && candidate.formatId === team?.formatId)
+		.map((candidate) => ({ value: candidate.id, label: candidate.name }));
+
+	const move = async () => {
+		if (!targetTeamId) {
+			return;
+		}
+		const { moved } = await moveMatches.mutateAsync({ matchIds, teamId: targetTeamId });
+		toast.success(`Moved ${matchCount(moved)}`);
+		onDone();
+	};
+	const remove = async () => {
+		if (!confirmDelete) {
+			setConfirmDelete(true);
+			return;
+		}
+		const { deleted } = await deleteMatches.mutateAsync({ matchIds });
+		toast.success(`Deleted ${matchCount(deleted)}`);
+		setConfirmDelete(false);
+		onDone();
+	};
+
+	return (
+		<div
+			role='region'
+			aria-label='Selected matches'
+			className='flex flex-wrap items-end gap-3 rounded-xl border border-accent/40 bg-accent-muted/40 p-3'
+		>
+			<span className='flex flex-1 flex-col gap-0.5 text-sm'>
+				<span>{label}</span>
+				{tooMany && (
+					<span className='text-xs text-danger'>{`At most ${MAX_MATCHES_PER_ACTION} matches at a time.`}</span>
+				)}
+			</span>
+			<span className='w-56'>
+				<SelectFormField
+					name='moveTo'
+					label='Move to'
+					placeholder={targets.length ? 'Pick a team' : 'No other team in this format'}
+					options={targets}
+					value={targetTeamId}
+					onChange={setTargetTeamId}
+					disabled={!targets.length}
+					error={null}
+					size='sm'
+				/>
+			</span>
+			<Button
+				size='sm'
+				variant='secondary'
+				disabled={busy || tooMany || !targetTeamId}
+				onClick={() => {
+					move().catch(() => undefined);
+				}}
+			>
+				{moveMatches.isPending && <Spinner />}
+				Move
+			</Button>
+			<Button
+				size='sm'
+				variant='danger'
+				disabled={busy || tooMany}
+				onClick={() => {
+					remove().catch(() => undefined);
+				}}
+			>
+				{deleteMatches.isPending && <Spinner />}
+				{confirmDelete ? `Delete ${matchCount(matchIds.length)}?` : 'Delete'}
+			</Button>
+			<Button size='sm' variant='ghost' disabled={busy} onClick={onDone}>
+				Clear
+			</Button>
+		</div>
+	);
+};

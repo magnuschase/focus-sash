@@ -76,6 +76,26 @@ const toGameRecord = ({
 export class MatchesRepository implements IMatchesRepository {
 	constructor(@Inject(DATABASE) private readonly db: Database) {}
 
+	async findTeam(userId: string, teamId: string) {
+		const [team] = await this.db
+			.select({ formatId: teams.formatId, archivedAt: teams.archivedAt })
+			.from(teams)
+			.where(and(eq(teams.userId, userId), eq(teams.id, teamId)))
+			.limit(1);
+		return team ?? null;
+	}
+
+	findOwnMatches(userId: string, matchIds: string[]) {
+		return this.db
+			.select({ id: matches.id, teamId: matches.teamId, formatId: matches.formatId })
+			.from(matches)
+			.where(and(eq(matches.userId, userId), inArray(matches.id, matchIds)));
+	}
+
+	async deleteMatches(matchIds: string[]) {
+		await this.db.delete(matches).where(inArray(matches.id, matchIds));
+	}
+
 	async isOwnTeam(userId: string, teamId: string) {
 		const [team] = await this.db
 			.select({ id: teams.id })

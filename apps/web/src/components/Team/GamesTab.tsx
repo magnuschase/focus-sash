@@ -1,10 +1,19 @@
 'use client';
 
 import { useGames } from '@focus-sash/hooks';
-import { Card, CardDescription, CardHeader, CardTitle, Pager, Spinner } from '@focus-sash/ui';
+import {
+	Button,
+	Card,
+	CardDescription,
+	CardHeader,
+	CardTitle,
+	Pager,
+	Spinner,
+} from '@focus-sash/ui';
 import { useSearchParams } from 'next/navigation';
 import { useState } from 'react';
 import { GameCard } from './GameCard';
+import { MatchSelectionBar } from './MatchSelectionBar';
 import { GameFilters, fitFromSearch, type IGameFilterValues } from './GameFilters';
 import { useGameFilterQuery } from './useGameFilterQuery';
 
@@ -30,6 +39,17 @@ export const GamesTab = ({ teamId }: { teamId: string }) => {
 	});
 	const [page, setPage] = useState(1);
 	const { opponent: _opponent, ...filterQuery } = useGameFilterQuery(filters);
+	/** Selected games, with the match each belongs to: moving and deleting work on whole matches. */
+	const [selected, setSelected] = useState<Map<string, string>>(new Map());
+	const toggle = (gameId: string, matchId: string) =>
+		setSelected((current) => {
+			const next = new Map(current);
+			if (!next.delete(gameId)) {
+				next.set(gameId, matchId);
+			}
+			return next;
+		});
+	const selectedMatchIds = [...new Set(selected.values())];
 	const { data, isPending, isFetching } = useGames({
 		teamId,
 		...filterQuery,
@@ -56,9 +76,40 @@ export const GamesTab = ({ teamId }: { teamId: string }) => {
 				}}
 			/>
 			<div className='mt-5 flex flex-col gap-3'>
+				{selected.size > 0 && (
+					<MatchSelectionBar
+						teamId={teamId}
+						matchIds={selectedMatchIds}
+						label={`${selected.size} game${selected.size === 1 ? '' : 's'} selected: moving or deleting works on their ${selectedMatchIds.length} match${selectedMatchIds.length === 1 ? '' : 'es'}`}
+						onDone={() => setSelected(new Map())}
+					/>
+				)}
+				{data && data.items.length > 0 && (
+					<Button
+						size='sm'
+						variant='ghost'
+						className='self-start'
+						onClick={() =>
+							setSelected(
+								(current) =>
+									new Map([
+										...current,
+										...data.items.map((game): [string, string] => [game.id, game.matchId]),
+									])
+							)
+						}
+					>
+						Select all on this page
+					</Button>
+				)}
 				{isPending && <Spinner className='mx-auto size-6' />}
 				{data?.items.map((game) => (
-					<GameCard key={game.id} game={game} />
+					<GameCard
+						key={game.id}
+						game={game}
+						selected={selected.has(game.id)}
+						onToggle={() => toggle(game.id, game.matchId)}
+					/>
 				))}
 				{data && !data.items.length && (
 					<p className='py-6 text-center text-sm text-muted'>

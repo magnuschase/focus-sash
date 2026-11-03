@@ -6,16 +6,30 @@ import { FitBadge } from './FitBadge';
 import { MonSprites } from './MonSprites';
 import { PickRow } from './PickRow';
 import { ResultPill } from './ResultPill';
+import { SelectCheckbox } from './SelectCheckbox';
 import { SourceBadge } from './SourceBadge';
 
 /** A Bo3 set or a Bo1 game: its games with both sides' picks, the opponent's six and notes. */
-export const MatchCard = ({ match }: { match: Match }) => {
+export const MatchCard = ({
+	match,
+	selected,
+	onToggle,
+}: {
+	match: Match;
+	selected: boolean;
+	onToggle: () => void;
+}) => {
 	const numbers = Array.from({ length: match.bestOf }, (_, index) => index + 1);
 
 	return (
 		<article className='flex flex-col gap-4 rounded-xl border border-border/70 bg-background/60 p-4'>
 			<header className='flex flex-wrap items-center justify-between gap-3'>
 				<span className='flex flex-wrap items-center gap-3'>
+					<SelectCheckbox
+						checked={selected}
+						onChange={onToggle}
+						label={`Select the match against ${match.opponentName}`}
+					/>
 					<ResultPill result={match.result} score={match.bestOf === 3 ? match.score : undefined} />
 					<span className='font-heading text-lg'>{`vs ${match.opponentName}`}</span>
 					{match.roundLabel && <span className='text-sm text-muted'>{match.roundLabel}</span>}

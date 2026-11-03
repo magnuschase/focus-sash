@@ -6,6 +6,7 @@ import { FitBadge } from './FitBadge';
 import { MonSprites } from './MonSprites';
 import { PickRow } from './PickRow';
 import { ResultPill } from './ResultPill';
+import { SelectCheckbox } from './SelectCheckbox';
 import { SourceBadge } from './SourceBadge';
 
 const formatElo = ({ before, after }: EloChange) => {
@@ -24,14 +25,29 @@ const Section = ({ label, children }: { label: string; children: React.ReactNode
 );
 
 /** One game: who, the result, both sides' six and picks, megas and the rating change. */
-export const GameCard = ({ game }: { game: PlayedGame }) => {
+export const GameCard = ({
+	game,
+	selected,
+	onToggle,
+}: {
+	game: PlayedGame;
+	selected: boolean;
+	onToggle: () => void;
+}) => {
 	const mega = game.picks.find((pick) => pick.megaEvolved);
 	const opponentMega = game.opponentPicks.find((pick) => pick.megaEvolved);
 
 	return (
 		<article className='grid gap-5 rounded-xl border border-border/70 bg-background/60 p-4 lg:grid-cols-[12rem_1fr_auto]'>
 			<header className='flex flex-col items-start gap-1.5'>
-				<ResultPill result={game.result} />
+				<span className='flex items-center gap-2'>
+					<SelectCheckbox
+						checked={selected}
+						onChange={onToggle}
+						label={`Select the game against ${game.opponentName}`}
+					/>
+					<ResultPill result={game.result} />
+				</span>
 				<span className='font-heading'>{`vs ${game.opponentName}`}</span>
 				<span className='text-xs text-muted'>
 					{formatPlayedAt(game.playedAt)}

@@ -42,3 +42,5 @@ export * from './mutations/useSyncDex';
 export * from './mutations/useImportShowdownReplays';
 export * from './mutations/useImportShowdownUser';
 export * from './mutations/useSortMatches';
+export * from './mutations/useDeleteMatches';
+export * from './mutations/useMoveMatches';

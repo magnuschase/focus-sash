@@ -1,0 +1,19 @@
+'use client';
+
+import { useDebounceValue } from '@focus-sash/hooks';
+import { toId } from '@focus-sash/integrations';
+import type { IGameFilterValues } from './GameFilters';
+
+const TYPING_DELAY_MS = 300;
+
+/** Query params of the filters; typed text waits until the user stops typing. */
+export const useGameFilterQuery = (values: IGameFilterValues) => {
+	const opponentPokemon = useDebounceValue(values.opponentPokemon, TYPING_DELAY_MS);
+	const opponent = useDebounceValue(values.opponent ?? '', TYPING_DELAY_MS);
+	return {
+		result: values.result ?? undefined,
+		source: values.source ? [values.source] : undefined,
+		opponentSpecies: toId(opponentPokemon) || undefined,
+		opponent: opponent.trim() || undefined,
+	};
+};

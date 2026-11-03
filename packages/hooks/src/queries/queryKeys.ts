@@ -1,5 +1,8 @@
 import type {
 	AdminUsersQuery,
+	AnalyticsQuery,
+	GamesQuery,
+	MatchesQuery,
 	ImportJobReplaysQuery,
 	ImportJobsQuery,
 	SpeciesQuery,
@@ -49,3 +52,22 @@ export const pasrsKeys = {
 	all: ['pasrs'] as const,
 	report: (teamId: string) => [...pasrsKeys.all, 'report', teamId] as const,
 };
+
+export const analyticsKeys = {
+	all: ['analytics'] as const,
+	section: (section: 'overview' | 'usage' | 'matchups' | 'moves', query: Partial<AnalyticsQuery>) =>
+		[...analyticsKeys.all, section, query] as const,
+};
+
+export const matchKeys = {
+	all: ['matches'] as const,
+	list: (query: Partial<MatchesQuery>) => [...matchKeys.all, 'list', query] as const,
+};
+
+export const gameKeys = {
+	all: ['games'] as const,
+	list: (query: Partial<GamesQuery>) => [...gameKeys.all, 'list', query] as const,
+};
+
+/** Everything a finished import or a re-sort of games can change. */
+export const teamDataKeys = [pasrsKeys.all, analyticsKeys.all, matchKeys.all, gameKeys.all];

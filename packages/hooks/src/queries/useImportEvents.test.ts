@@ -4,7 +4,7 @@ import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { act, renderHook } from '@testing-library/react';
 import { createElement, type ReactNode } from 'react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { importKeys, pasrsKeys } from './queryKeys';
+import { importKeys, teamDataKeys } from './queryKeys';
 import { useImportEvents } from './useImportEvents';
 
 const JOB_ID = '00000000-0000-4000-8000-000000000001';
@@ -94,7 +94,7 @@ describe('useImportEvents', () => {
 		expect(invalidated()).toEqual([
 			importKeys.replayLists(JOB_ID),
 			importKeys.lists(),
-			pasrsKeys.all,
+			...teamDataKeys,
 		]);
 	});
 

@@ -1,0 +1,64 @@
+'use client';
+
+import { useGames } from '@focus-sash/hooks';
+import { Card, CardDescription, CardHeader, CardTitle, Pager, Spinner } from '@focus-sash/ui';
+import { useState } from 'react';
+import { GameCard } from './GameCard';
+import { GameFilters, type IGameFilterValues } from './GameFilters';
+import { useGameFilterQuery } from './useGameFilterQuery';
+
+const PAGE_SIZE = 20;
+const NO_FILTERS: IGameFilterValues = { result: null, source: null, opponentPokemon: '' };
+
+/** Game by game: every game of the team from every source, newest first. */
+export const GamesTab = ({ teamId }: { teamId: string }) => {
+	const [filters, setFilters] = useState(NO_FILTERS);
+	const [page, setPage] = useState(1);
+	const { opponent: _opponent, ...filterQuery } = useGameFilterQuery(filters);
+	const { data, isPending, isFetching } = useGames({
+		teamId,
+		...filterQuery,
+		page,
+		pageSize: PAGE_SIZE,
+	});
+
+	return (
+		<Card>
+			<CardHeader className='justify-between'>
+				<span className='flex flex-col gap-1'>
+					<CardTitle>games</CardTitle>
+					<CardDescription>
+						{data ? `${data.total} games, newest first` : 'Every game, newest first'}
+					</CardDescription>
+				</span>
+				{isFetching && <Spinner />}
+			</CardHeader>
+			<GameFilters
+				values={filters}
+				onChange={(values) => {
+					setFilters(values);
+					setPage(1);
+				}}
+			/>
+			<div className='mt-5 flex flex-col gap-3'>
+				{isPending && <Spinner className='mx-auto size-6' />}
+				{data?.items.map((game) => (
+					<GameCard key={game.id} game={game} />
+				))}
+				{data && !data.items.length && (
+					<p className='py-6 text-center text-sm text-muted'>
+						No games yet — import replays or add a match.
+					</p>
+				)}
+				{data && data.total > PAGE_SIZE && (
+					<Pager
+						page={data.page}
+						pageSize={data.pageSize}
+						total={data.total}
+						onPageChange={setPage}
+					/>
+				)}
+			</div>
+		</Card>
+	);
+};

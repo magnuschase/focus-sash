@@ -7,17 +7,9 @@ import {
 	type ColumnDef,
 	type PaginationState,
 } from '@tanstack/react-table';
-import { ChevronLeft, ChevronRight } from 'lucide-react';
 import { cn } from '../../lib/cn';
-import { Button } from '../ui/button';
+import { Pager, type IServerPagination } from '../ui/pager';
 import { Spinner } from '../ui/spinner';
-
-export interface IServerPagination {
-	page: number;
-	pageSize: number;
-	total: number;
-	onPageChange: (page: number) => void;
-}
 
 export interface IDataTableProps<TRow> {
 	columns: ColumnDef<TRow, unknown>[];
@@ -93,31 +85,11 @@ export const DataTable = <TRow,>({
 				</table>
 			</div>
 			{(pagination || isLoading) && (
-				<footer className='flex items-center justify-between gap-4 border-t border-border/60 px-4 py-3 text-xs text-muted'>
-					<span className='flex items-center gap-2'>
-						{isLoading && <Spinner />}
-						{pagination && `${pagination.total} total · page ${pagination.page} / ${pageCount}`}
-					</span>
+				<footer className='flex items-center gap-3 border-t border-border/60 px-4 py-3 text-xs text-muted'>
+					{isLoading && <Spinner />}
 					{pagination && (
-						<span className='flex gap-1'>
-							<Button
-								size='icon'
-								variant='ghost'
-								aria-label='Previous page'
-								disabled={pagination.page <= 1}
-								onClick={() => pagination.onPageChange(pagination.page - 1)}
-							>
-								<ChevronLeft />
-							</Button>
-							<Button
-								size='icon'
-								variant='ghost'
-								aria-label='Next page'
-								disabled={pagination.page >= pageCount}
-								onClick={() => pagination.onPageChange(pagination.page + 1)}
-							>
-								<ChevronRight />
-							</Button>
+						<span className='flex-1'>
+							<Pager {...pagination} />
 						</span>
 					)}
 				</footer>

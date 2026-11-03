@@ -1,0 +1,85 @@
+import type { EloChange, PlayedGame } from '@focus-sash/contracts';
+import { MonoLabel } from '@focus-sash/ui';
+import { ExternalLink } from 'lucide-react';
+import { formatPlayedAt } from '@/lib/formatPlayedAt';
+import { MonSprites } from './MonSprites';
+import { PickRow } from './PickRow';
+import { ResultPill } from './ResultPill';
+import { SourceBadge } from './SourceBadge';
+
+const formatElo = ({ before, after }: EloChange) => {
+	if (before === null || after === null) {
+		return before ?? after ?? '—';
+	}
+	const change = after - before;
+	return `${before} → ${after} (${change >= 0 ? '+' : ''}${change})`;
+};
+
+const Section = ({ label, children }: { label: string; children: React.ReactNode }) => (
+	<div className='flex flex-col gap-1.5'>
+		<MonoLabel>{label}</MonoLabel>
+		{children}
+	</div>
+);
+
+/** One game: who, the result, both sides' six and picks, megas and the rating change. */
+export const GameCard = ({ game }: { game: PlayedGame }) => {
+	const mega = game.picks.find((pick) => pick.megaEvolved);
+	const opponentMega = game.opponentPicks.find((pick) => pick.megaEvolved);
+
+	return (
+		<article className='grid gap-5 rounded-xl border border-border/70 bg-background/60 p-4 lg:grid-cols-[12rem_1fr_auto]'>
+			<header className='flex flex-col items-start gap-1.5'>
+				<ResultPill result={game.result} />
+				<span className='font-heading'>{`vs ${game.opponentName}`}</span>
+				<span className='text-xs text-muted'>
+					{formatPlayedAt(game.playedAt)}
+					{game.bestOf === 3 && ` · game ${game.gameNumber}`}
+				</span>
+				<span className='flex items-center gap-2'>
+					<SourceBadge source={game.source} />
+					{game.replayUrl && (
+						<a
+							href={game.replayUrl}
+							target='_blank'
+							rel='noreferrer'
+							className='inline-flex items-center gap-1 text-xs text-link hover:underline'
+						>
+							<ExternalLink aria-hidden className='size-3' />
+							replay
+						</a>
+					)}
+				</span>
+			</header>
+			<div className='grid gap-4 sm:grid-cols-2 xl:grid-cols-3'>
+				<Section label='Their six'>
+					<MonSprites mons={game.opponentSix} size={32} />
+				</Section>
+				<Section label='Your picks'>
+					<PickRow picks={game.picks} />
+				</Section>
+				<Section label='Their picks'>
+					<PickRow picks={game.opponentPicks} />
+				</Section>
+			</div>
+			<div className='flex flex-col gap-3 text-xs'>
+				<Section label='Mega'>
+					<span className='flex items-center gap-2'>
+						<MonSprites mons={mega ? [mega] : []} size={28} />
+						<span className='text-subtle'>vs</span>
+						<MonSprites mons={opponentMega ? [opponentMega] : []} size={28} />
+					</span>
+				</Section>
+				{game.elo && (
+					<Section label='Rating'>
+						<span className='font-mono'>{`you ${formatElo(game.elo.self)}`}</span>
+						<span className='font-mono text-muted'>{`opp ${formatElo(game.elo.opponent)}`}</span>
+					</Section>
+				)}
+			</div>
+			{game.notes && (
+				<p className='text-sm whitespace-pre-wrap text-muted lg:col-span-3'>{game.notes}</p>
+			)}
+		</article>
+	);
+};

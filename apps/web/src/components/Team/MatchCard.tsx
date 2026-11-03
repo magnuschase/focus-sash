@@ -1,0 +1,80 @@
+import type { Match } from '@focus-sash/contracts';
+import { MonoLabel } from '@focus-sash/ui';
+import { ExternalLink } from 'lucide-react';
+import { formatPlayedAt } from '@/lib/formatPlayedAt';
+import { MonSprites } from './MonSprites';
+import { PickRow } from './PickRow';
+import { ResultPill } from './ResultPill';
+import { SourceBadge } from './SourceBadge';
+
+/** A Bo3 set or a Bo1 game: its games with both sides' picks, the opponent's six and notes. */
+export const MatchCard = ({ match }: { match: Match }) => {
+	const numbers = Array.from({ length: match.bestOf }, (_, index) => index + 1);
+
+	return (
+		<article className='flex flex-col gap-4 rounded-xl border border-border/70 bg-background/60 p-4'>
+			<header className='flex flex-wrap items-center justify-between gap-3'>
+				<span className='flex flex-wrap items-center gap-3'>
+					<ResultPill result={match.result} score={match.bestOf === 3 ? match.score : undefined} />
+					<span className='font-heading text-lg'>{`vs ${match.opponentName}`}</span>
+					{match.roundLabel && <span className='text-sm text-muted'>{match.roundLabel}</span>}
+				</span>
+				<span className='flex items-center gap-2 text-xs text-muted'>
+					<SourceBadge source={match.source} />
+					{formatPlayedAt(match.playedAt)}
+				</span>
+			</header>
+			<div className='grid gap-4 lg:grid-cols-[1fr_auto]'>
+				<ol className='flex flex-col gap-2'>
+					{numbers.map((number) => {
+						const game = match.games.find((candidate) => candidate.gameNumber === number);
+						return game ? (
+							<li
+								key={number}
+								className='grid gap-3 rounded-lg bg-surface-raised px-3 py-2.5 sm:grid-cols-[7rem_1fr_1fr]'
+							>
+								<span className='flex flex-col items-start gap-1'>
+									<span className='text-sm'>{`Game ${number}`}</span>
+									<span className='flex items-center gap-2'>
+										<ResultPill result={game.result} />
+										{game.replayUrl && (
+											<a
+												href={game.replayUrl}
+												target='_blank'
+												rel='noreferrer'
+												aria-label={`Replay of game ${number}`}
+												className='text-link hover:underline'
+											>
+												<ExternalLink aria-hidden className='size-3.5' />
+											</a>
+										)}
+									</span>
+								</span>
+								<span className='flex flex-col gap-1'>
+									<MonoLabel>You</MonoLabel>
+									<PickRow picks={game.picks} size={28} />
+								</span>
+								<span className='flex flex-col gap-1'>
+									<MonoLabel>Them</MonoLabel>
+									<PickRow picks={game.opponentPicks} size={28} />
+								</span>
+							</li>
+						) : (
+							<li
+								key={number}
+								className='rounded-lg border border-dashed border-border px-3 py-2.5 text-sm text-subtle'
+							>
+								{`Game ${number} — not played`}
+							</li>
+						);
+					})}
+				</ol>
+				<div className='flex flex-col gap-2'>
+					<MonoLabel>Their six</MonoLabel>
+					<MonSprites mons={match.opponentSix} />
+				</div>
+			</div>
+			{match.notes && <p className='text-sm whitespace-pre-wrap text-muted'>{match.notes}</p>}
+		</article>
+	);
+};

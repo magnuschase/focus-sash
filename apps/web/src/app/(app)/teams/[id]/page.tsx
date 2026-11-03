@@ -1,11 +1,9 @@
-import type { Metadata } from 'next';
-import { TeamDetail } from '@/components/Teams/TeamDetail';
+import { redirect } from 'next/navigation';
 
-export const metadata: Metadata = { title: 'Team' };
-
+/** A team opens on its games. */
 const TeamPage = async ({ params }: { params: Promise<{ id: string }> }) => {
 	const { id } = await params;
-	return <TeamDetail teamId={id} />;
+	redirect(`/teams/${id}/games`);
 };
 
 export default TeamPage;

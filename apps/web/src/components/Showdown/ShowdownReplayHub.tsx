@@ -1,6 +1,7 @@
 'use client';
 
-import { useImportEvents, useImportJobs } from '@focus-sash/hooks';
+import { useImportJobs } from '@focus-sash/hooks';
+import { Card, CardDescription, CardHeader, CardTitle } from '@focus-sash/ui';
 import { useState } from 'react';
 import { ImportHistoryTable } from './ImportHistoryTable';
 import { ImportProgressCard } from './ImportProgressCard';
@@ -12,7 +13,6 @@ const PAGE_SIZE = 10;
 
 /** Import form, the import queue, the selected import (the newest by default) and all imports. */
 export const ShowdownReplayHub = () => {
-	useImportEvents();
 	const [page, setPage] = useState(1);
 	const [selectedJobId, setSelectedJobId] = useState<string | null>(null);
 	const { data, isFetching } = useImportJobs({ page, pageSize: PAGE_SIZE });
@@ -20,7 +20,16 @@ export const ShowdownReplayHub = () => {
 
 	return (
 		<div className='flex flex-col gap-8'>
-			<ShowdownImportForm onQueued={setSelectedJobId} />
+			<Card>
+				<CardHeader className='flex-col items-start gap-1'>
+					<CardTitle>import replays</CardTitle>
+					<CardDescription>
+						Each game is filed under the team you brought to it and Bo3 games are grouped into one
+						match. Imports wait in a queue and run in the background, so you can leave this page.
+					</CardDescription>
+				</CardHeader>
+				<ShowdownImportForm onQueued={setSelectedJobId} />
+			</Card>
 			<ImportQueueCard />
 			{shownJobId && <ImportProgressCard key={shownJobId} jobId={shownJobId} />}
 			<ImportHistoryTable

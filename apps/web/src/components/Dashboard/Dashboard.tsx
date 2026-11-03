@@ -8,6 +8,7 @@ import {
 	SquareTerminal,
 } from 'lucide-react';
 import Link from 'next/link';
+import { ImportDialog } from '../Showdown/ImportDialog';
 import { ApiStatus } from './ApiStatus';
 import { FeaturePanel } from './FeaturePanel';
 import { LimitlessPanel } from './LimitlessPanel';
@@ -35,9 +36,11 @@ export const Dashboard = () => (
 					<Button size='sm' variant='link' disabled title='Later'>
 						Run Damage Calc
 					</Button>
-					<Button asChild size='sm' variant='primary'>
-						<Link href='/import'>Import replays</Link>
-					</Button>
+					<ImportDialog>
+						<Button size='sm' variant='primary'>
+							Import replays
+						</Button>
+					</ImportDialog>
 				</span>
 			</CardHeader>
 			<div className='grid gap-4 md:grid-cols-3'>

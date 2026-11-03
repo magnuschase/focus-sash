@@ -7,6 +7,7 @@ import { Plus } from 'lucide-react';
 import Link from 'next/link';
 import { formatPercent } from '@/lib/formatPercent';
 import { MATCH_SOURCE_LABEL } from '@/lib/matchSourceLabel';
+import { ImportDialog } from '../Showdown/ImportDialog';
 import { TeamStatus } from '../Teams/TeamStatus';
 
 /** The team workspace header: name, format, the six and the record over every source. */
@@ -39,12 +40,12 @@ export const TeamHeader = ({ team }: { team: Team }) => {
 					)}
 					<TeamStatus team={team} />
 				</span>
-				<Button asChild variant='primary' size='sm'>
-					<Link href='/import'>
+				<ImportDialog>
+					<Button variant='primary' size='sm'>
 						<Plus aria-hidden />
 						Add games
-					</Link>
-				</Button>
+					</Button>
+				</ImportDialog>
 			</div>
 			<TeamStrip
 				members={team.members.map((member) => ({

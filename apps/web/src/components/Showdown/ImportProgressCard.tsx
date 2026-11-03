@@ -1,28 +1,12 @@
 'use client';
 
-import { IMPORT_JOB_STATUS, type ImportJob } from '@focus-sash/contracts';
-import { isImportFinished, useImportJob } from '@focus-sash/hooks';
+import { IMPORT_JOB_STATUS } from '@focus-sash/contracts';
+import { useImportJob } from '@focus-sash/hooks';
 import { Card, CardDescription, CardHeader, CardTitle, Progress, Spinner } from '@focus-sash/ui';
-import { formatReplayCount } from '@/lib/formatReplayCount';
+import { describeImportJob } from './describeImportJob';
 import { FailedReplaysTable } from './FailedReplaysTable';
+import { IMPORT_JOB_TITLE } from './importJobTitle';
 import { ImportStatus } from './ImportStatus';
-import { importSummary } from './importSummary';
-
-const TITLE = {
-	[IMPORT_JOB_STATUS.Queued]: 'waiting in the queue',
-	[IMPORT_JOB_STATUS.Running]: 'importing replays',
-	[IMPORT_JOB_STATUS.Succeeded]: 'import finished',
-	[IMPORT_JOB_STATUS.Failed]: 'import finished',
-} as const;
-
-const describeJob = (job: ImportJob) => {
-	if (job.total === 0 && !isImportFinished(job)) {
-		return job.status === IMPORT_JOB_STATUS.Queued
-			? 'Its replays are found when it starts'
-			: 'Looking for replays on Pokémon Showdown…';
-	}
-	return `${job.processed.toLocaleString('en-US')} of ${formatReplayCount(job.total)} · ${importSummary(job)}`;
-};
 
 /** One import: a progress bar while it runs, the outcome and the failed replays. */
 export const ImportProgressCard = ({ jobId }: { jobId: string }) => {
@@ -42,8 +26,8 @@ export const ImportProgressCard = ({ jobId }: { jobId: string }) => {
 		<Card aria-live='polite'>
 			<CardHeader className='justify-between'>
 				<span className='flex flex-col gap-1'>
-					<CardTitle>{TITLE[job.status]}</CardTitle>
-					<CardDescription>{describeJob(job)}</CardDescription>
+					<CardTitle>{IMPORT_JOB_TITLE[job.status]}</CardTitle>
+					<CardDescription>{describeImportJob(job)}</CardDescription>
 				</span>
 				<ImportStatus job={job} />
 			</CardHeader>

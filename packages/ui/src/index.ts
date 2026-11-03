@@ -12,6 +12,7 @@ export * from './components/ui/field';
 export * from './components/ui/select';
 export * from './components/ui/option.type';
 export * from './components/ui/tooltip';
+export * from './components/ui/dialog';
 export * from './types/FormField.interface';
 export * from './components/form/FormFieldWrapper';
 export * from './components/form/InputFormField';

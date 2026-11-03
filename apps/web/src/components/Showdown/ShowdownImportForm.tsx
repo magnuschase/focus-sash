@@ -11,10 +11,6 @@ import {
 } from '@focus-sash/hooks';
 import {
 	Button,
-	Card,
-	CardDescription,
-	CardHeader,
-	CardTitle,
 	InputFormFieldRHF,
 	SelectFormFieldRHF,
 	Spinner,
@@ -45,6 +41,7 @@ const MODES: Array<{ value: ShowdownImportMode; label: string }> = [
 const SELECTABLE_TEAMS = { page: 1, pageSize: 50 } as const;
 const URL_FIELD = /^urls\.(\d+)$/;
 
+/** Replay links or a Showdown name to import, and the team to file the games under. */
 export const ShowdownImportForm = ({ onQueued }: { onQueued: (jobId: string) => void }) => {
 	const [mode, setMode] = useState<ShowdownImportMode>(SHOWDOWN_IMPORT_MODE.Links);
 	const { data: formats = [] } = useFormats();
@@ -142,14 +139,7 @@ export const ShowdownImportForm = ({ onQueued }: { onQueued: (jobId: string) => 
 	];
 
 	return (
-		<Card>
-			<CardHeader className='flex-col items-start gap-1'>
-				<CardTitle>import replays</CardTitle>
-				<CardDescription>
-					Each game is filed under the team you brought to it and Bo3 games are grouped into one
-					match. Imports wait in a queue and run in the background, so you can leave this page.
-				</CardDescription>
-			</CardHeader>
+		<div>
 			<div role='tablist' aria-label='Import from' className='mb-5 flex gap-1'>
 				{MODES.map((option) => (
 					<Button
@@ -241,6 +231,6 @@ export const ShowdownImportForm = ({ onQueued }: { onQueued: (jobId: string) => 
 					</Button>
 				</form>
 			</FormProvider>
-		</Card>
+		</div>
 	);
 };

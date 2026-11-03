@@ -18,7 +18,7 @@ currently juggle separately:
 | REST API with Zod validation, global error handling, `X-Request-Id` and OpenAPI docs (Scalar)                   | ✅ stage 0            |
 | RabbitMQ worker (separate process)                                                                              | ✅ stage 0 (skeleton) |
 | Teams (pokepaste import), player aliases and species database                                                   | ✅ stage 1            |
-| Showdown replay import (URLs or a whole username) via the queue, PASRS report                                   | 🚧 stage 2            |
+| Showdown replay import (any number of links or a whole username) via the queue, PASRS report                    | ✅ stage 2            |
 | Match Notebook: opposing team, Bo3 picks and leads, mega evolutions, notes, revision history                    | ⏳ stage 3            |
 | Opponent archetypes (auto-tagging) and the Matchup Analyzer                                                     | ⏳ stage 4            |
 | Limitless tournament import and live sync of followed tournaments                                               | ⏳ stage 5            |

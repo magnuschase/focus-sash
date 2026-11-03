@@ -2,7 +2,8 @@ import type { ImportJob, ImportJobPage } from '@focus-sash/contracts';
 import { useQueryClient, type QueryClient } from '@tanstack/react-query';
 import { useEffect } from 'react';
 import { API_BASE_PATH } from '../api/apiRequest';
-import { importKeys } from './queryKeys';
+import { isImportFinished } from './isImportFinished';
+import { importKeys, pasrsKeys } from './queryKeys';
 
 /** The import as the cache last saw it: its detail query, or any import list showing it. */
 const findCachedJob = (queryClient: QueryClient, jobId: string) =>
@@ -19,8 +20,9 @@ const refresh = (queryClient: QueryClient, queryKey: readonly unknown[]) => {
 /**
  * Keeps all of the user's imports live while mounted, over one server-sent event stream: every
  * `progress` event updates the import's detail and the lists that show it. Lists refetch when an
- * import changes status (it moves between the queue and the history), an import's failed replays
- * when another one fails, and everything when the stream (re)connects, to catch up on missed events.
+ * import changes status (it moves between the queue and the history), reports when one finishes
+ * (it filed new games), an import's failed replays when another one fails, and everything when the
+ * stream (re)connects, to catch up on missed events.
  */
 export const useImportEvents = (enabled = true) => {
 	const queryClient = useQueryClient();
@@ -42,6 +44,9 @@ export const useImportEvents = (enabled = true) => {
 			);
 			if (previous?.status !== job.status) {
 				refresh(queryClient, importKeys.lists());
+				if (isImportFinished(job)) {
+					refresh(queryClient, pasrsKeys.all);
+				}
 			}
 			if (previous?.failed !== job.failed) {
 				refresh(queryClient, importKeys.replayLists(job.id));

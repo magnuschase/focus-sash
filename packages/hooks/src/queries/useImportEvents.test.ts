@@ -4,7 +4,7 @@ import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { act, renderHook } from '@testing-library/react';
 import { createElement, type ReactNode } from 'react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { importKeys } from './queryKeys';
+import { importKeys, pasrsKeys } from './queryKeys';
 import { useImportEvents } from './useImportEvents';
 
 const JOB_ID = '00000000-0000-4000-8000-000000000001';
@@ -84,14 +84,18 @@ describe('useImportEvents', () => {
 		expect(invalidated()).toEqual([]);
 	});
 
-	it('refreshes lists when an import changes status and failures when one more fails', () => {
+	it('refreshes lists on a status change, reports once it finished and failures as they come', () => {
 		const { source, invalidated } = setup();
 
 		act(() => source?.emit('progress', job('RUNNING', 2, 1)));
 		expect(invalidated()).toEqual([importKeys.replayLists(JOB_ID)]);
 
 		act(() => source?.emit('progress', job('SUCCEEDED', 3, 1)));
-		expect(invalidated()).toEqual([importKeys.replayLists(JOB_ID), importKeys.lists()]);
+		expect(invalidated()).toEqual([
+			importKeys.replayLists(JOB_ID),
+			importKeys.lists(),
+			pasrsKeys.all,
+		]);
 	});
 
 	it('catches up when the stream connects and closes it on unmount', () => {

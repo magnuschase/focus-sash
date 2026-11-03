@@ -44,3 +44,8 @@ export const importKeys = {
 	replays: (jobId: string, query: Partial<ImportJobReplaysQuery>) =>
 		[...importKeys.replayLists(jobId), query] as const,
 };
+
+export const pasrsKeys = {
+	all: ['pasrs'] as const,
+	report: (teamId: string) => [...pasrsKeys.all, 'report', teamId] as const,
+};

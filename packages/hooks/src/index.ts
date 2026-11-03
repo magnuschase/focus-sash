@@ -21,6 +21,7 @@ export * from './queries/isImportFinished';
 export * from './queries/useImportJobs';
 export * from './queries/useImportJob';
 export * from './queries/useImportEvents';
+export * from './queries/usePasrsReport';
 export * from './queries/useImportJobReplays';
 export * from './mutations/useSignIn';
 export * from './mutations/useSignUp';

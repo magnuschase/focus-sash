@@ -1,0 +1,116 @@
+import { readFileSync } from 'node:fs';
+import { describe, expect, it, vi } from 'vitest';
+import type { FetchLike } from '../http/fetchJson';
+import { fetchShowdownReplay } from './fetchShowdownReplay';
+import { findBestOfSetId } from './findBestOfSetId';
+import { findMegaTurns } from './findMegaTurns';
+import { parseReplayUrl } from './parseReplayUrl';
+import { replayUrl } from './replayUrl';
+import { searchShowdownReplays } from './searchShowdownReplays';
+
+const GAME_2 = readFileSync(
+	new URL('./__fixtures__/replay.bo3-game2.json', import.meta.url),
+	'utf8'
+);
+const ID = 'gen9championsvgc2026regmcbo3-2708521668';
+
+const jsonFetch = (body: unknown) =>
+	vi.fn<FetchLike>(() =>
+		Promise.resolve(new Response(typeof body === 'string' ? body : JSON.stringify(body)))
+	);
+
+describe('parseReplayUrl', () => {
+	it.each([
+		[`https://replay.pokemonshowdown.com/${ID}`, { id: ID, password: null }],
+		[`replay.pokemonshowdown.com/${ID}?p2`, { id: ID, password: null }],
+		[`https://replay.pokemonshowdown.com/${ID}.json`, { id: ID, password: null }],
+		[`https://replay.pokemonshowdown.com/${ID}-a1b2c3d4pw`, { id: ID, password: 'a1b2c3d4' }],
+		[
+			'https://replay.pokemonshowdown.com/smogtours-gen9vgc2026regmc-912345',
+			{ id: 'smogtours-gen9vgc2026regmc-912345', password: null },
+		],
+		[`  ${ID.toUpperCase()}  `, { id: ID, password: null }],
+	])('reads %s', (input, ref) => {
+		expect(parseReplayUrl(input)).toEqual(ref);
+	});
+
+	it.each([
+		'https://play.pokemonshowdown.com/battle-gen9championsvgc2026regmc-1',
+		'https://pokepast.es/8a4d3c2b1e0f9a77',
+		'gen9championsvgc2026regmc',
+		'not a replay',
+	])('rejects %s', (input) => {
+		expect(parseReplayUrl(input)).toBeNull();
+	});
+
+	it('round-trips through replayUrl', () => {
+		const ref = { id: ID, password: 'a1b2c3d4' };
+		expect(parseReplayUrl(replayUrl(ref))).toEqual(ref);
+	});
+});
+
+describe('fetchShowdownReplay', () => {
+	it('fetches the JSON of a private replay with its password', async () => {
+		const fetchImpl = jsonFetch(GAME_2);
+
+		const replay = await fetchShowdownReplay({ id: ID, password: 'a1b2c3d4' }, { fetchImpl });
+
+		expect(fetchImpl.mock.calls[0]?.[0]).toBe(
+			`https://replay.pokemonshowdown.com/${ID}-a1b2c3d4pw.json`
+		);
+		expect(replay).toMatchObject({
+			id: ID,
+			formatid: 'gen9championsvgc2026regmcbo3',
+			players: ['Trainer Red', 'Trainer Blue'],
+			uploadtime: 1793692704,
+		});
+	});
+});
+
+describe('searchShowdownReplays', () => {
+	const result = (n: number) => ({
+		id: `gen9championsvgc2026regmc-${n}`,
+		format: '[Gen 9 Champions] VGC 2026 Reg M-C',
+		players: ['Trainer Red', 'Trainer Blue'],
+		uploadtime: 1_800_000_000 - n,
+		rating: null,
+	});
+
+	it('returns 50 replays and the cursor for the next page when Showdown sends 51', async () => {
+		const fetchImpl = jsonFetch(Array.from({ length: 51 }, (_, index) => result(index)));
+
+		const page = await searchShowdownReplays(
+			{ username: 'Trainer Red', formatId: 'gen9championsvgc2026regmc', before: 1_900_000_000 },
+			{ fetchImpl }
+		);
+
+		expect(fetchImpl.mock.calls[0]?.[0]).toBe(
+			'https://replay.pokemonshowdown.com/search.json?user=Trainer+Red&format=gen9championsvgc2026regmc&before=1900000000'
+		);
+		expect(page.replays).toHaveLength(50);
+		expect(page.nextBefore).toBe(1_800_000_000 - 49);
+	});
+
+	it('marks the last page', async () => {
+		const page = await searchShowdownReplays(
+			{ username: 'Trainer Red', formatId: 'gen9championsvgc2026regmc' },
+			{ fetchImpl: jsonFetch([result(1)]) }
+		);
+
+		expect(page).toMatchObject({ replays: [result(1)], nextBefore: null });
+	});
+});
+
+describe('battle log helpers', () => {
+	const { log } = JSON.parse(GAME_2) as { log: string };
+
+	it('finds the Bo3 set every game links to', () => {
+		expect(findBestOfSetId(log)).toBe('bestof3-gen9championsvgc2026regmcbo3-2708520996');
+		expect(findBestOfSetId('|player|p1|Trainer Red\n|turn|1')).toBeNull();
+	});
+
+	it('finds the turn each side mega evolved', () => {
+		expect(findMegaTurns(log)).toEqual({ p1: 1, p2: 2 });
+		expect(findMegaTurns('|turn|1\n|move|p1a: Charizard|Protect')).toEqual({ p1: null, p2: null });
+	});
+});

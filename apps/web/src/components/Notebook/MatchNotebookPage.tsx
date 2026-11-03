@@ -6,6 +6,7 @@ import { ArrowLeft } from 'lucide-react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useState } from 'react';
+import { MatchHistory } from './MatchHistory';
 import { MatchNotebookForm } from './MatchNotebookForm';
 
 /** The form for an existing match, once it is loaded; it says when the match changes meanwhile. */
@@ -52,6 +53,7 @@ const EditMatch = ({
 				match={match.version === version ? match : { ...match, version }}
 				onSaved={onSaved}
 			/>
+			<MatchHistory matchId={matchId} version={match.version} onRestored={setEditing} />
 		</>
 	);
 };

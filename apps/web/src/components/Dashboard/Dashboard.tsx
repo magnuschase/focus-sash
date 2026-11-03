@@ -87,11 +87,11 @@ export const Dashboard = () => (
 			<FeaturePanel
 				icon={NotebookPen}
 				label='notes'
-				badge='stage 3'
+				badge='live'
 				title='Match Notes & Notebook'
-				description='Log the opposing six, what both sides brought and led with, who mega evolved, plus calcs and speed tiers — made for Pokémon Champions.'
-				href='/team/matches'
-				cta='Open matches'
+				description='Log the opponent team, what both sides brought and led with, who mega evolved, plus calcs and speed tiers — made for Pokémon Champions.'
+				href='/team/matches/new'
+				cta='Note a match'
 			/>
 			<LimitlessPanel />
 		</div>

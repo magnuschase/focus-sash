@@ -129,6 +129,12 @@ describe('battle log helpers', () => {
 	it('finds the Bo3 set every game links to', () => {
 		expect(findBestOfSetId(log)).toBe('bestof3-gen9championsvgc2026regmcbo3-2708520996');
 		expect(findBestOfSetId('|player|p1|Trainer Red\n|turn|1')).toBeNull();
+		// A private set's link carries its password; the set id leaves it out.
+		expect(
+			findBestOfSetId(
+				'|uhtml|bestof|<h2><strong>Game 2</strong> of <a href="/game-bestof3-gen9championsvgc2026regmcbo3-2706955176-j27euoh2p7lsjfnkro1o1g4tt87u944pw">a best-of-3</a></h2>'
+			)
+		).toBe('bestof3-gen9championsvgc2026regmcbo3-2706955176');
 	});
 
 	it('finds the turn each side mega evolved', () => {

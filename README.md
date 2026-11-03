@@ -335,6 +335,10 @@ Full documentation: Scalar at `/api/docs`, plus a copy of the document in [`apps
 | `POST`                     | `/api/v1/imports/showdown/user`                          | signed in | queue an import of every public replay of a Showdown name in a format, `202`                                                    |
 | `POST`                     | `/api/v1/imports/showdown/refile`                        | signed in | move every imported match to the team whose six matches its team preview (each move is a revision)                              |
 | `GET`                      | `/api/v1/pasrs/report?teamId`                            | owner     | the PASRS spreadsheet report over the team's imported Showdown games (usage, leads, megas, matchups, moves, sets)               |
+| `GET`                      | `/api/v1/analytics/overview?teamId&source`               | owner     | the team's record over games and matches from every source, and games per source                                                |
+| `GET`                      | `/api/v1/analytics/usage?teamId&source`                  | owner     | how each of the six was brought, led and mega evolved; most played and best lead pairs                                          |
+| `GET`                      | `/api/v1/analytics/matchups?teamId&source`               | owner     | win rate and attendance against every Pokémon the team's opponents had                                                          |
+| `GET`                      | `/api/v1/analytics/moves?teamId&source`                  | owner     | moves the six used, from replay logs, marked when they are not in the paste                                                     |
 | `*`                        | `/api/auth/*`                                            | —         | Better Auth: sign-up, sign-in, sign-out, session (separate source in Scalar)                                                    |
 
 ## Repository layout

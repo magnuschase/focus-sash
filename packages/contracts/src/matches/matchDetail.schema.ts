@@ -11,6 +11,11 @@ const DetailPickSchema = PickMonSchema.extend({
 
 /** A match with everything its notes hold, to read or edit it. */
 export const MatchDetailSchema = MatchSchema.extend({
+	/**
+	 * Whether the opponent's sets hold more than the notes do, taken from the open team sheet of
+	 * one of the match's replays; saving the notes keeps them.
+	 */
+	opponentSheetFromReplay: z.boolean(),
 	/** The opponent's six in team preview order, with what is known of each set. */
 	opponentTeam: z.array(
 		z.object({

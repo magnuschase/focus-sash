@@ -11,7 +11,14 @@ import type {
 	TeamUsage,
 	UpdateMatch,
 } from '@focus-sash/contracts';
-import { games, matchRevisions, matches, replays, type Database } from '@focus-sash/db';
+import {
+	games,
+	matchRevisions,
+	matches,
+	opponentTeamMembers,
+	replays,
+	type Database,
+} from '@focus-sash/db';
 import { parseReplay } from '@focus-sash/pasrs';
 import type { NestExpressApplication } from '@nestjs/platform-express';
 import { eq } from 'drizzle-orm';
@@ -334,8 +341,36 @@ describe('match notebook (integration)', () => {
 		await db
 			.insert(games)
 			.values({ matchId, userId, gameNumber: 1, result: 'LOSS', replayId: replay.id });
+		// What team preview showed of Trainer Blue's six; the item of Kingambit was noted by hand.
+		await db.insert(opponentTeamMembers).values([
+			{ matchId, slot: 1, speciesId: 'sneasler' },
+			{ matchId, slot: 2, speciesId: 'kingambit', item: 'Black Glasses' },
+		]);
 
+		// The replay's open team sheet fills in what the notes do not say.
 		const match = await detail(matchId);
+		expect(match.opponentSheetFromReplay).toBe(true);
+		expect(match.opponentTeam.map(({ mon, ...set }) => [mon.speciesId, set])).toEqual([
+			[
+				'sneasler',
+				{
+					item: 'White Herb',
+					ability: 'Unburden',
+					nature: 'Adamant',
+					moves: ['Close Combat', 'Gunk Shot', 'Rock Slide', 'Protect'],
+				},
+			],
+			[
+				'kingambit',
+				{
+					item: 'Black Glasses',
+					ability: 'Defiant',
+					nature: 'Adamant',
+					moves: ['Sucker Punch', 'Kowtow Cleave', 'Iron Head', 'Low Kick'],
+				},
+			],
+		]);
+
 		const edit = unchanged(match);
 		edit.notes = 'Should have led Garchomp.';
 		const edited = (await update(matchId, edit)).body as MatchDetail;
@@ -343,6 +378,9 @@ describe('match notebook (integration)', () => {
 		expect(edited).toMatchObject({ source: 'SHOWDOWN', version: 2, notes: edit.notes });
 		expect(edited.games[0]?.replayUrl).toBe(`https://replay.pokemonshowdown.com/${replay.id}`);
 		expect((await revisionsOf(matchId)).map((revision) => revision.source)).toEqual(['USER']);
+		// Saved with the notes, so the sheet has nothing more to add.
+		expect(edited.opponentSheetFromReplay).toBe(false);
+		expect(edited.opponentTeam[0]?.ability).toBe('Unburden');
 	});
 
 	it("keeps users to their own teams and checks the body's shape", async () => {

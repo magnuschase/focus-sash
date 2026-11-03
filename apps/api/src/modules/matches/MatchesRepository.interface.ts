@@ -3,6 +3,7 @@ import type { games, matches } from '@focus-sash/db';
 import type { ITeamCandidate } from '@focus-sash/integrations';
 import type { RawGame } from '@focus-sash/pasrs';
 import type { IBattleNamedMember } from '../../common/showdown/createBattleNameLookup';
+import type { ISheetNames } from './fillOpponentSets';
 
 export type MatchRecord = typeof matches.$inferSelect;
 
@@ -165,6 +166,14 @@ export interface IMatchesRepository {
 	 */
 	updateMatch(matchId: string, userId: string, edit: UpdateMatch): Promise<boolean>;
 	findOpponentTeam(matchId: string): Promise<IOpponentMemberRecord[]>;
+	/** The logs of the replays, by replay id. */
+	findReplayLogs(replayIds: string[]): Promise<Map<string, string>>;
+	/** Dex names for an open team sheet: items and moves by id, abilities by species. */
+	findSheetNames(
+		itemIds: string[],
+		moveIds: string[],
+		speciesIds: string[]
+	): Promise<Pick<ISheetNames, 'items' | 'moves' | 'abilities'>>;
 	findMatches(matchIds: string[]): Promise<MatchRecord[]>;
 	/** Deletes the matches with their games, picks, opponent sixes and revisions. */
 	deleteMatches(matchIds: string[]): Promise<void>;

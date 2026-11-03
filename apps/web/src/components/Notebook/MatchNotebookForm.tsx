@@ -207,6 +207,11 @@ export const MatchNotebookForm = ({
 
 				<section className='flex flex-col gap-3'>
 					<MonoLabel>Opponent Team</MonoLabel>
+					{match?.opponentSheetFromReplay && (
+						<p role='status' className='text-sm text-muted'>
+							Their sets come from the open team sheet in the replay; saving keeps them.
+						</p>
+					)}
 					<OpponentTeamGrid />
 				</section>
 

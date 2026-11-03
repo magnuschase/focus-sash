@@ -18,12 +18,14 @@ import {
 	type SortMatchesResult,
 	type UpdateMatch,
 } from '@focus-sash/contracts';
-import { teamPreviewSpeciesId, toId } from '@focus-sash/integrations';
+import { parseShowteams, teamPreviewSpeciesId, toId } from '@focus-sash/integrations';
 import { BadRequestError } from '../../common/errors/BadRequestError';
 import { ConflictError } from '../../common/errors/ConflictError';
 import { NotFoundError } from '../../common/errors/NotFoundError';
 import { createBattleNameLookup } from '../../common/showdown/createBattleNameLookup';
+import { pickPlayerName } from '../../common/showdown/pickPlayerName';
 import { playerMovesOf } from '../../common/showdown/playerMovesOf';
+import { fillOpponentSets } from './fillOpponentSets';
 import { findGameOrderProblem } from './findGameOrderProblem';
 import { findOffPasteMoves, type IOffPasteMoveRecord } from './findOffPasteMoves';
 import { findPickProblems } from './findPickProblems';
@@ -38,6 +40,7 @@ import { MATCHES_REPOSITORY } from './matches.tokens';
 import type {
 	IGameRecord,
 	IMatchesRepository,
+	IOpponentMemberRecord,
 	IPickRecord,
 	MatchRecord,
 } from './MatchesRepository.interface';
@@ -139,7 +142,50 @@ export class MatchesService {
 		const lookups = await this.lookups(userId, matchGames, [matchId], fits, new Map(), [
 			...opponentTeam.map((member) => member.speciesId),
 		]);
-		return toMatchDetailResponse(record, matchGames, opponentTeam, lookups);
+		const { members, filled } = await this.withOpenTeamSheet(userId, opponentTeam, matchGames);
+		return toMatchDetailResponse(record, matchGames, members, lookups, filled);
+	}
+
+	/**
+	 * The opponent's six with what an open team sheet in one of the match's replays adds to the notes,
+	 * so editing an imported match starts from the sets the replay showed.
+	 */
+	private async withOpenTeamSheet(
+		userId: string,
+		opponentTeam: IOpponentMemberRecord[],
+		matchGames: IGameRecord[]
+	) {
+		const replayGames = matchGames.flatMap((game) =>
+			game.replay ? [{ game, replay: game.replay }] : []
+		);
+		if (!replayGames.length || !opponentTeam.length) {
+			return { members: opponentTeam, filled: false };
+		}
+		const [logs, showdownNames] = await Promise.all([
+			this.matchesRepository.findReplayLogs(replayGames.map(({ replay }) => replay.id)),
+			this.matchesRepository.findShowdownNames(userId),
+		]);
+		const sheets = replayGames.map(({ game, replay }) => {
+			const player = pickPlayerName(replay.raw, game.opponentName, showdownNames);
+			const side = player === replay.raw.p1 ? 'p2' : 'p1';
+			return player === null ? [] : (parseShowteams(logs.get(replay.id) ?? '')[side] ?? []);
+		});
+		const sheet = sheets.find((sets) => sets.length) ?? [];
+		if (!sheet.length) {
+			return { members: opponentTeam, filled: false };
+		}
+		const [names, baseSpecies] = await Promise.all([
+			this.matchesRepository.findSheetNames(
+				sheet.flatMap((set) => (set.item ? [toId(set.item)] : [])),
+				sheet.flatMap((set) => set.moves.map(toId)),
+				opponentTeam.map((member) => member.speciesId)
+			),
+			this.matchesRepository.findBaseSpecies(),
+		]);
+		return fillOpponentSets(opponentTeam, sheet, {
+			...names,
+			baseOf: (speciesId) => baseSpecies.get(speciesId) ?? speciesId,
+		});
 	}
 
 	/**

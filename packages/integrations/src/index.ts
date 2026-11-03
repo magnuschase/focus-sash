@@ -30,6 +30,8 @@ export * from './showdown/fetchShowdownReplay';
 export * from './showdown/searchShowdownReplays';
 export * from './showdown/findBestOfSetId';
 export * from './showdown/findMegaTurns';
+export * from './showdown/ShowteamSet.interface';
+export * from './showdown/parseShowteams';
 export * from './teams/StatSpread.type';
 export * from './teams/ParsedTeamMember.interface';
 export * from './teams/PasteParseError';

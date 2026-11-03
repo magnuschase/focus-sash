@@ -22,7 +22,7 @@ const NO_FILTERS: IGameFilterValues = {
 /** Match by match: the record over matches, then every Bo3 set and Bo1 game, newest first. */
 export const MatchesTab = ({ teamId }: { teamId: string }) => {
 	const searchParams = useSearchParams();
-	const [filters, setFilters] = useState({
+	const [filters, setFilters] = useState<IGameFilterValues>({
 		...NO_FILTERS,
 		fit: fitFromSearch(searchParams.get('fit')),
 	});

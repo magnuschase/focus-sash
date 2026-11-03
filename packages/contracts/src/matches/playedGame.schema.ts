@@ -12,6 +12,16 @@ export const EloChangeSchema = z.object({
 	after: z.number().int().nullable(),
 });
 
+/** A move the user's side used in a game that is not in the team's paste. */
+export const OffPasteMoveSchema = z.object({
+	/** The Pokémon as the replay names it, with the team member's sprite. */
+	mon: StatsMonSchema,
+	move: z.string(),
+	count: z.number().int(),
+	/** False when the Pokémon is not on the team at all. */
+	onTeam: z.boolean(),
+});
+
 /** One game of a team, from any source. */
 export const PlayedGameSchema = z.object({
 	id: z.uuid(),
@@ -34,6 +44,8 @@ export const PlayedGameSchema = z.object({
 	opponentSix: z.array(StatsMonSchema),
 	picks: z.array(PickMonSchema),
 	opponentPicks: z.array(PickMonSchema),
+	/** From the replay log; empty without a replay. */
+	offPasteMoves: z.array(OffPasteMoveSchema),
 	/** Rated ladder games only. */
 	elo: z.object({ self: EloChangeSchema, opponent: EloChangeSchema }).nullable(),
 	notes: z.string(),
@@ -42,5 +54,6 @@ export const PlayedGameSchema = z.object({
 export const PlayedGamePageSchema = createPageSchema(PlayedGameSchema);
 
 export type EloChange = z.infer<typeof EloChangeSchema>;
+export type OffPasteMove = z.infer<typeof OffPasteMoveSchema>;
 export type PlayedGame = z.infer<typeof PlayedGameSchema>;
 export type PlayedGamePage = z.infer<typeof PlayedGamePageSchema>;

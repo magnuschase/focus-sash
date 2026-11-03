@@ -14,14 +14,19 @@ const NO_FILTERS: IGameFilterValues = {
 	source: null,
 	fit: null,
 	opponentPokemon: '',
+	move: '',
+	offPaste: false,
 };
 
 /** Game by game: every game of the team from every source, newest first. */
 export const GamesTab = ({ teamId }: { teamId: string }) => {
 	const searchParams = useSearchParams();
-	const [filters, setFilters] = useState({
+	// Links from other tabs pre-set filters, e.g. ?move=Snarl from move usage.
+	const [filters, setFilters] = useState<IGameFilterValues>({
 		...NO_FILTERS,
 		fit: fitFromSearch(searchParams.get('fit')),
+		move: searchParams.get('move') ?? '',
+		offPaste: searchParams.get('offPaste') === 'true',
 	});
 	const [page, setPage] = useState(1);
 	const { opponent: _opponent, ...filterQuery } = useGameFilterQuery(filters);

@@ -2,6 +2,7 @@ import type { GamesQuery, MatchesQuery } from '@focus-sash/contracts';
 import type { games, matches } from '@focus-sash/db';
 import type { ITeamCandidate } from '@focus-sash/integrations';
 import type { RawGame } from '@focus-sash/pasrs';
+import type { IBattleNamedMember } from '../../common/showdown/createBattleNameLookup';
 
 export type MatchRecord = typeof matches.$inferSelect;
 
@@ -48,6 +49,29 @@ export interface ISetGameRecord {
 	setId: string;
 }
 
+/** A team member with what tells its moves apart in a replay. */
+export interface ITeamMemberMoves extends IBattleNamedMember {
+	slot: number;
+	speciesId: string;
+	speciesName: string;
+	spriteId: string;
+	/** The four moves of the paste. */
+	moves: string[];
+}
+
+/** The move counts of one of the team's replay games. */
+export interface IGameMovesRecord {
+	gameId: string;
+	opponentName: string;
+	raw: Pick<RawGame, 'p1' | 'p2' | 'p1Moves' | 'p2Moves'>;
+}
+
+/** Restricts a list to these matches and/or games. */
+export interface IListRestriction {
+	matchIds?: string[];
+	gameIds?: string[];
+}
+
 export interface IMatchesRepository {
 	isOwnTeam(userId: string, teamId: string): Promise<boolean>;
 	/** The team's matches, newest first; only `onlyMatchIds` when given. */
@@ -56,12 +80,15 @@ export interface IMatchesRepository {
 		query: MatchesQuery,
 		onlyMatchIds?: string[]
 	): Promise<{ items: MatchRecord[]; total: number }>;
-	/** The team's games, newest first; only games of `onlyMatchIds` when given. */
+	/** The team's games, newest first, within `only` when given. */
 	findGamePage(
 		userId: string,
 		query: GamesQuery,
-		onlyMatchIds?: string[]
+		only?: IListRestriction
 	): Promise<{ items: IGameRecord[]; total: number }>;
+	findMembers(teamId: string): Promise<ITeamMemberMoves[]>;
+	/** Move counts of the team's replay games (of `gameIds` when given). */
+	findGameMoves(userId: string, teamId: string, gameIds?: string[]): Promise<IGameMovesRecord[]>;
 	/** Games of the matches, in game order. */
 	findGamesOfMatches(matchIds: string[]): Promise<IGameRecord[]>;
 	findPicks(gameIds: string[]): Promise<IPickRecord[]>;

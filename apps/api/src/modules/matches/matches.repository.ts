@@ -37,10 +37,13 @@ import type { RawGame } from '@focus-sash/pasrs';
 import { escapeLike } from '../../common/database/escapeLike';
 import { DATABASE } from '../../database/database.tokens';
 import type {
+	IGameMovesRecord,
 	IGameRecord,
 	IImportedMatchRecord,
+	IListRestriction,
 	IMatchesRepository,
 	IPickRecord,
+	ITeamMemberMoves,
 } from './MatchesRepository.interface';
 
 /** A game row as the queries return it, with its replay folded into one field. */
@@ -106,13 +109,14 @@ export class MatchesRepository implements IMatchesRepository {
 		return { items, total: totals[0]?.total ?? 0 };
 	}
 
-	async findGamePage(userId: string, query: GamesQuery, onlyMatchIds?: string[]) {
-		if (onlyMatchIds && !onlyMatchIds.length) {
+	async findGamePage(userId: string, query: GamesQuery, only: IListRestriction = {}) {
+		if (only.matchIds?.length === 0 || only.gameIds?.length === 0) {
 			return { items: [], total: 0 };
 		}
 		const where = and(
 			this.teamFilter(userId, query),
-			onlyMatchIds ? inArray(games.matchId, onlyMatchIds) : undefined,
+			only.matchIds ? inArray(games.matchId, only.matchIds) : undefined,
+			only.gameIds ? inArray(games.id, only.gameIds) : undefined,
 			query.result ? eq(games.result, query.result) : undefined,
 			query.opponentSpecies ? this.opponentHad(query.opponentSpecies) : undefined
 		);
@@ -131,6 +135,48 @@ export class MatchesRepository implements IMatchesRepository {
 				.where(where),
 		]);
 		return { items: items.map(toGameRecord), total: totals[0]?.total ?? 0 };
+	}
+
+	findMembers(teamId: string): Promise<ITeamMemberMoves[]> {
+		return this.db
+			.select({
+				slot: teamMembers.slot,
+				speciesId: teamMembers.speciesId,
+				speciesName: species.name,
+				baseSpecies: species.baseSpecies,
+				spriteId: species.spriteId,
+				nickname: teamMembers.nickname,
+				moves: teamMembers.moves,
+			})
+			.from(teamMembers)
+			.innerJoin(species, eq(species.id, teamMembers.speciesId))
+			.where(eq(teamMembers.teamId, teamId))
+			.orderBy(asc(teamMembers.slot));
+	}
+
+	findGameMoves(userId: string, teamId: string, gameIds?: string[]): Promise<IGameMovesRecord[]> {
+		if (gameIds?.length === 0) {
+			return Promise.resolve([]);
+		}
+		return this.db
+			.select({
+				gameId: games.id,
+				opponentName: matches.opponentName,
+				raw: sql<IGameMovesRecord['raw']>`jsonb_build_object(
+					'p1', ${replays.raw}->'p1', 'p2', ${replays.raw}->'p2',
+					'p1Moves', ${replays.raw}->'p1Moves', 'p2Moves', ${replays.raw}->'p2Moves'
+				)`,
+			})
+			.from(games)
+			.innerJoin(matches, eq(matches.id, games.matchId))
+			.innerJoin(replays, eq(replays.id, games.replayId))
+			.where(
+				and(
+					eq(matches.userId, userId),
+					eq(matches.teamId, teamId),
+					gameIds ? inArray(games.id, gameIds) : undefined
+				)
+			);
 	}
 
 	async findGamesOfMatches(matchIds: string[]) {

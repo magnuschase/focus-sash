@@ -1,7 +1,8 @@
 import type { Match, PickMon, PlayedGame, StatsMon } from '@focus-sash/contracts';
-import { replayUrl, teamPreviewSpeciesId } from '@focus-sash/integrations';
+import { replayUrl, teamPreviewSpeciesId, toId } from '@focus-sash/integrations';
 import { pickPlayerName } from '../../common/showdown/pickPlayerName';
 import type { IGameRecord, IPickRecord, MatchRecord } from './MatchesRepository.interface';
+import type { IOffPasteMoveRecord } from './findOffPasteMoves';
 import { parseElo } from './parseElo';
 import type { ITeamFit } from './teamFitOf';
 
@@ -11,6 +12,7 @@ export interface IMatchesLookups {
 	sixOf: (matchId: string) => string[];
 	/** Null for a match without a replay. */
 	fitOf: (matchId: string) => ITeamFit | null;
+	offPasteOf: (gameId: string) => IOffPasteMoveRecord[];
 	showdownNames: string[];
 }
 
@@ -64,6 +66,14 @@ export const toPlayedGameResponse = (game: IGameRecord, lookups: IMatchesLookups
 		opponentSix: lookups.sixOf(game.matchId).map(lookups.mon),
 		picks: toPickMons(picks.self, lookups),
 		opponentPicks: toPickMons(picks.opponent, lookups),
+		offPasteMoves: lookups.offPasteOf(game.id).map(({ member, battleName, move, count }) => ({
+			mon: member
+				? { speciesId: member.speciesId, name: battleName, spriteId: member.spriteId }
+				: { ...lookups.mon(toId(battleName)), name: battleName },
+			move,
+			count,
+			onTeam: member !== null,
+		})),
 		elo: toElo(game, lookups.showdownNames),
 		notes: game.notes,
 	};

@@ -21,6 +21,10 @@ export interface IGameFilterValues {
 	opponentPokemon: string;
 	/** Matches only: part of the opponent's name. */
 	opponent?: string;
+	/** Games only: a move the user's side used. */
+	move?: string;
+	/** Games only: just the games with a move that is not in the paste. */
+	offPaste?: boolean;
 }
 
 const RESULT_OPTIONS = [
@@ -41,6 +45,11 @@ const isTeamFit = (value: string | null): value is TeamFit =>
 /** The `?fit=` of a link (e.g. from sorting imported games), when it is a valid one. */
 export const fitFromSearch = (value: string | null) => (isTeamFit(value) ? value : null);
 
+const MOVE_OPTIONS = [
+	{ value: ALL, label: 'Any moves' },
+	{ value: 'offPaste', label: 'Moves not in the paste' },
+];
+
 const SOURCE_OPTIONS = [
 	{ value: ALL, label: 'All sources' },
 	...Object.values(MATCH_SOURCE).map((source) => ({
@@ -57,7 +66,7 @@ export const GameFilters = ({
 	values: IGameFilterValues;
 	onChange: (values: IGameFilterValues) => void;
 }) => (
-	<div className='grid gap-3 sm:grid-cols-2 lg:grid-cols-5'>
+	<div className='grid gap-3 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-6'>
 		<SelectFormField
 			name='result'
 			label='Result'
@@ -94,6 +103,26 @@ export const GameFilters = ({
 			onChange={(value) => onChange({ ...values, opponentPokemon: value })}
 			error={null}
 		/>
+		{values.offPaste !== undefined && (
+			<SelectFormField
+				name='moves'
+				label='Moves'
+				options={MOVE_OPTIONS}
+				value={values.offPaste ? 'offPaste' : ALL}
+				onChange={(value) => onChange({ ...values, offPaste: value === 'offPaste' })}
+				error={null}
+			/>
+		)}
+		{values.move !== undefined && (
+			<InputFormField
+				name='move'
+				label='Move used'
+				placeholder='e.g. Snarl'
+				value={values.move}
+				onChange={(value) => onChange({ ...values, move: value })}
+				error={null}
+			/>
+		)}
 		{values.opponent !== undefined && (
 			<InputFormField
 				name='opponent'

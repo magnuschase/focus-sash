@@ -79,6 +79,21 @@ export const GameCard = ({ game }: { game: PlayedGame }) => {
 					</Section>
 				)}
 			</div>
+			{game.offPasteMoves.length > 0 && (
+				<div className='flex flex-wrap items-center gap-2 text-xs lg:col-span-3'>
+					<MonoLabel>Not in the paste</MonoLabel>
+					{game.offPasteMoves.map((move) => (
+						<span
+							key={`${move.mon.name}-${move.move}`}
+							className='inline-flex items-center gap-1 rounded bg-danger/10 px-1.5 py-0.5 text-danger'
+							title={move.onTeam ? undefined : `${move.mon.name} is not on this team`}
+						>
+							{`${move.mon.name}: ${move.move}${move.count > 1 ? ` ×${move.count}` : ''}`}
+							{!move.onTeam && ' (not on team)'}
+						</span>
+					))}
+				</div>
+			)}
 			{game.notes && (
 				<p className='text-sm whitespace-pre-wrap text-muted lg:col-span-3'>{game.notes}</p>
 			)}

@@ -8,12 +8,28 @@ import type {
 	TeamFit,
 	TeamGamesFilter,
 } from '@focus-sash/contracts';
-import { teamPreviewSpeciesId } from '@focus-sash/integrations';
+import { teamPreviewSpeciesId, toId } from '@focus-sash/integrations';
 import { NotFoundError } from '../../common/errors/NotFoundError';
+import { createBattleNameLookup } from '../../common/showdown/createBattleNameLookup';
+import { playerMovesOf } from '../../common/showdown/playerMovesOf';
+import { findOffPasteMoves, type IOffPasteMoveRecord } from './findOffPasteMoves';
 import { toMatchResponse, toPlayedGameResponse, type IMatchesLookups } from './matches.mapper';
 import { MATCHES_REPOSITORY } from './matches.tokens';
 import type { IGameRecord, IMatchesRepository, IPickRecord } from './MatchesRepository.interface';
 import { teamFitOf, type ITeamFit } from './teamFitOf';
+
+/** Ids of the games where the user's side used the move, or a move that is not in the paste. */
+const withMoves = (
+	moves: Map<string, { tallies: Array<{ move: string }>; offPaste: IOffPasteMoveRecord[] }>,
+	{ move, offPaste }: Pick<GamesQuery, 'move' | 'offPaste'>
+) =>
+	[...moves]
+		.filter(
+			([, game]) =>
+				(!move || game.tallies.some((tally) => toId(tally.move) === toId(move))) &&
+				(!offPaste || game.offPaste.length > 0)
+		)
+		.map(([gameId]) => gameId);
 
 /** Ids of the matches with the given fit. */
 const withFit = (fits: Map<string, ITeamFit>, fit: TeamFit) =>
@@ -57,16 +73,26 @@ export class MatchesService {
 	async listGames(userId: string, query: GamesQuery): Promise<PlayedGamePage> {
 		await this.assertOwnTeam(userId, query);
 		const fits = await this.teamFits(userId, query.teamId);
-		const { items, total } = await this.matchesRepository.findGamePage(
-			userId,
-			query,
-			query.fit ? withFit(fits, query.fit) : undefined
-		);
+		const byMoves = Boolean(query.move) || query.offPaste === true;
+		// Filtering by moves reads every replay of the team; otherwise only the page's.
+		const teamMoves = byMoves ? await this.gameMoves(userId, query.teamId) : null;
+		const { items, total } = await this.matchesRepository.findGamePage(userId, query, {
+			matchIds: query.fit ? withFit(fits, query.fit) : undefined,
+			gameIds: teamMoves ? withMoves(teamMoves, query) : undefined,
+		});
+		const moves =
+			teamMoves ??
+			(await this.gameMoves(
+				userId,
+				query.teamId,
+				items.map((game) => game.id)
+			));
 		const lookups = await this.lookups(
 			userId,
 			items,
 			[...new Set(items.map((g) => g.matchId))],
-			fits
+			fits,
+			moves
 		);
 		return {
 			items: items.map((game) => toPlayedGameResponse(game, lookups)),
@@ -104,6 +130,22 @@ export class MatchesService {
 			unmatched,
 			unmatchedByTeam: [...unmatchedByTeam].map(([teamId, matches]) => ({ teamId, matches })),
 		};
+	}
+
+	/** What the user's side used in each of the team's replay games (of `gameIds` when given). */
+	private async gameMoves(userId: string, teamId: string, gameIds?: string[]) {
+		const [rows, members, showdownNames] = await Promise.all([
+			this.matchesRepository.findGameMoves(userId, teamId, gameIds),
+			this.matchesRepository.findMembers(teamId),
+			this.matchesRepository.findShowdownNames(userId),
+		]);
+		const memberOf = createBattleNameLookup(members, (member) => member.speciesName);
+		return new Map(
+			rows.map(({ gameId, raw, opponentName }) => {
+				const tallies = playerMovesOf(raw, opponentName, showdownNames);
+				return [gameId, { tallies, offPaste: findOffPasteMoves(tallies, memberOf) }];
+			})
+		);
 	}
 
 	/** How every imported match of the user's (of one team when given) fits their teams. */
@@ -165,7 +207,8 @@ export class MatchesService {
 		userId: string,
 		shownGames: IGameRecord[],
 		matchIds: string[],
-		fits: Map<string, ITeamFit>
+		fits: Map<string, ITeamFit>,
+		moves: Map<string, { offPaste: IOffPasteMoveRecord[] }> = new Map()
 	): Promise<IMatchesLookups> {
 		const [picks, sixes, showdownNames] = await Promise.all([
 			this.matchesRepository.findPicks(shownGames.map((game) => game.id)),
@@ -176,6 +219,9 @@ export class MatchesService {
 			...picks.map((pick) => pick.speciesId),
 			...[...sixes.values()].flat(),
 			...matchIds.flatMap((matchId) => (fits.get(matchId)?.six ?? []).map(teamPreviewSpeciesId)),
+			...[...moves.values()].flatMap(({ offPaste }) =>
+				offPaste.filter((move) => !move.member).map((move) => toId(move.battleName))
+			),
 		]);
 		const byId = new Map(speciesRecords.map((record) => [record.id, record]));
 		const picksByGame = new Map<string, { self: IPickRecord[]; opponent: IPickRecord[] }>();
@@ -193,6 +239,7 @@ export class MatchesService {
 			picksOf: (gameId) => picksByGame.get(gameId) ?? { self: [], opponent: [] },
 			sixOf: (matchId) => sixes.get(matchId) ?? [],
 			fitOf: (matchId) => fits.get(matchId) ?? null,
+			offPasteOf: (gameId) => moves.get(gameId)?.offPaste ?? [],
 			showdownNames,
 		};
 	}

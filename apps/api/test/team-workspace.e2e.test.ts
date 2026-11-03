@@ -299,6 +299,32 @@ describe('team workspace over every source (integration)', () => {
 		expect(manual?.picks.find((pick) => pick.megaEvolved)?.speciesId).toBe('charizard');
 	});
 
+	it('finds the games that used moves not in the paste, or one move', async () => {
+		const offPaste = await list<PlayedGamePage>('games', '&offPaste=true');
+		// Game 3 used only paste moves; the manual game has no replay to tell.
+		expect(offPaste.items.map((game) => game.gameNumber).sort()).toEqual([1, 2]);
+		const game1 = offPaste.items.find((game) => game.gameNumber === 1);
+		expect(game1?.offPasteMoves).toEqual(
+			expect.arrayContaining([
+				expect.objectContaining({
+					mon: { speciesId: 'garchomp', name: 'Garchomp', spriteId: 'garchomp' },
+					move: 'Rock Slide',
+					onTeam: true,
+				}),
+				expect.objectContaining({ move: 'Close Combat' }),
+			])
+		);
+
+		const rockSlide = await list<PlayedGamePage>('games', '&move=rock%20slide');
+		expect(rockSlide.items.map((game) => game.gameNumber)).toEqual([1]);
+		const tailwind = await list<PlayedGamePage>('games', '&move=Tailwind');
+		expect(tailwind.total).toBe(3);
+
+		const all = await list<PlayedGamePage>('games');
+		const game3 = all.items.find((game) => game.source === 'SHOWDOWN' && game.gameNumber === 3);
+		expect(game3?.offPasteMoves).toEqual([]);
+	});
+
 	it('keeps other users out and checks the query', async () => {
 		const gary = await signUp(server, 'gary@example.com');
 		const foreign = await request(server)

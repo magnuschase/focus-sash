@@ -2,6 +2,7 @@
 
 import { useTeamMoves } from '@focus-sash/hooks';
 import { Card, CardDescription, CardHeader, CardTitle, Spinner, cn } from '@focus-sash/ui';
+import Link from 'next/link';
 import { MonLabel } from './MonLabel';
 
 /** Every move each team member used in the team's replays, as bars, marked when off the paste. */
@@ -17,8 +18,14 @@ export const MovesTab = ({ teamId }: { teamId: string }) => {
 			<CardHeader className='flex-col items-start gap-1'>
 				<CardTitle>move usage</CardTitle>
 				<CardDescription>
-					{`From ${moves.replayGames} replays; notes written by hand do not record moves. Moves that are not in the paste are marked.`}
+					{`From ${moves.replayGames} replays; notes written by hand do not record moves. Moves that are not in the paste are marked; open a move to see the games that used it.`}
 				</CardDescription>
+				<Link
+					href={`/teams/${teamId}/games?offPaste=true`}
+					className='text-sm text-link hover:underline'
+				>
+					Games with moves not in the paste →
+				</Link>
 			</CardHeader>
 			<div className='grid gap-4 md:grid-cols-2 xl:grid-cols-3'>
 				{moves.members.map((member) => (
@@ -37,7 +44,12 @@ export const MovesTab = ({ teamId }: { teamId: string }) => {
 									<li key={move.move} className='flex flex-col gap-1 text-sm'>
 										<span className='flex items-center justify-between gap-2'>
 											<span className='flex items-center gap-2'>
-												{move.move}
+												<Link
+													href={`/teams/${teamId}/games?move=${encodeURIComponent(move.move)}`}
+													className='hover:text-link hover:underline'
+												>
+													{move.move}
+												</Link>
 												{!move.inPaste && (
 													<span className='rounded bg-danger/10 px-1.5 py-0.5 font-mono text-[0.65rem] text-danger uppercase'>
 														not in paste

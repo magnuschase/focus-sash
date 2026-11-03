@@ -10,11 +10,14 @@ const TYPING_DELAY_MS = 300;
 export const useGameFilterQuery = (values: IGameFilterValues) => {
 	const opponentPokemon = useDebounceValue(values.opponentPokemon, TYPING_DELAY_MS);
 	const opponent = useDebounceValue(values.opponent ?? '', TYPING_DELAY_MS);
+	const move = useDebounceValue(values.move ?? '', TYPING_DELAY_MS);
 	return {
 		result: values.result ?? undefined,
 		source: values.source ? [values.source] : undefined,
 		fit: values.fit ?? undefined,
 		opponentSpecies: toId(opponentPokemon) || undefined,
 		opponent: opponent.trim() || undefined,
+		move: move.trim() || undefined,
+		offPaste: values.offPaste || undefined,
 	};
 };

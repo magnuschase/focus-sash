@@ -1340,6 +1340,25 @@
 							"type": "string",
 							"enum": ["TEAM", "OTHER_TEAM", "NONE"]
 						}
+					},
+					{
+						"name": "move",
+						"required": false,
+						"in": "query",
+						"schema": {
+							"minLength": 1,
+							"maxLength": 40,
+							"type": "string"
+						}
+					},
+					{
+						"name": "offPaste",
+						"required": false,
+						"in": "query",
+						"schema": {
+							"type": "string",
+							"enum": ["true", "false"]
+						}
 					}
 				],
 				"responses": {
@@ -4203,6 +4222,41 @@
 										"required": ["speciesId", "name", "spriteId", "megaEvolved"]
 									}
 								},
+								"offPasteMoves": {
+									"type": "array",
+									"items": {
+										"type": "object",
+										"properties": {
+											"mon": {
+												"type": "object",
+												"properties": {
+													"speciesId": {
+														"type": "string"
+													},
+													"name": {
+														"type": "string"
+													},
+													"spriteId": {
+														"type": ["string", "null"]
+													}
+												},
+												"required": ["speciesId", "name", "spriteId"]
+											},
+											"move": {
+												"type": "string"
+											},
+											"count": {
+												"type": "integer",
+												"minimum": -9007199254740991,
+												"maximum": 9007199254740991
+											},
+											"onTeam": {
+												"type": "boolean"
+											}
+										},
+										"required": ["mon", "move", "count", "onTeam"]
+									}
+								},
 								"elo": {
 									"type": "object",
 									"properties": {
@@ -4266,6 +4320,7 @@
 								"opponentSix",
 								"picks",
 								"opponentPicks",
+								"offPasteMoves",
 								"elo",
 								"notes"
 							]

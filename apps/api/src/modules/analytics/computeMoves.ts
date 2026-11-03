@@ -1,6 +1,7 @@
 import type { TeamMoves } from '@focus-sash/contracts';
 import { toId } from '@focus-sash/integrations';
-import { pickPlayerName } from '../../common/showdown/pickPlayerName';
+import { createBattleNameLookup } from '../../common/showdown/createBattleNameLookup';
+import { playerMovesOf } from '../../common/showdown/playerMovesOf';
 import type { MonLookup } from './MonLookup.type';
 import type { IReplayMovesRecord } from './ReplayMovesRecord.interface';
 import type { ITeamMemberRecord } from './TeamMemberRecord.interface';
@@ -19,19 +20,12 @@ export const computeMoves = (
 ): TeamMoves => {
 	const battleName = (member: ITeamMemberRecord) => member.nickname ?? member.baseSpecies;
 	const counts = new Map(members.map((member) => [member.slot, new Map<string, number>()]));
-	const slotByName = new Map(members.map((member) => [toId(battleName(member)), member.slot]));
-	const slotBySpecies = new Map(
-		members.map((member) => [toId(mon(member.speciesId).name), member.slot])
-	);
+	const memberOf = createBattleNameLookup(members, (member) => mon(member.speciesId).name);
 
 	replays.forEach(({ raw, opponentName }) => {
-		const player = pickPlayerName(raw, opponentName, showdownNames);
-		if (!player) {
-			return;
-		}
-		(player === raw.p1 ? raw.p1Moves : raw.p2Moves).forEach((tally) => {
-			const slot = slotByName.get(toId(tally.mon)) ?? slotBySpecies.get(toId(tally.mon));
-			const moves = slot === undefined ? undefined : counts.get(slot);
+		playerMovesOf(raw, opponentName, showdownNames).forEach((tally) => {
+			const member = memberOf(tally.mon);
+			const moves = member ? counts.get(member.slot) : undefined;
 			if (moves) {
 				moves.set(tally.move, (moves.get(tally.move) ?? 0) + tally.count);
 			}

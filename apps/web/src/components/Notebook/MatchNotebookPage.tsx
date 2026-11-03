@@ -75,7 +75,7 @@ export const MatchNotebookPage = ({ teamId, matchId }: { teamId: string; matchId
 					<ArrowLeft aria-hidden className='size-4' />
 					Matches
 				</Link>
-				<CardTitle>{matchId ? 'edit match' : 'note a match'}</CardTitle>
+				<CardTitle>{matchId ? 'edit match' : 'add a note'}</CardTitle>
 				<CardDescription>
 					{matchId
 						? 'Every change is kept in the match’s history.'

@@ -1,7 +1,7 @@
 import type { Metadata } from 'next';
 import { MatchNotebookPage } from '@/components/Notebook/MatchNotebookPage';
 
-export const metadata: Metadata = { title: 'Note a match' };
+export const metadata: Metadata = { title: 'Add a note' };
 
 const NewMatchPage = async ({ params }: { params: Promise<{ id: string }> }) => {
 	const { id } = await params;

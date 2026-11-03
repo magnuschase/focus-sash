@@ -2,7 +2,6 @@
 
 import { useDeleteMatch, useMatches, useTeam, useTeamOverview } from '@focus-sash/hooks';
 import {
-	Button,
 	Card,
 	CardDescription,
 	CardHeader,
@@ -11,8 +10,6 @@ import {
 	Spinner,
 	toast,
 } from '@focus-sash/ui';
-import { NotebookPen } from 'lucide-react';
-import Link from 'next/link';
 import { useState } from 'react';
 import { formatPercent } from '@/lib/formatPercent';
 import { GameFilters, type IGameFilterValues } from './GameFilters';
@@ -96,15 +93,7 @@ export const MatchesTab = ({ teamId }: { teamId: string }) => {
 							Bo3 sets and Bo1 games from every source, newest first.
 						</CardDescription>
 					</span>
-					<span className='flex items-center gap-3'>
-						{isFetching && <Spinner />}
-						<Button asChild size='sm' variant='primary'>
-							<Link href={`/teams/${teamId}/matches/new`}>
-								<NotebookPen aria-hidden />
-								Note a match
-							</Link>
-						</Button>
-					</span>
+					{isFetching && <Spinner />}
 				</CardHeader>
 				<GameFilters
 					values={filters}

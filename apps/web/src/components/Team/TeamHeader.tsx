@@ -3,7 +3,7 @@
 import { PLAYER_PLATFORM, TEAM_FIT, type Team } from '@focus-sash/contracts';
 import { useAliases, useFormats, useMatches, useTeamOverview } from '@focus-sash/hooks';
 import { Button, Card, CardTitle, TeamStrip } from '@focus-sash/ui';
-import { Plus } from 'lucide-react';
+import { NotebookPen, Plus } from 'lucide-react';
 import Link from 'next/link';
 import { formatPercent } from '@/lib/formatPercent';
 import { MATCH_SOURCE_LABEL } from '@/lib/matchSourceLabel';
@@ -40,12 +40,20 @@ export const TeamHeader = ({ team }: { team: Team }) => {
 					)}
 					<TeamStatus team={team} />
 				</span>
-				<ImportDialog>
-					<Button variant='primary' size='sm'>
-						<Plus aria-hidden />
-						Add games
+				<span className='flex flex-wrap gap-2'>
+					<ImportDialog>
+						<Button variant='primary' size='sm'>
+							<Plus aria-hidden />
+							Import replay(s)
+						</Button>
+					</ImportDialog>
+					<Button asChild variant='primary' size='sm'>
+						<Link href={`/teams/${team.id}/matches/new`}>
+							<NotebookPen aria-hidden />
+							Add a note
+						</Link>
 					</Button>
-				</ImportDialog>
+				</span>
 			</div>
 			<TeamStrip
 				members={team.members.map((member) => ({

@@ -139,7 +139,7 @@ export const MatchNotebookForm = ({
 				});
 			}
 			clearDraft();
-			toast.success(match ? 'Match saved' : 'Match noted');
+			toast.success(match ? 'Match saved' : 'Note added');
 			onSaved();
 		} catch (error) {
 			// The hooks show the error; the fields it is about are marked too.
@@ -235,7 +235,7 @@ export const MatchNotebookForm = ({
 					</Button>
 					<Button type='submit' variant='primary' disabled={form.formState.isSubmitting}>
 						{form.formState.isSubmitting && <Spinner className='text-white' />}
-						{match ? 'Save changes' : 'Save match'}
+						{match ? 'Save changes' : 'Save note'}
 					</Button>
 				</div>
 			</form>

@@ -91,7 +91,7 @@ export const Dashboard = () => (
 				title='Match Notes & Notebook'
 				description='Log the opponent team, what both sides brought and led with, who mega evolved, plus calcs and speed tiers — made for Pokémon Champions.'
 				href='/team/matches/new'
-				cta='Note a match'
+				cta='Add a note'
 			/>
 			<LimitlessPanel />
 		</div>

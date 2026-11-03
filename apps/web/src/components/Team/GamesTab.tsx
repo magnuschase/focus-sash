@@ -38,7 +38,11 @@ export const GamesTab = ({ teamId }: { teamId: string }) => {
 	});
 	const [page, setPage] = useState(1);
 	const { data: team } = useTeam(teamId);
-	const { opponent: _opponent, ...filterQuery } = useGameFilterQuery(filters);
+	const {
+		opponent: _opponent,
+		archetypeId: _archetypeId,
+		...filterQuery
+	} = useGameFilterQuery(filters);
 	/** Selected games, with the match each belongs to: moving and deleting work on whole matches. */
 	const [selected, setSelected] = useState<Map<string, string>>(new Map());
 	const toggle = (gameId: string, matchId: string) =>

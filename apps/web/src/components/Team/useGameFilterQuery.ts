@@ -18,5 +18,6 @@ export const useGameFilterQuery = (values: IGameFilterValues) => {
 		opponent: opponent.trim() || undefined,
 		move: move.trim() || undefined,
 		offPaste: values.offPaste || undefined,
+		archetypeId: values.archetypeId ? [values.archetypeId] : undefined,
 	};
 };

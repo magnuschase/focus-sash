@@ -5,6 +5,7 @@ import Link from 'next/link';
 import { formatPlayedAt } from '@/lib/formatPlayedAt';
 import { FitBadge } from './FitBadge';
 import { InlineDeleteButton } from './InlineDeleteButton';
+import { MatchTags } from './MatchTags';
 import { MonSprites } from './MonSprites';
 import { PickRow } from './PickRow';
 import { ResultPill } from './ResultPill';
@@ -77,6 +78,7 @@ export const MatchCard = ({
 					/>
 				</span>
 			</header>
+			<MatchTags tags={match.tags} />
 			{/* Fixed column widths, so the sections line up from one card to the next. */}
 			<div className='grid gap-4 lg:grid-cols-[minmax(0,1fr)_16rem]'>
 				<ol className='flex flex-col gap-2'>

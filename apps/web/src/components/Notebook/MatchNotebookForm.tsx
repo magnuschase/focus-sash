@@ -26,6 +26,7 @@ import { toMatchNotes } from '@/lib/toMatchNotes';
 import { toNotebookErrorPath } from '@/lib/toNotebookErrorPath';
 import { toNotebookValues } from '@/lib/toNotebookValues';
 import { GameRow } from './GameRow';
+import { MatchTagsField } from './MatchTagsField';
 import type { INotebookMon } from './NotebookMon.interface';
 import { OpponentTeamGrid } from './OpponentTeamGrid';
 import { PasteImportButton } from './PasteImportButton';
@@ -204,6 +205,14 @@ export const MatchNotebookForm = ({
 						<PasteImportButton id='opponentPaste' onImport={fillFromPaste} />
 					</FormFieldWrapper>
 				</div>
+
+				{match ? (
+					<MatchTagsField match={match} />
+				) : (
+					<p className='text-sm text-muted'>
+						When you save, the match is tagged with every archetype its opponent team fits.
+					</p>
+				)}
 
 				<section className='flex flex-col gap-3'>
 					<MonoLabel>Opponent Team</MonoLabel>

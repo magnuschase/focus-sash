@@ -1,6 +1,12 @@
 'use client';
 
-import { useDeleteMatch, useMatches, useTeam, useTeamOverview } from '@focus-sash/hooks';
+import {
+	useArchetypes,
+	useDeleteMatch,
+	useMatches,
+	useTeam,
+	useTeamOverview,
+} from '@focus-sash/hooks';
 import {
 	Card,
 	CardDescription,
@@ -25,6 +31,7 @@ const NO_FILTERS: IGameFilterValues = {
 	source: null,
 	opponentPokemon: '',
 	opponent: '',
+	archetypeId: null,
 };
 
 /** Match by match: the record over Bo3 sets and Bo1 games, then every match, newest first. */
@@ -33,6 +40,7 @@ export const MatchesTab = ({ teamId }: { teamId: string }) => {
 	const [page, setPage] = useState(1);
 	const query = useGameFilterQuery(filters);
 	const { data: team } = useTeam(teamId);
+	const { data: archetypes } = useArchetypes({ formatId: team?.formatId, page: 1, pageSize: 100 });
 	const { data: overview } = useTeamOverview({ teamId });
 	const { data, isPending, isFetching } = useMatches({
 		teamId,
@@ -96,6 +104,10 @@ export const MatchesTab = ({ teamId }: { teamId: string }) => {
 					{isFetching && <Spinner />}
 				</CardHeader>
 				<GameFilters
+					archetypes={(archetypes?.items ?? []).map((archetype) => ({
+						value: archetype.id,
+						label: archetype.name,
+					}))}
 					values={filters}
 					onChange={(values) => {
 						setFilters(values);

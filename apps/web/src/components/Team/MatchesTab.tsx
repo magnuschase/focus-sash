@@ -1,21 +1,14 @@
 'use client';
 
 import { useMatches, useTeamOverview } from '@focus-sash/hooks';
-import {
-	Button,
-	Card,
-	CardDescription,
-	CardHeader,
-	CardTitle,
-	Pager,
-	Spinner,
-} from '@focus-sash/ui';
+import { Card, CardDescription, CardHeader, CardTitle, Pager, Spinner } from '@focus-sash/ui';
 import { useSearchParams } from 'next/navigation';
 import { useState } from 'react';
 import { formatPercent } from '@/lib/formatPercent';
 import { GameFilters, fitFromSearch, type IGameFilterValues } from './GameFilters';
 import { MatchCard } from './MatchCard';
 import { MatchSelectionBar } from './MatchSelectionBar';
+import { SelectPageCheckbox } from './SelectPageCheckbox';
 import { StatTile } from './StatTile';
 import { useGameFilterQuery } from './useGameFilterQuery';
 
@@ -90,18 +83,20 @@ export const MatchesTab = ({ teamId }: { teamId: string }) => {
 						/>
 					)}
 					{data && data.items.length > 0 && (
-						<Button
-							size='sm'
-							variant='ghost'
-							className='self-start'
-							onClick={() =>
-								setSelected(
-									(current) => new Set([...current, ...data.items.map((match) => match.id)])
-								)
+						<SelectPageCheckbox
+							checked={data.items.every((match) => selected.has(match.id))}
+							onChange={() =>
+								setSelected((current) => {
+									const next = new Set(current);
+									if (data.items.every((match) => current.has(match.id))) {
+										data.items.forEach((match) => next.delete(match.id));
+									} else {
+										data.items.forEach((match) => next.add(match.id));
+									}
+									return next;
+								})
 							}
-						>
-							Select all on this page
-						</Button>
+						/>
 					)}
 					{isPending && <Spinner className='mx-auto size-6' />}
 					{data?.items.map((match) => (

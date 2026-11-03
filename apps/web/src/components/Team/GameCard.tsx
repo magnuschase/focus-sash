@@ -18,7 +18,7 @@ const formatElo = ({ before, after }: EloChange) => {
 };
 
 const Section = ({ label, children }: { label: string; children: React.ReactNode }) => (
-	<div className='flex flex-col gap-1.5'>
+	<div className='flex min-w-0 flex-col gap-1.5'>
 		<MonoLabel>{label}</MonoLabel>
 		{children}
 	</div>
@@ -38,8 +38,9 @@ export const GameCard = ({
 	const opponentMega = game.opponentPicks.find((pick) => pick.megaEvolved);
 
 	return (
-		<article className='grid gap-5 rounded-xl border border-border/70 bg-background/60 p-4 lg:grid-cols-[12rem_1fr_auto]'>
-			<header className='flex flex-col items-start gap-1.5'>
+		// Fixed column widths, so the sections line up from one card to the next.
+		<article className='grid gap-5 rounded-xl border border-border/70 bg-background/60 p-4 sm:grid-cols-2 xl:grid-cols-[11rem_minmax(13.5rem,1fr)_10.5rem_10.5rem_12rem]'>
+			<header className='flex min-w-0 flex-col items-start gap-1.5'>
 				<span className='flex items-center gap-2'>
 					<SelectCheckbox
 						checked={selected}
@@ -48,7 +49,9 @@ export const GameCard = ({
 					/>
 					<ResultPill result={game.result} />
 				</span>
-				<span className='font-heading'>{`vs ${game.opponentName}`}</span>
+				<span className='max-w-full truncate font-heading' title={game.opponentName}>
+					{`vs ${game.opponentName}`}
+				</span>
 				<span className='text-xs text-muted'>
 					{formatPlayedAt(game.playedAt)}
 					{game.bestOf === 3 && ` · game ${game.gameNumber}`}
@@ -69,18 +72,16 @@ export const GameCard = ({
 					)}
 				</span>
 			</header>
-			<div className='grid gap-4 sm:grid-cols-2 xl:grid-cols-3'>
-				<Section label='Their six'>
-					<MonSprites mons={game.opponentSix} size={32} />
-				</Section>
-				<Section label='Your picks'>
-					<PickRow picks={game.picks} />
-				</Section>
-				<Section label='Their picks'>
-					<PickRow picks={game.opponentPicks} />
-				</Section>
-			</div>
-			<div className='flex flex-col gap-3 text-xs'>
+			<Section label='Their six'>
+				<MonSprites mons={game.opponentSix} size={32} />
+			</Section>
+			<Section label='Your picks'>
+				<PickRow picks={game.picks} />
+			</Section>
+			<Section label='Their picks'>
+				<PickRow picks={game.opponentPicks} />
+			</Section>
+			<div className='flex min-w-0 flex-col gap-3 text-xs'>
 				<Section label='Mega'>
 					<span className='flex items-center gap-2'>
 						<MonSprites mons={mega ? [mega] : []} size={28} />
@@ -88,15 +89,19 @@ export const GameCard = ({
 						<MonSprites mons={opponentMega ? [opponentMega] : []} size={28} />
 					</span>
 				</Section>
-				{game.elo && (
-					<Section label='Rating'>
-						<span className='font-mono'>{`you ${formatElo(game.elo.self)}`}</span>
-						<span className='font-mono text-muted'>{`opp ${formatElo(game.elo.opponent)}`}</span>
-					</Section>
-				)}
+				<Section label='Rating'>
+					{game.elo ? (
+						<>
+							<span className='font-mono'>{`you ${formatElo(game.elo.self)}`}</span>
+							<span className='font-mono text-muted'>{`opp ${formatElo(game.elo.opponent)}`}</span>
+						</>
+					) : (
+						<span className='text-subtle'>unrated</span>
+					)}
+				</Section>
 			</div>
 			{game.offPasteMoves.length > 0 && (
-				<div className='flex flex-wrap items-center gap-2 text-xs lg:col-span-3'>
+				<div className='col-span-full flex flex-wrap items-center gap-2 text-xs'>
 					<MonoLabel>Not in the paste</MonoLabel>
 					{game.offPasteMoves.map((move) => (
 						<span
@@ -111,7 +116,7 @@ export const GameCard = ({
 				</div>
 			)}
 			{game.notes && (
-				<p className='text-sm whitespace-pre-wrap text-muted lg:col-span-3'>{game.notes}</p>
+				<p className='col-span-full text-sm whitespace-pre-wrap text-muted'>{game.notes}</p>
 			)}
 		</article>
 	);

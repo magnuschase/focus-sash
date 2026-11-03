@@ -47,7 +47,7 @@ export const fitFromSearch = (value: string | null) => (isTeamFit(value) ? value
 
 const MOVE_OPTIONS = [
 	{ value: ALL, label: 'Any moves' },
-	{ value: 'offPaste', label: 'Moves not in the paste' },
+	{ value: 'offPaste', label: 'Not in the paste' },
 ];
 
 const SOURCE_OPTIONS = [
@@ -66,7 +66,8 @@ export const GameFilters = ({
 	values: IGameFilterValues;
 	onChange: (values: IGameFilterValues) => void;
 }) => (
-	<div className='grid gap-3 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-6'>
+	// The fields share one bottom line, even when a label wraps.
+	<div className='grid items-end gap-3 sm:grid-cols-2 lg:grid-cols-[repeat(auto-fit,minmax(10rem,1fr))]'>
 		<SelectFormField
 			name='result'
 			label='Result'

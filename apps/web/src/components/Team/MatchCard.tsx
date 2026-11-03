@@ -40,14 +40,15 @@ export const MatchCard = ({
 					{formatPlayedAt(match.playedAt)}
 				</span>
 			</header>
-			<div className='grid gap-4 lg:grid-cols-[1fr_auto]'>
+			{/* Fixed column widths, so the sections line up from one card to the next. */}
+			<div className='grid gap-4 lg:grid-cols-[minmax(0,1fr)_16rem]'>
 				<ol className='flex flex-col gap-2'>
 					{numbers.map((number) => {
 						const game = match.games.find((candidate) => candidate.gameNumber === number);
 						return game ? (
 							<li
 								key={number}
-								className='grid gap-3 rounded-lg bg-surface-raised px-3 py-2.5 sm:grid-cols-[7rem_1fr_1fr]'
+								className='grid gap-3 rounded-lg bg-surface-raised px-3 py-2.5 sm:grid-cols-[7rem_minmax(0,1fr)_minmax(0,1fr)]'
 							>
 								<span className='flex flex-col items-start gap-1'>
 									<span className='text-sm'>{`Game ${number}`}</span>

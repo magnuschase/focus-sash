@@ -1,6 +1,6 @@
 'use client';
 
-import { CheckIcon, ChevronsUpDownIcon, XIcon } from 'lucide-react';
+import { CheckIcon, XIcon } from 'lucide-react';
 import { useId, useState, type ReactNode } from 'react';
 import { cn } from '../../lib/cn';
 import {
@@ -12,10 +12,17 @@ import {
 	CommandList,
 } from './command';
 import type { ComboGroup, ComboOption } from './option.type';
-import { Popover, PopoverContent, PopoverTrigger } from './popover';
+import { Popover, PopoverAnchor, PopoverContent, PopoverTrigger } from './popover';
 import { Spinner } from './spinner';
 
-/** The trigger of the combobox inputs: looks like a select. */
+/** The box of the single combobox, holding its value and clear button: looks like an input. */
+export const comboboxShellClassName = cn(
+	'flex w-full min-w-0 items-center gap-1.5 rounded-lg border border-border bg-background px-3.5 font-mono text-sm text-foreground shadow-xs transition-[color,box-shadow]',
+	'hover:bg-surface-raised focus-within:border-accent focus-within:ring-[3px] focus-within:ring-accent/25',
+	'data-[size=sm]:px-2.5'
+);
+
+/** The trigger of the multiple combobox: looks like a select. */
 export const comboboxTriggerClassName = cn(
 	'flex h-10 w-full min-w-0 items-center justify-between gap-2 rounded-lg border border-border bg-background px-3.5 py-2 text-left font-mono text-sm text-foreground shadow-xs transition-[color,box-shadow] outline-none',
 	'hover:bg-surface-raised focus-visible:border-accent focus-visible:ring-[3px] focus-visible:ring-accent/25',
@@ -61,6 +68,8 @@ export type ComboboxProps = IComboboxCommonProps &
 		onChange: (value: string | undefined) => void;
 		/** Offers to clear the value; picking the selected option again clears it too. */
 		clearable?: boolean;
+		/** How the chosen option shows in the box, when shorter than in the list. */
+		renderValue?: (option: ComboOption) => ReactNode;
 	};
 
 /** Every option, grouped or not. */
@@ -102,7 +111,7 @@ export const ComboboxList = ({
 	</CommandList>
 );
 
-/** A select with a search field, e.g. for a Pokémon out of the whole dex. */
+/** An input that picks from a list with a search field, e.g. a Pokémon out of the whole dex. */
 export const Combobox = ({
 	id,
 	'aria-label': ariaLabel,
@@ -122,6 +131,7 @@ export const Combobox = ({
 	isLoading = false,
 	onSearchChange,
 	renderOption,
+	renderValue,
 	size = 'default',
 	multiline = false,
 	onBlur,
@@ -133,107 +143,111 @@ export const Combobox = ({
 	const list = (groups ? { groups } : { options }) as ComboboxOptionsProps;
 	const selected = allComboOptions(list).find((option) => option.value === value);
 	const show = renderOption ?? ((option: ComboOption) => option.label);
+	const showValue = renderValue ?? show;
 	const changeSearch = (next: string) => {
 		setSearch(next);
 		onSearchChange?.(next);
 	};
 
 	return (
-		<div className='relative w-full min-w-0'>
-			<Popover
-				open={open}
-				onOpenChange={(next) => {
-					setOpen(next);
-					if (!next) {
-						changeSearch('');
-						onBlur?.();
-					}
-				}}
-			>
-				<PopoverTrigger asChild>
-					<button
-						type='button'
-						id={id}
-						aria-label={ariaLabel}
-						role='combobox'
-						aria-expanded={open}
-						aria-controls={listId}
-						aria-invalid={invalid || undefined}
-						data-size={size}
-						disabled={disabled}
-						data-testid={dataTestId}
-						className={cn(
-							comboboxTriggerClassName,
-							clearable && selected && (size === 'sm' ? 'pr-13' : 'pr-16'),
-							multiline && 'h-auto min-h-10 py-1.5 data-[size=sm]:h-auto data-[size=sm]:min-h-8',
-							className
-						)}
-					>
-						<span
-							className={cn(
-								'flex min-w-0 items-center gap-2',
-								multiline ? 'break-words whitespace-normal' : 'truncate',
-								!selected && 'text-subtle'
-							)}
-						>
-							{selected ? show(selected) : placeholder}
-						</span>
-						<ChevronsUpDownIcon aria-hidden className='size-4 text-muted' />
-					</button>
-				</PopoverTrigger>
-				<PopoverContent
-					id={listId}
-					align='start'
-					className={cn('w-(--radix-popover-trigger-width) min-w-48 p-0', contentClassName)}
-				>
-					<Command shouldFilter={!onSearchChange}>
-						{searchable && (
-							<CommandInput
-								placeholder={searchPlaceholder}
-								value={search}
-								onValueChange={changeSearch}
-							/>
-						)}
-						<ComboboxList
-							{...list}
-							isLoading={isLoading}
-							emptyLabel={emptyLabel}
-							item={(option) => (
-								<CommandItem
-									key={option.value}
-									value={option.value}
-									keywords={[option.label]}
-									disabled={option.disabled}
-									onSelect={() => {
-										onChange(clearable && option.value === value ? undefined : option.value);
-										setOpen(false);
-										changeSearch('');
-									}}
-								>
-									<CheckIcon
-										aria-hidden
-										className={cn(option.value === value ? 'opacity-100' : 'opacity-0')}
-									/>
-									{show(option)}
-								</CommandItem>
-							)}
-						/>
-					</Command>
-				</PopoverContent>
-			</Popover>
-			{clearable && selected && !disabled && (
-				<button
-					type='button'
-					aria-label='Clear'
+		<Popover
+			open={open}
+			onOpenChange={(next) => {
+				setOpen(next);
+				if (!next) {
+					changeSearch('');
+					onBlur?.();
+				}
+			}}
+		>
+			{/* One box for the value and its clear button: the list opens under the whole box. */}
+			<PopoverAnchor asChild>
+				<div
+					data-slot='combobox'
+					data-size={size}
 					className={cn(
-						'absolute top-1/2 -translate-y-1/2 rounded p-0.5 text-muted hover:text-foreground',
-						size === 'sm' ? 'right-7' : 'right-9'
+						comboboxShellClassName,
+						multiline ? 'min-h-10 data-[size=sm]:min-h-8' : 'h-10 data-[size=sm]:h-8',
+						invalid && 'border-danger ring-danger/20',
+						disabled && 'pointer-events-none opacity-50',
+						className
 					)}
-					onClick={() => onChange(undefined)}
 				>
-					<XIcon aria-hidden className='size-4' />
-				</button>
-			)}
-		</div>
+					<PopoverTrigger asChild>
+						<button
+							type='button'
+							id={id}
+							aria-label={ariaLabel}
+							role='combobox'
+							aria-expanded={open}
+							aria-controls={listId}
+							aria-invalid={invalid || undefined}
+							disabled={disabled}
+							data-testid={dataTestId}
+							className='flex min-w-0 flex-1 items-center self-stretch text-left outline-none'
+						>
+							<span
+								className={cn(
+									'flex min-w-0 items-center gap-2',
+									multiline ? 'py-1.5 break-words whitespace-normal' : 'truncate',
+									!selected && 'text-subtle'
+								)}
+							>
+								{selected ? showValue(selected) : placeholder}
+							</span>
+						</button>
+					</PopoverTrigger>
+					{clearable && selected && !disabled && (
+						<button
+							type='button'
+							aria-label='Clear'
+							className='shrink-0 rounded p-0.5 text-muted hover:text-foreground'
+							onClick={() => onChange(undefined)}
+						>
+							<XIcon aria-hidden className='size-3.5' />
+						</button>
+					)}
+				</div>
+			</PopoverAnchor>
+			<PopoverContent
+				id={listId}
+				align='start'
+				className={cn('w-(--radix-popover-trigger-width) min-w-48 p-0', contentClassName)}
+			>
+				<Command shouldFilter={!onSearchChange}>
+					{searchable && (
+						<CommandInput
+							placeholder={searchPlaceholder}
+							value={search}
+							onValueChange={changeSearch}
+						/>
+					)}
+					<ComboboxList
+						{...list}
+						isLoading={isLoading}
+						emptyLabel={emptyLabel}
+						item={(option) => (
+							<CommandItem
+								key={option.value}
+								value={option.value}
+								keywords={[option.label]}
+								disabled={option.disabled}
+								onSelect={() => {
+									onChange(clearable && option.value === value ? undefined : option.value);
+									setOpen(false);
+									changeSearch('');
+								}}
+							>
+								<CheckIcon
+									aria-hidden
+									className={cn(option.value === value ? 'opacity-100' : 'opacity-0')}
+								/>
+								{show(option)}
+							</CommandItem>
+						)}
+					/>
+				</Command>
+			</PopoverContent>
+		</Popover>
 	);
 };

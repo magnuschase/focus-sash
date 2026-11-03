@@ -34,5 +34,7 @@ export const NatureCombobox = ({
 		searchPlaceholder='Search natures…'
 		emptyLabel='No nature by that name'
 		renderOption={(option) => <span className='break-words'>{option.label}</span>}
+		// The box shows the name; the list also the stats it changes.
+		renderValue={(option) => option.value}
 	/>
 );

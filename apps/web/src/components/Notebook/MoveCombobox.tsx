@@ -52,6 +52,7 @@ export const MoveCombobox = ({
 			placeholder='—'
 			searchPlaceholder='Search moves…'
 			emptyLabel='No move by that name'
+			renderValue={(option) => option.label}
 			renderOption={(option) => (
 				<span className='flex min-w-0 items-center justify-between gap-2'>
 					<span className='break-words'>{option.label}</span>

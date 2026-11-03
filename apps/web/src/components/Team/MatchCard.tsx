@@ -1,8 +1,9 @@
 import type { Match } from '@focus-sash/contracts';
 import { Button, MonoLabel } from '@focus-sash/ui';
-import { ExternalLink } from 'lucide-react';
+import { ExternalLink, Pencil } from 'lucide-react';
 import Link from 'next/link';
 import { formatPlayedAt } from '@/lib/formatPlayedAt';
+import { MatchNotebookDialog } from '../Notebook/MatchNotebookDialog';
 import { FitBadge } from './FitBadge';
 import { InlineDeleteButton } from './InlineDeleteButton';
 import { MonSprites } from './MonSprites';
@@ -61,6 +62,17 @@ export const MatchCard = ({
 							Keep in team
 						</Button>
 					)}
+					<MatchNotebookDialog teamId={match.teamId} matchId={match.id}>
+						<Button
+							size='sm'
+							variant='ghost'
+							className='w-8 px-0'
+							aria-label={`Edit the match against ${match.opponentName}`}
+							title='Edit'
+						>
+							<Pencil aria-hidden />
+						</Button>
+					</MatchNotebookDialog>
 					<InlineDeleteButton
 						label={`Delete the match against ${match.opponentName}`}
 						confirmLabel={match.games.length > 1 ? 'Delete set?' : 'Delete?'}

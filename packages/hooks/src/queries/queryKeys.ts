@@ -57,6 +57,7 @@ export const analyticsKeys = {
 export const matchKeys = {
 	all: ['matches'] as const,
 	list: (query: Partial<MatchesQuery>) => [...matchKeys.all, 'list', query] as const,
+	detail: (matchId: string) => [...matchKeys.all, 'detail', matchId] as const,
 };
 
 export const gameKeys = {

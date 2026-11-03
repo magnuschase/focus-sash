@@ -146,58 +146,68 @@ describe('imports (integration)', () => {
 		expect(errorOf(foreignTeam).code).toBe('TEAM_NOT_FOUND');
 	});
 
-	it('streams progress as server-sent events until the import finishes', async () => {
-		const [job] = (
+	it("streams progress of the user's imports, and only theirs, as server-sent events", async () => {
+		const jobs = (
 			(await request(server).get('/api/v1/imports').set('Cookie', ash)).body as ImportJobPage
 		).items;
-		const jobId = job?.id ?? '';
-		const foreign = await request(server)
-			.get(`/api/v1/imports/${jobId}/events`)
-			.set('Cookie', gary);
-		expect(foreign.status).toBe(404);
-
-		const me = await request(server).get('/api/v1/me').set('Cookie', ash);
-		const userId = (me.body as { id: string }).id;
+		const jobId = jobs[0]?.id ?? '';
+		const userId = (
+			(await request(server).get('/api/v1/me').set('Cookie', ash)).body as { id: string }
+		).id;
 		await app.listen(0);
 		const { port } = app.getHttpServer().address() as AddressInfo;
+		const bus = app.get(ImportEventsBus);
 		const finishJob = async () => {
 			await app
 				.get<Database>(DATABASE)
 				.update(importJobs)
 				.set({ status: 'SUCCEEDED', processed: 1, imported: 1, finishedAt: new Date() })
 				.where(eq(importJobs.id, jobId));
+			// Someone else's import first: it must not reach this stream.
+			bus.emit({ jobId: 'not-for-ash', userId: 'someone-else' });
 			// What the RabbitMQ consumer does when the worker announces progress.
-			app.get(ImportEventsBus).emit({ jobId, userId });
+			bus.emit({ jobId, userId });
 		};
-		const { contentType, body } = await new Promise<{ contentType?: string; body: string }>(
-			(resolve, reject) => {
-				http
-					.get(
-						{ port, path: `/api/v1/imports/${jobId}/events`, headers: { Cookie: ash } },
-						(response) => {
-							let received = '';
-							response.setEncoding('utf8');
-							response.on('data', (chunk: string) => {
-								received += chunk;
-								if (!received.includes('SUCCEEDED')) {
-									finishJob().catch(reject);
-								}
-							});
-							response.on('end', () =>
-								resolve({ contentType: response.headers['content-type'], body: received })
-							);
+
+		const { contentType, events } = await new Promise<{
+			contentType?: string;
+			events: ImportJob[];
+		}>((resolve, reject) => {
+			let retry: NodeJS.Timeout | undefined;
+			const req = http.get(
+				{ port, path: '/api/v1/imports/events', headers: { Cookie: ash } },
+				(response) => {
+					// Change the job until the stream reports it (it may subscribe after the headers).
+					retry = setInterval(() => {
+						finishJob().catch(reject);
+					}, 100);
+					let received = '';
+					response.setEncoding('utf8');
+					response.on('data', (chunk: string) => {
+						received += chunk;
+						const progress = received
+							.split('\n')
+							.filter((line) => line.startsWith('data: {'))
+							.map((line) => JSON.parse(line.slice('data: '.length)) as ImportJob);
+						if (progress.length) {
+							// The stream stays open; the client leaves once it has what it waited for.
+							clearInterval(retry);
+							req.destroy();
+							resolve({ contentType: response.headers['content-type'], events: progress });
 						}
-					)
-					.on('error', reject);
-			}
-		);
+					});
+				}
+			);
+			req.on('error', (error) => {
+				if (!req.destroyed) {
+					reject(error);
+				}
+			});
+		});
 
 		expect(contentType).toMatch(/^text\/event-stream/);
-		const progress = body
-			.split('\n')
-			.filter((line) => line.startsWith('data: {'))
-			.map((line) => (JSON.parse(line.slice('data: '.length)) as ImportJob).status);
-		expect(progress).toEqual(['QUEUED', 'SUCCEEDED']);
+		expect(events.length).toBeGreaterThan(0);
+		expect(events.every((job) => job.id === jobId && job.status === 'SUCCEEDED')).toBe(true);
 	});
 
 	it('still queues the import when the message broker is down', async () => {

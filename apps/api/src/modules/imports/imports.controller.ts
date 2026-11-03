@@ -27,6 +27,17 @@ import { ImportsService } from './imports.service';
 export class ImportsController {
 	constructor(private readonly importsService: ImportsService) {}
 
+	/**
+	 * Live progress of all the user's imports as server-sent events: `progress` (an import) on every
+	 * change and `ping` keep-alives. Declared before `:id`, which would otherwise match "events".
+	 */
+	@Sse('events')
+	@ApiProduces('text/event-stream')
+	@ApiOkResponse({ description: 'text/event-stream of `progress` events carrying an ImportJob' })
+	events(@CurrentUser() user: ISessionUser) {
+		return this.importsService.watch(user.id);
+	}
+
 	/** The user's imports, newest first. */
 	@Get()
 	@ApiOkResponse({ type: ImportJobPageDto })
@@ -49,18 +60,6 @@ export class ImportsController {
 		@Query() query: ImportJobReplaysQueryDto
 	) {
 		return this.importsService.listReplays(user.id, id, query);
-	}
-
-	/**
-	 * Live progress as server-sent events: `progress` (the job) on every change and `ping` keep-alives;
-	 * the stream ends when the import has finished.
-	 */
-	@Sse(':id/events')
-	@ApiProduces('text/event-stream')
-	@ApiOkResponse({ description: 'text/event-stream of `progress` events carrying an ImportJob' })
-	async events(@CurrentUser() user: ISessionUser, @Param() { id }: ImportJobIdParamDto) {
-		await this.importsService.get(user.id, id);
-		return this.importsService.watch(user.id, id);
 	}
 
 	/** Queues an import of Showdown replay links; the worker processes it in the background. */

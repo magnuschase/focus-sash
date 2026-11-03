@@ -1,7 +1,6 @@
 import { Inject, Injectable } from '@nestjs/common';
 import {
 	IMPORT_JOB_KIND,
-	IMPORT_JOB_STATUS,
 	ROUTING_KEY,
 	type ImportJob,
 	type ImportJobMessage,
@@ -15,12 +14,13 @@ import {
 import { InjectPinoLogger, PinoLogger } from 'nestjs-pino';
 import {
 	concatMap,
-	distinctUntilChanged,
+	filter,
+	groupBy,
 	interval,
 	map,
 	merge,
-	of,
-	takeWhile,
+	mergeMap,
+	throttleTime,
 	type Observable,
 } from 'rxjs';
 import { ConflictError } from '../../common/errors/ConflictError';
@@ -36,10 +36,8 @@ import { IMPORTS_REPOSITORY } from './imports.tokens';
 import type { IImportsRepository, INewImportJob } from './ImportsRepository.interface';
 
 const HEARTBEAT_MS = 15_000;
-
-const isFinished = (job: ImportJob | '') =>
-	job !== '' &&
-	(job.status === IMPORT_JOB_STATUS.Succeeded || job.status === IMPORT_JOB_STATUS.Failed);
+/** An import reports every replay; its browser gets at most one update per job this often. */
+const PROGRESS_THROTTLE_MS = 250;
 
 @Injectable()
 export class ImportsService {
@@ -85,28 +83,26 @@ export class ImportsService {
 	}
 
 	/**
-	 * Server-sent events for an import: the job on every change (`progress`), a `ping` every
-	 * HEARTBEAT_MS so proxies keep the connection open, and the end of the stream once it finished.
-	 * Call `get` first: it checks ownership.
+	 * Server-sent events for all of the user's imports: an import on every change (`progress`, at
+	 * most one per import every PROGRESS_THROTTLE_MS and always its latest state) and a `ping` every
+	 * HEARTBEAT_MS so proxies keep the connection open. The stream stays open until the client leaves.
 	 */
-	watch(userId: string, jobId: string): Observable<IServerSentEvent> {
-		// Read once right away, so a change made before the subscription is not missed.
-		const jobs$ = merge(of(null), this.events.forJob(jobId)).pipe(
-			concatMap(() => this.get(userId, jobId)),
-			distinctUntilChanged(
-				(previous, next) =>
-					previous.status === next.status &&
-					previous.processed === next.processed &&
-					previous.total === next.total
+	watch(userId: string): Observable<IServerSentEvent> {
+		const jobs$ = this.events.forUser(userId).pipe(
+			groupBy((event) => event.jobId),
+			mergeMap((events$) =>
+				events$.pipe(
+					throttleTime(PROGRESS_THROTTLE_MS, undefined, { leading: true, trailing: true })
+				)
 			),
-			map((job): IServerSentEvent => ({ type: 'progress', data: job }))
+			concatMap(({ jobId }) => this.importsRepository.findById(userId, jobId)),
+			filter((job) => job !== null),
+			map((job): IServerSentEvent => ({ type: 'progress', data: toImportJobResponse(job) }))
 		);
 		const pings$ = interval(HEARTBEAT_MS).pipe(
 			map((): IServerSentEvent => ({ type: 'ping', data: '' }))
 		);
-		return merge(jobs$, pings$).pipe(
-			takeWhile((event) => event.type === 'ping' || !isFinished(event.data), true)
-		);
+		return merge(jobs$, pings$);
 	}
 
 	/**

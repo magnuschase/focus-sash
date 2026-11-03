@@ -11,7 +11,7 @@ export class ImportEventsBus {
 		this.events$.next(event);
 	}
 
-	forJob(jobId: string) {
-		return this.events$.pipe(filter((event) => event.jobId === jobId));
+	forUser(userId: string) {
+		return this.events$.pipe(filter((event) => event.userId === userId));
 	}
 }

@@ -1,6 +1,6 @@
 'use client';
 
-import { useImportJobs } from '@focus-sash/hooks';
+import { useImportEvents, useImportJobs } from '@focus-sash/hooks';
 import { useState } from 'react';
 import { ImportHistoryTable } from './ImportHistoryTable';
 import { ImportProgressCard } from './ImportProgressCard';
@@ -10,6 +10,7 @@ const PAGE_SIZE = 10;
 
 /** Import form, the progress of the selected import (the newest by default) and past imports. */
 export const ShowdownReplayHub = () => {
+	useImportEvents();
 	const [page, setPage] = useState(1);
 	const [selectedJobId, setSelectedJobId] = useState<string | null>(null);
 	const { data, isFetching } = useImportJobs({ page, pageSize: PAGE_SIZE });

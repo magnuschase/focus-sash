@@ -1,14 +1,20 @@
 export const NAV_ITEMS = [
 	{ href: '/', label: 'home' },
-	{ href: '/notes', label: 'notes' },
-	{ href: '/sd', label: 'showdown' },
+	// The active team's workspace; any team's workspace keeps it lit.
+	{ href: '/team', label: 'team', alsoActiveOn: ['/teams'] },
+	{ href: '/import', label: 'import' },
 	{ href: '/tours', label: 'tours' },
-	{ href: '/matchups', label: 'matchups' },
-	{ href: '/usage', label: 'usage' },
 	{ href: '/user', label: 'account' },
 ] as const;
 
 export type NavHref = (typeof NAV_ITEMS)[number]['href'];
 
-export const isNavItemActive = (href: string, pathname: string) =>
-	href === '/' ? pathname === '/' : pathname === href || pathname.startsWith(`${href}/`);
+const isUnder = (prefix: string, pathname: string) =>
+	pathname === prefix || pathname.startsWith(`${prefix}/`);
+
+export const isNavItemActive = (item: (typeof NAV_ITEMS)[number], pathname: string) =>
+	item.href === '/'
+		? pathname === '/'
+		: [item.href, ...('alsoActiveOn' in item ? item.alsoActiveOn : [])].some((prefix) =>
+				isUnder(prefix, pathname)
+			);

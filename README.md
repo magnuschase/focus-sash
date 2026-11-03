@@ -18,7 +18,8 @@ currently juggle separately:
 | REST API with Zod validation, global error handling, `X-Request-Id` and OpenAPI docs (Scalar)                   | ✅ stage 0            |
 | RabbitMQ worker (separate process)                                                                              | ✅ stage 0 (skeleton) |
 | Teams (pokepaste import), player aliases and species database                                                   | ✅ stage 1            |
-| Showdown replay import (any number of links or a whole username) via the queue, PASRS report                    | ✅ stage 2            |
+| Showdown replay import (any number of links or a whole name) into the team that played, via the queue           | ✅ stage 2            |
+| Team workspace over every source: games, matches, usage, lead pairs, matchups, move usage                       | ✅ stage 2            |
 | Match Notebook: opposing team, Bo3 picks and leads, mega evolutions, notes, revision history                    | ⏳ stage 3            |
 | Opponent archetypes (auto-tagging) and the Matchup Analyzer                                                     | ⏳ stage 4            |
 | Limitless tournament import and live sync of followed tournaments                                               | ⏳ stage 5            |
@@ -334,7 +335,7 @@ Full documentation: Scalar at `/api/docs`, plus a copy of the document in [`apps
 | `POST`                     | `/api/v1/imports/showdown/replays`                       | signed in | queue up to 5,000 replay links, `202` (rules: valid links, a Showdown name on the profile; imports run one at a time)           |
 | `POST`                     | `/api/v1/imports/showdown/user`                          | signed in | queue an import of every public replay of a Showdown name in a format, `202`                                                    |
 | `POST`                     | `/api/v1/imports/showdown/refile`                        | signed in | move every imported match to the team whose six matches its team preview (each move is a revision)                              |
-| `GET`                      | `/api/v1/pasrs/report?teamId`                            | owner     | the PASRS spreadsheet report over the team's imported Showdown games (usage, leads, megas, matchups, moves, sets)               |
+| `GET`                      | `/api/v1/pasrs/report?teamId`                            | owner     | the PASRS spreadsheet's report over the team's replays, quirks included (no page: kept to check parity)                         |
 | `GET`                      | `/api/v1/matches?teamId&page&pageSize&…`                 | owner     | the team's matches, newest first, with games and picks (filters: source, result, opponent, opponentSpecies)                     |
 | `GET`                      | `/api/v1/games?teamId&page&pageSize&…`                   | owner     | the team's games, newest first: picks, megas, opponent's six, replay, ELO (filters: source, result, opponentSpecies)            |
 | `GET`                      | `/api/v1/analytics/overview?teamId&source`               | owner     | the team's record over games and matches from every source, and games per source                                                |

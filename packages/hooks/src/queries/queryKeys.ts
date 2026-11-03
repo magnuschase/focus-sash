@@ -48,11 +48,6 @@ export const importKeys = {
 		[...importKeys.replayLists(jobId), query] as const,
 };
 
-export const pasrsKeys = {
-	all: ['pasrs'] as const,
-	report: (teamId: string) => [...pasrsKeys.all, 'report', teamId] as const,
-};
-
 export const analyticsKeys = {
 	all: ['analytics'] as const,
 	section: (section: 'overview' | 'usage' | 'matchups' | 'moves', query: Partial<AnalyticsQuery>) =>
@@ -70,4 +65,4 @@ export const gameKeys = {
 };
 
 /** Everything a finished import or a re-sort of games can change. */
-export const teamDataKeys = [pasrsKeys.all, analyticsKeys.all, matchKeys.all, gameKeys.all];
+export const teamDataKeys = [analyticsKeys.all, matchKeys.all, gameKeys.all];

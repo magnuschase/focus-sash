@@ -1,7 +1,6 @@
 'use client';
 
 import { useImportEvents, useImportJobs } from '@focus-sash/hooks';
-import Link from 'next/link';
 import { useState } from 'react';
 import { ImportHistoryTable } from './ImportHistoryTable';
 import { ImportProgressCard } from './ImportProgressCard';
@@ -21,9 +20,6 @@ export const ShowdownReplayHub = () => {
 
 	return (
 		<div className='flex flex-col gap-8'>
-			<Link href='/sd/report' className='self-end text-sm text-link hover:underline'>
-				PASRS report →
-			</Link>
 			<ShowdownImportForm onQueued={setSelectedJobId} />
 			<ImportQueueCard />
 			{shownJobId && <ImportProgressCard key={shownJobId} jobId={shownJobId} />}

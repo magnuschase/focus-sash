@@ -35,14 +35,14 @@ export const Dashboard = () => (
 					<Button size='sm' variant='link' disabled title='Later'>
 						Run Damage Calc
 					</Button>
-					<Button size='sm' variant='primary' disabled title='Stage 2'>
-						Sync Logs
+					<Button asChild size='sm' variant='primary'>
+						<Link href='/import'>Import replays</Link>
 					</Button>
 				</span>
 			</CardHeader>
 			<div className='grid gap-4 md:grid-cols-3'>
 				<ModuleCard
-					href='/matchups'
+					href='/team/matchups'
 					icon={LayoutGrid}
 					label='Matchups'
 					title='Matchup Matrix'
@@ -50,7 +50,7 @@ export const Dashboard = () => (
 					meta={['Archetype tags', 'Reg M-C']}
 				/>
 				<ModuleCard
-					href='/usage'
+					href='/team/usage'
 					icon={BarChart3}
 					label='Usage'
 					title='Usage Analytics'
@@ -58,7 +58,7 @@ export const Dashboard = () => (
 					meta={['Showdown', 'Champions', 'Limitless']}
 				/>
 				<ModuleCard
-					href='/notes'
+					href='/team/matches'
 					icon={History}
 					label='All matches'
 					title='Match Archive'
@@ -72,11 +72,11 @@ export const Dashboard = () => (
 			<FeaturePanel
 				icon={Gamepad2}
 				label='showdown'
-				badge='stage 2'
-				title='Showdown Replay Hub'
-				description='Import Pokémon Showdown replay URLs or your whole account to parse leads, brings, megas and Bo3 sets.'
-				href='/sd'
-				cta='Open Showdown Parser'
+				badge='live'
+				title='Import replays'
+				description='Paste any number of Showdown replay links (or a name): each game lands in the team that played it, with leads, brings, megas and Bo3 sets.'
+				href='/import'
+				cta='Open import'
 			>
 				<div className='flex flex-col gap-2'>
 					<MonoLabel>Quick parse replay</MonoLabel>
@@ -91,8 +91,8 @@ export const Dashboard = () => (
 				badge='stage 3'
 				title='Match Notes & Notebook'
 				description='Log the opposing six, what both sides brought and led with, who mega evolved, plus calcs and speed tiers — made for Pokémon Champions.'
-				href='/notes'
-				cta='Launch Match Notebook'
+				href='/team/matches'
+				cta='Open matches'
 			/>
 			<LimitlessPanel />
 		</div>

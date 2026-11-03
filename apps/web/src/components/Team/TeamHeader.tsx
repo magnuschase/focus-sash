@@ -33,7 +33,7 @@ export const TeamHeader = ({ team }: { team: Team }) => {
 					<TeamStatus team={team} />
 				</span>
 				<Button asChild variant='primary' size='sm'>
-					<Link href='/sd'>
+					<Link href='/import'>
 						<Plus aria-hidden />
 						Add games
 					</Link>

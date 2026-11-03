@@ -1,14 +1,6 @@
-import type { Metadata } from 'next';
-import { ComingSoon } from '@/components/ComingSoon/ComingSoon';
+import { redirect } from 'next/navigation';
 
-export const metadata: Metadata = { title: 'Usage Analytics' };
+/** Usage lives in the team workspace. */
+const UsagePage = () => redirect('/team/usage');
 
-const UsageAnalyticsPage = () => (
-	<ComingSoon
-		title='Usage Analytics'
-		stage={4}
-		description='Your Pokémon, lead combos and win rates across Showdown, Champions notes and tournaments.'
-	/>
-);
-
-export default UsageAnalyticsPage;
+export default UsagePage;

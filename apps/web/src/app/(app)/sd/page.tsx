@@ -1,8 +1,6 @@
-import type { Metadata } from 'next';
-import { ShowdownReplayHub } from '@/components/Showdown/ShowdownReplayHub';
+import { redirect } from 'next/navigation';
 
-export const metadata: Metadata = { title: 'Showdown Replay Hub' };
+/** The replay hub moved to /import. */
+const ShowdownPage = () => redirect('/import');
 
-const ShowdownReplayHubPage = () => <ShowdownReplayHub />;
-
-export default ShowdownReplayHubPage;
+export default ShowdownPage;

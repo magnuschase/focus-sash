@@ -1,14 +1,6 @@
-import type { Metadata } from 'next';
-import { ComingSoon } from '@/components/ComingSoon/ComingSoon';
+import { redirect } from 'next/navigation';
 
-export const metadata: Metadata = { title: 'Match Notebook' };
+/** Matches live in the team workspace. */
+const NotesPage = () => redirect('/team/matches');
 
-const MatchNotebookPage = () => (
-	<ComingSoon
-		title='Match Notebook'
-		stage={3}
-		description='Manual notes for Pokémon Champions: the opposing six, picks and leads per game, mega evolutions and free-form notes with change history.'
-	/>
-);
-
-export default MatchNotebookPage;
+export default NotesPage;

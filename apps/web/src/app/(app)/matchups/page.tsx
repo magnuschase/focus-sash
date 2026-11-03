@@ -1,14 +1,6 @@
-import type { Metadata } from 'next';
-import { ComingSoon } from '@/components/ComingSoon/ComingSoon';
+import { redirect } from 'next/navigation';
 
-export const metadata: Metadata = { title: 'Matchup Analyzer' };
+/** Matchups live in the team workspace. */
+const MatchupsPage = () => redirect('/team/matchups');
 
-const MatchupAnalyzerPage = () => (
-	<ComingSoon
-		title='Matchup Analyzer'
-		stage={4}
-		description='Lead and bring statistics grouped by opposing archetype tags, plus a plan per matchup.'
-	/>
-);
-
-export default MatchupAnalyzerPage;
+export default MatchupsPage;

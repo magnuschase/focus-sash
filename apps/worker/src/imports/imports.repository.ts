@@ -13,6 +13,7 @@ import {
 	opponentTeamMembers,
 	playerAliases,
 	recordMatchRevision,
+	retagMatches,
 	replays,
 	species,
 	teamMembers,
@@ -426,6 +427,10 @@ export class ImportsRepository {
 					...(existingMatchId ? { version: sql`${matches.version} + 1` } : {}),
 				})
 				.where(eq(matches.id, matchId));
+			// A new match brings its opponent team: tag it with the archetypes it fits.
+			if (!existingMatchId) {
+				await retagMatches(tx, { matchIds: [matchId] });
+			}
 			await recordMatchRevision(tx, { matchId, source: 'IMPORT' });
 		});
 	}

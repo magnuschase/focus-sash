@@ -14,6 +14,7 @@ import { MessagingModule } from './messaging/messaging.module';
 import { AdminModule } from './modules/admin/admin.module';
 import { AliasesModule } from './modules/aliases/aliases.module';
 import { AnalyticsModule } from './modules/analytics/analytics.module';
+import { ArchetypesModule } from './modules/archetypes/archetypes.module';
 import { DexModule } from './modules/dex/dex.module';
 import { ImportsModule } from './modules/imports/imports.module';
 import { HealthModule } from './modules/health/health.module';
@@ -59,6 +60,7 @@ import { TeamsModule } from './modules/teams/teams.module';
 		ImportsModule,
 		PasrsModule,
 		AnalyticsModule,
+		ArchetypesModule,
 		MatchesModule,
 	],
 	providers: [

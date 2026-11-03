@@ -13,10 +13,12 @@ import {
 	type MatchNotes,
 	type MatchPage,
 	type MatchRevision,
+	type MatchTag,
 	type MoveMatches,
 	type MoveMatchesResult,
 	type PlayedGamePage,
 	type RestoreRevision,
+	type SetMatchTags,
 	type SortMatchesResult,
 	type UpdateMatch,
 } from '@focus-sash/contracts';
@@ -301,6 +303,38 @@ export class MatchesService {
 		return this.get(userId, matchId);
 	}
 
+	/**
+	 * Tags a match with archetypes by hand: these, and no others. Business rule 7: automatic
+	 * tagging never undoes it, so a tag taken off stays off.
+	 */
+	async setTags(
+		userId: string,
+		matchId: string,
+		{ archetypeIds }: SetMatchTags
+	): Promise<MatchTag[]> {
+		const [own] = await this.matchesRepository.findOwnMatches(userId, [matchId]);
+		if (!own) {
+			throw new NotFoundError('Match not found', 'MATCH_NOT_FOUND');
+		}
+		const taggable = new Set(
+			await this.matchesRepository.findTaggableArchetypes(userId, own.formatId)
+		);
+		const unknown = archetypeIds.filter((archetypeId) => !taggable.has(archetypeId));
+		if (unknown.length) {
+			throw new BadRequestError(
+				'Not an archetype of this format',
+				'UNKNOWN_ARCHETYPE',
+				unknown.map((archetypeId) => ({
+					location: VALIDATION_LOCATION.Body,
+					field: `archetypeIds.${archetypeIds.indexOf(archetypeId)}`,
+					message: 'Not an archetype of this format',
+				}))
+			);
+		}
+		await this.matchesRepository.setTags(matchId, [...new Set(archetypeIds)]);
+		return (await this.matchesRepository.findTags([matchId])).get(matchId) ?? [];
+	}
+
 	/** The team's games from every source, newest first. */
 	async listGames(userId: string, query: GamesQuery): Promise<PlayedGamePage> {
 		await this.assertOwnTeam(userId, query.teamId);
@@ -567,9 +601,10 @@ export class MatchesService {
 		moves: Map<string, { offPaste: IOffPasteMoveRecord[] }> = new Map(),
 		moreSpecies: string[] = []
 	): Promise<IMatchesLookups> {
-		const [picks, sixes, showdownNames] = await Promise.all([
+		const [picks, sixes, tags, showdownNames] = await Promise.all([
 			this.matchesRepository.findPicks(shownGames.map((game) => game.id)),
 			this.matchesRepository.findOpponentSixes(matchIds),
+			this.matchesRepository.findTags(matchIds),
 			this.matchesRepository.findShowdownNames(userId),
 		]);
 		const speciesRecords = await this.matchesRepository.findSpecies([
@@ -596,6 +631,7 @@ export class MatchesService {
 			}),
 			picksOf: (gameId) => picksByGame.get(gameId) ?? { self: [], opponent: [] },
 			sixOf: (matchId) => sixes.get(matchId) ?? [],
+			tagsOf: (matchId) => tags.get(matchId) ?? [],
 			fitOf: (matchId) => fits.get(matchId) ?? null,
 			offPasteOf: (gameId) => moves.get(gameId)?.offPaste ?? [],
 			showdownNames,

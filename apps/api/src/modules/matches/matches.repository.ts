@@ -9,6 +9,7 @@ import {
 	ilike,
 	inArray,
 	isNotNull,
+	isNull,
 	ne,
 	notInArray,
 	or,
@@ -24,15 +25,18 @@ import {
 	type UpdateMatch,
 } from '@focus-sash/contracts';
 import {
+	archetypes,
 	gamePicks,
 	games,
 	items as itemsTable,
+	matchArchetypes,
 	matchRevisions,
 	matches,
 	moves as movesTable,
 	opponentTeamMembers,
 	playerAliases,
 	recordMatchRevision,
+	retagMatches,
 	replays,
 	species,
 	teamMembers,
@@ -50,6 +54,7 @@ import type {
 	IGameRecord,
 	IImportedMatchRecord,
 	IListRestriction,
+	IMatchTagRecord,
 	IMatchesRepository,
 	INewMatchRecord,
 	IRevisionRecord,
@@ -130,6 +135,7 @@ const refreshMatch = async (tx: DatabaseExecutor, matchId: string, authorId: str
 			version: sql`${matches.version} + 1`,
 		})
 		.where(eq(matches.id, matchId));
+	await retagMatches(tx, { matchIds: [matchId] });
 	await recordMatchRevision(tx, { matchId, source: 'USER', authorId });
 };
 
@@ -206,6 +212,7 @@ export class MatchesRepository implements IMatchesRepository {
 			if (picks.length) {
 				await tx.insert(gamePicks).values(picks);
 			}
+			await retagMatches(tx, { matchIds: [matchId] });
 			await recordMatchRevision(tx, { matchId, source: 'USER', authorId });
 			return matchId;
 		});
@@ -274,6 +281,7 @@ export class MatchesRepository implements IMatchesRepository {
 					await tx.insert(gamePicks).values(rows);
 				}
 			}
+			await retagMatches(tx, { matchIds: [matchId] });
 			await recordMatchRevision(tx, { matchId, source: 'USER', authorId: userId });
 			return true;
 		});
@@ -380,8 +388,75 @@ export class MatchesRepository implements IMatchesRepository {
 					await tx.insert(gamePicks).values(picks);
 				}
 			}
+			await retagMatches(tx, { matchIds: [matchId] });
 			await recordMatchRevision(tx, { matchId, source: 'USER', authorId: userId });
 			return true;
+		});
+	}
+
+	async findTags(matchIds: string[]) {
+		const tags = new Map<string, IMatchTagRecord[]>();
+		if (!matchIds.length) {
+			return tags;
+		}
+		const rows = await this.db
+			.select({
+				matchId: matchArchetypes.matchId,
+				archetypeId: matchArchetypes.archetypeId,
+				name: archetypes.name,
+				assignedBy: matchArchetypes.assignedBy,
+				score: matchArchetypes.score,
+			})
+			.from(matchArchetypes)
+			.innerJoin(archetypes, eq(archetypes.id, matchArchetypes.archetypeId))
+			.where(and(inArray(matchArchetypes.matchId, matchIds), eq(matchArchetypes.hidden, false)))
+			.orderBy(asc(archetypes.name));
+		rows.forEach(({ matchId, ...tag }) => tags.set(matchId, [...(tags.get(matchId) ?? []), tag]));
+		return tags;
+	}
+
+	async findTaggableArchetypes(userId: string, formatId: string) {
+		const rows = await this.db
+			.select({ id: archetypes.id })
+			.from(archetypes)
+			.where(
+				and(
+					eq(archetypes.formatId, formatId),
+					or(isNull(archetypes.userId), eq(archetypes.userId, userId))
+				)
+			);
+		return rows.map((row) => row.id);
+	}
+
+	async setTags(matchId: string, archetypeIds: string[]) {
+		await this.db.transaction(async (tx) => {
+			const current = await tx
+				.select({ archetypeId: matchArchetypes.archetypeId, score: matchArchetypes.score })
+				.from(matchArchetypes)
+				.where(eq(matchArchetypes.matchId, matchId));
+			await tx.delete(matchArchetypes).where(eq(matchArchetypes.matchId, matchId));
+			// What the user keeps is theirs; what they took off stays off, so tagging leaves it.
+			const rows = [
+				...archetypeIds.map((archetypeId) => ({
+					matchId,
+					archetypeId,
+					assignedBy: 'USER' as const,
+					score: current.find((tag) => tag.archetypeId === archetypeId)?.score ?? null,
+					hidden: false,
+				})),
+				...current
+					.filter((tag) => !archetypeIds.includes(tag.archetypeId))
+					.map((tag) => ({
+						matchId,
+						archetypeId: tag.archetypeId,
+						assignedBy: 'USER' as const,
+						score: tag.score,
+						hidden: true,
+					})),
+			];
+			if (rows.length) {
+				await tx.insert(matchArchetypes).values(rows);
+			}
 		});
 	}
 
@@ -454,7 +529,8 @@ export class MatchesRepository implements IMatchesRepository {
 			only.excludeMatchIds?.length ? notInArray(matches.id, only.excludeMatchIds) : undefined,
 			query.result ? eq(matches.result, query.result) : undefined,
 			query.opponent ? ilike(matches.opponentName, `%${escapeLike(query.opponent)}%`) : undefined,
-			query.opponentSpecies ? this.opponentHad(query.opponentSpecies) : undefined
+			query.opponentSpecies ? this.opponentHad(query.opponentSpecies) : undefined,
+			query.archetypeId?.length ? this.taggedWith(query.archetypeId) : undefined
 		);
 		const [items, totals] = await Promise.all([
 			this.db
@@ -780,6 +856,22 @@ export class MatchesRepository implements IMatchesRepository {
 			eq(matches.userId, userId),
 			teamId ? eq(matches.teamId, teamId) : undefined,
 			source?.length ? inArray(matches.source, source) : undefined
+		);
+	}
+
+	/** The match is tagged with one of the archetypes. */
+	private taggedWith(archetypeIds: string[]): SQL {
+		return exists(
+			this.db
+				.select({ archetypeId: matchArchetypes.archetypeId })
+				.from(matchArchetypes)
+				.where(
+					and(
+						eq(matchArchetypes.matchId, matches.id),
+						inArray(matchArchetypes.archetypeId, archetypeIds),
+						eq(matchArchetypes.hidden, false)
+					)
+				)
 		);
 	}
 

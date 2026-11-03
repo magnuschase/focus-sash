@@ -95,6 +95,14 @@ export interface INewMatchRecord {
 	notes: MatchNotes;
 }
 
+/** An archetype a match is tagged with. */
+export interface IMatchTagRecord {
+	archetypeId: string;
+	name: string;
+	assignedBy: 'AUTO' | 'USER';
+	score: number | null;
+}
+
 /** A stored revision of a match. */
 export interface IRevisionRecord {
 	revision: number;
@@ -174,6 +182,15 @@ export interface IMatchesRepository {
 	 */
 	updateMatch(matchId: string, userId: string, edit: UpdateMatch): Promise<boolean>;
 	findOpponentTeam(matchId: string): Promise<IOpponentMemberRecord[]>;
+	/** The archetypes the matches are tagged with (not those taken off), by match. */
+	findTags(matchIds: string[]): Promise<Map<string, IMatchTagRecord[]>>;
+	/** The archetypes a match of the user's in the format can be tagged with. */
+	findTaggableArchetypes(userId: string, formatId: string): Promise<string[]>;
+	/**
+	 * Sets the user's tags of a match in one transaction: these archetypes, and the others it had
+	 * taken off for good.
+	 */
+	setTags(matchId: string, archetypeIds: string[]): Promise<void>;
 	/** The match's revisions, oldest first. */
 	findRevisions(matchId: string): Promise<IRevisionRecord[]>;
 	/**

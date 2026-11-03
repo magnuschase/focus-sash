@@ -3,6 +3,7 @@ import { replayUrl, teamPreviewSpeciesId, toId } from '@focus-sash/integrations'
 import { pickPlayerName } from '../../common/showdown/pickPlayerName';
 import type {
 	IGameRecord,
+	IMatchTagRecord,
 	IOpponentMemberRecord,
 	IPickRecord,
 	MatchRecord,
@@ -15,6 +16,7 @@ export interface IMatchesLookups {
 	mon: (speciesId: string) => StatsMon;
 	picksOf: (gameId: string) => { self: IPickRecord[]; opponent: IPickRecord[] };
 	sixOf: (matchId: string) => string[];
+	tagsOf: (matchId: string) => IMatchTagRecord[];
 	/** Null for a match without a replay. */
 	fitOf: (matchId: string) => ITeamFit | null;
 	offPasteOf: (gameId: string) => IOffPasteMoveRecord[];
@@ -106,6 +108,7 @@ export const toMatchResponse = (
 	version: match.version,
 	...toFit(match.id, lookups),
 	opponentSix: lookups.sixOf(match.id).map(lookups.mon),
+	tags: lookups.tagsOf(match.id),
 	games: matchGames.map((game) => {
 		const picks = lookups.picksOf(game.id);
 		return {

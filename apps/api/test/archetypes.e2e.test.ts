@@ -1,0 +1,199 @@
+import type { Server } from 'node:http';
+import type { Archetype, ArchetypePage, Match, MatchPage, MatchTag } from '@focus-sash/contracts';
+import type { NestExpressApplication } from '@nestjs/platform-express';
+import request from 'supertest';
+import { afterAll, beforeAll, describe, expect, it } from 'vitest';
+import { errorOf } from './apiError';
+import { promoteToAdmin, signUp } from './auth';
+import { createTestApp } from './createTestApp';
+import { seedSpecies } from './seedSpecies';
+
+const FORMAT = 'gen9championsvgc2026regmc';
+const TEAM = ['Garchomp', 'Kingambit', 'Sneasler', 'Amoonguss', 'Basculegion', 'Gholdengo'];
+
+const sun = {
+	formatId: FORMAT,
+	name: 'Sun',
+	description: 'Charizard or Torkoal setting sun for Venusaur.',
+	tagThreshold: 3,
+	species: [
+		{ speciesId: 'charizard', weight: 2 },
+		{ speciesId: 'torkoal', weight: 2 },
+		{ speciesId: 'venusaur', weight: 1 },
+	],
+};
+const rain = {
+	formatId: FORMAT,
+	name: 'Rain',
+	tagThreshold: 2,
+	species: [
+		{ speciesId: 'pelipper', weight: 1 },
+		{ speciesId: 'archaludon', weight: 1 },
+	],
+};
+
+describe('archetypes and match tags (integration)', () => {
+	let app: NestExpressApplication;
+	let server: Server;
+	let red: string;
+	let admin: string;
+	let teamId: string;
+	let sunMatch: string;
+	let sunId: string;
+
+	const archetypesOf = (cookie: string) =>
+		request(server)
+			.get('/api/v1/archetypes')
+			.set('Cookie', cookie)
+			.then((response) => response.body as ArchetypePage);
+	const save = (cookie: string, body: object, archetypeId?: string) =>
+		archetypeId
+			? request(server).put(`/api/v1/archetypes/${archetypeId}`).set('Cookie', cookie).send(body)
+			: request(server).post('/api/v1/archetypes').set('Cookie', cookie).send(body);
+	const tagsOf = async (matchId: string) => {
+		const page = (await request(server).get(`/api/v1/matches?teamId=${teamId}`).set('Cookie', red))
+			.body as MatchPage;
+		return (page.items.find((match) => match.id === matchId)?.tags ?? []).map((tag) => [
+			tag.name,
+			tag.assignedBy,
+			tag.score,
+		]);
+	};
+	const noteMatch = async (opponent: string, six: string[]) =>
+		(
+			await request(server)
+				.post('/api/v1/matches')
+				.set('Cookie', red)
+				.send({
+					teamId,
+					opponentName: opponent,
+					bestOf: 1,
+					playedAt: '2026-11-01T14:00:00.000Z',
+					opponentTeam: six.map((speciesId) => ({ speciesId })),
+					games: [{ result: 'WIN', picks: [], opponentPicks: [] }],
+				})
+		).body as Match;
+
+	beforeAll(async () => {
+		app = await createTestApp();
+		server = app.getHttpServer();
+		await seedSpecies(app, [
+			['garchomp', 'Garchomp', 445],
+			['kingambit', 'Kingambit', 983],
+			['sneasler', 'Sneasler', 903],
+			['amoonguss', 'Amoonguss', 591],
+			['basculegion', 'Basculegion', 902],
+			['gholdengo', 'Gholdengo', 1000],
+			['charizard', 'Charizard', 6],
+			['torkoal', 'Torkoal', 324],
+			['venusaur', 'Venusaur', 3],
+			['pelipper', 'Pelipper', 279],
+			['archaludon', 'Archaludon', 1018],
+			['incineroar', 'Incineroar', 727],
+		]);
+		red = await signUp(server, 'red@example.com');
+		admin = await signUp(server, 'oak@example.com');
+		await promoteToAdmin(app, 'oak@example.com');
+		const team = await request(server)
+			.post('/api/v1/teams')
+			.set('Cookie', red)
+			.send({ formatId: FORMAT, pasteText: TEAM.map((name) => `${name}\n- Protect\n`).join('\n') });
+		teamId = (team.body as { id: string }).id;
+		sunMatch = (await noteMatch('Blue', ['charizard', 'venusaur', 'incineroar'])).id;
+	});
+
+	afterAll(async () => {
+		await app?.close();
+	});
+
+	it('tags the matches whose opponent team fits a new archetype (rule 7)', async () => {
+		const created = await save(red, sun);
+		expect(created.status).toBe(201);
+		const archetype = created.body as Archetype;
+		sunId = archetype.id;
+		expect(archetype).toMatchObject({ name: 'Sun', preset: false, tagThreshold: 3, matches: 1 });
+		expect(archetype.species.map((entry) => [entry.mon.name, entry.weight])).toEqual([
+			['Charizard', 2],
+			['Torkoal', 2],
+			['Venusaur', 1],
+		]);
+		expect(await tagsOf(sunMatch)).toEqual([['Sun', 'AUTO', 3]]);
+
+		// A match noted later is tagged as it is saved; one that does not fit is not.
+		const torkoal = await noteMatch('Green', ['torkoal', 'venusaur']);
+		const neither = await noteMatch('Gold', ['incineroar', 'pelipper']);
+		expect(torkoal.tags.map((tag) => tag.name)).toEqual(['Sun']);
+		expect(neither.tags).toEqual([]);
+
+		const filtered = await request(server)
+			.get(`/api/v1/matches?teamId=${teamId}&archetypeId=${sunId}`)
+			.set('Cookie', red);
+		expect((filtered.body as MatchPage).total).toBe(2);
+	});
+
+	it('keeps presets to admins and archetypes to their owner', async () => {
+		const notAdmin = await save(red, { ...rain, preset: true });
+		expect(notAdmin.status).toBe(403);
+		expect(errorOf(notAdmin).code).toBe('PRESET_ADMIN_ONLY');
+
+		const preset = await save(admin, { ...rain, preset: true });
+		expect(preset.status).toBe(201);
+		const rainId = (preset.body as Archetype).id;
+		// Every user has the preset, and it tags their matches too.
+		const seen = await archetypesOf(red);
+		expect(seen.items.map((item) => [item.name, item.preset])).toEqual([
+			['Rain', true],
+			['Sun', false],
+		]);
+		expect(errorOf(await save(red, rain, rainId)).code).toBe('PRESET_ADMIN_ONLY');
+
+		const gary = await signUp(server, 'gary@example.com');
+		expect((await archetypesOf(gary)).items.map((item) => item.name)).toEqual(['Rain']);
+		const foreign = await save(gary, sun, sunId);
+		expect(foreign.status).toBe(404);
+		expect(errorOf(foreign).code).toBe('ARCHETYPE_NOT_FOUND');
+
+		const taken = await save(red, { ...sun, name: 'sun' });
+		expect(taken.status).toBe(409);
+		expect(errorOf(taken).code).toBe('ARCHETYPE_NAME_TAKEN');
+	});
+
+	it('lets the user tag by hand, and a tag taken off stays off when tagging runs again', async () => {
+		const setTags = (archetypeIds: string[]) =>
+			request(server)
+				.put(`/api/v1/matches/${sunMatch}/archetypes`)
+				.set('Cookie', red)
+				.send({ archetypeIds });
+
+		const off = await setTags([]);
+		expect(off.status).toBe(200);
+		expect(off.body as MatchTag[]).toEqual([]);
+		// Editing the archetype tags every match again, but not this one.
+		await save(red, { ...sun, description: 'Sun teams' }, sunId);
+		expect(await tagsOf(sunMatch)).toEqual([]);
+
+		const back = await setTags([sunId]);
+		expect((back.body as MatchTag[]).map((tag) => [tag.name, tag.assignedBy, tag.score])).toEqual([
+			['Sun', 'USER', 3],
+		]);
+		const unknown = await setTags(['00000000-0000-4000-8000-000000000000']);
+		expect(unknown.status).toBe(400);
+		expect(errorOf(unknown).code).toBe('UNKNOWN_ARCHETYPE');
+	});
+
+	it('checks an archetype before saving it and deletes it with its tags', async () => {
+		const unreachable = await save(red, { ...sun, name: 'Big Sun', tagThreshold: 9 });
+		expect(unreachable.status).toBe(400);
+		expect(errorOf(unreachable).code).toBe('VALIDATION_ERROR');
+		const missing = await save(red, {
+			...sun,
+			name: 'Odd',
+			species: [{ speciesId: 'missingno', weight: 3 }],
+		});
+		expect(errorOf(missing).code).toBe('UNKNOWN_SPECIES');
+
+		const deleted = await request(server).delete(`/api/v1/archetypes/${sunId}`).set('Cookie', red);
+		expect(deleted.status).toBe(204);
+		expect(await tagsOf(sunMatch)).toEqual([]);
+	});
+});

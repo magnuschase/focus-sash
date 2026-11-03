@@ -20,8 +20,8 @@ currently juggle separately:
 | Teams (pokepaste import), player aliases and species database                                                   | ✅ stage 1            |
 | Showdown replay import (any number of links or a whole name) into the team that played, via the queue           | ✅ stage 2            |
 | Team workspace over every source: games, matches, usage, lead pairs, matchups, move usage                       | ✅ stage 2            |
-| Match Notebook: opposing team, Bo3 picks and leads, mega evolutions, notes, revision history                    | ⏳ stage 3            |
-| Opponent archetypes (auto-tagging) and the Matchup Analyzer                                                     | ⏳ stage 4            |
+| Match Notebook: opposing team, Bo3 picks and leads, mega evolutions, notes, revision history                    | ✅ stage 3            |
+| Opponent archetypes (auto-tagging, tags by hand) and the Matchup Analyzer                                       | 🚧 stage 4            |
 | Limitless tournament import and live sync of followed tournaments                                               | ⏳ stage 5            |
 
 ## Tech stack
@@ -125,8 +125,8 @@ Integration tests start their own PostgreSQL container, so Docker has to be runn
 ## Data model (ERD)
 
 Current state: Better Auth tables, the dex (species, items, formats), teams, matches with their games and
-picks, the replay cache and import jobs. Archetypes, matchup plans and tournaments are added in the following
-stages. Held items are matched to
+picks, the replay cache, import jobs and the archetypes matches are tagged with. Matchup plans and tournaments
+are added in the following stages. Held items are matched to
 `items` by name, so a team keeps its items even before the dex knows them.
 
 ```mermaid
@@ -152,6 +152,12 @@ erDiagram
   replays |o--o{ games : "imported from"
   species ||--o{ opponent_team_members : "is"
   species ||--o{ game_picks : "is"
+  users |o--o{ archetypes : "owns (none: preset)"
+  formats ||--o{ archetypes : "of"
+  archetypes ||--|{ archetype_species : "told by"
+  species ||--o{ archetype_species : "is"
+  matches ||--o{ match_archetypes : "tagged with"
+  archetypes ||--o{ match_archetypes : "tags"
   users {
     text id PK
     text name
@@ -269,6 +275,26 @@ erDiagram
     boolean mega_evolved "one per side"
     smallint mega_turn
   }
+  archetypes {
+    uuid id PK
+    text user_id FK "null: preset, admins only"
+    text format_id FK
+    text name "unique per owner and format"
+    text description
+    smallint tag_threshold "weights to reach"
+  }
+  archetype_species {
+    uuid archetype_id PK,FK
+    text species_id PK,FK
+    smallint weight "1-10"
+  }
+  match_archetypes {
+    uuid match_id PK,FK
+    uuid archetype_id PK,FK
+    archetype_tag_source assigned_by "AUTO | USER"
+    smallint score "of an automatic tag"
+    boolean hidden "taken off by the user"
+  }
   match_revisions {
     uuid match_id PK,FK
     int revision PK
@@ -353,6 +379,10 @@ Full documentation: Scalar at `/api/docs`, plus a copy of the document in [`apps
 | `PATCH`                    | `/api/v1/matches/:id`                                    | owner     | replace a match's notes (imported ones too) from `version`; `409 STALE_VERSION` when it changed since, revision per edit        |
 | `GET`                      | `/api/v1/matches/:id/revisions`                          | owner     | a match's history, newest first, each version with what it changed                                                              |
 | `POST`                     | `/api/v1/matches/:id/revisions/:revision/restore`        | owner     | bring back an older version as a new revision, from the current `version`                                                       |
+| `PUT`                      | `/api/v1/matches/:id/archetypes`                         | owner     | tag a match by hand; a tag taken off stays off whatever automatic tagging finds                                                 |
+| `GET`                      | `/api/v1/archetypes?formatId&page&pageSize`              | signed in | the presets and the user's own archetypes, with their Pokémon and tagged matches                                                |
+| `POST`                     | `/api/v1/archetypes`                                     | signed in | add an archetype (`preset`: ADMIN) and tag the matches it fits (rule 7)                                                         |
+| `PUT` / `DELETE`           | `/api/v1/archetypes/:id`                                 | owner     | replace and tag again, or delete with its tags (presets: ADMIN)                                                                 |
 | `DELETE`                   | `/api/v1/matches/:id`                                    | owner     | delete a match with its games, picks, opponent six and revisions, `204`                                                         |
 | `DELETE`                   | `/api/v1/games/:id`                                      | owner     | delete one game: the rest are numbered again and the result recomputed (revision); the last one takes its match, `204`          |
 | `GET`                      | `/api/v1/analytics/overview?teamId&source`               | owner     | the team's record over games, matches, Bo3 sets (with unfinished ones) and Bo1 games, and games per source                      |

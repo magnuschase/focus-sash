@@ -339,6 +339,9 @@ importers:
 
   packages/db:
     dependencies:
+      '@focus-sash/contracts':
+        specifier: workspace:*
+        version: link:../contracts
       '@focus-sash/pasrs':
         specifier: workspace:*
         version: link:../pasrs

@@ -1,4 +1,15 @@
-import { Body, Controller, Delete, Get, HttpCode, Param, Patch, Post, Query } from '@nestjs/common';
+import {
+	Body,
+	Controller,
+	Delete,
+	Get,
+	HttpCode,
+	Param,
+	Patch,
+	Post,
+	Put,
+	Query,
+} from '@nestjs/common';
 import {
 	ApiCookieAuth,
 	ApiCreatedResponse,
@@ -18,12 +29,14 @@ import {
 	MatchDto,
 	MatchIdParamDto,
 	MatchRevisionDto,
+	MatchTagDto,
 	MatchPageDto,
 	MatchesQueryDto,
 	MoveMatchesDto,
 	MoveMatchesResultDto,
 	RestoreRevisionDto,
 	RevisionParamDto,
+	SetMatchTagsDto,
 	SortMatchesResultDto,
 	UpdateMatchDto,
 } from './matches.dto';
@@ -111,6 +124,20 @@ export class MatchesController {
 		@Body() body: UpdateMatchDto
 	) {
 		return this.matchesService.update(user.id, id, body);
+	}
+
+	/**
+	 * Tags a match with archetypes by hand, replacing its tags; one taken off stays off, whatever
+	 * automatic tagging finds.
+	 */
+	@Put(':id/archetypes')
+	@ApiOkResponse({ type: [MatchTagDto] })
+	setTags(
+		@CurrentUser() user: ISessionUser,
+		@Param() { id }: MatchIdParamDto,
+		@Body() body: SetMatchTagsDto
+	) {
+		return this.matchesService.setTags(user.id, id, body);
 	}
 
 	/** A match's history, newest first, each version with what it changed. */

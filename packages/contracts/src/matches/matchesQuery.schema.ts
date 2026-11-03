@@ -14,6 +14,8 @@ export const MatchesQuerySchema = TeamGamesFilterSchema.extend({
 	 * those are left out, as they are from the team's games and statistics.
 	 */
 	fit: createArrayQuerySchema(z.enum(TEAM_FIT)).optional(),
+	/** Only matches tagged with one of these archetypes: `?archetypeId=…&archetypeId=…`. */
+	archetypeId: createArrayQuerySchema(z.uuid()).optional(),
 });
 
 export type MatchesQuery = z.infer<typeof MatchesQuerySchema>;

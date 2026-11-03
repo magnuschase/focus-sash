@@ -1,0 +1,39 @@
+import type { ArchetypesQuery, SaveArchetype } from '@focus-sash/contracts';
+
+/** An archetype with its Pokémon and how many of the user's matches it tags. */
+export interface IArchetypeRecord {
+	id: string;
+	userId: string | null;
+	formatId: string;
+	name: string;
+	description: string;
+	tagThreshold: number;
+	updatedAt: Date;
+	species: Array<{ speciesId: string; name: string; spriteId: string; weight: number }>;
+	matches: number;
+}
+
+export interface IArchetypesRepository {
+	/** The presets and the user's own archetypes, presets first, then by name. */
+	findPage(
+		userId: string,
+		query: ArchetypesQuery
+	): Promise<{ items: IArchetypeRecord[]; total: number }>;
+	findOne(userId: string, archetypeId: string): Promise<IArchetypeRecord | null>;
+	formatExists(formatId: string): Promise<boolean>;
+	/** Of the species, those the dex has. */
+	findKnownSpecies(speciesIds: string[]): Promise<string[]>;
+	/**
+	 * Stores a new archetype (a preset without an owner) and tags its owner's matches (every
+	 * user's, for a preset) of its format again, in one transaction. Returns its id.
+	 */
+	create(input: Omit<SaveArchetype, 'preset'>, ownerId: string | null): Promise<string>;
+	/** Replaces an archetype and tags the matches it can tag again, in one transaction. */
+	update(
+		archetypeId: string,
+		input: Omit<SaveArchetype, 'preset'>,
+		ownerId: string | null
+	): Promise<void>;
+	/** Deletes an archetype with its tags. */
+	delete(archetypeId: string): Promise<void>;
+}

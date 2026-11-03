@@ -3,6 +3,7 @@ import { StatsMonSchema } from '../analytics/statsMon.schema';
 import { createPageSchema } from '../common/pagination.schema';
 import { MATCH_RESULT } from './MatchResult.enum';
 import { MATCH_SOURCE } from './MatchSource.enum';
+import { MatchTagSchema } from './matchTag.schema';
 import { PickMonSchema } from './pickMon.schema';
 import { TEAM_FIT } from './TeamFit.enum';
 
@@ -29,6 +30,8 @@ export const MatchSchema = z.object({
 	/** The user's six as team preview showed it; empty without a replay. */
 	playerSix: z.array(StatsMonSchema),
 	opponentSix: z.array(StatsMonSchema),
+	/** The archetypes its opponent team is tagged with. */
+	tags: z.array(MatchTagSchema),
 	games: z.array(
 		z.object({
 			id: z.uuid(),

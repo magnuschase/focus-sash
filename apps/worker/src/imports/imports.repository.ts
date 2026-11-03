@@ -1,12 +1,14 @@
 import { Inject, Injectable } from '@nestjs/common';
 import type { ImportJobError } from '@focus-sash/contracts';
-import { and, asc, eq, gt, inArray, lt, or, sql } from 'drizzle-orm';
+import { and, asc, eq, exists, gt, inArray, lt, not, sql } from 'drizzle-orm';
+import { alias } from 'drizzle-orm/pg-core';
 import {
 	formats,
 	gamePicks,
 	games,
 	importJobReplays,
 	importJobs,
+	isUniqueViolation,
 	matches,
 	opponentTeamMembers,
 	playerAliases,
@@ -60,14 +62,125 @@ const toPickRows = (
 export class ImportsRepository {
 	constructor(@Inject(DATABASE) private readonly db: Database) {}
 
-	/** Moves a queued job to RUNNING; null when it is not queued (already handled or failed). */
-	async claimJob(jobId: string, startedAt: Date): Promise<ImportJobRecord | null> {
+	/**
+	 * Starts the user's oldest queued job; null when nothing is queued or one of their jobs is
+	 * already running (two workers racing for the same user hit `import_jobs_one_running_per_user`).
+	 */
+	async claimNextJob(userId: string, now: Date): Promise<ImportJobRecord | null> {
+		const running = alias(importJobs, 'running');
+		const next = this.db
+			.select({ id: importJobs.id })
+			.from(importJobs)
+			.where(
+				and(
+					eq(importJobs.userId, userId),
+					eq(importJobs.status, 'QUEUED'),
+					not(
+						exists(
+							this.db
+								.select({ id: running.id })
+								.from(running)
+								.where(and(eq(running.userId, userId), eq(running.status, 'RUNNING')))
+						)
+					)
+				)
+			)
+			.orderBy(asc(importJobs.createdAt), asc(importJobs.id))
+			.limit(1)
+			.for('update', { skipLocked: true });
+		try {
+			const [job] = await this.db
+				.update(importJobs)
+				.set({
+					status: 'RUNNING',
+					startedAt: sql`coalesce(${importJobs.startedAt}, ${now})`,
+					heartbeatAt: now,
+					attempts: sql`${importJobs.attempts} + 1`,
+				})
+				.where(inArray(importJobs.id, next))
+				.returning();
+			return job ?? null;
+		} catch (error) {
+			if (isUniqueViolation(error, 'import_jobs_one_running_per_user')) {
+				return null;
+			}
+			throw error;
+		}
+	}
+
+	/** Owner of a job, or null when it no longer exists. */
+	async findJobOwner(jobId: string) {
 		const [job] = await this.db
+			.select({ userId: importJobs.userId })
+			.from(importJobs)
+			.where(eq(importJobs.id, jobId))
+			.limit(1);
+		return job?.userId ?? null;
+	}
+
+	/** Users with queued imports and none running: the queue sweep starts them. */
+	async findWaitingUsers() {
+		const running = alias(importJobs, 'running');
+		const rows = await this.db
+			.selectDistinct({ userId: importJobs.userId })
+			.from(importJobs)
+			.where(
+				and(
+					eq(importJobs.status, 'QUEUED'),
+					not(
+						exists(
+							this.db
+								.select({ id: running.id })
+								.from(running)
+								.where(and(eq(running.userId, importJobs.userId), eq(running.status, 'RUNNING')))
+						)
+					)
+				)
+			);
+		return rows.map((row) => row.userId);
+	}
+
+	/**
+	 * Refreshes the heartbeat of the run that claimed the job as `attempt`. False when that run no
+	 * longer owns the job (it was taken over after a stall), so it must stop.
+	 */
+	async touchJob(jobId: string, attempt: number, now: Date) {
+		const touched = await this.db
 			.update(importJobs)
-			.set({ status: 'RUNNING', startedAt })
-			.where(and(eq(importJobs.id, jobId), eq(importJobs.status, 'QUEUED')))
-			.returning();
-		return job ?? null;
+			.set({ heartbeatAt: now })
+			.where(
+				and(
+					eq(importJobs.id, jobId),
+					eq(importJobs.status, 'RUNNING'),
+					eq(importJobs.attempts, attempt)
+				)
+			)
+			.returning({ id: importJobs.id });
+		return touched.length > 0;
+	}
+
+	/**
+	 * Takes back jobs whose worker stopped sending heartbeats before `before`: they are queued again
+	 * (the next run resumes from the pending replays) or, after `maxAttempts` runs, failed.
+	 */
+	async requeueStalledJobs(before: Date, now: Date, maxAttempts: number) {
+		const stalled = and(eq(importJobs.status, 'RUNNING'), lt(importJobs.heartbeatAt, before));
+		const failed = await this.db
+			.update(importJobs)
+			.set({
+				status: 'FAILED',
+				finishedAt: now,
+				errorCode: 'IMPORT_INTERRUPTED',
+				errorMessage: 'The import kept getting interrupted. Start it again.',
+			})
+			.where(and(stalled, sql`${importJobs.attempts} >= ${maxAttempts}`))
+			.returning({ id: importJobs.id, userId: importJobs.userId });
+		const requeued = await this.db
+			.update(importJobs)
+			.set({ status: 'QUEUED', heartbeatAt: null })
+			.where(stalled)
+			.returning({ id: importJobs.id, userId: importJobs.userId });
+		return { failed, requeued };
 	}
 
 	async findJob(jobId: string): Promise<ImportJobRecord | null> {
@@ -75,9 +188,12 @@ export class ImportsRepository {
 		return job ?? null;
 	}
 
-	/** `error` says why the whole import stopped; failures of single replays are on their rows. */
+	/**
+	 * Finishes the run that claimed the job as `attempt` (a run that lost the job changes nothing).
+	 * `error` says why the whole import stopped; failures of single replays are on their rows.
+	 */
 	async finishJob(
-		jobId: string,
+		job: { id: string; attempts: number },
 		status: 'SUCCEEDED' | 'FAILED',
 		finishedAt: Date,
 		error: ImportJobError | null = null
@@ -87,10 +203,17 @@ export class ImportsRepository {
 			.set({
 				status,
 				finishedAt,
+				heartbeatAt: null,
 				errorCode: error?.code ?? null,
 				errorMessage: error?.message ?? null,
 			})
-			.where(eq(importJobs.id, jobId));
+			.where(
+				and(
+					eq(importJobs.id, job.id),
+					eq(importJobs.status, 'RUNNING'),
+					eq(importJobs.attempts, job.attempts)
+				)
+			);
 	}
 
 	async hasReplays(jobId: string) {
@@ -169,28 +292,6 @@ export class ImportsRepository {
 					.where(eq(importJobs.id, jobId));
 			}
 		});
-	}
-
-	/**
-	 * Fails jobs that stopped making progress: still queued, or running, since before `before`
-	 * (the message was lost or the worker died). Returns them so their owners can be notified.
-	 */
-	failStalledJobs(before: Date, finishedAt: Date) {
-		return this.db
-			.update(importJobs)
-			.set({
-				status: 'FAILED',
-				finishedAt,
-				errorCode: 'IMPORT_INTERRUPTED',
-				errorMessage: 'The import was interrupted. Start it again.',
-			})
-			.where(
-				or(
-					and(eq(importJobs.status, 'QUEUED'), lt(importJobs.createdAt, before)),
-					and(eq(importJobs.status, 'RUNNING'), lt(importJobs.startedAt, before))
-				)
-			)
-			.returning({ id: importJobs.id, userId: importJobs.userId });
 	}
 
 	async findShowdownNames(userId: string) {

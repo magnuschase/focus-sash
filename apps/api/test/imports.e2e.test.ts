@@ -71,7 +71,7 @@ describe('imports (integration)', () => {
 		]);
 	});
 
-	it('queues a job for the worker and allows one running import at a time', async () => {
+	it('queues a job for the worker, and more imports behind it', async () => {
 		await request(server)
 			.post('/api/v1/me/aliases')
 			.set('Cookie', ash)
@@ -86,11 +86,16 @@ describe('imports (integration)', () => {
 		expect(publisher.publish).toHaveBeenCalledWith('import.showdown', { jobId: job.id });
 
 		const second = await importReplays(ash, [REPLAY]);
-		expect(second.status).toBe(409);
-		expect(errorOf(second).code).toBe('IMPORT_IN_PROGRESS');
+		expect(second.status).toBe(202);
+		const secondJob = second.body as ImportJob;
+		expect(secondJob.status).toBe('QUEUED');
+		expect(publisher.publish).toHaveBeenLastCalledWith('import.showdown', { jobId: secondJob.id });
 
 		const list = await request(server).get('/api/v1/imports').set('Cookie', ash);
-		expect((list.body as ImportJobPage).items.map((item) => item.id)).toEqual([job.id]);
+		expect((list.body as ImportJobPage).items.map((item) => item.id)).toEqual([
+			secondJob.id,
+			job.id,
+		]);
 	});
 
 	it('lists the replays of an import in order, filtered by status', async () => {
@@ -195,7 +200,7 @@ describe('imports (integration)', () => {
 		expect(progress).toEqual(['QUEUED', 'SUCCEEDED']);
 	});
 
-	it('marks the job failed when the queue is down', async () => {
+	it('still queues the import when the message broker is down', async () => {
 		const garyTeam = await request(server)
 			.post('/api/v1/teams')
 			.set('Cookie', gary)
@@ -208,9 +213,9 @@ describe('imports (integration)', () => {
 			.set('Cookie', gary)
 			.send({ teamId: garyTeamId, username: 'Trainer Blue', formatId: FORMAT });
 
-		expect(response.status).toBe(503);
-		expect(errorOf(response).code).toBe('QUEUE_UNAVAILABLE');
+		// The worker's sweep finds the job in the database.
+		expect(response.status).toBe(202);
 		const list = await request(server).get('/api/v1/imports').set('Cookie', gary);
-		expect((list.body as ImportJobPage).items[0]).toMatchObject({ status: 'FAILED' });
+		expect((list.body as ImportJobPage).items[0]).toMatchObject({ status: 'QUEUED' });
 	});
 });

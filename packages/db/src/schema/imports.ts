@@ -94,15 +94,23 @@ export const importJobs = pgTable(
 		errorCode: text(),
 		errorMessage: text(),
 		createdAt: timestamp({ withTimezone: true }).notNull().defaultNow(),
+		/** When the first run started; a resumed job keeps it. */
 		startedAt: timestamp({ withTimezone: true }),
+		/** Refreshed by the worker while it runs the job; a stale one means the worker died. */
+		heartbeatAt: timestamp({ withTimezone: true }),
+		/** Runs so far: a job taken over from a dead worker is resumed a few times, then failed. */
+		attempts: smallint().notNull().default(0),
 		finishedAt: timestamp({ withTimezone: true }),
 	},
 	(table) => [
 		index().on(table.userId, table.createdAt),
-		// One import at a time per user: a second one waits until the first has finished.
-		uniqueIndex('import_jobs_one_unfinished_per_user')
+		// A user's imports queue up and run one at a time, oldest first.
+		uniqueIndex('import_jobs_one_running_per_user')
 			.on(table.userId)
-			.where(sql`${table.status} in ('QUEUED', 'RUNNING')`),
+			.where(sql`${table.status} = 'RUNNING'`),
+		index('import_jobs_queued_index')
+			.on(table.userId, table.createdAt)
+			.where(sql`${table.status} = 'QUEUED'`),
 		check(
 			'import_jobs_counts_non_negative',
 			sql`least(${table.total}, ${table.processed}, ${table.imported}, ${table.skipped}, ${table.failed}) >= 0`

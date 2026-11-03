@@ -110,16 +110,4 @@ export class ImportsRepository implements IImportsRepository {
 		]);
 		return { items, total: totals[0]?.total ?? 0 };
 	}
-
-	async markFailed(jobId: string, message: string, finishedAt: Date) {
-		await this.db
-			.update(importJobs)
-			.set({
-				status: 'FAILED',
-				finishedAt,
-				errorCode: 'QUEUE_UNAVAILABLE',
-				errorMessage: message,
-			})
-			.where(eq(importJobs.id, jobId));
-	}
 }

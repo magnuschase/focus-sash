@@ -23,12 +23,8 @@ import {
 	takeWhile,
 	type Observable,
 } from 'rxjs';
-import type { IClock } from '../../common/clock/Clock.interface';
-import { CLOCK } from '../../common/clock/clock.provider';
-import { isUniqueViolation } from '../../common/database/isUniqueViolation';
 import { ConflictError } from '../../common/errors/ConflictError';
 import { NotFoundError } from '../../common/errors/NotFoundError';
-import { ServiceUnavailableError } from '../../common/errors/ServiceUnavailableError';
 import { ValidationError } from '../../common/errors/ValidationError';
 import type { IJobPublisher } from '../../messaging/JobPublisher.interface';
 import { JOB_PUBLISHER } from '../../messaging/messaging.tokens';
@@ -50,7 +46,6 @@ export class ImportsService {
 	constructor(
 		@Inject(IMPORTS_REPOSITORY) private readonly importsRepository: IImportsRepository,
 		@Inject(JOB_PUBLISHER) private readonly jobPublisher: IJobPublisher,
-		@Inject(CLOCK) private readonly clock: IClock,
 		private readonly events: ImportEventsBus,
 		@InjectPinoLogger('ImportsService') private readonly logger: PinoLogger
 	) {}
@@ -115,8 +110,8 @@ export class ImportsService {
 	}
 
 	/**
-	 * Business rules: links must be Showdown replays (duplicates are dropped), the user needs a
-	 * Showdown name to tell which side they played, and only one import runs at a time.
+	 * Business rules: links must be Showdown replays (duplicates are dropped) and the user needs a
+	 * Showdown name to tell which side they played. Imports queue up and run one at a time.
 	 */
 	async importReplays(userId: string, { teamId, urls }: ImportShowdownReplays): Promise<ImportJob> {
 		await this.assertTeamAcceptsGames(userId, teamId);
@@ -175,33 +170,19 @@ export class ImportsService {
 		}
 	}
 
+	/**
+	 * Stores the job, then tells the worker. The job is queued either way: when the message cannot be
+	 * sent, the worker's periodic sweep finds the job in the database.
+	 */
 	private async enqueue(newJob: INewImportJob): Promise<ImportJob> {
-		let job;
-		try {
-			job = await this.importsRepository.create(newJob);
-		} catch (error) {
-			if (isUniqueViolation(error, 'import_jobs_one_unfinished_per_user')) {
-				throw new ConflictError(
-					'Another import is still running. Start the next one when it finishes.',
-					'IMPORT_IN_PROGRESS'
-				);
-			}
-			throw error;
-		}
-
+		const job = await this.importsRepository.create(newJob);
 		const message: ImportJobMessage = { jobId: job.id };
 		try {
 			await this.jobPublisher.publish(ROUTING_KEY.ImportShowdown, message);
 		} catch (error) {
-			this.logger.error({ err: error, jobId: job.id }, 'Could not queue the import job');
-			await this.importsRepository.markFailed(
-				job.id,
-				'The import queue is unavailable',
-				this.clock.now()
-			);
-			throw new ServiceUnavailableError(
-				'Imports are unavailable right now. Try again in a minute.',
-				'QUEUE_UNAVAILABLE'
+			this.logger.warn(
+				{ err: error, jobId: job.id },
+				'Could not announce the import job; the worker sweep will start it'
 			);
 		}
 		return toImportJobResponse(job);

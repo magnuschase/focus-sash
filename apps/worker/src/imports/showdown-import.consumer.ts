@@ -2,16 +2,21 @@ import { RabbitSubscribe } from '@golevelup/nestjs-rabbitmq';
 import { Injectable } from '@nestjs/common';
 import { EXCHANGE, ImportJobMessageSchema, ROUTING_KEY } from '@focus-sash/contracts';
 import { InjectPinoLogger, PinoLogger } from 'nestjs-pino';
-import { ShowdownImportService } from './showdown-import.service';
+import { ImportQueue } from './import-queue.service';
+import { ImportsRepository } from './imports.repository';
 
 @Injectable()
 export class ShowdownImportConsumer {
 	constructor(
-		private readonly importService: ShowdownImportService,
+		private readonly importsRepository: ImportsRepository,
+		private readonly importQueue: ImportQueue,
 		@InjectPinoLogger('ShowdownImportConsumer') private readonly logger: PinoLogger
 	) {}
 
-	/** Always acknowledges: failures are recorded on the job, so a redelivery would not help. */
+	/**
+	 * Acknowledges right away: the job waits in the database and the owner's queue runs it in the
+	 * background (a long import would outlast RabbitMQ's delivery acknowledgement timeout).
+	 */
 	@RabbitSubscribe({
 		exchange: EXCHANGE.Jobs,
 		routingKey: ROUTING_KEY.ImportShowdown,
@@ -25,9 +30,16 @@ export class ShowdownImportConsumer {
 			return;
 		}
 		try {
-			await this.importService.run(parsed.data.jobId);
+			const userId = await this.importsRepository.findJobOwner(parsed.data.jobId);
+			if (userId) {
+				this.importQueue.wake(userId);
+			}
 		} catch (error) {
-			this.logger.error({ err: error, jobId: parsed.data.jobId }, 'Import job crashed');
+			// The periodic sweep starts the job anyway.
+			this.logger.error(
+				{ err: error, jobId: parsed.data.jobId },
+				'Could not wake the import queue'
+			);
 		}
 	}
 }

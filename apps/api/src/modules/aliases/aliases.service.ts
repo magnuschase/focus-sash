@@ -1,6 +1,6 @@
 import { Inject, Injectable } from '@nestjs/common';
 import type { CreatePlayerAlias, PlayerAlias } from '@focus-sash/contracts';
-import { isUniqueViolation } from '../../common/database/isUniqueViolation';
+import { isUniqueViolation } from '@focus-sash/db';
 import { ConflictError } from '../../common/errors/ConflictError';
 import { NotFoundError } from '../../common/errors/NotFoundError';
 import { toPlayerAliasResponse } from './aliases.mapper';

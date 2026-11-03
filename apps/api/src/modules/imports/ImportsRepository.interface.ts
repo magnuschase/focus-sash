@@ -18,10 +18,7 @@ export interface IImportsRepository {
 	findTeam(userId: string, teamId: string): Promise<{ archivedAt: Date | null } | null>;
 	hasShowdownAlias(userId: string): Promise<boolean>;
 	isFormatAvailable(formatId: string): Promise<boolean>;
-	/**
-	 * Stores the job and one row per replay link in a single transaction. Throws a unique violation
-	 * of `import_jobs_one_unfinished_per_user` while another job runs.
-	 */
+	/** Stores the job and one row per replay link in a single transaction. */
 	create(job: INewImportJob): Promise<ImportJobRecord>;
 	findById(userId: string, jobId: string): Promise<ImportJobRecord | null>;
 	findPage(
@@ -33,5 +30,4 @@ export interface IImportsRepository {
 		jobId: string,
 		query: ImportJobReplaysQuery
 	): Promise<{ items: ImportJobReplayRecord[]; total: number }>;
-	markFailed(jobId: string, message: string, finishedAt: Date): Promise<void>;
 }

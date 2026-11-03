@@ -62,6 +62,18 @@ Request flow inside the API:
 4. Controller → Service (business rules, no HTTP dependencies) → Repository (Drizzle) → PostgreSQL.
 5. `AllExceptionsFilter` turns thrown `AppError`s into `{ error: { code, message, details?, requestId } }`.
 
+Replay imports:
+
+1. `POST /imports/showdown/replays` stores the job and one row per replay link, then publishes `import.showdown`.
+2. The worker acknowledges the message at once and works through the owner's queue in the background: one import
+   per user at a time (a partial unique index allows one `RUNNING` job per user), oldest first. Different users'
+   imports run side by side, with at most 6 requests to Pokémon Showdown at once.
+3. Each replay's outcome is saved on its row and counted on the job in one transaction; `import.progress` goes back
+   to the API, which streams the job to the browser as server-sent events.
+4. A running import sends a heartbeat every 20 s. Every 30 s the worker takes back imports without a heartbeat for
+   2 minutes (they resume from their pending replays, and fail after 3 runs) and starts the queue of every user with
+   imports waiting, so a lost message or a restart only delays an import.
+
 ## Getting started
 
 Requirements: Docker (with Compose); for local development also Node.js 24 and pnpm 10 (`corepack enable`).
@@ -317,7 +329,7 @@ Full documentation: Scalar at `/api/docs`, plus a copy of the document in [`apps
 | `GET`                      | `/api/v1/imports/:id`                                    | owner     | import progress: replays imported, already imported and failed                                                                  |
 | `GET`                      | `/api/v1/imports/:id/replays?page&pageSize&status`       | owner     | the import's replays in order; `status=FAILED` lists the failed ones with the reason                                            |
 | `GET`                      | `/api/v1/imports/:id/events`                             | owner     | live progress as server-sent events (`progress` with the job, `ping` keep-alives) until the import finishes                     |
-| `POST`                     | `/api/v1/imports/showdown/replays`                       | signed in | queue an import of replay links, `202` (rules: valid links, a Showdown name on the profile, one import at a time)               |
+| `POST`                     | `/api/v1/imports/showdown/replays`                       | signed in | queue an import of replay links, `202` (rules: valid links, a Showdown name on the profile; imports run one at a time)          |
 | `POST`                     | `/api/v1/imports/showdown/user`                          | signed in | queue an import of every public replay of a Showdown name in a format, `202`                                                    |
 | `*`                        | `/api/auth/*`                                            | —         | Better Auth: sign-up, sign-in, sign-out, session (separate source in Scalar)                                                    |
 

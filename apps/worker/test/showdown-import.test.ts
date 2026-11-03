@@ -65,6 +65,7 @@ const logger = { info: vi.fn(), warn: vi.fn(), error: vi.fn() } as unknown as Pi
 describe('Showdown import (integration)', () => {
 	let connection: IDatabaseConnection;
 	let db: Database;
+	let repository: ImportsRepository;
 	let service: ShowdownImportService;
 	const teamIds = new Map<string, string>();
 
@@ -87,7 +88,11 @@ describe('Showdown import (integration)', () => {
 				.insert(importJobReplays)
 				.values(urls.map((url, index) => ({ jobId, position: index + 1, url })));
 		}
-		await service.run(jobId);
+		const claimed = await repository.claimNextJob(userId, new Date('2026-11-03T10:00:00Z'));
+		if (claimed?.id !== jobId) {
+			throw new Error('The job was not claimed');
+		}
+		await service.run(claimed);
 		const [finished] = await db.select().from(importJobs).where(eq(importJobs.id, jobId));
 		return finished;
 	};
@@ -109,8 +114,9 @@ describe('Showdown import (integration)', () => {
 		connection = createDatabase(inject('databaseUrl'));
 		db = connection.db;
 		await runMigrations(db);
+		repository = new ImportsRepository(db);
 		service = new ShowdownImportService(
-			new ImportsRepository(db),
+			repository,
 			{ fetchReplay, searchReplays },
 			events,
 			{ now: () => new Date('2026-11-03T10:00:00Z') },

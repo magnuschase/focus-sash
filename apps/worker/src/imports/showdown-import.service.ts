@@ -26,6 +26,8 @@ import { toImportedGame } from './toImportedGame';
 const CONCURRENCY = 4;
 /** Pending replays read from the database at a time. */
 const BATCH_SIZE = 100;
+/** How often a running job proves its worker is alive (see ImportQueueJob's stall timeout). */
+export const HEARTBEAT_MS = 20_000;
 /** A username import takes at most this many of the newest replays. */
 export const MAX_USER_REPLAYS = 200;
 /** Bump when the replay parser changes, so cached replays can be parsed again. */
@@ -40,6 +42,9 @@ interface IImportContext {
 	names: string[];
 	formatByShowdownId: Map<string, string>;
 }
+
+/** Thrown inside a run that lost its job to another worker; the run stops without finishing it. */
+class JobTakenOver extends Error {}
 
 class ImportFailure extends Error {
 	constructor(
@@ -70,9 +75,10 @@ const toImportError = (error: unknown): ImportJobError => {
 };
 
 /**
- * Runs a Showdown import job: a username import first stores the replays its search finds, then
- * every pending replay row is downloaded (replays are cached for every user), parsed and filed as a
- * game of a match. Each replay's outcome is saved on its row and announced on `import.progress`.
+ * Runs a claimed Showdown import job: a username import first stores the replays its search finds,
+ * then every pending replay row is downloaded (replays are cached for every user), parsed and filed
+ * as a game of a match. Each replay's outcome is saved on its row and announced on `import.progress`.
+ * A resumed job continues with the replays still pending.
  */
 @Injectable()
 export class ShowdownImportService {
@@ -84,13 +90,8 @@ export class ShowdownImportService {
 		@InjectPinoLogger('ShowdownImportService') private readonly logger: PinoLogger
 	) {}
 
-	async run(jobId: string) {
-		const job = await this.importsRepository.claimJob(jobId, this.clock.now());
-		if (!job) {
-			this.logger.info({ jobId }, 'Import job is no longer queued, skipping it');
-			return;
-		}
-
+	async run(job: ImportJobRecord) {
+		const lease = this.keepAlive(job);
 		try {
 			const formats = await this.importsRepository.findFormats();
 			const formatByShowdownId = new Map(
@@ -106,37 +107,75 @@ export class ShowdownImportService {
 					const showdownIds =
 						formats.find((format) => format.id === payload.formatId)?.showdownIds ?? [];
 					const refs = await this.searchReplays(payload.username, showdownIds);
+					lease.assertOwned();
 					await this.importsRepository.addReplays(job.id, refs.map(replayUrl));
 					await this.publishProgress(job);
 				}
 			}
 
-			await this.importPending(job, { names, formatByShowdownId });
+			await this.importPending(job, { names, formatByShowdownId }, lease.assertOwned);
 
 			const counts = await this.importsRepository.findJob(job.id);
 			const nothingImported = !counts || counts.imported + counts.skipped === 0;
 			const status = counts && counts.total > 0 && nothingImported ? 'FAILED' : 'SUCCEEDED';
-			await this.importsRepository.finishJob(job.id, status, this.clock.now());
+			await this.importsRepository.finishJob(job, status, this.clock.now());
 		} catch (error) {
-			this.logger.error({ err: error, jobId }, 'Import job failed');
-			await this.importsRepository.finishJob(job.id, 'FAILED', this.clock.now(), {
+			if (error instanceof JobTakenOver) {
+				this.logger.warn({ jobId: job.id }, 'Another worker took over the import, stopping');
+				return;
+			}
+			this.logger.error({ err: error, jobId: job.id }, 'Import job failed');
+			await this.importsRepository.finishJob(job, 'FAILED', this.clock.now(), {
 				code: 'IMPORT_FAILED',
 				message:
 					error instanceof HttpError
 						? `Pokémon Showdown answered with HTTP ${error.status}`
 						: 'The import stopped unexpectedly',
 			});
+		} finally {
+			lease.release();
 		}
 		await this.publishProgress(job);
 	}
 
+	/**
+	 * Sends the job's heartbeat every HEARTBEAT_MS while it runs. `assertOwned` throws once a
+	 * heartbeat finds the job was handed to another worker (this one looked dead).
+	 */
+	private keepAlive(job: ImportJobRecord) {
+		let owned = true;
+		const timer = setInterval(() => {
+			this.importsRepository
+				.touchJob(job.id, job.attempts, this.clock.now())
+				.then((stillOwned) => {
+					owned = owned && stillOwned;
+				})
+				.catch((error: unknown) => {
+					this.logger.warn({ err: error, jobId: job.id }, 'Could not refresh the import heartbeat');
+				});
+		}, HEARTBEAT_MS);
+		return {
+			assertOwned: () => {
+				if (!owned) {
+					throw new JobTakenOver();
+				}
+			},
+			release: () => clearInterval(timer),
+		};
+	}
+
 	/** Imports the job's pending replays batch by batch, in the order they were pasted or found. */
-	private async importPending(job: ImportJobRecord, context: IImportContext) {
+	private async importPending(
+		job: ImportJobRecord,
+		context: IImportContext,
+		assertOwned: () => void
+	) {
 		// Writes go one at a time, so games of one Bo3 set always find each other's match.
 		const serially = createSerialQueue();
 		let afterPosition = 0;
 		let batch: Array<{ position: number; url: string }>;
 		do {
+			assertOwned();
 			// eslint-disable-next-line no-await-in-loop -- batches run one after another
 			batch = await this.importsRepository.findPendingReplays(job.id, afterPosition, BATCH_SIZE);
 			afterPosition = batch.at(-1)?.position ?? afterPosition;
@@ -153,6 +192,7 @@ export class ShowdownImportService {
 							error: { code: 'INVALID_LINK', message: 'Not a Pokémon Showdown replay link' },
 						};
 				await serially(async () => {
+					assertOwned();
 					const result = await this.save(job, url, outcome);
 					await this.importsRepository.recordReplay(job.id, position, result, this.clock.now());
 					await this.publishProgress(job);

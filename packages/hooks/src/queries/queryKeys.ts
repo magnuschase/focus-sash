@@ -1,4 +1,9 @@
-import type { AdminUsersQuery, SpeciesQuery, TeamsQuery } from '@focus-sash/contracts';
+import type {
+	AdminUsersQuery,
+	PaginationQuery,
+	SpeciesQuery,
+	TeamsQuery,
+} from '@focus-sash/contracts';
 
 export const healthKeys = {
 	all: ['health'] as const,
@@ -27,4 +32,11 @@ export const teamKeys = {
 
 export const aliasKeys = {
 	all: ['me', 'aliases'] as const,
+};
+
+export const importKeys = {
+	all: ['imports'] as const,
+	lists: () => [...importKeys.all, 'list'] as const,
+	list: (query: Partial<PaginationQuery>) => [...importKeys.lists(), query] as const,
+	detail: (jobId: string) => [...importKeys.all, 'detail', jobId] as const,
 };

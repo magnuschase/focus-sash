@@ -1,6 +1,7 @@
 import { Inject, Injectable } from '@nestjs/common';
 import {
 	IMPORT_JOB_KIND,
+	IMPORT_JOB_STATUS,
 	ROUTING_KEY,
 	type ImportJob,
 	type ImportJobMessage,
@@ -10,6 +11,16 @@ import {
 	type PaginationQuery,
 } from '@focus-sash/contracts';
 import { InjectPinoLogger, PinoLogger } from 'nestjs-pino';
+import {
+	concatMap,
+	distinctUntilChanged,
+	interval,
+	map,
+	merge,
+	of,
+	takeWhile,
+	type Observable,
+} from 'rxjs';
 import type { IClock } from '../../common/clock/Clock.interface';
 import { CLOCK } from '../../common/clock/clock.provider';
 import { isUniqueViolation } from '../../common/database/isUniqueViolation';
@@ -19,10 +30,18 @@ import { ServiceUnavailableError } from '../../common/errors/ServiceUnavailableE
 import { ValidationError } from '../../common/errors/ValidationError';
 import type { IJobPublisher } from '../../messaging/JobPublisher.interface';
 import { JOB_PUBLISHER } from '../../messaging/messaging.tokens';
+import { ImportEventsBus } from './import-events.bus';
+import type { IServerSentEvent } from './ServerSentEvent.interface';
 import { toImportJobResponse } from './imports.mapper';
 import { parseReplayLinks, toReplayLinks } from './imports.rules';
 import { IMPORTS_REPOSITORY } from './imports.tokens';
 import type { IImportsRepository, INewImportJob } from './ImportsRepository.interface';
+
+const HEARTBEAT_MS = 15_000;
+
+const isFinished = (job: ImportJob | '') =>
+	job !== '' &&
+	(job.status === IMPORT_JOB_STATUS.Succeeded || job.status === IMPORT_JOB_STATUS.Failed);
 
 @Injectable()
 export class ImportsService {
@@ -30,6 +49,7 @@ export class ImportsService {
 		@Inject(IMPORTS_REPOSITORY) private readonly importsRepository: IImportsRepository,
 		@Inject(JOB_PUBLISHER) private readonly jobPublisher: IJobPublisher,
 		@Inject(CLOCK) private readonly clock: IClock,
+		private readonly events: ImportEventsBus,
 		@InjectPinoLogger('ImportsService') private readonly logger: PinoLogger
 	) {}
 
@@ -49,6 +69,31 @@ export class ImportsService {
 			throw new NotFoundError('Import not found', 'IMPORT_NOT_FOUND');
 		}
 		return toImportJobResponse(job);
+	}
+
+	/**
+	 * Server-sent events for an import: the job on every change (`progress`), a `ping` every
+	 * HEARTBEAT_MS so proxies keep the connection open, and the end of the stream once it finished.
+	 * Call `get` first: it checks ownership.
+	 */
+	watch(userId: string, jobId: string): Observable<IServerSentEvent> {
+		// Read once right away, so a change made before the subscription is not missed.
+		const jobs$ = merge(of(null), this.events.forJob(jobId)).pipe(
+			concatMap(() => this.get(userId, jobId)),
+			distinctUntilChanged(
+				(previous, next) =>
+					previous.status === next.status &&
+					previous.processed === next.processed &&
+					previous.total === next.total
+			),
+			map((job): IServerSentEvent => ({ type: 'progress', data: job }))
+		);
+		const pings$ = interval(HEARTBEAT_MS).pipe(
+			map((): IServerSentEvent => ({ type: 'ping', data: '' }))
+		);
+		return merge(jobs$, pings$).pipe(
+			takeWhile((event) => event.type === 'ping' || !isFinished(event.data), true)
+		);
 	}
 
 	/**

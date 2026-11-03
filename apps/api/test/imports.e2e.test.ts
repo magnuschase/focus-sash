@@ -1,9 +1,14 @@
-import type { Server } from 'node:http';
+import http, { type Server } from 'node:http';
+import type { AddressInfo } from 'node:net';
 import type { ImportJob, ImportJobPage } from '@focus-sash/contracts';
+import { importJobs, type Database } from '@focus-sash/db';
 import type { NestExpressApplication } from '@nestjs/platform-express';
+import { eq } from 'drizzle-orm';
 import request from 'supertest';
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest';
+import { DATABASE } from '../src/database/database.tokens';
 import { JOB_PUBLISHER } from '../src/messaging/messaging.tokens';
+import { ImportEventsBus } from '../src/modules/imports/import-events.bus';
 import { errorOf } from './apiError';
 import { signUp } from './auth';
 import { createTestApp } from './createTestApp';
@@ -102,6 +107,60 @@ describe('imports (integration)', () => {
 			.send({ teamId, username: 'Trainer Red', formatId: FORMAT });
 		expect(foreignTeam.status).toBe(404);
 		expect(errorOf(foreignTeam).code).toBe('TEAM_NOT_FOUND');
+	});
+
+	it('streams progress as server-sent events until the import finishes', async () => {
+		const [job] = (
+			(await request(server).get('/api/v1/imports').set('Cookie', ash)).body as ImportJobPage
+		).items;
+		const jobId = job?.id ?? '';
+		const foreign = await request(server)
+			.get(`/api/v1/imports/${jobId}/events`)
+			.set('Cookie', gary);
+		expect(foreign.status).toBe(404);
+
+		const me = await request(server).get('/api/v1/me').set('Cookie', ash);
+		const userId = (me.body as { id: string }).id;
+		await app.listen(0);
+		const { port } = app.getHttpServer().address() as AddressInfo;
+		const finishJob = async () => {
+			await app
+				.get<Database>(DATABASE)
+				.update(importJobs)
+				.set({ status: 'SUCCEEDED', processed: 1, imported: 1, finishedAt: new Date() })
+				.where(eq(importJobs.id, jobId));
+			// What the RabbitMQ consumer does when the worker announces progress.
+			app.get(ImportEventsBus).emit({ jobId, userId });
+		};
+		const { contentType, body } = await new Promise<{ contentType?: string; body: string }>(
+			(resolve, reject) => {
+				http
+					.get(
+						{ port, path: `/api/v1/imports/${jobId}/events`, headers: { Cookie: ash } },
+						(response) => {
+							let received = '';
+							response.setEncoding('utf8');
+							response.on('data', (chunk: string) => {
+								received += chunk;
+								if (!received.includes('SUCCEEDED')) {
+									finishJob().catch(reject);
+								}
+							});
+							response.on('end', () =>
+								resolve({ contentType: response.headers['content-type'], body: received })
+							);
+						}
+					)
+					.on('error', reject);
+			}
+		);
+
+		expect(contentType).toMatch(/^text\/event-stream/);
+		const progress = body
+			.split('\n')
+			.filter((line) => line.startsWith('data: {'))
+			.map((line) => (JSON.parse(line.slice('data: '.length)) as ImportJob).status);
+		expect(progress).toEqual(['QUEUED', 'SUCCEEDED']);
 	});
 
 	it('marks the job failed when the queue is down', async () => {

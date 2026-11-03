@@ -1,5 +1,11 @@
-import { Body, Controller, Get, HttpCode, Param, Post, Query, Res } from '@nestjs/common';
-import { ApiAcceptedResponse, ApiCookieAuth, ApiOkResponse, ApiTags } from '@nestjs/swagger';
+import { Body, Controller, Get, HttpCode, Param, Post, Query, Res, Sse } from '@nestjs/common';
+import {
+	ApiAcceptedResponse,
+	ApiCookieAuth,
+	ApiOkResponse,
+	ApiProduces,
+	ApiTags,
+} from '@nestjs/swagger';
 import type { Response } from 'express';
 import type { ISessionUser } from '../../auth/SessionUser.interface';
 import { CurrentUser } from '../../common/decorators/CurrentUser.decorator';
@@ -30,6 +36,18 @@ export class ImportsController {
 	@ApiOkResponse({ type: ImportJobDto })
 	get(@CurrentUser() user: ISessionUser, @Param() { id }: ImportJobIdParamDto) {
 		return this.importsService.get(user.id, id);
+	}
+
+	/**
+	 * Live progress as server-sent events: `progress` (the job) on every change and `ping` keep-alives;
+	 * the stream ends when the import has finished.
+	 */
+	@Sse(':id/events')
+	@ApiProduces('text/event-stream')
+	@ApiOkResponse({ description: 'text/event-stream of `progress` events carrying an ImportJob' })
+	async events(@CurrentUser() user: ISessionUser, @Param() { id }: ImportJobIdParamDto) {
+		await this.importsService.get(user.id, id);
+		return this.importsService.watch(user.id, id);
 	}
 
 	/** Queues an import of Showdown replay links; the worker processes it in the background. */

@@ -31,6 +31,7 @@ export const toSpeciesRecords = (pokedex: Pokedex): ISpeciesRecord[] =>
 				// Same rule as Showdown's client: "<base>-<forme>" (e.g. urshifu-rapidstrike, charizard-megax).
 				spriteId: forme ? `${toId(baseSpecies)}-${toId(forme)}` : id,
 				isMega: forme?.startsWith('Mega') ?? false,
+				abilities: [...new Set(Object.values(entry.abilities ?? {}))],
 				isNonstandard: entry.isNonstandard ?? null,
 			},
 		];

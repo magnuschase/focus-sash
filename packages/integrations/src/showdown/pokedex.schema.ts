@@ -7,6 +7,8 @@ export const PokedexEntrySchema = z.object({
 	types: z.array(z.string()).optional(),
 	baseSpecies: z.string().optional(),
 	forme: z.string().optional(),
+	/** { "0": "Defiant", "1": "Supreme Overlord", "H": "Pressure" } */
+	abilities: z.record(z.string(), z.string()).optional(),
 	isNonstandard: z.string().nullable().optional(),
 });
 

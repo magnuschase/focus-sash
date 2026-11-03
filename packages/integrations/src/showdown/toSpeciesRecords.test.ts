@@ -24,6 +24,11 @@ describe('toSpeciesRecords', () => {
 		});
 	});
 
+	it('lists the abilities in order, hidden last', () => {
+		expect(byId.get('kingambit')?.abilities).toEqual(['Defiant', 'Supreme Overlord', 'Pressure']);
+		expect(byId.get('charizardmegax')?.abilities).toEqual([]);
+	});
+
 	it('keeps Champions megas marked as non-standard in Scarlet/Violet', () => {
 		expect(byId.get('dragonitemega')).toMatchObject({ isMega: true, isNonstandard: 'Future' });
 		expect(byId.get('charizardmegax')?.isNonstandard).toBe('Past');

@@ -21,6 +21,7 @@ const speciesRecord = (id: string, name: string, num: number): SpeciesRecord => 
 	types: ['Normal'],
 	spriteId: id,
 	isMega: false,
+	abilities: [],
 	isNonstandard: null,
 	updatedAt: NOW,
 });

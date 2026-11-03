@@ -2,14 +2,20 @@
 	"fluttermane": {
 		"num": 987,
 		"name": "Flutter Mane",
-		"types": ["Ghost", "Fairy"]
+		"types": ["Ghost", "Fairy"],
+		"abilities": {
+			"0": "Protosynthesis"
+		}
 	},
 	"urshifurapidstrike": {
 		"num": 892,
 		"name": "Urshifu-Rapid-Strike",
 		"types": ["Fighting", "Water"],
 		"baseSpecies": "Urshifu",
-		"forme": "Rapid-Strike"
+		"forme": "Rapid-Strike",
+		"abilities": {
+			"0": "Unseen Fist"
+		}
 	},
 	"charizardmegax": {
 		"num": 6,
@@ -37,7 +43,12 @@
 	"kingambit": {
 		"num": 983,
 		"name": "Kingambit",
-		"types": ["Dark", "Steel"]
+		"types": ["Dark", "Steel"],
+		"abilities": {
+			"0": "Defiant",
+			"1": "Supreme Overlord",
+			"H": "Pressure"
+		}
 	},
 	"syclar": {
 		"num": -1,

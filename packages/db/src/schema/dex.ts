@@ -33,6 +33,11 @@ export const species = pgTable(
 		types: text().array().notNull(),
 		spriteId: text().notNull(),
 		isMega: boolean().notNull().default(false),
+		/** First, second and hidden ability, as far as it has them. */
+		abilities: text()
+			.array()
+			.notNull()
+			.default(sql`'{}'::text[]`),
 		isNonstandard: text(),
 		updatedAt: timestamp({ withTimezone: true })
 			.notNull()
@@ -61,3 +66,22 @@ export const items = pgTable('items', {
 		.defaultNow()
 		.$onUpdate(() => new Date()),
 });
+
+/** Moves (Showdown move data, without Z- and Max moves); used for autocomplete in match notes. */
+export const moves = pgTable(
+	'moves',
+	{
+		id: text().primaryKey(),
+		num: integer().notNull(),
+		name: text().notNull().unique(),
+		type: text().notNull(),
+		/** Physical, Special or Status. */
+		category: text().notNull(),
+		isNonstandard: text(),
+		updatedAt: timestamp({ withTimezone: true })
+			.notNull()
+			.defaultNow()
+			.$onUpdate(() => new Date()),
+	},
+	(table) => [index('moves_name_lower_idx').on(sql`lower(${table.name})`)]
+);

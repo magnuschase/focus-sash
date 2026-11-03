@@ -12,6 +12,7 @@ const speciesRecord = (id: string, name: string, num: number): SpeciesRecord => 
 	types: ['Grass'],
 	spriteId: id,
 	isMega: false,
+	abilities: [],
 	isNonstandard: null,
 	updatedAt: new Date(),
 });

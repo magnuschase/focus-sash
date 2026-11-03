@@ -19,7 +19,9 @@ export const DexSyncCard = () => {
 
 	const handleSync = async () => {
 		const result = await syncDex.mutateAsync();
-		toast.success(`Synced ${result.species} species and forms, ${result.items} items`);
+		toast.success(
+			`Synced ${result.species} species and forms, ${result.items} items, ${result.moves} moves`
+		);
 	};
 
 	if (me?.role !== USER_ROLE.Admin) {

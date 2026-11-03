@@ -8,5 +8,7 @@ export interface ISpeciesRecord {
 	types: string[];
 	spriteId: string;
 	isMega: boolean;
+	/** Its abilities in Showdown's order (first, second, hidden). */
+	abilities: string[];
 	isNonstandard: string | null;
 }

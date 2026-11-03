@@ -10,6 +10,8 @@ export const SpeciesSchema = z.object({
 	types: z.array(z.string()),
 	spriteId: z.string(),
 	isMega: z.boolean(),
+	/** First, second and hidden ability, as far as it has them. */
+	abilities: z.array(z.string()),
 });
 
 export const SpeciesQuerySchema = PaginationQuerySchema.extend({

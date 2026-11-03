@@ -2,6 +2,7 @@ import type { EloChange, PlayedGame } from '@focus-sash/contracts';
 import { MonoLabel } from '@focus-sash/ui';
 import { ExternalLink } from 'lucide-react';
 import { formatPlayedAt } from '@/lib/formatPlayedAt';
+import { FitBadge } from './FitBadge';
 import { MonSprites } from './MonSprites';
 import { PickRow } from './PickRow';
 import { ResultPill } from './ResultPill';
@@ -36,6 +37,7 @@ export const GameCard = ({ game }: { game: PlayedGame }) => {
 					{formatPlayedAt(game.playedAt)}
 					{game.bestOf === 3 && ` · game ${game.gameNumber}`}
 				</span>
+				<FitBadge fit={game.fit} fitTeamId={game.fitTeamId} />
 				<span className='flex items-center gap-2'>
 					<SourceBadge source={game.source} />
 					{game.replayUrl && (

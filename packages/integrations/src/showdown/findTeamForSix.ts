@@ -10,6 +10,9 @@ export type BaseSpeciesLookup = (speciesId: string) => string;
 /** "Urshifu-*" is how team preview hides a forme that is only revealed in battle. */
 const HIDDEN_FORME = /-\*$/;
 
+/** Species id of a team preview name: "Urshifu-*" → "urshifu", "Indeedee-F" → "indeedeef". */
+export const teamPreviewSpeciesId = (name: string) => toId(name.replace(HIDDEN_FORME, ''));
+
 const sixKey = (speciesIds: string[], baseOf: BaseSpeciesLookup) =>
 	[...new Set(speciesIds.map(baseOf))].sort().join(',');
 
@@ -33,10 +36,7 @@ export const findTeamForSix = (
 	if (!teamPreview.length) {
 		return null;
 	}
-	const key = sixKey(
-		teamPreview.map((name) => toId(name.replace(HIDDEN_FORME, ''))),
-		baseOf
-	);
+	const key = sixKey(teamPreview.map(teamPreviewSpeciesId), baseOf);
 	const [team] = teams
 		.filter((candidate) => candidate.formatId === formatId)
 		.filter((candidate) => sixKey(candidate.speciesIds, baseOf) === key)

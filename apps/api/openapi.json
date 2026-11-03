@@ -1202,6 +1202,15 @@
 						}
 					},
 					{
+						"name": "fit",
+						"required": false,
+						"in": "query",
+						"schema": {
+							"type": "string",
+							"enum": ["TEAM", "OTHER_TEAM", "NONE"]
+						}
+					},
+					{
 						"name": "opponent",
 						"required": false,
 						"in": "query",
@@ -1321,6 +1330,15 @@
 							"minLength": 1,
 							"maxLength": 60,
 							"type": "string"
+						}
+					},
+					{
+						"name": "fit",
+						"required": false,
+						"in": "query",
+						"schema": {
+							"type": "string",
+							"enum": ["TEAM", "OTHER_TEAM", "NONE"]
 						}
 					}
 				],
@@ -3841,6 +3859,35 @@
 									"minimum": -9007199254740991,
 									"maximum": 9007199254740991
 								},
+								"fit": {
+									"type": "string",
+									"enum": ["TEAM", "OTHER_TEAM", "NONE", null],
+									"nullable": true
+								},
+								"fitTeamId": {
+									"type": "string",
+									"format": "uuid",
+									"pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+									"nullable": true
+								},
+								"playerSix": {
+									"type": "array",
+									"items": {
+										"type": "object",
+										"properties": {
+											"speciesId": {
+												"type": "string"
+											},
+											"name": {
+												"type": "string"
+											},
+											"spriteId": {
+												"type": ["string", "null"]
+											}
+										},
+										"required": ["speciesId", "name", "spriteId"]
+									}
+								},
 								"opponentSix": {
 									"type": "array",
 									"items": {
@@ -3948,6 +3995,9 @@
 								"playedAt",
 								"notes",
 								"version",
+								"fit",
+								"fitTeamId",
+								"playerSix",
 								"opponentSix",
 								"games"
 							]
@@ -4063,6 +4113,35 @@
 								},
 								"replayUrl": {
 									"type": ["string", "null"]
+								},
+								"fit": {
+									"type": "string",
+									"enum": ["TEAM", "OTHER_TEAM", "NONE", null],
+									"nullable": true
+								},
+								"fitTeamId": {
+									"type": "string",
+									"format": "uuid",
+									"pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+									"nullable": true
+								},
+								"playerSix": {
+									"type": "array",
+									"items": {
+										"type": "object",
+										"properties": {
+											"speciesId": {
+												"type": "string"
+											},
+											"name": {
+												"type": "string"
+											},
+											"spriteId": {
+												"type": ["string", "null"]
+											}
+										},
+										"required": ["speciesId", "name", "spriteId"]
+									}
 								},
 								"opponentSix": {
 									"type": "array",
@@ -4181,6 +4260,9 @@
 								"result",
 								"playedAt",
 								"replayUrl",
+								"fit",
+								"fitTeamId",
+								"playerSix",
 								"opponentSix",
 								"picks",
 								"opponentPicks",

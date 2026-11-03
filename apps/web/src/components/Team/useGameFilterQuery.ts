@@ -13,6 +13,7 @@ export const useGameFilterQuery = (values: IGameFilterValues) => {
 	return {
 		result: values.result ?? undefined,
 		source: values.source ? [values.source] : undefined,
+		fit: values.fit ?? undefined,
 		opponentSpecies: toId(opponentPokemon) || undefined,
 		opponent: opponent.trim() || undefined,
 	};

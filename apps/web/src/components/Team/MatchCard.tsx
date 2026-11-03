@@ -2,6 +2,7 @@ import type { Match } from '@focus-sash/contracts';
 import { MonoLabel } from '@focus-sash/ui';
 import { ExternalLink } from 'lucide-react';
 import { formatPlayedAt } from '@/lib/formatPlayedAt';
+import { FitBadge } from './FitBadge';
 import { MonSprites } from './MonSprites';
 import { PickRow } from './PickRow';
 import { ResultPill } from './ResultPill';
@@ -19,7 +20,8 @@ export const MatchCard = ({ match }: { match: Match }) => {
 					<span className='font-heading text-lg'>{`vs ${match.opponentName}`}</span>
 					{match.roundLabel && <span className='text-sm text-muted'>{match.roundLabel}</span>}
 				</span>
-				<span className='flex items-center gap-2 text-xs text-muted'>
+				<span className='flex flex-wrap items-center gap-2 text-xs text-muted'>
+					<FitBadge fit={match.fit} fitTeamId={match.fitTeamId} />
 					<SourceBadge source={match.source} />
 					{formatPlayedAt(match.playedAt)}
 				</span>
@@ -72,6 +74,12 @@ export const MatchCard = ({ match }: { match: Match }) => {
 				<div className='flex flex-col gap-2'>
 					<MonoLabel>Their six</MonoLabel>
 					<MonSprites mons={match.opponentSix} />
+					{match.fit !== null && match.fit !== 'TEAM' && (
+						<>
+							<MonoLabel className='mt-2'>Your six in team preview</MonoLabel>
+							<MonSprites mons={match.playerSix} />
+						</>
+					)}
 				</div>
 			</div>
 			{match.notes && <p className='text-sm whitespace-pre-wrap text-muted'>{match.notes}</p>}

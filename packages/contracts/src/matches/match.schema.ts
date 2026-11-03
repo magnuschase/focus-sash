@@ -4,6 +4,7 @@ import { createPageSchema } from '../common/pagination.schema';
 import { MATCH_RESULT } from './MatchResult.enum';
 import { MATCH_SOURCE } from './MatchSource.enum';
 import { PickMonSchema } from './pickMon.schema';
+import { TEAM_FIT } from './TeamFit.enum';
 
 /** A Bo1 game or a Bo3 set against one opponent, with its games. */
 export const MatchSchema = z.object({
@@ -20,6 +21,12 @@ export const MatchSchema = z.object({
 	playedAt: z.iso.datetime(),
 	notes: z.string(),
 	version: z.number().int(),
+	/** How the user's six in team preview fits their teams; null without a replay to tell. */
+	fit: z.enum(TEAM_FIT).nullable(),
+	/** The team that six belongs to when it is another one. */
+	fitTeamId: z.uuid().nullable(),
+	/** The user's six as team preview showed it; empty without a replay. */
+	playerSix: z.array(StatsMonSchema),
 	opponentSix: z.array(StatsMonSchema),
 	games: z.array(
 		z.object({

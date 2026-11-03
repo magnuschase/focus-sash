@@ -2,9 +2,10 @@
 
 import { useMatches, useTeamOverview } from '@focus-sash/hooks';
 import { Card, CardDescription, CardHeader, CardTitle, Pager, Spinner } from '@focus-sash/ui';
+import { useSearchParams } from 'next/navigation';
 import { useState } from 'react';
 import { formatPercent } from '@/lib/formatPercent';
-import { GameFilters, type IGameFilterValues } from './GameFilters';
+import { GameFilters, fitFromSearch, type IGameFilterValues } from './GameFilters';
 import { MatchCard } from './MatchCard';
 import { StatTile } from './StatTile';
 import { useGameFilterQuery } from './useGameFilterQuery';
@@ -13,13 +14,18 @@ const PAGE_SIZE = 10;
 const NO_FILTERS: IGameFilterValues = {
 	result: null,
 	source: null,
+	fit: null,
 	opponentPokemon: '',
 	opponent: '',
 };
 
 /** Match by match: the record over matches, then every Bo3 set and Bo1 game, newest first. */
 export const MatchesTab = ({ teamId }: { teamId: string }) => {
-	const [filters, setFilters] = useState(NO_FILTERS);
+	const searchParams = useSearchParams();
+	const [filters, setFilters] = useState({
+		...NO_FILTERS,
+		fit: fitFromSearch(searchParams.get('fit')),
+	});
 	const [page, setPage] = useState(1);
 	const query = useGameFilterQuery(filters);
 	const { data: overview } = useTeamOverview({ teamId });

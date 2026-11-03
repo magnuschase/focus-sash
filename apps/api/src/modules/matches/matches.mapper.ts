@@ -1,15 +1,31 @@
 import type { Match, PickMon, PlayedGame, StatsMon } from '@focus-sash/contracts';
-import { replayUrl } from '@focus-sash/integrations';
+import { replayUrl, teamPreviewSpeciesId } from '@focus-sash/integrations';
 import { pickPlayerName } from '../../common/showdown/pickPlayerName';
 import type { IGameRecord, IPickRecord, MatchRecord } from './MatchesRepository.interface';
 import { parseElo } from './parseElo';
+import type { ITeamFit } from './teamFitOf';
 
 export interface IMatchesLookups {
 	mon: (speciesId: string) => StatsMon;
 	picksOf: (gameId: string) => { self: IPickRecord[]; opponent: IPickRecord[] };
 	sixOf: (matchId: string) => string[];
+	/** Null for a match without a replay. */
+	fitOf: (matchId: string) => ITeamFit | null;
 	showdownNames: string[];
 }
+
+/** How the match's six fits the user's teams, and that six as team preview showed it. */
+const toFit = (matchId: string, { fitOf, mon }: IMatchesLookups) => {
+	const fit = fitOf(matchId);
+	return {
+		fit: fit?.fit ?? null,
+		fitTeamId: fit?.fit === 'OTHER_TEAM' ? fit.teamId : null,
+		playerSix: (fit?.six ?? []).map((name) => ({
+			...mon(teamPreviewSpeciesId(name)),
+			name: name.replace(/-\*$/, ''),
+		})),
+	};
+};
 
 const toPickMons = (picks: IPickRecord[], { mon }: IMatchesLookups): PickMon[] =>
 	picks.map((pick) => ({ ...mon(pick.speciesId), megaEvolved: pick.megaEvolved }));
@@ -44,6 +60,7 @@ export const toPlayedGameResponse = (game: IGameRecord, lookups: IMatchesLookups
 		result: game.result,
 		playedAt: game.playedAt.toISOString(),
 		replayUrl: toReplayUrl(game),
+		...toFit(game.matchId, lookups),
 		opponentSix: lookups.sixOf(game.matchId).map(lookups.mon),
 		picks: toPickMons(picks.self, lookups),
 		opponentPicks: toPickMons(picks.opponent, lookups),
@@ -71,6 +88,7 @@ export const toMatchResponse = (
 	playedAt: match.playedAt.toISOString(),
 	notes: match.notes,
 	version: match.version,
+	...toFit(match.id, lookups),
 	opponentSix: lookups.sixOf(match.id).map(lookups.mon),
 	games: matchGames.map((game) => {
 		const picks = lookups.picksOf(game.id);

@@ -50,13 +50,18 @@ export interface ISetGameRecord {
 
 export interface IMatchesRepository {
 	isOwnTeam(userId: string, teamId: string): Promise<boolean>;
-	/** The team's matches, newest first. */
+	/** The team's matches, newest first; only `onlyMatchIds` when given. */
 	findMatchPage(
 		userId: string,
-		query: MatchesQuery
+		query: MatchesQuery,
+		onlyMatchIds?: string[]
 	): Promise<{ items: MatchRecord[]; total: number }>;
-	/** The team's games, newest first. */
-	findGamePage(userId: string, query: GamesQuery): Promise<{ items: IGameRecord[]; total: number }>;
+	/** The team's games, newest first; only games of `onlyMatchIds` when given. */
+	findGamePage(
+		userId: string,
+		query: GamesQuery,
+		onlyMatchIds?: string[]
+	): Promise<{ items: IGameRecord[]; total: number }>;
 	/** Games of the matches, in game order. */
 	findGamesOfMatches(matchIds: string[]): Promise<IGameRecord[]>;
 	findPicks(gameIds: string[]): Promise<IPickRecord[]>;

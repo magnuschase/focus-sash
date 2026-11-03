@@ -1,7 +1,7 @@
 import { readFileSync } from 'node:fs';
 import path from 'node:path';
 import type { Server } from 'node:http';
-import type { SortMatchesResult } from '@focus-sash/contracts';
+import type { MatchPage, SortMatchesResult } from '@focus-sash/contracts';
 import { games, matchRevisions, matches, replays, type Database } from '@focus-sash/db';
 import { findBestOfSetId } from '@focus-sash/integrations';
 import { parseReplay } from '@focus-sash/pasrs';
@@ -124,6 +124,32 @@ describe('sorting imported matches into teams (integration)', () => {
 
 	afterAll(async () => {
 		await app?.close();
+	});
+
+	it('tells which matches fit the team they are under, another team or none', async () => {
+		const list = (fit: string) =>
+			request(server)
+				.get(`/api/v1/matches?teamId=${almost}&fit=${fit}`)
+				.set('Cookie', ash)
+				.then((response) => response.body as MatchPage);
+
+		const elsewhere = await list('OTHER_TEAM');
+		expect(elsewhere.items.map((match) => match.id).sort()).toEqual([redGame1, redGame3].sort());
+		expect(elsewhere.items.every((match) => match.fitTeamId === sun)).toBe(true);
+		expect(elsewhere.items[0]?.playerSix.map((mon) => mon.name)).toEqual([
+			'Staraptor',
+			'Indeedee',
+			'Garchomp',
+			'Glimmora',
+			'Charizard',
+			'Whimsicott',
+		]);
+
+		const nowhere = await list('NONE');
+		expect(nowhere.items.map((match) => [match.id, match.fit, match.fitTeamId])).toEqual([
+			[blueMatch, 'NONE', null],
+		]);
+		expect((await list('TEAM')).total).toBe(0);
 	});
 
 	it('merges a split Bo3 set, moves matches to their team and keeps revisions', async () => {

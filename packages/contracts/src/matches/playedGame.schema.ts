@@ -4,6 +4,7 @@ import { createPageSchema } from '../common/pagination.schema';
 import { MATCH_RESULT } from './MatchResult.enum';
 import { MATCH_SOURCE } from './MatchSource.enum';
 import { PickMonSchema } from './pickMon.schema';
+import { TEAM_FIT } from './TeamFit.enum';
 
 /** Ladder rating before and after a game; null where the replay does not say. */
 export const EloChangeSchema = z.object({
@@ -24,6 +25,12 @@ export const PlayedGameSchema = z.object({
 	playedAt: z.iso.datetime(),
 	/** The Showdown replay; private replays keep their password. */
 	replayUrl: z.string().nullable(),
+	/** How the user's six in team preview fits their teams; null without a replay to tell. */
+	fit: z.enum(TEAM_FIT).nullable(),
+	/** The team that six belongs to when it is another one. */
+	fitTeamId: z.uuid().nullable(),
+	/** The user's six as team preview showed it; empty without a replay. */
+	playerSix: z.array(StatsMonSchema),
 	opponentSix: z.array(StatsMonSchema),
 	picks: z.array(PickMonSchema),
 	opponentPicks: z.array(PickMonSchema),

@@ -2,17 +2,27 @@
 
 import { useGames } from '@focus-sash/hooks';
 import { Card, CardDescription, CardHeader, CardTitle, Pager, Spinner } from '@focus-sash/ui';
+import { useSearchParams } from 'next/navigation';
 import { useState } from 'react';
 import { GameCard } from './GameCard';
-import { GameFilters, type IGameFilterValues } from './GameFilters';
+import { GameFilters, fitFromSearch, type IGameFilterValues } from './GameFilters';
 import { useGameFilterQuery } from './useGameFilterQuery';
 
 const PAGE_SIZE = 20;
-const NO_FILTERS: IGameFilterValues = { result: null, source: null, opponentPokemon: '' };
+const NO_FILTERS: IGameFilterValues = {
+	result: null,
+	source: null,
+	fit: null,
+	opponentPokemon: '',
+};
 
 /** Game by game: every game of the team from every source, newest first. */
 export const GamesTab = ({ teamId }: { teamId: string }) => {
-	const [filters, setFilters] = useState(NO_FILTERS);
+	const searchParams = useSearchParams();
+	const [filters, setFilters] = useState({
+		...NO_FILTERS,
+		fit: fitFromSearch(searchParams.get('fit')),
+	});
 	const [page, setPage] = useState(1);
 	const { opponent: _opponent, ...filterQuery } = useGameFilterQuery(filters);
 	const { data, isPending, isFetching } = useGames({

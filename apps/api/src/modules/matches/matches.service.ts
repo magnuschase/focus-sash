@@ -5,13 +5,19 @@ import type {
 	MatchesQuery,
 	PlayedGamePage,
 	SortMatchesResult,
+	TeamFit,
 	TeamGamesFilter,
 } from '@focus-sash/contracts';
+import { teamPreviewSpeciesId } from '@focus-sash/integrations';
 import { NotFoundError } from '../../common/errors/NotFoundError';
 import { toMatchResponse, toPlayedGameResponse, type IMatchesLookups } from './matches.mapper';
 import { MATCHES_REPOSITORY } from './matches.tokens';
 import type { IGameRecord, IMatchesRepository, IPickRecord } from './MatchesRepository.interface';
-import { teamFitOf } from './teamFitOf';
+import { teamFitOf, type ITeamFit } from './teamFitOf';
+
+/** Ids of the matches with the given fit. */
+const withFit = (fits: Map<string, ITeamFit>, fit: TeamFit) =>
+	[...fits].filter(([, entry]) => entry.fit === fit).map(([matchId]) => matchId);
 
 @Injectable()
 export class MatchesService {
@@ -20,12 +26,18 @@ export class MatchesService {
 	/** The team's matches from every source, newest first, with their games and picks. */
 	async list(userId: string, query: MatchesQuery): Promise<MatchPage> {
 		await this.assertOwnTeam(userId, query);
-		const { items, total } = await this.matchesRepository.findMatchPage(userId, query);
+		const fits = await this.teamFits(userId, query.teamId);
+		const { items, total } = await this.matchesRepository.findMatchPage(
+			userId,
+			query,
+			query.fit ? withFit(fits, query.fit) : undefined
+		);
 		const matchGames = await this.matchesRepository.findGamesOfMatches(items.map((m) => m.id));
 		const lookups = await this.lookups(
 			userId,
 			matchGames,
-			items.map((m) => m.id)
+			items.map((m) => m.id),
+			fits
 		);
 		return {
 			items: items.map((match) =>
@@ -44,8 +56,18 @@ export class MatchesService {
 	/** The team's games from every source, newest first. */
 	async listGames(userId: string, query: GamesQuery): Promise<PlayedGamePage> {
 		await this.assertOwnTeam(userId, query);
-		const { items, total } = await this.matchesRepository.findGamePage(userId, query);
-		const lookups = await this.lookups(userId, items, [...new Set(items.map((g) => g.matchId))]);
+		const fits = await this.teamFits(userId, query.teamId);
+		const { items, total } = await this.matchesRepository.findGamePage(
+			userId,
+			query,
+			query.fit ? withFit(fits, query.fit) : undefined
+		);
+		const lookups = await this.lookups(
+			userId,
+			items,
+			[...new Set(items.map((g) => g.matchId))],
+			fits
+		);
 		return {
 			items: items.map((game) => toPlayedGameResponse(game, lookups)),
 			page: query.page,
@@ -61,21 +83,14 @@ export class MatchesService {
 	 */
 	async sort(userId: string): Promise<SortMatchesResult> {
 		const merged = await this.mergeSplitSets(userId);
-		const [imported, teams, baseSpecies, showdownNames] = await Promise.all([
-			this.matchesRepository.findImportedMatches(userId),
-			this.matchesRepository.findTeamCandidates(userId),
-			this.matchesRepository.findBaseSpecies(),
-			this.matchesRepository.findShowdownNames(userId),
-		]);
-		const baseOf = (speciesId: string) => baseSpecies.get(speciesId) ?? speciesId;
+		const fits = await this.teamFits(userId);
 		const moves: Array<{ matchId: string; teamId: string }> = [];
 		const unmatchedByTeam = new Map<string, number>();
-		imported.forEach((match) => {
-			const { fit, teamId } = teamFitOf(match, teams, baseOf, showdownNames);
+		fits.forEach(({ fit, teamId, filedUnder }, matchId) => {
 			if (fit === 'OTHER_TEAM' && teamId) {
-				moves.push({ matchId: match.matchId, teamId });
+				moves.push({ matchId, teamId });
 			} else if (fit === 'NONE') {
-				unmatchedByTeam.set(match.teamId, (unmatchedByTeam.get(match.teamId) ?? 0) + 1);
+				unmatchedByTeam.set(filedUnder, (unmatchedByTeam.get(filedUnder) ?? 0) + 1);
 			}
 		});
 		if (moves.length) {
@@ -85,10 +100,27 @@ export class MatchesService {
 		return {
 			merged,
 			moved: moves.length,
-			unchanged: imported.length - moves.length - unmatched,
+			unchanged: fits.size - moves.length - unmatched,
 			unmatched,
 			unmatchedByTeam: [...unmatchedByTeam].map(([teamId, matches]) => ({ teamId, matches })),
 		};
+	}
+
+	/** How every imported match of the user's (of one team when given) fits their teams. */
+	private async teamFits(userId: string, teamId?: string) {
+		const [imported, teams, baseSpecies, showdownNames] = await Promise.all([
+			this.matchesRepository.findImportedMatches(userId, teamId),
+			this.matchesRepository.findTeamCandidates(userId),
+			this.matchesRepository.findBaseSpecies(),
+			this.matchesRepository.findShowdownNames(userId),
+		]);
+		const baseOf = (speciesId: string) => baseSpecies.get(speciesId) ?? speciesId;
+		return new Map(
+			imported.map((match): [string, ITeamFit & { filedUnder: string }] => [
+				match.matchId,
+				{ ...teamFitOf(match, teams, baseOf, showdownNames), filedUnder: match.teamId },
+			])
+		);
 	}
 
 	/**
@@ -132,7 +164,8 @@ export class MatchesService {
 	private async lookups(
 		userId: string,
 		shownGames: IGameRecord[],
-		matchIds: string[]
+		matchIds: string[],
+		fits: Map<string, ITeamFit>
 	): Promise<IMatchesLookups> {
 		const [picks, sixes, showdownNames] = await Promise.all([
 			this.matchesRepository.findPicks(shownGames.map((game) => game.id)),
@@ -142,6 +175,7 @@ export class MatchesService {
 		const speciesRecords = await this.matchesRepository.findSpecies([
 			...picks.map((pick) => pick.speciesId),
 			...[...sixes.values()].flat(),
+			...matchIds.flatMap((matchId) => (fits.get(matchId)?.six ?? []).map(teamPreviewSpeciesId)),
 		]);
 		const byId = new Map(speciesRecords.map((record) => [record.id, record]));
 		const picksByGame = new Map<string, { self: IPickRecord[]; opponent: IPickRecord[] }>();
@@ -158,6 +192,7 @@ export class MatchesService {
 			}),
 			picksOf: (gameId) => picksByGame.get(gameId) ?? { self: [], opponent: [] },
 			sixOf: (matchId) => sixes.get(matchId) ?? [],
+			fitOf: (matchId) => fits.get(matchId) ?? null,
 			showdownNames,
 		};
 	}

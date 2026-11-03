@@ -82,9 +82,13 @@ export class MatchesRepository implements IMatchesRepository {
 		return Boolean(team);
 	}
 
-	async findMatchPage(userId: string, query: MatchesQuery) {
+	async findMatchPage(userId: string, query: MatchesQuery, onlyMatchIds?: string[]) {
+		if (onlyMatchIds && !onlyMatchIds.length) {
+			return { items: [], total: 0 };
+		}
 		const where = and(
 			this.teamFilter(userId, query),
+			onlyMatchIds ? inArray(matches.id, onlyMatchIds) : undefined,
 			query.result ? eq(matches.result, query.result) : undefined,
 			query.opponent ? ilike(matches.opponentName, `%${escapeLike(query.opponent)}%`) : undefined,
 			query.opponentSpecies ? this.opponentHad(query.opponentSpecies) : undefined
@@ -102,9 +106,13 @@ export class MatchesRepository implements IMatchesRepository {
 		return { items, total: totals[0]?.total ?? 0 };
 	}
 
-	async findGamePage(userId: string, query: GamesQuery) {
+	async findGamePage(userId: string, query: GamesQuery, onlyMatchIds?: string[]) {
+		if (onlyMatchIds && !onlyMatchIds.length) {
+			return { items: [], total: 0 };
+		}
 		const where = and(
 			this.teamFilter(userId, query),
+			onlyMatchIds ? inArray(games.matchId, onlyMatchIds) : undefined,
 			query.result ? eq(games.result, query.result) : undefined,
 			query.opponentSpecies ? this.opponentHad(query.opponentSpecies) : undefined
 		);

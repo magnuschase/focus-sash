@@ -1,4 +1,4 @@
-import { Button, Card, CardHeader, CardTitle, MonoLabel } from '@focus-sash/ui';
+import { Button, Card, CardHeader, CardTitle } from '@focus-sash/ui';
 import {
 	BarChart3,
 	Gamepad2,
@@ -13,6 +13,7 @@ import { ApiStatus } from './ApiStatus';
 import { FeaturePanel } from './FeaturePanel';
 import { LimitlessPanel } from './LimitlessPanel';
 import { ModuleCard } from './ModuleCard';
+import { QuickReplayImport } from './QuickReplayImport';
 
 export const Dashboard = () => (
 	<div className='flex flex-col gap-8'>
@@ -81,12 +82,7 @@ export const Dashboard = () => (
 				href='/import'
 				cta='Open import'
 			>
-				<div className='flex flex-col gap-2'>
-					<MonoLabel>Quick parse replay</MonoLabel>
-					<p className='rounded-lg bg-background px-4 py-3 text-sm text-subtle'>
-						&gt; https://replay.pokemonshowdown.com/…
-					</p>
-				</div>
+				<QuickReplayImport />
 			</FeaturePanel>
 			<FeaturePanel
 				icon={NotebookPen}

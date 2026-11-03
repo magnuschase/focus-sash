@@ -6,6 +6,8 @@ import { inject } from 'vitest';
 import { AppModule } from '../src/app.module';
 import { configureApp } from '../src/configureApp';
 import { DATABASE } from '../src/database/database.tokens';
+import { MessagingModule } from '../src/messaging/messaging.module';
+import { TestMessagingModule } from './TestMessagingModule';
 
 export interface ICreateTestAppOptions {
 	/** Swap providers, e.g. external data sources, before the module is compiled. */
@@ -13,7 +15,8 @@ export interface ICreateTestAppOptions {
 }
 
 /**
- * Boots the real AppModule against the Testcontainers Postgres started in globalSetup. Every test file
+ * Boots the real AppModule against the Testcontainers Postgres started in globalSetup, with RabbitMQ
+ * replaced by an in-memory publisher (`app.get(JOB_PUBLISHER)`). Every test file
  * starts without users, teams, species and items, so files do not depend on each other's data.
  */
 export const createTestApp = async ({ override }: ICreateTestAppOptions = {}) => {
@@ -21,7 +24,9 @@ export const createTestApp = async ({ override }: ICreateTestAppOptions = {}) =>
 		throw new Error('Integration tests must run against the Testcontainers database');
 	}
 
-	const builder = Test.createTestingModule({ imports: [AppModule] });
+	const builder = Test.createTestingModule({ imports: [AppModule] })
+		.overrideModule(MessagingModule)
+		.useModule(TestMessagingModule);
 	const moduleRef = await (override ? override(builder) : builder).compile();
 	const app = moduleRef.createNestApplication<NestExpressApplication>({ bodyParser: false });
 	configureApp(app);

@@ -10,6 +10,7 @@ import {
 	smallint,
 	text,
 	timestamp,
+	uniqueIndex,
 	uuid,
 } from 'drizzle-orm/pg-core';
 import { user } from './auth';
@@ -91,6 +92,10 @@ export const importJobs = pgTable(
 	},
 	(table) => [
 		index().on(table.userId, table.createdAt),
+		// One import at a time per user: a second one waits until the first has finished.
+		uniqueIndex('import_jobs_one_unfinished_per_user')
+			.on(table.userId)
+			.where(sql`${table.status} in ('QUEUED', 'RUNNING')`),
 		check(
 			'import_jobs_counts_non_negative',
 			sql`least(${table.total}, ${table.processed}, ${table.imported}, ${table.skipped}) >= 0`

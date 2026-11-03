@@ -1,0 +1,1 @@
+CREATE UNIQUE INDEX "import_jobs_one_unfinished_per_user" ON "import_jobs" USING btree ("user_id") WHERE "import_jobs"."status" in ('QUEUED', 'RUNNING');

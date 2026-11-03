@@ -10,6 +10,7 @@ export const EnvSchema = z.object({
 	NODE_ENV: z.enum(['development', 'test', 'production']).default('development'),
 	API_PORT: z.coerce.number().int().positive().default(4000),
 	DATABASE_URL: z.url(),
+	RABBITMQ_URL: z.string().startsWith('amqp'),
 	DB_MIGRATE_ON_BOOT: booleanFromString('false'),
 	/** Import species from Pokémon Showdown on startup when the species table is empty. */
 	DEX_SYNC_ON_BOOT: booleanFromString('true'),

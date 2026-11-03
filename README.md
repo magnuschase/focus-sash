@@ -301,6 +301,10 @@ Full documentation: Scalar at `/api/docs`, plus a copy of the document in [`apps
 | `POST`                     | `/api/v1/teams/:id/activate` · `/archive` · `/restore`   | owner     | switch the active team; archived teams cannot be active                                                                         |
 | `GET` / `POST`             | `/api/v1/me/aliases`                                     | signed in | Showdown / Limitless / RK9 names (max 10 per platform, no duplicates)                                                           |
 | `DELETE`                   | `/api/v1/me/aliases/:id`                                 | owner     | remove a name                                                                                                                   |
+| `GET`                      | `/api/v1/imports?page&pageSize`                          | signed in | the user's replay imports, newest first                                                                                         |
+| `GET`                      | `/api/v1/imports/:id`                                    | owner     | import progress and the replays that failed                                                                                     |
+| `POST`                     | `/api/v1/imports/showdown/replays`                       | signed in | queue an import of replay links, `202` (rules: valid links, a Showdown name on the profile, one import at a time)               |
+| `POST`                     | `/api/v1/imports/showdown/user`                          | signed in | queue an import of every public replay of a Showdown name in a format, `202`                                                    |
 | `*`                        | `/api/auth/*`                                            | —         | Better Auth: sign-up, sign-in, sign-out, session (separate source in Scalar)                                                    |
 
 ## Repository layout

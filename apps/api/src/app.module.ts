@@ -17,6 +17,7 @@ import { DexModule } from './modules/dex/dex.module';
 import { ImportsModule } from './modules/imports/imports.module';
 import { HealthModule } from './modules/health/health.module';
 import { MeModule } from './modules/me/me.module';
+import { PasrsModule } from './modules/pasrs/pasrs.module';
 import { TeamsModule } from './modules/teams/teams.module';
 
 @Module({
@@ -54,6 +55,7 @@ import { TeamsModule } from './modules/teams/teams.module';
 		TeamsModule,
 		AliasesModule,
 		ImportsModule,
+		PasrsModule,
 	],
 	providers: [
 		{ provide: APP_FILTER, useClass: AllExceptionsFilter },

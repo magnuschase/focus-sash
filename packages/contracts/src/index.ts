@@ -36,3 +36,5 @@ export * from './imports/importJobReplay.schema';
 export * from './imports/importJobReplaysQuery.schema';
 export * from './imports/importShowdownReplays.schema';
 export * from './imports/importShowdownUser.schema';
+export * from './pasrs/pasrsReport.schema';
+export * from './pasrs/pasrsReportQuery.schema';

@@ -910,6 +910,41 @@
 				],
 				"tags": ["imports"]
 			}
+		},
+		"/api/v1/pasrs/report": {
+			"get": {
+				"operationId": "PasrsController_report",
+				"parameters": [
+					{
+						"name": "teamId",
+						"required": true,
+						"in": "query",
+						"schema": {
+							"format": "uuid",
+							"pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+							"type": "string"
+						}
+					}
+				],
+				"responses": {
+					"200": {
+						"description": "",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/PasrsReportDto"
+								}
+							}
+						}
+					}
+				},
+				"security": [
+					{
+						"cookie": []
+					}
+				],
+				"tags": ["pasrs"]
+			}
 		}
 	},
 	"info": {
@@ -2006,6 +2041,660 @@
 					}
 				},
 				"required": ["teamId", "username", "formatId"]
+			},
+			"PasrsReportDto": {
+				"type": "object",
+				"properties": {
+					"teamId": {
+						"type": "string",
+						"format": "uuid",
+						"pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+					},
+					"replayCount": {
+						"type": "integer",
+						"minimum": -9007199254740991,
+						"maximum": 9007199254740991
+					},
+					"overall": {
+						"type": "object",
+						"properties": {
+							"played": {
+								"type": "integer",
+								"minimum": -9007199254740991,
+								"maximum": 9007199254740991
+							},
+							"wins": {
+								"type": "integer",
+								"minimum": -9007199254740991,
+								"maximum": 9007199254740991
+							},
+							"losses": {
+								"type": "integer",
+								"minimum": -9007199254740991,
+								"maximum": 9007199254740991
+							},
+							"winPct": {
+								"type": ["number", "null"]
+							},
+							"openTeamSheets": {
+								"type": "object",
+								"properties": {
+									"games": {
+										"type": "integer",
+										"minimum": -9007199254740991,
+										"maximum": 9007199254740991
+									},
+									"wins": {
+										"type": "integer",
+										"minimum": -9007199254740991,
+										"maximum": 9007199254740991
+									},
+									"winPct": {
+										"type": ["number", "null"]
+									}
+								},
+								"required": ["games", "wins", "winPct"]
+							},
+							"closedTeamSheets": {
+								"type": "object",
+								"properties": {
+									"games": {
+										"type": "integer",
+										"minimum": -9007199254740991,
+										"maximum": 9007199254740991
+									},
+									"wins": {
+										"type": "integer",
+										"minimum": -9007199254740991,
+										"maximum": 9007199254740991
+									},
+									"winPct": {
+										"type": ["number", "null"]
+									}
+								},
+								"required": ["games", "wins", "winPct"]
+							}
+						},
+						"required": ["played", "wins", "losses", "winPct", "openTeamSheets", "closedTeamSheets"]
+					},
+					"usage": {
+						"type": "array",
+						"items": {
+							"type": "object",
+							"properties": {
+								"mon": {
+									"type": "object",
+									"properties": {
+										"name": {
+											"type": "string"
+										},
+										"spriteId": {
+											"type": ["string", "null"]
+										}
+									},
+									"required": ["name", "spriteId"]
+								},
+								"brought": {
+									"type": "object",
+									"properties": {
+										"games": {
+											"type": "integer",
+											"minimum": -9007199254740991,
+											"maximum": 9007199254740991
+										},
+										"wins": {
+											"type": "integer",
+											"minimum": -9007199254740991,
+											"maximum": 9007199254740991
+										},
+										"winPct": {
+											"type": ["number", "null"]
+										},
+										"usagePct": {
+											"type": ["number", "null"]
+										}
+									},
+									"required": ["games", "wins", "winPct", "usagePct"]
+								},
+								"led": {
+									"type": "object",
+									"properties": {
+										"games": {
+											"type": "integer",
+											"minimum": -9007199254740991,
+											"maximum": 9007199254740991
+										},
+										"wins": {
+											"type": "integer",
+											"minimum": -9007199254740991,
+											"maximum": 9007199254740991
+										},
+										"winPct": {
+											"type": ["number", "null"]
+										},
+										"usagePct": {
+											"type": ["number", "null"]
+										}
+									},
+									"required": ["games", "wins", "winPct", "usagePct"]
+								},
+								"mega": {
+									"type": "object",
+									"properties": {
+										"games": {
+											"type": "integer",
+											"minimum": -9007199254740991,
+											"maximum": 9007199254740991
+										},
+										"wins": {
+											"type": "integer",
+											"minimum": -9007199254740991,
+											"maximum": 9007199254740991
+										},
+										"winPct": {
+											"type": ["number", "null"]
+										}
+									},
+									"required": ["games", "wins", "winPct"]
+								}
+							},
+							"required": ["mon", "brought", "led", "mega"]
+						}
+					},
+					"leadCombos": {
+						"type": "array",
+						"items": {
+							"type": "object",
+							"properties": {
+								"mons": {
+									"type": "array",
+									"prefixItems": [
+										{
+											"type": "object",
+											"properties": {
+												"name": {
+													"type": "string"
+												},
+												"spriteId": {
+													"type": ["string", "null"]
+												}
+											},
+											"required": ["name", "spriteId"]
+										},
+										{
+											"type": "object",
+											"properties": {
+												"name": {
+													"type": "string"
+												},
+												"spriteId": {
+													"type": ["string", "null"]
+												}
+											},
+											"required": ["name", "spriteId"]
+										}
+									],
+									"items": false,
+									"minItems": 2,
+									"maxItems": 2
+								},
+								"led": {
+									"type": "integer",
+									"minimum": -9007199254740991,
+									"maximum": 9007199254740991
+								},
+								"wins": {
+									"type": "integer",
+									"minimum": -9007199254740991,
+									"maximum": 9007199254740991
+								},
+								"winPct": {
+									"type": ["number", "null"]
+								}
+							},
+							"required": ["mons", "led", "wins", "winPct"]
+						}
+					},
+					"matchups": {
+						"type": "object",
+						"properties": {
+							"table": {
+								"type": "array",
+								"items": {
+									"type": "object",
+									"properties": {
+										"mon": {
+											"type": "object",
+											"properties": {
+												"name": {
+													"type": "string"
+												},
+												"spriteId": {
+													"type": ["string", "null"]
+												}
+											},
+											"required": ["name", "spriteId"]
+										},
+										"present": {
+											"type": "integer",
+											"minimum": -9007199254740991,
+											"maximum": 9007199254740991
+										},
+										"faced": {
+											"type": "integer",
+											"minimum": -9007199254740991,
+											"maximum": 9007199254740991
+										},
+										"beaten": {
+											"type": "integer",
+											"minimum": -9007199254740991,
+											"maximum": 9007199254740991
+										},
+										"winPct": {
+											"type": ["number", "null"]
+										},
+										"attendancePct": {
+											"type": ["number", "null"]
+										}
+									},
+									"required": ["mon", "present", "faced", "beaten", "winPct", "attendancePct"]
+								}
+							},
+							"best": {
+								"type": "array",
+								"items": {
+									"type": "object",
+									"properties": {
+										"mon": {
+											"type": "object",
+											"properties": {
+												"name": {
+													"type": "string"
+												},
+												"spriteId": {
+													"type": ["string", "null"]
+												}
+											},
+											"required": ["name", "spriteId"]
+										},
+										"present": {
+											"type": "integer",
+											"minimum": -9007199254740991,
+											"maximum": 9007199254740991
+										},
+										"faced": {
+											"type": "integer",
+											"minimum": -9007199254740991,
+											"maximum": 9007199254740991
+										},
+										"beaten": {
+											"type": "integer",
+											"minimum": -9007199254740991,
+											"maximum": 9007199254740991
+										},
+										"winPct": {
+											"type": ["number", "null"]
+										},
+										"attendancePct": {
+											"type": ["number", "null"]
+										}
+									},
+									"required": ["mon", "present", "faced", "beaten", "winPct", "attendancePct"]
+								}
+							},
+							"worst": {
+								"type": "array",
+								"items": {
+									"type": "object",
+									"properties": {
+										"mon": {
+											"type": "object",
+											"properties": {
+												"name": {
+													"type": "string"
+												},
+												"spriteId": {
+													"type": ["string", "null"]
+												}
+											},
+											"required": ["name", "spriteId"]
+										},
+										"present": {
+											"type": "integer",
+											"minimum": -9007199254740991,
+											"maximum": 9007199254740991
+										},
+										"faced": {
+											"type": "integer",
+											"minimum": -9007199254740991,
+											"maximum": 9007199254740991
+										},
+										"beaten": {
+											"type": "integer",
+											"minimum": -9007199254740991,
+											"maximum": 9007199254740991
+										},
+										"winPct": {
+											"type": ["number", "null"]
+										},
+										"attendancePct": {
+											"type": ["number", "null"]
+										}
+									},
+									"required": ["mon", "present", "faced", "beaten", "winPct", "attendancePct"]
+								}
+							},
+							"highestAttendance": {
+								"type": "array",
+								"items": {
+									"type": "object",
+									"properties": {
+										"mon": {
+											"type": "object",
+											"properties": {
+												"name": {
+													"type": "string"
+												},
+												"spriteId": {
+													"type": ["string", "null"]
+												}
+											},
+											"required": ["name", "spriteId"]
+										},
+										"present": {
+											"type": "integer",
+											"minimum": -9007199254740991,
+											"maximum": 9007199254740991
+										},
+										"faced": {
+											"type": "integer",
+											"minimum": -9007199254740991,
+											"maximum": 9007199254740991
+										},
+										"beaten": {
+											"type": "integer",
+											"minimum": -9007199254740991,
+											"maximum": 9007199254740991
+										},
+										"winPct": {
+											"type": ["number", "null"]
+										},
+										"attendancePct": {
+											"type": ["number", "null"]
+										}
+									},
+									"required": ["mon", "present", "faced", "beaten", "winPct", "attendancePct"]
+								}
+							},
+							"lowestAttendance": {
+								"type": "array",
+								"items": {
+									"type": "object",
+									"properties": {
+										"mon": {
+											"type": "object",
+											"properties": {
+												"name": {
+													"type": "string"
+												},
+												"spriteId": {
+													"type": ["string", "null"]
+												}
+											},
+											"required": ["name", "spriteId"]
+										},
+										"present": {
+											"type": "integer",
+											"minimum": -9007199254740991,
+											"maximum": 9007199254740991
+										},
+										"faced": {
+											"type": "integer",
+											"minimum": -9007199254740991,
+											"maximum": 9007199254740991
+										},
+										"beaten": {
+											"type": "integer",
+											"minimum": -9007199254740991,
+											"maximum": 9007199254740991
+										},
+										"winPct": {
+											"type": ["number", "null"]
+										},
+										"attendancePct": {
+											"type": ["number", "null"]
+										}
+									},
+									"required": ["mon", "present", "faced", "beaten", "winPct", "attendancePct"]
+								}
+							}
+						},
+						"required": ["table", "best", "worst", "highestAttendance", "lowestAttendance"]
+					},
+					"moves": {
+						"type": "array",
+						"items": {
+							"type": "object",
+							"properties": {
+								"mon": {
+									"type": "object",
+									"properties": {
+										"name": {
+											"type": "string"
+										},
+										"spriteId": {
+											"type": ["string", "null"]
+										}
+									},
+									"required": ["name", "spriteId"]
+								},
+								"moves": {
+									"type": "array",
+									"items": {
+										"type": "object",
+										"properties": {
+											"move": {
+												"type": "string"
+											},
+											"count": {
+												"type": "integer",
+												"minimum": -9007199254740991,
+												"maximum": 9007199254740991
+											}
+										},
+										"required": ["move", "count"]
+									}
+								}
+							},
+							"required": ["mon", "moves"]
+						}
+					},
+					"matchByMatch": {
+						"type": "array",
+						"items": {
+							"type": "object",
+							"properties": {
+								"opponent": {
+									"type": "string"
+								},
+								"result": {
+									"type": "string",
+									"enum": ["WIN", "LOSS", null],
+									"nullable": true
+								},
+								"games": {
+									"type": "string"
+								},
+								"opponentSix": {
+									"type": "array",
+									"items": {
+										"type": "object",
+										"properties": {
+											"name": {
+												"type": "string"
+											},
+											"spriteId": {
+												"type": ["string", "null"]
+											}
+										},
+										"required": ["name", "spriteId"]
+									}
+								},
+								"replays": {
+									"type": "array",
+									"items": {
+										"type": ["string", "null"]
+									}
+								}
+							},
+							"required": ["opponent", "result", "games", "opponentSix", "replays"]
+						}
+					},
+					"gameByGame": {
+						"type": "array",
+						"items": {
+							"type": "object",
+							"properties": {
+								"number": {
+									"type": "integer",
+									"minimum": -9007199254740991,
+									"maximum": 9007199254740991
+								},
+								"url": {
+									"type": "string"
+								},
+								"opponent": {
+									"type": "string"
+								},
+								"result": {
+									"type": "string",
+									"enum": ["WIN", "LOSS", null],
+									"nullable": true
+								},
+								"leads": {
+									"type": "array",
+									"items": {
+										"type": "object",
+										"properties": {
+											"name": {
+												"type": "string"
+											},
+											"spriteId": {
+												"type": ["string", "null"]
+											}
+										},
+										"required": ["name", "spriteId"]
+									}
+								},
+								"back": {
+									"type": "array",
+									"items": {
+										"type": "object",
+										"properties": {
+											"name": {
+												"type": "string"
+											},
+											"spriteId": {
+												"type": ["string", "null"]
+											}
+										},
+										"required": ["name", "spriteId"]
+									}
+								},
+								"opponentLeads": {
+									"type": "array",
+									"items": {
+										"type": "object",
+										"properties": {
+											"name": {
+												"type": "string"
+											},
+											"spriteId": {
+												"type": ["string", "null"]
+											}
+										},
+										"required": ["name", "spriteId"]
+									}
+								},
+								"opponentBack": {
+									"type": "array",
+									"items": {
+										"type": "object",
+										"properties": {
+											"name": {
+												"type": "string"
+											},
+											"spriteId": {
+												"type": ["string", "null"]
+											}
+										},
+										"required": ["name", "spriteId"]
+									}
+								},
+								"mega": {
+									"type": "object",
+									"properties": {
+										"name": {
+											"type": "string"
+										},
+										"spriteId": {
+											"type": ["string", "null"]
+										}
+									},
+									"required": ["name", "spriteId"],
+									"nullable": true
+								},
+								"opponentMega": {
+									"type": "object",
+									"properties": {
+										"name": {
+											"type": "string"
+										},
+										"spriteId": {
+											"type": ["string", "null"]
+										}
+									},
+									"required": ["name", "spriteId"],
+									"nullable": true
+								},
+								"openTeamSheets": {
+									"type": "boolean"
+								},
+								"setGame": {
+									"type": "integer",
+									"minimum": -9007199254740991,
+									"maximum": 9007199254740991,
+									"nullable": true
+								}
+							},
+							"required": [
+								"number",
+								"url",
+								"opponent",
+								"result",
+								"leads",
+								"back",
+								"opponentLeads",
+								"opponentBack",
+								"mega",
+								"opponentMega",
+								"openTeamSheets",
+								"setGame"
+							]
+						}
+					}
+				},
+				"required": [
+					"teamId",
+					"replayCount",
+					"overall",
+					"usage",
+					"leadCombos",
+					"matchups",
+					"moves",
+					"matchByMatch",
+					"gameByGame"
+				]
 			}
 		}
 	}

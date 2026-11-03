@@ -1,0 +1,1 @@
+export const PASRS_REPOSITORY = Symbol('PASRS_REPOSITORY');

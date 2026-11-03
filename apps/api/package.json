@@ -19,6 +19,7 @@
 		"@focus-sash/contracts": "workspace:*",
 		"@focus-sash/db": "workspace:*",
 		"@focus-sash/integrations": "workspace:*",
+		"@focus-sash/pasrs": "workspace:*",
 		"@golevelup/nestjs-rabbitmq": "^9.1.1",
 		"@nestjs/common": "11.2.8",
 		"@nestjs/config": "^4.0.4",

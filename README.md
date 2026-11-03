@@ -331,6 +331,7 @@ Full documentation: Scalar at `/api/docs`, plus a copy of the document in [`apps
 | `GET`                      | `/api/v1/imports/:id/replays?page&pageSize&status`       | owner     | the import's replays in order; `status=FAILED` lists the failed ones with the reason                                            |
 | `POST`                     | `/api/v1/imports/showdown/replays`                       | signed in | queue up to 5,000 replay links, `202` (rules: valid links, a Showdown name on the profile; imports run one at a time)           |
 | `POST`                     | `/api/v1/imports/showdown/user`                          | signed in | queue an import of every public replay of a Showdown name in a format, `202`                                                    |
+| `GET`                      | `/api/v1/pasrs/report?teamId`                            | owner     | the PASRS spreadsheet report over the team's imported Showdown games (usage, leads, megas, matchups, moves, sets)               |
 | `*`                        | `/api/auth/*`                                            | —         | Better Auth: sign-up, sign-in, sign-out, session (separate source in Scalar)                                                    |
 
 ## Repository layout

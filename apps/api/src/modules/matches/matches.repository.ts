@@ -1,21 +1,47 @@
 import { Inject, Injectable } from '@nestjs/common';
-import { and, asc, count, desc, eq, exists, ilike, inArray, or, sql, type SQL } from 'drizzle-orm';
-import type { GamesQuery, MatchesQuery, TeamGamesFilter } from '@focus-sash/contracts';
+import {
+	and,
+	asc,
+	count,
+	desc,
+	eq,
+	exists,
+	ilike,
+	inArray,
+	isNotNull,
+	or,
+	sql,
+	type SQL,
+} from 'drizzle-orm';
+import {
+	deriveMatchResult,
+	type GamesQuery,
+	type MatchesQuery,
+	type TeamGamesFilter,
+} from '@focus-sash/contracts';
 import {
 	gamePicks,
 	games,
 	matches,
 	opponentTeamMembers,
 	playerAliases,
+	recordMatchRevision,
 	replays,
 	species,
+	teamMembers,
 	teams,
 	type Database,
 } from '@focus-sash/db';
+import { toId, type ITeamCandidate } from '@focus-sash/integrations';
 import type { RawGame } from '@focus-sash/pasrs';
 import { escapeLike } from '../../common/database/escapeLike';
 import { DATABASE } from '../../database/database.tokens';
-import type { IGameRecord, IMatchesRepository, IPickRecord } from './MatchesRepository.interface';
+import type {
+	IGameRecord,
+	IImportedMatchRecord,
+	IMatchesRepository,
+	IPickRecord,
+} from './MatchesRepository.interface';
 
 /** A game row as the queries return it, with its replay folded into one field. */
 const toGameRecord = ({
@@ -158,6 +184,154 @@ export class MatchesRepository implements IMatchesRepository {
 			.from(playerAliases)
 			.where(and(eq(playerAliases.userId, userId), eq(playerAliases.platform, 'SHOWDOWN')));
 		return rows.map((row) => row.handle);
+	}
+
+	async findImportedMatches(userId: string, teamId?: string): Promise<IImportedMatchRecord[]> {
+		const rows = await this.db
+			.selectDistinctOn([matches.id], {
+				matchId: matches.id,
+				teamId: matches.teamId,
+				formatId: matches.formatId,
+				opponentName: matches.opponentName,
+				raw: sql<Pick<RawGame, 'p1' | 'p2' | 'team1' | 'team2'>>`jsonb_build_object(
+					'p1', ${replays.raw}->'p1', 'p2', ${replays.raw}->'p2',
+					'team1', ${replays.raw}->'team1', 'team2', ${replays.raw}->'team2'
+				)`,
+			})
+			.from(matches)
+			.innerJoin(games, eq(games.matchId, matches.id))
+			.innerJoin(replays, eq(replays.id, games.replayId))
+			.where(
+				and(
+					eq(matches.userId, userId),
+					eq(matches.source, 'SHOWDOWN'),
+					teamId ? eq(matches.teamId, teamId) : undefined
+				)
+			)
+			.orderBy(matches.id, asc(games.gameNumber));
+		return rows;
+	}
+
+	async findTeamCandidates(userId: string): Promise<ITeamCandidate[]> {
+		const rows = await this.db
+			.select({
+				id: teams.id,
+				formatId: teams.formatId,
+				isActive: teams.isActive,
+				archivedAt: teams.archivedAt,
+				updatedAt: teams.updatedAt,
+				speciesId: teamMembers.speciesId,
+			})
+			.from(teams)
+			.leftJoin(teamMembers, eq(teamMembers.teamId, teams.id))
+			.where(eq(teams.userId, userId));
+		const byId = new Map<string, ITeamCandidate>();
+		rows.forEach(({ id, formatId, isActive, archivedAt, updatedAt, speciesId }) => {
+			const team = byId.get(id) ?? {
+				id,
+				formatId,
+				speciesIds: [],
+				isActive,
+				archived: archivedAt !== null,
+				updatedAt,
+			};
+			if (speciesId) {
+				team.speciesIds.push(speciesId);
+			}
+			byId.set(id, team);
+		});
+		return [...byId.values()];
+	}
+
+	async findBaseSpecies() {
+		const rows = await this.db
+			.select({ id: species.id, baseSpecies: species.baseSpecies })
+			.from(species);
+		return new Map(rows.map((row) => [row.id, toId(row.baseSpecies)]));
+	}
+
+	async moveMatches(moves: Array<{ matchId: string; teamId: string }>, authorId: string) {
+		await this.db.transaction(async (tx) => {
+			for (const { matchId, teamId } of moves) {
+				// eslint-disable-next-line no-await-in-loop -- one revision per match, in one transaction
+				await tx
+					.update(matches)
+					.set({ teamId, version: sql`${matches.version} + 1` })
+					.where(eq(matches.id, matchId));
+				// eslint-disable-next-line no-await-in-loop -- one revision per match, in one transaction
+				await recordMatchRevision(tx, { matchId, source: 'USER', authorId });
+			}
+		});
+	}
+
+	async findSetGames(userId: string) {
+		const rows = await this.db
+			.select({
+				matchId: matches.id,
+				createdAt: matches.createdAt,
+				gameNumber: games.gameNumber,
+				setId: replays.bestOfSetId,
+			})
+			.from(games)
+			.innerJoin(matches, eq(matches.id, games.matchId))
+			.innerJoin(replays, eq(replays.id, games.replayId))
+			.where(and(eq(matches.userId, userId), isNotNull(replays.bestOfSetId)));
+		return rows.flatMap(({ setId, ...row }) => (setId ? [{ ...row, setId }] : []));
+	}
+
+	async mergeMatches(keepId: string, otherIds: string[], authorId: string) {
+		await this.db.transaction(async (tx) => {
+			const [keepSix] = await tx
+				.select({ slot: opponentTeamMembers.slot })
+				.from(opponentTeamMembers)
+				.where(eq(opponentTeamMembers.matchId, keepId))
+				.limit(1);
+			if (!keepSix) {
+				// Keep the opponent's six one of the merged matches knew.
+				const otherSix = await tx
+					.select()
+					.from(opponentTeamMembers)
+					.where(inArray(opponentTeamMembers.matchId, otherIds));
+				const [firstMatchId] = otherSix.map((member) => member.matchId);
+				const six = otherSix.filter((member) => member.matchId === firstMatchId);
+				if (six.length) {
+					await tx
+						.insert(opponentTeamMembers)
+						.values(six.map((member) => ({ ...member, matchId: keepId })));
+				}
+			}
+			await tx.update(games).set({ matchId: keepId }).where(inArray(games.matchId, otherIds));
+			await tx.delete(matches).where(inArray(matches.id, otherIds));
+
+			const [keep] = await tx
+				.select({ bestOf: matches.bestOf, playedAt: matches.playedAt })
+				.from(matches)
+				.where(eq(matches.id, keepId));
+			const setGames = await tx
+				.select({ result: games.result, playedAt: games.playedAt })
+				.from(games)
+				.where(eq(games.matchId, keepId))
+				.orderBy(asc(games.gameNumber));
+			const firstPlayed = setGames
+				.map((game) => game.playedAt)
+				.filter((date): date is Date => date !== null)
+				.reduce(
+					(earliest, date) => (date < earliest ? date : earliest),
+					keep?.playedAt ?? new Date()
+				);
+			await tx
+				.update(matches)
+				.set({
+					result: deriveMatchResult(
+						keep?.bestOf ?? 3,
+						setGames.map((game) => game.result)
+					),
+					playedAt: firstPlayed,
+					version: sql`${matches.version} + 1`,
+				})
+				.where(eq(matches.id, keepId));
+			await recordMatchRevision(tx, { matchId: keepId, source: 'USER', authorId });
+		});
 	}
 
 	private teamFilter(userId: string, { teamId, source }: TeamGamesFilter) {

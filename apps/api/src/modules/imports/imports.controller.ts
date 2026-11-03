@@ -18,7 +18,6 @@ import {
 	ImportJobsQueryDto,
 	ImportShowdownReplaysDto,
 	ImportShowdownUserDto,
-	RefileImportedMatchesResultDto,
 } from './imports.dto';
 import { ImportsService } from './imports.service';
 
@@ -89,16 +88,5 @@ export class ImportsController {
 		const job = await this.importsService.importUser(user.id, body);
 		response.location(`/api/v1/imports/${job.id}`);
 		return job;
-	}
-
-	/**
-	 * Moves every imported Showdown match to the team whose six matches its team preview, e.g. after
-	 * an import put a whole name's replays under one team.
-	 */
-	@Post('showdown/refile')
-	@HttpCode(200)
-	@ApiOkResponse({ type: RefileImportedMatchesResultDto })
-	refile(@CurrentUser() user: ISessionUser) {
-		return this.importsService.refileImportedMatches(user.id);
 	}
 }

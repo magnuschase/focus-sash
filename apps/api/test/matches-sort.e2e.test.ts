@@ -1,8 +1,9 @@
 import { readFileSync } from 'node:fs';
 import path from 'node:path';
 import type { Server } from 'node:http';
-import type { RefileImportedMatchesResult } from '@focus-sash/contracts';
+import type { SortMatchesResult } from '@focus-sash/contracts';
 import { games, matchRevisions, matches, replays, type Database } from '@focus-sash/db';
+import { findBestOfSetId } from '@focus-sash/integrations';
 import { parseReplay } from '@focus-sash/pasrs';
 import type { NestExpressApplication } from '@nestjs/platform-express';
 import { eq } from 'drizzle-orm';
@@ -36,11 +37,12 @@ describe('sorting imported matches into teams (integration)', () => {
 	let ash: string;
 	let sun: string;
 	let almost: string;
-	let redMatch: string;
+	let redGame1: string;
+	let redGame3: string;
 	let blueMatch: string;
 
-	const refile = (cookie: string) =>
-		request(server).post('/api/v1/imports/showdown/refile').set('Cookie', cookie);
+	const sort = (cookie: string) =>
+		request(server).post('/api/v1/matches/sort').set('Cookie', cookie);
 	const teamOf = async (matchId: string) => {
 		const [match] = await db.select().from(matches).where(eq(matches.id, matchId));
 		return match;
@@ -76,17 +78,19 @@ describe('sorting imported matches into teams (integration)', () => {
 		).id;
 
 		await db.insert(replays).values(
-			SET.map((replay) => ({
+			SET.map((replay, index) => ({
 				id: replay.id,
 				formatId: replay.formatid,
 				players: replay.players,
 				uploadedAt: new Date(replay.uploadtime * 1000),
 				log: replay.log,
 				raw: parseReplay(replay, `https://replay.pokemonshowdown.com/${replay.id}`),
+				// Game 2 stands for a replay of someone else's set below, so it gets no set id.
+				bestOfSetId: index === 1 ? null : findBestOfSetId(replay.log),
 				parserVersion: 1,
 			}))
 		);
-		const fileMatch = async (opponentName: string, replayIds: string[]) => {
+		const fileMatch = async (opponentName: string, replayIds: string[], gameNumbers: number[]) => {
 			const [match] = await db
 				.insert(matches)
 				.values({
@@ -100,49 +104,72 @@ describe('sorting imported matches into teams (integration)', () => {
 				})
 				.returning({ id: matches.id });
 			const matchId = match?.id ?? '';
-			await db
-				.insert(games)
-				.values(
-					replayIds.map((replayId, index) => ({ matchId, userId, gameNumber: index + 1, replayId }))
-				);
+			await db.insert(games).values(
+				replayIds.map((replayId, index) => ({
+					matchId,
+					userId,
+					gameNumber: gameNumbers[index] ?? index + 1,
+					replayId,
+					result: 'LOSS' as const,
+				}))
+			);
 			return matchId;
 		};
-		// Both filed under the wrong team, the way an import into one picked team did it.
-		redMatch = await fileMatch('Trainer Blue', [SET[0]?.id ?? '', SET[2]?.id ?? '']);
+		// One set split over two matches (as private sets were), both under the wrong team.
+		redGame1 = await fileMatch('Trainer Blue', [SET[0]?.id ?? ''], [1]);
+		redGame3 = await fileMatch('Trainer Blue', [SET[2]?.id ?? ''], [3]);
 		// Seen from Trainer Blue's side: a six none of the user's teams has.
-		blueMatch = await fileMatch('Trainer Red', [SET[1]?.id ?? '']);
+		blueMatch = await fileMatch('Trainer Red', [SET[1]?.id ?? ''], [1]);
 	});
 
 	afterAll(async () => {
 		await app?.close();
 	});
 
-	it('moves each imported match to the team whose six it shows and keeps a revision', async () => {
-		const response = await refile(ash);
+	it('merges a split Bo3 set, moves matches to their team and keeps revisions', async () => {
+		const response = await sort(ash);
 
 		expect(response.status).toBe(200);
-		expect(response.body as RefileImportedMatchesResult).toEqual({
+		expect(response.body as SortMatchesResult).toEqual({
+			merged: 1,
 			moved: 1,
 			unchanged: 0,
 			unmatched: 1,
+			unmatchedByTeam: [{ teamId: almost, matches: 1 }],
 		});
-		expect(await teamOf(redMatch)).toMatchObject({ teamId: sun, version: 2 });
+		expect(await teamOf(redGame1)).toMatchObject({ teamId: sun, version: 3, result: 'LOSS' });
+		expect(await teamOf(redGame3)).toBeUndefined();
+		const setGames = await db.select().from(games).where(eq(games.matchId, redGame1));
+		expect(setGames.map((game) => game.gameNumber).sort()).toEqual([1, 3]);
 		expect(await teamOf(blueMatch)).toMatchObject({ teamId: almost, version: 1 });
 		const revisions = await db
 			.select()
 			.from(matchRevisions)
-			.where(eq(matchRevisions.matchId, redMatch));
-		expect(revisions).toEqual([
-			expect.objectContaining({ revision: 2, source: 'USER', authorId: expect.any(String) }),
-		]);
-		expect(revisions[0]?.snapshot.match.teamId).toBe(sun);
+			.where(eq(matchRevisions.matchId, redGame1));
+		expect(revisions.map((revision) => [revision.revision, revision.source])).toEqual(
+			expect.arrayContaining([
+				[2, 'USER'],
+				[3, 'USER'],
+			])
+		);
 	});
 
 	it("does nothing the second time, nor to anyone else's matches", async () => {
-		expect((await refile(ash)).body).toEqual({ moved: 0, unchanged: 1, unmatched: 1 });
+		expect((await sort(ash)).body).toMatchObject({
+			merged: 0,
+			moved: 0,
+			unchanged: 1,
+			unmatched: 1,
+		});
 
 		const gary = await signUp(server, 'gary@example.com');
-		expect((await refile(gary)).body).toEqual({ moved: 0, unchanged: 0, unmatched: 0 });
-		expect(await teamOf(redMatch)).toMatchObject({ teamId: sun, version: 2 });
+		expect((await sort(gary)).body).toEqual({
+			merged: 0,
+			moved: 0,
+			unchanged: 0,
+			unmatched: 0,
+			unmatchedByTeam: [],
+		});
+		expect(await teamOf(redGame1)).toMatchObject({ teamId: sun, version: 3 });
 	});
 });

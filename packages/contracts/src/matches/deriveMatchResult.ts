@@ -1,7 +1,10 @@
-type GameResult = 'WIN' | 'LOSS' | 'TIE' | null;
+import type { MatchResult } from './MatchResult.enum';
 
 /** A Bo1 match takes its game's result; a Bo3 is decided by the first side to win two games. */
-export const matchResult = (bestOf: number, results: GameResult[]): GameResult => {
+export const deriveMatchResult = (
+	bestOf: number,
+	results: Array<MatchResult | null>
+): MatchResult | null => {
 	if (bestOf === 1) {
 		return results[0] ?? null;
 	}

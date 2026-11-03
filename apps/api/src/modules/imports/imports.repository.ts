@@ -1,28 +1,16 @@
 import { Inject, Injectable } from '@nestjs/common';
-import { and, asc, count, desc, eq, inArray, sql } from 'drizzle-orm';
+import { and, asc, count, desc, eq, inArray } from 'drizzle-orm';
 import type { ImportJobReplaysQuery, ImportJobsQuery } from '@focus-sash/contracts';
 import {
 	formats,
-	games,
 	importJobReplays,
 	importJobs,
-	matches,
 	playerAliases,
-	recordMatchRevision,
-	replays,
-	species,
-	teamMembers,
 	teams,
 	type Database,
 } from '@focus-sash/db';
-import { toId, type ITeamCandidate } from '@focus-sash/integrations';
-import type { RawGame } from '@focus-sash/pasrs';
 import { DATABASE } from '../../database/database.tokens';
-import type {
-	IImportedMatchRecord,
-	IImportsRepository,
-	INewImportJob,
-} from './ImportsRepository.interface';
+import type { IImportsRepository, INewImportJob } from './ImportsRepository.interface';
 
 /** Replay rows per insert statement (three bind parameters each, well under Postgres' limit). */
 const INSERT_CHUNK_SIZE = 1_000;
@@ -47,14 +35,6 @@ export class ImportsRepository implements IImportsRepository {
 			.where(and(eq(playerAliases.userId, userId), eq(playerAliases.platform, 'SHOWDOWN')))
 			.limit(1);
 		return Boolean(alias);
-	}
-
-	async findShowdownNames(userId: string) {
-		const rows = await this.db
-			.select({ handle: playerAliases.handle })
-			.from(playerAliases)
-			.where(and(eq(playerAliases.userId, userId), eq(playerAliases.platform, 'SHOWDOWN')));
-		return rows.map((row) => row.handle);
 	}
 
 	async hasTeams(userId: string) {
@@ -141,77 +121,5 @@ export class ImportsRepository implements IImportsRepository {
 			this.db.select({ total: count() }).from(importJobReplays).where(where),
 		]);
 		return { items, total: totals[0]?.total ?? 0 };
-	}
-
-	async findImportedMatches(userId: string): Promise<IImportedMatchRecord[]> {
-		const rows = await this.db
-			.selectDistinctOn([matches.id], {
-				matchId: matches.id,
-				teamId: matches.teamId,
-				formatId: matches.formatId,
-				opponentName: matches.opponentName,
-				raw: sql<Pick<RawGame, 'p1' | 'p2' | 'team1' | 'team2'>>`jsonb_build_object(
-					'p1', ${replays.raw}->'p1', 'p2', ${replays.raw}->'p2',
-					'team1', ${replays.raw}->'team1', 'team2', ${replays.raw}->'team2'
-				)`,
-			})
-			.from(matches)
-			.innerJoin(games, eq(games.matchId, matches.id))
-			.innerJoin(replays, eq(replays.id, games.replayId))
-			.where(and(eq(matches.userId, userId), eq(matches.source, 'SHOWDOWN')))
-			.orderBy(matches.id, asc(games.gameNumber));
-		return rows;
-	}
-
-	async findTeamCandidates(userId: string): Promise<ITeamCandidate[]> {
-		const rows = await this.db
-			.select({
-				id: teams.id,
-				formatId: teams.formatId,
-				isActive: teams.isActive,
-				archivedAt: teams.archivedAt,
-				updatedAt: teams.updatedAt,
-				speciesId: teamMembers.speciesId,
-			})
-			.from(teams)
-			.leftJoin(teamMembers, eq(teamMembers.teamId, teams.id))
-			.where(eq(teams.userId, userId));
-		const byId = new Map<string, ITeamCandidate>();
-		rows.forEach(({ id, formatId, isActive, archivedAt, updatedAt, speciesId }) => {
-			const team = byId.get(id) ?? {
-				id,
-				formatId,
-				speciesIds: [],
-				isActive,
-				archived: archivedAt !== null,
-				updatedAt,
-			};
-			if (speciesId) {
-				team.speciesIds.push(speciesId);
-			}
-			byId.set(id, team);
-		});
-		return [...byId.values()];
-	}
-
-	async findBaseSpecies() {
-		const rows = await this.db
-			.select({ id: species.id, baseSpecies: species.baseSpecies })
-			.from(species);
-		return new Map(rows.map((row) => [row.id, toId(row.baseSpecies)]));
-	}
-
-	async moveMatches(moves: Array<{ matchId: string; teamId: string }>, authorId: string) {
-		await this.db.transaction(async (tx) => {
-			for (const { matchId, teamId } of moves) {
-				// eslint-disable-next-line no-await-in-loop -- one revision per match, in one transaction
-				await tx
-					.update(matches)
-					.set({ teamId, version: sql`${matches.version} + 1` })
-					.where(eq(matches.id, matchId));
-				// eslint-disable-next-line no-await-in-loop -- one revision per match, in one transaction
-				await recordMatchRevision(tx, { matchId, source: 'USER', authorId });
-			}
-		});
 	}
 }

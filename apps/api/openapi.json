@@ -911,30 +911,6 @@
 				"tags": ["imports"]
 			}
 		},
-		"/api/v1/imports/showdown/refile": {
-			"post": {
-				"operationId": "ImportsController_refile",
-				"parameters": [],
-				"responses": {
-					"200": {
-						"description": "",
-						"content": {
-							"application/json": {
-								"schema": {
-									"$ref": "#/components/schemas/RefileImportedMatchesResultDto"
-								}
-							}
-						}
-					}
-				},
-				"security": [
-					{
-						"cookie": []
-					}
-				],
-				"tags": ["imports"]
-			}
-		},
 		"/api/v1/pasrs/report": {
 			"get": {
 				"operationId": "PasrsController_report",
@@ -1243,6 +1219,30 @@
 							"application/json": {
 								"schema": {
 									"$ref": "#/components/schemas/MatchPageDto"
+								}
+							}
+						}
+					}
+				},
+				"security": [
+					{
+						"cookie": []
+					}
+				],
+				"tags": ["matches"]
+			}
+		},
+		"/api/v1/matches/sort": {
+			"post": {
+				"operationId": "MatchesController_sort",
+				"parameters": [],
+				"responses": {
+					"200": {
+						"description": "",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/SortMatchesResultDto"
 								}
 							}
 						}
@@ -2443,27 +2443,6 @@
 					}
 				},
 				"required": ["username", "formatId"]
-			},
-			"RefileImportedMatchesResultDto": {
-				"type": "object",
-				"properties": {
-					"moved": {
-						"type": "integer",
-						"minimum": -9007199254740991,
-						"maximum": 9007199254740991
-					},
-					"unchanged": {
-						"type": "integer",
-						"minimum": -9007199254740991,
-						"maximum": 9007199254740991
-					},
-					"unmatched": {
-						"type": "integer",
-						"minimum": -9007199254740991,
-						"maximum": 9007199254740991
-					}
-				},
-				"required": ["moved", "unchanged", "unmatched"]
 			},
 			"PasrsReportDto": {
 				"type": "object",
@@ -3991,6 +3970,51 @@
 					}
 				},
 				"required": ["items", "page", "pageSize", "total"]
+			},
+			"SortMatchesResultDto": {
+				"type": "object",
+				"properties": {
+					"merged": {
+						"type": "integer",
+						"minimum": -9007199254740991,
+						"maximum": 9007199254740991
+					},
+					"moved": {
+						"type": "integer",
+						"minimum": -9007199254740991,
+						"maximum": 9007199254740991
+					},
+					"unchanged": {
+						"type": "integer",
+						"minimum": -9007199254740991,
+						"maximum": 9007199254740991
+					},
+					"unmatched": {
+						"type": "integer",
+						"minimum": -9007199254740991,
+						"maximum": 9007199254740991
+					},
+					"unmatchedByTeam": {
+						"type": "array",
+						"items": {
+							"type": "object",
+							"properties": {
+								"teamId": {
+									"type": "string",
+									"format": "uuid",
+									"pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+								},
+								"matches": {
+									"type": "integer",
+									"minimum": -9007199254740991,
+									"maximum": 9007199254740991
+								}
+							},
+							"required": ["teamId", "matches"]
+						}
+					}
+				},
+				"required": ["merged", "moved", "unchanged", "unmatched", "unmatchedByTeam"]
 			},
 			"PlayedGamePageDto": {
 				"type": "object",

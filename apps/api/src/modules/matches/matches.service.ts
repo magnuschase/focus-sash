@@ -4,12 +4,14 @@ import type {
 	MatchPage,
 	MatchesQuery,
 	PlayedGamePage,
+	SortMatchesResult,
 	TeamGamesFilter,
 } from '@focus-sash/contracts';
 import { NotFoundError } from '../../common/errors/NotFoundError';
 import { toMatchResponse, toPlayedGameResponse, type IMatchesLookups } from './matches.mapper';
 import { MATCHES_REPOSITORY } from './matches.tokens';
 import type { IGameRecord, IMatchesRepository, IPickRecord } from './MatchesRepository.interface';
+import { teamFitOf } from './teamFitOf';
 
 @Injectable()
 export class MatchesService {
@@ -50,6 +52,74 @@ export class MatchesService {
 			pageSize: query.pageSize,
 			total,
 		};
+	}
+
+	/**
+	 * Repairs how the user's imported matches are filed: Bo3 sets spread over several matches become
+	 * one match again, then every match moves to the team whose six matches its team preview.
+	 * Matches no team fits stay where they are and are counted by team. Every change is a revision.
+	 */
+	async sort(userId: string): Promise<SortMatchesResult> {
+		const merged = await this.mergeSplitSets(userId);
+		const [imported, teams, baseSpecies, showdownNames] = await Promise.all([
+			this.matchesRepository.findImportedMatches(userId),
+			this.matchesRepository.findTeamCandidates(userId),
+			this.matchesRepository.findBaseSpecies(),
+			this.matchesRepository.findShowdownNames(userId),
+		]);
+		const baseOf = (speciesId: string) => baseSpecies.get(speciesId) ?? speciesId;
+		const moves: Array<{ matchId: string; teamId: string }> = [];
+		const unmatchedByTeam = new Map<string, number>();
+		imported.forEach((match) => {
+			const { fit, teamId } = teamFitOf(match, teams, baseOf, showdownNames);
+			if (fit === 'OTHER_TEAM' && teamId) {
+				moves.push({ matchId: match.matchId, teamId });
+			} else if (fit === 'NONE') {
+				unmatchedByTeam.set(match.teamId, (unmatchedByTeam.get(match.teamId) ?? 0) + 1);
+			}
+		});
+		if (moves.length) {
+			await this.matchesRepository.moveMatches(moves, userId);
+		}
+		const unmatched = [...unmatchedByTeam.values()].reduce((total, count) => total + count, 0);
+		return {
+			merged,
+			moved: moves.length,
+			unchanged: imported.length - moves.length - unmatched,
+			unmatched,
+			unmatchedByTeam: [...unmatchedByTeam].map(([teamId, matches]) => ({ teamId, matches })),
+		};
+	}
+
+	/**
+	 * Bo3 sets whose games ended up in several matches (e.g. private sets imported before their set
+	 * id was read) are merged into the match created first. Returns how many sets were merged.
+	 */
+	private async mergeSplitSets(userId: string) {
+		const setGames = await this.matchesRepository.findSetGames(userId);
+		const sets = new Map<string, Map<string, { createdAt: Date; gameNumbers: number[] }>>();
+		setGames.forEach(({ setId, matchId, createdAt, gameNumber }) => {
+			const set = sets.get(setId) ?? new Map<string, { createdAt: Date; gameNumbers: number[] }>();
+			const match = set.get(matchId) ?? { createdAt, gameNumbers: [] };
+			set.set(matchId, { ...match, gameNumbers: [...match.gameNumbers, gameNumber] });
+			sets.set(setId, set);
+		});
+		const merges = [...sets.values()].flatMap((set) => {
+			const numbers = [...set.values()].flatMap((match) => match.gameNumbers);
+			// Two games claiming the same number cannot share a match: leave such a set alone.
+			if (set.size < 2 || new Set(numbers).size !== numbers.length) {
+				return [];
+			}
+			const [keep, ...others] = [...set].sort(
+				([, a], [, b]) => a.createdAt.getTime() - b.createdAt.getTime()
+			);
+			return keep ? [{ keepId: keep[0], otherIds: others.map(([matchId]) => matchId) }] : [];
+		});
+		for (const { keepId, otherIds } of merges) {
+			// eslint-disable-next-line no-await-in-loop -- one transaction per set
+			await this.matchesRepository.mergeMatches(keepId, otherIds, userId);
+		}
+		return merges.length;
 	}
 
 	private async assertOwnTeam(userId: string, { teamId }: TeamGamesFilter) {

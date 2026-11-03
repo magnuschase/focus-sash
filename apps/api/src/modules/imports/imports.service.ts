@@ -10,9 +10,7 @@ import {
 	type ImportJobsQuery,
 	type ImportShowdownReplays,
 	type ImportShowdownUser,
-	type RefileImportedMatchesResult,
 } from '@focus-sash/contracts';
-import { findTeamForSix } from '@focus-sash/integrations';
 import { InjectPinoLogger, PinoLogger } from 'nestjs-pino';
 import {
 	concatMap,
@@ -27,7 +25,6 @@ import {
 } from 'rxjs';
 import { ConflictError } from '../../common/errors/ConflictError';
 import { NotFoundError } from '../../common/errors/NotFoundError';
-import { pickPlayerName } from '../../common/showdown/pickPlayerName';
 import { ValidationError } from '../../common/errors/ValidationError';
 import type { IJobPublisher } from '../../messaging/JobPublisher.interface';
 import { JOB_PUBLISHER } from '../../messaging/messaging.tokens';
@@ -158,41 +155,6 @@ export class ImportsService {
 			payload: { username, formatId },
 			urls: [],
 		});
-	}
-
-	/**
-	 * Files every imported Showdown match under the user's team whose six matches its team preview,
-	 * e.g. after an import put all of a name's replays under one team. Matches no team matches stay
-	 * where they are; every move is stored as a revision of the match.
-	 */
-	async refileImportedMatches(userId: string): Promise<RefileImportedMatchesResult> {
-		const [imported, teams, baseSpecies, showdownNames] = await Promise.all([
-			this.importsRepository.findImportedMatches(userId),
-			this.importsRepository.findTeamCandidates(userId),
-			this.importsRepository.findBaseSpecies(),
-			this.importsRepository.findShowdownNames(userId),
-		]);
-		const baseOf = (speciesId: string) => baseSpecies.get(speciesId) ?? speciesId;
-		const moves: Array<{ matchId: string; teamId: string }> = [];
-		let unmatched = 0;
-		imported.forEach(({ matchId, teamId, formatId, opponentName, raw }) => {
-			const player = pickPlayerName(raw, opponentName, showdownNames);
-			const six = player === raw.p1 ? raw.team1 : raw.team2;
-			const target = player ? findTeamForSix(six, formatId, teams, baseOf) : null;
-			if (!target) {
-				unmatched += 1;
-			} else if (target !== teamId) {
-				moves.push({ matchId, teamId: target });
-			}
-		});
-		if (moves.length) {
-			await this.importsRepository.moveMatches(moves, userId);
-		}
-		return {
-			moved: moves.length,
-			unchanged: imported.length - moves.length - unmatched,
-			unmatched,
-		};
 	}
 
 	/** A chosen team must be the user's and in use; matching by team preview needs some team. */

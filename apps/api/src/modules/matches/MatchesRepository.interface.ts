@@ -1,5 +1,6 @@
 import type { GamesQuery, MatchesQuery } from '@focus-sash/contracts';
 import type { games, matches } from '@focus-sash/db';
+import type { ITeamCandidate } from '@focus-sash/integrations';
 import type { RawGame } from '@focus-sash/pasrs';
 
 export type MatchRecord = typeof matches.$inferSelect;
@@ -30,6 +31,23 @@ export interface IPickRecord {
 	megaEvolved: boolean;
 }
 
+/** An imported Showdown match with the replay of its first game, which shows the user's six. */
+export interface IImportedMatchRecord {
+	matchId: string;
+	teamId: string;
+	formatId: string;
+	opponentName: string;
+	raw: Pick<RawGame, 'p1' | 'p2' | 'team1' | 'team2'>;
+}
+
+/** A game of a Bo3 set, by the set's Showdown id. */
+export interface ISetGameRecord {
+	matchId: string;
+	createdAt: Date;
+	gameNumber: number;
+	setId: string;
+}
+
 export interface IMatchesRepository {
 	isOwnTeam(userId: string, teamId: string): Promise<boolean>;
 	/** The team's matches, newest first. */
@@ -46,4 +64,18 @@ export interface IMatchesRepository {
 	findOpponentSixes(matchIds: string[]): Promise<Map<string, string[]>>;
 	findSpecies(ids: string[]): Promise<Array<{ id: string; name: string; spriteId: string }>>;
 	findShowdownNames(userId: string): Promise<string[]>;
+	/** The user's imported Showdown matches (of one team when given). */
+	findImportedMatches(userId: string, teamId?: string): Promise<IImportedMatchRecord[]>;
+	findTeamCandidates(userId: string): Promise<ITeamCandidate[]>;
+	/** Base species id of every species, e.g. "urshifurapidstrike" → "urshifu". */
+	findBaseSpecies(): Promise<Map<string, string>>;
+	/** Moves each match to its team in one transaction, storing a USER revision for each. */
+	moveMatches(moves: Array<{ matchId: string; teamId: string }>, authorId: string): Promise<void>;
+	/** Every game of the user's that belongs to a Bo3 set. */
+	findSetGames(userId: string): Promise<ISetGameRecord[]>;
+	/**
+	 * Moves the other matches' games into `keepId` and deletes them, then recomputes the kept match
+	 * and stores a USER revision, all in one transaction.
+	 */
+	mergeMatches(keepId: string, otherIds: string[], authorId: string): Promise<void>;
 }

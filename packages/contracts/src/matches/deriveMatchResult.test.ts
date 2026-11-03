@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
-import { matchResult } from './matchResult';
+import { deriveMatchResult } from './deriveMatchResult';
 
-describe('matchResult', () => {
+describe('deriveMatchResult', () => {
 	it.each([
 		[1, ['WIN'], 'WIN'],
 		[1, [null], null],
@@ -9,6 +9,6 @@ describe('matchResult', () => {
 		[3, ['LOSS', 'WIN', 'WIN'], 'WIN'],
 		[3, ['LOSS', 'LOSS'], 'LOSS'],
 	] as const)('Bo%i with %j is %s', (bestOf, results, expected) => {
-		expect(matchResult(bestOf, [...results])).toBe(expected);
+		expect(deriveMatchResult(bestOf, [...results])).toBe(expected);
 	});
 });

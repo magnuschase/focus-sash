@@ -1,5 +1,5 @@
 import { Inject, Injectable } from '@nestjs/common';
-import type { ImportJobError } from '@focus-sash/contracts';
+import { deriveMatchResult, type ImportJobError } from '@focus-sash/contracts';
 import { and, asc, eq, exists, gt, inArray, lt, not, sql } from 'drizzle-orm';
 import { alias } from 'drizzle-orm/pg-core';
 import {
@@ -23,7 +23,6 @@ import {
 import { toId, type ITeamCandidate } from '@focus-sash/integrations';
 import { DATABASE } from '../database/database.tokens';
 import type { IImportedPick } from './ImportedGame.interface';
-import { matchResult } from './matchResult';
 import type { ReplayResult } from './ReplayResult.type';
 import type { ISaveGameInput } from './SaveGameInput.interface';
 
@@ -419,7 +418,7 @@ export class ImportsRepository {
 			await tx
 				.update(matches)
 				.set({
-					result: matchResult(
+					result: deriveMatchResult(
 						game.bestOf,
 						matchGames.map((row) => row.result)
 					),

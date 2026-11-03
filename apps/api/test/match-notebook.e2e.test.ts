@@ -6,7 +6,9 @@ import type {
 	Match,
 	MatchDetail,
 	MatchPage,
+	TeamMatchups,
 	TeamOverview,
+	TeamUsage,
 	UpdateMatch,
 } from '@focus-sash/contracts';
 import { games, matchRevisions, matches, replays, type Database } from '@focus-sash/db';
@@ -182,6 +184,26 @@ describe('match notebook (integration)', () => {
 		expect(revisions.map((revision) => [revision.revision, revision.source])).toEqual([
 			[1, 'USER'],
 		]);
+	});
+
+	it('counts a match noted by hand in the usage and matchups like a replay', async () => {
+		const get = async <T>(view: string) =>
+			(await request(server).get(`/api/v1/analytics/${view}?teamId=${teamId}`).set('Cookie', red))
+				.body as T;
+		// Usage counts the games with picks: the third game was noted without any.
+		const usage = await get<TeamUsage>('usage');
+		expect(usage.games).toBe(2);
+		const charizard = usage.members.find((row) => row.mon.speciesId === 'charizard');
+		expect(charizard).toMatchObject({
+			brought: { games: 1 },
+			mega: { games: 1 },
+		});
+		const matchups = await get<TeamMatchups>('matchups');
+		expect(matchups.games).toBe(3);
+		expect(matchups.table.find((row) => row.mon.speciesId === 'incineroar')).toMatchObject({
+			vs: { games: 3, wins: 2, losses: 1 },
+			brought: { games: 1, losses: 1 },
+		});
 	});
 
 	it('refuses picks off the team or their six (rule 1) and games after a decided set (rule 2)', async () => {

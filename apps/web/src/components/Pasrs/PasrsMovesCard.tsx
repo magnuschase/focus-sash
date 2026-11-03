@@ -1,6 +1,6 @@
 import type { PasrsReport } from '@focus-sash/contracts';
 import { Card, CardDescription, CardHeader, CardTitle } from '@focus-sash/ui';
-import { MonLabel } from './MonLabel';
+import { MonLabel } from '../Team/MonLabel';
 
 /** How often each team member used its four paste moves. */
 export const PasrsMovesCard = ({ moves }: { moves: PasrsReport['moves'] }) => (

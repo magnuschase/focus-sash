@@ -3,8 +3,8 @@
 import type { PasrsMatchup, PasrsReport } from '@focus-sash/contracts';
 import { Card, CardDescription, CardHeader, CardTitle, MonoLabel } from '@focus-sash/ui';
 import { formatPercent } from '@/lib/formatPercent';
-import { ClientPagedTable } from './ClientPagedTable';
-import { MonLabel } from './MonLabel';
+import { ClientPagedTable } from '../Team/ClientPagedTable';
+import { MonLabel } from '../Team/MonLabel';
 import { useMatchupColumns } from './useMatchupColumns';
 
 const Highlights = ({

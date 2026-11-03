@@ -12,7 +12,7 @@ import {
 } from '@focus-sash/ui';
 import Link from 'next/link';
 import { useState } from 'react';
-import { ClientPagedTable } from './ClientPagedTable';
+import { ClientPagedTable } from '../Team/ClientPagedTable';
 import { PasrsMatchupsCard } from './PasrsMatchupsCard';
 import { PasrsMovesCard } from './PasrsMovesCard';
 import { PasrsOverallCard } from './PasrsOverallCard';

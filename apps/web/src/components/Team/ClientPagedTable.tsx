@@ -5,7 +5,7 @@ import { useState } from 'react';
 
 const PAGE_SIZE = 20;
 
-/** DataTable over rows that are all in memory already (the report), shown a page at a time. */
+/** DataTable over rows that are all in memory already (e.g. statistics), shown a page at a time. */
 export const ClientPagedTable = <TRow,>({
 	data,
 	...props

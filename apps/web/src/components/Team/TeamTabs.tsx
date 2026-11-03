@@ -7,6 +7,9 @@ import { usePathname } from 'next/navigation';
 const TABS = [
 	{ segment: 'games', label: 'games' },
 	{ segment: 'matches', label: 'matches' },
+	{ segment: 'usage', label: 'usage' },
+	{ segment: 'matchups', label: 'matchups' },
+	{ segment: 'moves', label: 'moves' },
 	{ segment: 'members', label: 'members' },
 ] as const;
 

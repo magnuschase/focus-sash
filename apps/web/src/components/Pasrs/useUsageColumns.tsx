@@ -4,7 +4,7 @@ import type { PasrsReport } from '@focus-sash/contracts';
 import { createColumnHelper, type ColumnDef } from '@tanstack/react-table';
 import { useMemo } from 'react';
 import { formatPercent } from '@/lib/formatPercent';
-import { MonLabel } from './MonLabel';
+import { MonLabel } from '../Team/MonLabel';
 
 type UsageRow = PasrsReport['usage'][number];
 

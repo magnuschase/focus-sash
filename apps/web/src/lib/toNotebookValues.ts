@@ -1,54 +1,59 @@
 import type { MatchDetail } from '@focus-sash/contracts';
-import {
-	NOT_FINISHED,
-	type MatchNotebookFormValues,
-} from '@/lib/schemas/matches/matchNotebookForm.schema';
-import { newNotebookGame } from './newNotebookGame';
-import { toLocalDateTime } from './toLocalDateTime';
+import type { MatchNotebookFormValues } from '@/lib/schemas/matches/matchNotebookForm.schema';
 
 const SLOTS = 6;
+const GAMES = 3;
+const PICKS = 4;
+const MOVES = 4;
+
+type Picks = MatchDetail['games'][number]['picks'];
+
+const toSide = (picks: Picks) => {
+	const mega = picks.find((pick) => pick.megaEvolved);
+	return {
+		slots: Array.from({ length: PICKS }, (_, index) => picks[index]?.speciesId ?? ''),
+		mega: mega?.speciesId ?? '',
+		megaTurn: mega?.megaTurn ?? null,
+	};
+};
+
+const emptyGame = (): MatchNotebookFormValues['games'][number] => ({
+	result: '',
+	notes: '',
+	self: toSide([]),
+	opponent: toSide([]),
+});
 
 /** The notebook form for a match: empty for a new one (a Bo3 played now), or the match's notes. */
 export const toNotebookValues = (
 	match: MatchDetail | null,
 	now = new Date()
-): MatchNotebookFormValues => {
-	const slots = Array.from({ length: SLOTS }, (_, slot) => {
+): MatchNotebookFormValues => ({
+	title: match?.roundLabel ?? '',
+	opponentName: match?.opponentName ?? '',
+	bestOf: match?.bestOf === 1 ? '1' : '3',
+	playedAt: match?.playedAt ?? now.toISOString(),
+	notes: match?.notes ?? '',
+	opponentTeam: Array.from({ length: SLOTS }, (_, slot) => {
 		const member = match?.opponentTeam[slot];
 		return {
 			mon: member ? member.mon : null,
 			item: member?.item ?? '',
 			ability: member?.ability ?? '',
 			nature: member?.nature ?? '',
-			moves: member?.moves ?? [],
+			moves: Array.from({ length: MOVES }, (__, index) => member?.moves[index] ?? ''),
 		};
-	});
-	if (!match) {
-		return {
-			opponentName: '',
-			roundLabel: '',
-			bestOf: '3',
-			playedAt: toLocalDateTime(now),
-			notes: '',
-			opponentTeam: slots,
-			games: [newNotebookGame()],
-		};
-	}
-	const picks = (list: MatchDetail['games'][number]['picks']) =>
-		list.map(({ speciesId, megaEvolved, megaTurn }) => ({ speciesId, megaEvolved, megaTurn }));
-	return {
-		opponentName: match.opponentName,
-		roundLabel: match.roundLabel ?? '',
-		bestOf: match.bestOf === 1 ? '1' : '3',
-		playedAt: toLocalDateTime(new Date(match.playedAt)),
-		notes: match.notes,
-		opponentTeam: slots,
-		games: match.games.map((game) => ({
-			id: game.id,
-			result: game.result ?? NOT_FINISHED,
-			notes: game.notes,
-			picks: picks(game.picks),
-			opponentPicks: picks(game.opponentPicks),
-		})),
-	};
-};
+	}),
+	games: Array.from({ length: GAMES }, (_, index) => {
+		const game = match?.games[index];
+		return game
+			? {
+					id: game.id,
+					result: game.result ?? '',
+					notes: game.notes,
+					self: toSide(game.picks),
+					opponent: toSide(game.opponentPicks),
+				}
+			: emptyGame();
+	}),
+});

@@ -3,13 +3,13 @@ const GAME = /^games\.(\d+)$/;
 const SLOT = /^opponentTeam\.(\d+)$/;
 
 /**
- * The notebook field an API error detail is about (e.g. `games.0.picks.1` → that game's picks), or
- * null when it is about the whole match.
+ * The notebook field an API error detail is about (e.g. `games.0.picks.1` → that game's side of
+ * the user), or null when it is about the whole match.
  */
 export const toNotebookErrorPath = (field: string): string | null => {
 	const picks = PICKS.exec(field);
 	if (picks) {
-		return `games.${picks[1]}.${picks[2]}`;
+		return `games.${picks[1]}.${picks[2] === 'picks' ? 'self' : 'opponent'}`;
 	}
 	const game = GAME.exec(field);
 	if (game) {

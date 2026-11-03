@@ -1,10 +1,9 @@
 'use client';
 
-import { deriveMatchResult, type MatchDetail } from '@focus-sash/contracts';
+import type { MatchDetail, ParsedPaste } from '@focus-sash/contracts';
 import { ApiRequestError, useCreateMatch, useTeam, useUpdateMatch } from '@focus-sash/hooks';
 import {
 	Button,
-	DialogFooter,
 	InputFormFieldRHF,
 	MonoLabel,
 	Spinner,
@@ -13,41 +12,43 @@ import {
 	toast,
 } from '@focus-sash/ui';
 import { zodResolver } from '@hookform/resolvers/zod';
-import { Plus } from 'lucide-react';
+import Link from 'next/link';
 import { useState } from 'react';
-import { FormProvider, useFieldArray, useForm, useWatch, type Path } from 'react-hook-form';
+import { FormProvider, useForm, useWatch, type Path } from 'react-hook-form';
 import { formatPlayedAt } from '@/lib/formatPlayedAt';
-import { newNotebookGame } from '@/lib/newNotebookGame';
 import { notebookDrafts } from '@/lib/notebookDrafts';
 import {
 	MatchNotebookFormSchema,
-	NOT_FINISHED,
 	type MatchNotebookFormValues,
 } from '@/lib/schemas/matches/matchNotebookForm.schema';
 import { toMatchNotes } from '@/lib/toMatchNotes';
 import { toNotebookErrorPath } from '@/lib/toNotebookErrorPath';
 import { toNotebookValues } from '@/lib/toNotebookValues';
-import { GameFields } from './GameFields';
+import { GameRow } from './GameRow';
 import type { INotebookMon } from './NotebookMon.interface';
-import { OpponentSixFields } from './OpponentSixFields';
+import { OpponentTeamGrid } from './OpponentTeamGrid';
+import { PasteImportButton } from './PasteImportButton';
+import { useMegaStones } from './useMegaStones';
 import { useNotebookDraft } from './useNotebookDraft';
 
-const MAX_GAMES = 3;
+const MOVES = 4;
+
+const banner =
+	'flex flex-wrap items-center justify-between gap-3 rounded-lg border border-accent/40 bg-accent-muted px-4 py-3 text-sm';
 
 /**
- * The match notebook: who, when, their six and each game with both sides' picks. A new match is
- * noted for `teamId`; an existing one is edited from the version it was loaded at.
+ * The match notebook: a title and the opponent, their six with each set, then every game with
+ * what both sides brought and who mega evolved, and the notes. A new match is noted for `teamId`;
+ * an existing one is edited from the version it was loaded at.
  */
 export const MatchNotebookForm = ({
 	teamId,
 	match,
 	onSaved,
-	onCancel,
 }: {
 	teamId: string;
 	match: MatchDetail | null;
 	onSaved: () => void;
-	onCancel: () => void;
 }) => {
 	const draftKey = match ? `${match.id}@${match.version}` : `new:${teamId}`;
 	// Read once: what was typed here before and not saved comes back.
@@ -58,17 +59,16 @@ export const MatchNotebookForm = ({
 		defaultValues: draft?.values ?? toNotebookValues(match),
 	});
 	const { clear: clearDraft } = useNotebookDraft(draftKey, form);
-	const games = useFieldArray({ control: form.control, name: 'games' });
-	const bestOf = useWatch({ control: form.control, name: 'bestOf' });
-	const results = useWatch({ control: form.control, name: 'games' }).map((game) =>
-		game.result === NOT_FINISHED ? null : game.result
-	);
-	const opponentTeam = useWatch({ control: form.control, name: 'opponentTeam' });
+	const [bestOf, opponentTeam, games] = useWatch({
+		control: form.control,
+		name: ['bestOf', 'opponentTeam', 'games'],
+	});
 	const { data: team } = useTeam(teamId);
+	const holdsMegaStone = useMegaStones();
 	const createMatch = useCreateMatch();
 	const updateMatch = useUpdateMatch();
 
-	const teamMons: INotebookMon[] = (team?.members ?? []).map(({ species }) => ({
+	const teamSix: INotebookMon[] = (team?.members ?? []).map(({ species }) => ({
 		speciesId: species.id,
 		name: species.name,
 		spriteId: species.spriteId,
@@ -77,20 +77,53 @@ export const MatchNotebookForm = ({
 	(match?.games ?? [])
 		.flatMap((game) => game.picks)
 		.forEach((pick) => {
-			if (!teamMons.some((mon) => mon.speciesId === pick.speciesId)) {
-				teamMons.push({ speciesId: pick.speciesId, name: pick.name, spriteId: pick.spriteId });
+			if (!teamSix.some((mon) => mon.speciesId === pick.speciesId)) {
+				teamSix.push({ speciesId: pick.speciesId, name: pick.name, spriteId: pick.spriteId });
 			}
 		});
 	const theirSix = opponentTeam.flatMap((slot) => (slot.mon ? [slot.mon] : []));
-	const decided = deriveMatchResult(Number(bestOf), results) !== null;
-	const canAddGame =
-		bestOf === '3' &&
-		games.fields.length < MAX_GAMES &&
-		!decided &&
-		results[results.length - 1] !== null;
+	const canMegaEvolve = {
+		self: (mon: INotebookMon) =>
+			holdsMegaStone(
+				mon.name,
+				team?.members.find((member) => member.species.id === mon.speciesId)?.item
+			),
+		opponent: (mon: INotebookMon) =>
+			holdsMegaStone(
+				mon.name,
+				opponentTeam.find((slot) => slot.mon?.speciesId === mon.speciesId)?.item
+			),
+	};
+	const laterGamesNoted = games
+		.slice(1)
+		.some((game) => game.result || game.notes.trim() || game.self.slots.some(Boolean));
+
+	const fillFromPaste = ({ members }: ParsedPaste) => {
+		form.setValue(
+			'opponentTeam',
+			opponentTeam.map((slot, index) => {
+				const member = members[index];
+				return member
+					? {
+							mon: {
+								speciesId: member.species.id,
+								name: member.species.name,
+								spriteId: member.species.spriteId,
+							},
+							item: member.item ?? '',
+							ability: member.ability ?? '',
+							nature: member.nature ?? '',
+							moves: Array.from({ length: MOVES }, (_, move) => member.moves[move] ?? ''),
+						}
+					: { mon: null, item: '', ability: '', nature: '', moves: ['', '', '', ''] };
+			}),
+			{ shouldDirty: true }
+		);
+		toast.success(`Filled their six from the paste (${members.length} Pokémon)`);
+	};
 
 	const onSubmit = async (values: MatchNotebookFormValues) => {
-		const notes = toMatchNotes(values, match?.playedAt);
+		const notes = toMatchNotes(values);
 		try {
 			if (match) {
 				await updateMatch.mutateAsync({
@@ -122,12 +155,9 @@ export const MatchNotebookForm = ({
 
 	return (
 		<FormProvider {...form}>
-			<form className='flex flex-col gap-6' onSubmit={form.handleSubmit(onSubmit)} noValidate>
+			<form className='flex flex-col gap-8' onSubmit={form.handleSubmit(onSubmit)} noValidate>
 				{restored && draft && (
-					<p
-						role='status'
-						className='flex flex-wrap items-center justify-between gap-3 rounded-lg border border-accent/40 bg-accent-muted px-4 py-3 text-sm'
-					>
+					<p role='status' className={banner}>
 						{`Restored what you noted on ${formatPlayedAt(draft.savedAt)} without saving.`}
 						<Button
 							type='button'
@@ -143,7 +173,15 @@ export const MatchNotebookForm = ({
 						</Button>
 					</p>
 				)}
-				<div className='grid gap-4 sm:grid-cols-2 lg:grid-cols-4'>
+
+				<div className='grid items-end gap-4 md:grid-cols-[minmax(0,2fr)_minmax(0,2fr)_auto_auto]'>
+					<InputFormFieldRHF<MatchNotebookFormValues>
+						name='title'
+						label='Title'
+						placeholder='Round, tournament or any label, e.g. Worlds Day 1 R3'
+						maxLength={100}
+						autocomplete={false}
+					/>
 					<InputFormFieldRHF<MatchNotebookFormValues>
 						name='opponentName'
 						label='Opponent'
@@ -151,77 +189,51 @@ export const MatchNotebookForm = ({
 						maxLength={100}
 						autocomplete={false}
 					/>
-					<InputFormFieldRHF<MatchNotebookFormValues>
-						name='roundLabel'
-						label='Round'
-						placeholder='e.g. Swiss R3'
-						autocomplete={false}
-					/>
-					<InputFormFieldRHF<MatchNotebookFormValues>
-						name='playedAt'
-						label='Played'
-						type='datetime-local'
-					/>
 					<ToggleGroupFormFieldRHF<MatchNotebookFormValues>
 						name='bestOf'
 						label='Format'
 						options={[
-							// A Bo1 has one game: remove the others first.
-							{ value: '1', label: 'Bo1', disabled: games.fields.length > 1 },
+							// A Bo1 has one game: empty games 2 and 3 first.
+							{ value: '1', label: 'Bo1', disabled: laterGamesNoted },
 							{ value: '3', label: 'Bo3' },
 						]}
 					/>
+					<PasteImportButton onImport={fillFromPaste} />
 				</div>
 
-				<OpponentSixFields />
-
 				<section className='flex flex-col gap-3'>
-					<MonoLabel>Games</MonoLabel>
-					{games.fields.map((game, index) => (
-						<GameFields
-							key={game.id}
+					<MonoLabel>Their six</MonoLabel>
+					<OpponentTeamGrid />
+				</section>
+
+				<section className='flex flex-col gap-6'>
+					{(bestOf === '1' ? [0] : [0, 1, 2]).map((index) => (
+						<GameRow
+							key={index}
 							index={index}
-							teamMons={teamMons}
+							teamSix={teamSix}
 							theirSix={theirSix}
-							onRemove={
-								index > 0 && index === games.fields.length - 1
-									? () => games.remove(index)
-									: undefined
-							}
+							canMegaEvolve={canMegaEvolve}
 						/>
 					))}
-					{bestOf === '3' && games.fields.length < MAX_GAMES && (
-						<Button
-							type='button'
-							size='sm'
-							variant='secondary'
-							className='self-start'
-							disabled={!canAddGame}
-							title={canAddGame ? undefined : 'Note the result of the last game first'}
-							onClick={() => games.append(newNotebookGame())}
-						>
-							<Plus aria-hidden />
-							{`Add game ${games.fields.length + 1}`}
-						</Button>
-					)}
 				</section>
 
 				<TextareaFormFieldRHF<MatchNotebookFormValues>
 					name='notes'
-					label='Match notes'
+					label='Overall match notes'
 					placeholder='Their plan, what worked, what to change…'
-					rows={3}
+					rows={5}
 				/>
 
-				<DialogFooter>
-					<Button type='button' variant='ghost' onClick={onCancel}>
-						Cancel
+				<div className='flex flex-wrap justify-end gap-2'>
+					<Button asChild variant='ghost'>
+						<Link href={`/teams/${teamId}/matches`}>Cancel</Link>
 					</Button>
 					<Button type='submit' variant='primary' disabled={form.formState.isSubmitting}>
 						{form.formState.isSubmitting && <Spinner className='text-white' />}
 						{match ? 'Save changes' : 'Save match'}
 					</Button>
-				</DialogFooter>
+				</div>
 			</form>
 		</FormProvider>
 	);

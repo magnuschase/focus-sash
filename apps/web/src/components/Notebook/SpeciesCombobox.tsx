@@ -14,13 +14,17 @@ const RESULTS = 20;
  */
 export const SpeciesCombobox = ({
 	id,
+	label,
 	value,
 	onChange,
 	taken = [],
 	invalid = false,
 	placeholder = 'Pokémon',
+	size = 'default',
 }: {
 	id?: string;
+	label?: string;
+	size?: 'sm' | 'default';
 	value: INotebookMon | null;
 	onChange: (mon: INotebookMon | null) => void;
 	taken?: string[];
@@ -51,6 +55,8 @@ export const SpeciesCombobox = ({
 	return (
 		<Combobox
 			id={id}
+			aria-label={label}
+			size={size}
 			options={options}
 			value={value?.speciesId}
 			onChange={(speciesId) => {

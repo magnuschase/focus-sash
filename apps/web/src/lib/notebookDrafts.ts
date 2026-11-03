@@ -1,6 +1,7 @@
 import type { MatchNotebookFormValues } from '@/lib/schemas/matches/matchNotebookForm.schema';
 
-const PREFIX = 'focus-sash:notebook-draft:';
+// The version in the key leaves drafts of an older form out.
+const PREFIX = 'focus-sash:notebook-draft:v2:';
 
 interface INotebookDraft {
 	savedAt: string;

@@ -12,9 +12,9 @@ import {
 	toast,
 } from '@focus-sash/ui';
 import { NotebookPen } from 'lucide-react';
+import Link from 'next/link';
 import { useState } from 'react';
 import { formatPercent } from '@/lib/formatPercent';
-import { MatchNotebookDialog } from '../Notebook/MatchNotebookDialog';
 import { GameFilters, type IGameFilterValues } from './GameFilters';
 import { MatchCard } from './MatchCard';
 import { MatchSelectionBar } from './MatchSelectionBar';
@@ -98,12 +98,12 @@ export const MatchesTab = ({ teamId }: { teamId: string }) => {
 					</span>
 					<span className='flex items-center gap-3'>
 						{isFetching && <Spinner />}
-						<MatchNotebookDialog teamId={teamId}>
-							<Button size='sm' variant='primary'>
+						<Button asChild size='sm' variant='primary'>
+							<Link href={`/teams/${teamId}/matches/new`}>
 								<NotebookPen aria-hidden />
 								Note a match
-							</Button>
-						</MatchNotebookDialog>
+							</Link>
+						</Button>
 					</span>
 				</CardHeader>
 				<GameFilters

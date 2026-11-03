@@ -1,0 +1,70 @@
+'use client';
+
+import type { ParsedPaste } from '@focus-sash/contracts';
+import { useParsePaste } from '@focus-sash/hooks';
+import {
+	Button,
+	Popover,
+	PopoverContent,
+	PopoverTrigger,
+	Spinner,
+	TextareaFormField,
+} from '@focus-sash/ui';
+import { ClipboardPaste } from 'lucide-react';
+import { useState } from 'react';
+
+const PASTE_LINK = /^https?:\/\/pokepast\.es\/\S+$/;
+
+/**
+ * Fills their six from a pokepast.es link or Showdown export text (e.g. their open team sheet):
+ * species, items, abilities, natures and moves.
+ */
+export const PasteImportButton = ({ onImport }: { onImport: (paste: ParsedPaste) => void }) => {
+	const [open, setOpen] = useState(false);
+	const [text, setText] = useState('');
+	const parsePaste = useParsePaste();
+	const input = text.trim();
+
+	const submit = async () => {
+		const paste = await parsePaste.mutateAsync(
+			PASTE_LINK.test(input) ? { pasteUrl: input } : { pasteText: input }
+		);
+		onImport(paste);
+		setText('');
+		setOpen(false);
+	};
+
+	return (
+		<Popover open={open} onOpenChange={setOpen}>
+			<PopoverTrigger asChild>
+				<Button type='button' variant='secondary'>
+					<ClipboardPaste aria-hidden />
+					Import pokepaste
+				</Button>
+			</PopoverTrigger>
+			<PopoverContent align='end' className='flex w-96 flex-col gap-3'>
+				<TextareaFormField
+					name='opponentPaste'
+					label='Their team: a pokepast.es link or the export text'
+					rows={6}
+					value={text}
+					onChange={setText}
+					placeholder='https://pokepast.es/…'
+					error={null}
+				/>
+				<Button
+					type='button'
+					variant='primary'
+					className='self-end'
+					disabled={!input || parsePaste.isPending}
+					onClick={() => {
+						submit().catch(() => undefined);
+					}}
+				>
+					{parsePaste.isPending && <Spinner className='text-white' />}
+					Fill their six
+				</Button>
+			</PopoverContent>
+		</Popover>
+	);
+};

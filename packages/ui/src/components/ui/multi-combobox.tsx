@@ -27,6 +27,7 @@ export type MultiComboboxProps = IComboboxCommonProps &
 /** A combobox picking several options, in the order they were picked. */
 export const MultiCombobox = ({
 	id,
+	'aria-label': ariaLabel,
 	options,
 	groups,
 	value = [],
@@ -90,6 +91,7 @@ export const MultiCombobox = ({
 					<button
 						type='button'
 						id={id}
+						aria-label={ariaLabel}
 						role='combobox'
 						aria-expanded={open}
 						aria-controls={listId}

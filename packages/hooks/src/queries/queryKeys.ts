@@ -2,9 +2,11 @@ import type {
 	AdminUsersQuery,
 	AnalyticsQuery,
 	GamesQuery,
-	MatchesQuery,
 	ImportJobReplaysQuery,
 	ImportJobsQuery,
+	ItemsQuery,
+	MatchesQuery,
+	MovesQuery,
 	SpeciesQuery,
 	TeamsQuery,
 } from '@focus-sash/contracts';
@@ -26,6 +28,9 @@ export const dexKeys = {
 	all: ['dex'] as const,
 	formats: () => [...dexKeys.all, 'formats'] as const,
 	species: (query: Partial<SpeciesQuery>) => [...dexKeys.all, 'species', query] as const,
+	speciesDetail: (speciesId: string) => [...dexKeys.all, 'species', 'detail', speciesId] as const,
+	items: (query: Partial<ItemsQuery>) => [...dexKeys.all, 'items', query] as const,
+	moves: (query: Partial<MovesQuery>) => [...dexKeys.all, 'moves', query] as const,
 };
 
 export const teamKeys = {

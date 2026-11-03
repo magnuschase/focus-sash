@@ -26,6 +26,8 @@ export const comboboxTriggerClassName = cn(
 /** Props shared by the single and multiple combobox. */
 export interface IComboboxCommonProps {
 	id?: string;
+	/** For a field without a visible label, e.g. a cell of a table. */
+	'aria-label'?: string;
 	placeholder?: string;
 	/** Shown when nothing matches the search. */
 	emptyLabel?: string;
@@ -101,6 +103,7 @@ export const ComboboxList = ({
 /** A select with a search field, e.g. for a Pokémon out of the whole dex. */
 export const Combobox = ({
 	id,
+	'aria-label': ariaLabel,
 	options,
 	groups,
 	value,
@@ -148,6 +151,7 @@ export const Combobox = ({
 					<button
 						type='button'
 						id={id}
+						aria-label={ariaLabel}
 						role='combobox'
 						aria-expanded={open}
 						aria-controls={listId}

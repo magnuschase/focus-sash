@@ -1,8 +1,5 @@
 import { z } from 'zod';
 
-/** The result toggle's value for a game still being played. */
-export const NOT_FINISHED = 'NONE';
-
 /** A Pokémon as the form shows it. */
 const MonSchema = z.object({
 	speciesId: z.string(),
@@ -10,36 +7,50 @@ const MonSchema = z.object({
 	spriteId: z.string().nullable(),
 });
 
-const PickSchema = z.object({
-	speciesId: z.string(),
-	megaEvolved: z.boolean(),
-	megaTurn: z.number().int().min(1).max(99).nullable(),
-});
+/** What one side brought to a game: four slots in order, and the one that mega evolved. */
+const SideSchema = z
+	.object({
+		/** Lead, lead, back, back: species ids, empty where nothing was noted. */
+		slots: z.array(z.string()).length(4),
+		/** The Pokémon that mega evolved; empty for none. */
+		mega: z.string(),
+		/** Not on the form: the turn of that mega evolution as a replay recorded it. */
+		megaTurn: z.number().int().nullable(),
+	})
+	.superRefine(({ slots, mega }, context) => {
+		if (slots.some(Boolean) && !(slots[0] && slots[1])) {
+			context.addIssue({ code: 'custom', message: 'Pick both leads' });
+		}
+		if (mega && !slots.includes(mega)) {
+			context.addIssue({ code: 'custom', message: 'Only a Pokémon brought can mega evolve' });
+		}
+	});
 
-const PicksSchema = z
-	.array(PickSchema)
-	.max(4)
-	.refine((picks) => picks.length !== 1, 'Pick both leads');
+const isPlayed = (game: { result: string; notes: string; self: { slots: string[] } }) =>
+	Boolean(game.result || game.notes.trim() || game.self.slots.some(Boolean));
 
 /**
- * The notebook form: six fixed slots for the opponent's team and one to three games. The API
- * checks the picks and the set again (`INVALID_PICKS`, `SET_ALREADY_DECIDED`).
+ * The notebook form: a title and opponent, their six (each with its set), and three game panels;
+ * a game with nothing noted is not played. The API checks the picks and the set again
+ * (`INVALID_PICKS`, `SET_ALREADY_DECIDED`).
  */
 export const MatchNotebookFormSchema = z.object({
+	/** The round, the tournament or any label for the note; the API's `roundLabel`. */
+	title: z.string().trim().max(100, 'At most 100 characters'),
 	opponentName: z.string().trim().min(1, "Enter the opponent's name").max(100),
-	roundLabel: z.string().trim().max(40, 'At most 40 characters'),
 	bestOf: z.enum(['1', '3']),
-	/** As a `datetime-local` input gives it, e.g. "2026-11-03T14:30". */
-	playedAt: z.string().min(1, 'When was it played?'),
+	/** Not on the form: now for a new match, kept for an edit. */
+	playedAt: z.string(),
 	notes: z.string().max(20_000),
 	opponentTeam: z
 		.array(
 			z.object({
 				mon: MonSchema.nullable(),
-				item: z.string().trim().max(60),
-				ability: z.string().trim().max(60),
-				nature: z.string().trim().max(30),
-				moves: z.array(z.string()).max(4, 'At most four moves'),
+				item: z.string(),
+				ability: z.string(),
+				nature: z.string(),
+				/** Four slots, empty where unknown. */
+				moves: z.array(z.string()).length(4),
 			})
 		)
 		.length(6),
@@ -48,14 +59,25 @@ export const MatchNotebookFormSchema = z.object({
 			z.object({
 				/** The stored game an edit keeps; none for a new one. */
 				id: z.string().optional(),
-				result: z.enum(['WIN', 'LOSS', 'TIE', NOT_FINISHED]),
+				/** Empty while it has none; a tie stays as it was imported but is not offered. */
+				result: z.enum(['WIN', 'LOSS', 'TIE', '']),
 				notes: z.string().max(10_000),
-				picks: PicksSchema,
-				opponentPicks: PicksSchema,
+				self: SideSchema,
+				opponent: SideSchema,
 			})
 		)
-		.min(1)
-		.max(3),
+		.length(3)
+		.superRefine((games, context) => {
+			const firstUnplayed = games.findIndex((game) => !isPlayed(game));
+			const laterPlayed = games.findIndex((game, index) => index > firstUnplayed && isPlayed(game));
+			if (firstUnplayed !== -1 && laterPlayed !== -1) {
+				context.addIssue({
+					code: 'custom',
+					path: [laterPlayed, 'result'],
+					message: `Note game ${firstUnplayed + 1} first`,
+				});
+			}
+		}),
 });
 
 export type MatchNotebookFormValues = z.infer<typeof MatchNotebookFormSchema>;

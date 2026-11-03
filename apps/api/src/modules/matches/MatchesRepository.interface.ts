@@ -1,4 +1,4 @@
-import type { GamesQuery, MatchesQuery, MatchNotes } from '@focus-sash/contracts';
+import type { GamesQuery, MatchesQuery, MatchNotes, UpdateMatch } from '@focus-sash/contracts';
 import type { games, matches } from '@focus-sash/db';
 import type { ITeamCandidate } from '@focus-sash/integrations';
 import type { RawGame } from '@focus-sash/pasrs';
@@ -30,6 +30,17 @@ export interface IPickRecord {
 	order: number;
 	speciesId: string;
 	megaEvolved: boolean;
+	megaTurn: number | null;
+}
+
+/** A member of a match's opponent six, with what is known of its set. */
+export interface IOpponentMemberRecord {
+	slot: number;
+	speciesId: string;
+	item: string | null;
+	ability: string | null;
+	nature: string | null;
+	moves: string[];
 }
 
 /** An imported Showdown match with the replay of its first game, which shows the user's six. */
@@ -139,12 +150,21 @@ export interface IMatchesRepository {
 	findOwnMatches(
 		userId: string,
 		matchIds: string[]
-	): Promise<Array<{ id: string; teamId: string; formatId: string; filedByUser: boolean }>>;
+	): Promise<
+		Array<{ id: string; teamId: string; formatId: string; filedByUser: boolean; version: number }>
+	>;
 	/**
 	 * Stores a match noted by hand with its opponent six, games and picks, and its first revision
 	 * (USER), in one transaction. Returns its id.
 	 */
 	createMatch(match: INewMatchRecord, authorId: string): Promise<string>;
+	/**
+	 * Replaces the match's notes with an edit made from `edit.version`, in one transaction: games
+	 * left out are deleted, the others numbered again, and a USER revision is stored. False when the
+	 * match has another version by now.
+	 */
+	updateMatch(matchId: string, userId: string, edit: UpdateMatch): Promise<boolean>;
+	findOpponentTeam(matchId: string): Promise<IOpponentMemberRecord[]>;
 	findMatches(matchIds: string[]): Promise<MatchRecord[]>;
 	/** Deletes the matches with their games, picks, opponent sixes and revisions. */
 	deleteMatches(matchIds: string[]): Promise<void>;

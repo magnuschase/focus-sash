@@ -8,6 +8,7 @@ import {
 	type KeepMatches,
 	type KeepMatchesResult,
 	type Match,
+	type MatchDetail,
 	type MatchesQuery,
 	type MatchNotes,
 	type MatchPage,
@@ -15,6 +16,7 @@ import {
 	type MoveMatchesResult,
 	type PlayedGamePage,
 	type SortMatchesResult,
+	type UpdateMatch,
 } from '@focus-sash/contracts';
 import { teamPreviewSpeciesId, toId } from '@focus-sash/integrations';
 import { BadRequestError } from '../../common/errors/BadRequestError';
@@ -22,10 +24,16 @@ import { ConflictError } from '../../common/errors/ConflictError';
 import { NotFoundError } from '../../common/errors/NotFoundError';
 import { createBattleNameLookup } from '../../common/showdown/createBattleNameLookup';
 import { playerMovesOf } from '../../common/showdown/playerMovesOf';
+import { findGameOrderProblem } from './findGameOrderProblem';
 import { findOffPasteMoves, type IOffPasteMoveRecord } from './findOffPasteMoves';
 import { findPickProblems } from './findPickProblems';
 import { findSetProblem } from './findSetProblem';
-import { toMatchResponse, toPlayedGameResponse, type IMatchesLookups } from './matches.mapper';
+import {
+	toMatchDetailResponse,
+	toMatchResponse,
+	toPlayedGameResponse,
+	type IMatchesLookups,
+} from './matches.mapper';
 import { MATCHES_REPOSITORY } from './matches.tokens';
 import type {
 	IGameRecord,
@@ -48,6 +56,12 @@ const withMoves = (
 				(!offPaste || game.offPaste.length > 0)
 		)
 		.map(([gameId]) => gameId);
+
+const staleVersion = () =>
+	new ConflictError(
+		'The match was changed since you opened it: reload it and make your edit again.',
+		'STALE_VERSION'
+	);
 
 @Injectable()
 export class MatchesService {
@@ -108,6 +122,60 @@ export class MatchesService {
 			throw new NotFoundError('Match not found', 'MATCH_NOT_FOUND');
 		}
 		return match;
+	}
+
+	/** One of the user's matches with all of its notes, e.g. to edit it. */
+	async get(userId: string, matchId: string): Promise<MatchDetail> {
+		const [own] = await this.matchesRepository.findOwnMatches(userId, [matchId]);
+		const [record] = own ? await this.matchesRepository.findMatches([matchId]) : [];
+		if (!record) {
+			throw new NotFoundError('Match not found', 'MATCH_NOT_FOUND');
+		}
+		const [matchGames, opponentTeam, fits] = await Promise.all([
+			this.matchesRepository.findGamesOfMatches([matchId]),
+			this.matchesRepository.findOpponentTeam(matchId),
+			this.teamFits.fits(userId, record.teamId),
+		]);
+		const lookups = await this.lookups(userId, matchGames, [matchId], fits, new Map(), [
+			...opponentTeam.map((member) => member.speciesId),
+		]);
+		return toMatchDetailResponse(record, matchGames, opponentTeam, lookups);
+	}
+
+	/**
+	 * Replaces a match's notes, imported ones too; every edit is a revision (business rule 3).
+	 * Business rules: the edit must start from the match's current version (rule 4,
+	 * `STALE_VERSION`), its games keep their order (`INVALID_GAMES`), and rules 1 and 2 hold. The
+	 * user's picks may keep Pokémon the match already had, e.g. from a replay of an older six.
+	 */
+	async update(userId: string, matchId: string, edit: UpdateMatch): Promise<MatchDetail> {
+		const [own] = await this.matchesRepository.findOwnMatches(userId, [matchId]);
+		if (!own) {
+			throw new NotFoundError('Match not found', 'MATCH_NOT_FOUND');
+		}
+		if (own.version !== edit.version) {
+			throw staleVersion();
+		}
+		const stored = await this.matchesRepository.findGamesOfMatches([matchId]);
+		const orderProblem = findGameOrderProblem(
+			stored.map((game) => game.id),
+			edit.games.map((game) => game.id)
+		);
+		if (orderProblem) {
+			throw new BadRequestError(orderProblem, 'INVALID_GAMES', [
+				{ location: VALIDATION_LOCATION.Body, field: 'games', message: orderProblem },
+			]);
+		}
+		const storedPicks = await this.matchesRepository.findPicks(stored.map((game) => game.id));
+		await this.assertValidNotes(
+			edit,
+			own.teamId,
+			storedPicks.filter((pick) => pick.side === 'SELF').map((pick) => pick.speciesId)
+		);
+		if (!(await this.matchesRepository.updateMatch(matchId, userId, edit))) {
+			throw staleVersion();
+		}
+		return this.get(userId, matchId);
 	}
 
 	/** The team's games from every source, newest first. */
@@ -290,8 +358,11 @@ export class MatchesService {
 		return merges.length;
 	}
 
-	/** Rules 1 and 2 for notes on a match of the team, and that every species exists. */
-	private async assertValidNotes(notes: MatchNotes, teamId: string) {
+	/**
+	 * Rules 1 and 2 for notes on a match of the team, and that every species exists; `alsoPicked` are
+	 * more species the user's side may have picked.
+	 */
+	private async assertValidNotes(notes: MatchNotes, teamId: string, alsoPicked: string[] = []) {
 		const setProblem = findSetProblem(
 			notes.bestOf,
 			notes.games.map((game) => game.result)
@@ -331,7 +402,7 @@ export class MatchesService {
 			);
 		}
 		const problems = findPickProblems(notes, {
-			teamSpecies: members.map((member) => member.speciesId),
+			teamSpecies: [...members.map((member) => member.speciesId), ...alsoPicked],
 			baseOf: (speciesId) => baseSpecies.get(speciesId) ?? speciesId,
 			nameOf: (speciesId) => names.get(speciesId) ?? speciesId,
 		});
@@ -370,7 +441,8 @@ export class MatchesService {
 		shownGames: IGameRecord[],
 		matchIds: string[],
 		fits: Map<string, ITeamFit>,
-		moves: Map<string, { offPaste: IOffPasteMoveRecord[] }> = new Map()
+		moves: Map<string, { offPaste: IOffPasteMoveRecord[] }> = new Map(),
+		moreSpecies: string[] = []
 	): Promise<IMatchesLookups> {
 		const [picks, sixes, showdownNames] = await Promise.all([
 			this.matchesRepository.findPicks(shownGames.map((game) => game.id)),
@@ -384,6 +456,7 @@ export class MatchesService {
 			...[...moves.values()].flatMap(({ offPaste }) =>
 				offPaste.filter((move) => !move.member).map((move) => toId(move.battleName))
 			),
+			...moreSpecies,
 		]);
 		const byId = new Map(speciesRecords.map((record) => [record.id, record]));
 		const picksByGame = new Map<string, { self: IPickRecord[]; opponent: IPickRecord[] }>();

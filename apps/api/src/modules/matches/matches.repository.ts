@@ -16,9 +16,11 @@ import {
 } from 'drizzle-orm';
 import {
 	deriveMatchResult,
+	type GameInput,
 	type GamePickInput,
 	type GamesQuery,
 	type MatchesQuery,
+	type UpdateMatch,
 } from '@focus-sash/contracts';
 import {
 	gamePicks,
@@ -75,6 +77,23 @@ const toGameRecord = ({
 	replay: replayId && replayRaw ? { id: replayId, password: replayPassword, raw: replayRaw } : null,
 });
 
+/** The rows of a game's picks, both sides in pick order. */
+const pickRows = (
+	gameId: string,
+	{ picks, opponentPicks }: Pick<GameInput, 'picks' | 'opponentPicks'>
+) => {
+	const side = (which: 'SELF' | 'OPPONENT', list: GamePickInput[]) =>
+		list.map((pick, order) => ({
+			gameId,
+			side: which,
+			pickOrder: order + 1,
+			speciesId: pick.speciesId,
+			megaEvolved: pick.megaEvolved,
+			megaTurn: pick.megaEvolved ? pick.megaTurn : null,
+		}));
+	return [...side('SELF', picks), ...side('OPPONENT', opponentPicks)];
+};
+
 /**
  * After the match's games changed: recomputes its result and when it was played from the games,
  * bumps its version and stores a USER revision.
@@ -127,6 +146,7 @@ export class MatchesRepository implements IMatchesRepository {
 				teamId: matches.teamId,
 				formatId: matches.formatId,
 				filedByUser: matches.filedByUser,
+				version: matches.version,
 			})
 			.from(matches)
 			.where(and(eq(matches.userId, userId), inArray(matches.id, matchIds)));
@@ -174,16 +194,7 @@ export class MatchesRepository implements IMatchesRepository {
 				.returning({ id: games.id, gameNumber: games.gameNumber });
 			const picks = stored.flatMap(({ id, gameNumber }) => {
 				const game = notes.games[gameNumber - 1];
-				const side = (which: 'SELF' | 'OPPONENT', list: GamePickInput[]) =>
-					list.map((pick, order) => ({
-						gameId: id,
-						side: which,
-						pickOrder: order + 1,
-						speciesId: pick.speciesId,
-						megaEvolved: pick.megaEvolved,
-						megaTurn: pick.megaEvolved ? pick.megaTurn : null,
-					}));
-				return game ? [...side('SELF', game.picks), ...side('OPPONENT', game.opponentPicks)] : [];
+				return game ? pickRows(id, game) : [];
 			});
 			if (picks.length) {
 				await tx.insert(gamePicks).values(picks);
@@ -191,6 +202,89 @@ export class MatchesRepository implements IMatchesRepository {
 			await recordMatchRevision(tx, { matchId, source: 'USER', authorId });
 			return matchId;
 		});
+	}
+
+	async updateMatch(matchId: string, userId: string, edit: UpdateMatch) {
+		return this.db.transaction(async (tx) => {
+			const [updated] = await tx
+				.update(matches)
+				.set({
+					opponentName: edit.opponentName,
+					roundLabel: edit.roundLabel,
+					bestOf: edit.bestOf,
+					result: deriveMatchResult(
+						edit.bestOf,
+						edit.games.map((game) => game.result)
+					),
+					playedAt: new Date(edit.playedAt),
+					notes: edit.notes,
+					version: sql`${matches.version} + 1`,
+				})
+				// Optimistic locking: only the version the edit was made from.
+				.where(and(eq(matches.id, matchId), eq(matches.version, edit.version)))
+				.returning({ id: matches.id });
+			if (!updated) {
+				return false;
+			}
+			await tx.delete(opponentTeamMembers).where(eq(opponentTeamMembers.matchId, matchId));
+			if (edit.opponentTeam.length) {
+				await tx
+					.insert(opponentTeamMembers)
+					.values(
+						edit.opponentTeam.map((member, index) => ({ ...member, matchId, slot: index + 1 }))
+					);
+			}
+			const keptIds = edit.games.flatMap((game) => game.id ?? []);
+			await tx
+				.delete(games)
+				.where(
+					and(
+						eq(games.matchId, matchId),
+						keptIds.length ? notInArray(games.id, keptIds) : undefined
+					)
+				);
+			if (keptIds.length) {
+				await tx.delete(gamePicks).where(inArray(gamePicks.gameId, keptIds));
+			}
+			// Kept games come first and in order, so each takes a number no higher than its own.
+			for (const [index, game] of edit.games.entries()) {
+				const values = { gameNumber: index + 1, result: game.result, notes: game.notes };
+				let gameId = game.id;
+				if (gameId) {
+					// eslint-disable-next-line no-await-in-loop -- in order, so numbers stay unique
+					await tx.update(games).set(values).where(eq(games.id, gameId));
+				} else {
+					// eslint-disable-next-line no-await-in-loop -- in order, so numbers stay unique
+					const [created] = await tx
+						.insert(games)
+						.values({ ...values, matchId, userId })
+						.returning({ id: games.id });
+					gameId = created?.id;
+				}
+				const rows = gameId ? pickRows(gameId, game) : [];
+				if (rows.length) {
+					// eslint-disable-next-line no-await-in-loop -- the game's id comes first
+					await tx.insert(gamePicks).values(rows);
+				}
+			}
+			await recordMatchRevision(tx, { matchId, source: 'USER', authorId: userId });
+			return true;
+		});
+	}
+
+	findOpponentTeam(matchId: string) {
+		return this.db
+			.select({
+				slot: opponentTeamMembers.slot,
+				speciesId: opponentTeamMembers.speciesId,
+				item: opponentTeamMembers.item,
+				ability: opponentTeamMembers.ability,
+				nature: opponentTeamMembers.nature,
+				moves: opponentTeamMembers.moves,
+			})
+			.from(opponentTeamMembers)
+			.where(eq(opponentTeamMembers.matchId, matchId))
+			.orderBy(asc(opponentTeamMembers.slot));
 	}
 
 	findMatches(matchIds: string[]) {
@@ -329,6 +423,7 @@ export class MatchesRepository implements IMatchesRepository {
 				order: gamePicks.pickOrder,
 				speciesId: gamePicks.speciesId,
 				megaEvolved: gamePicks.megaEvolved,
+				megaTurn: gamePicks.megaTurn,
 			})
 			.from(gamePicks)
 			.where(inArray(gamePicks.gameId, gameIds))

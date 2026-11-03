@@ -1,6 +1,16 @@
+import { readFileSync } from 'node:fs';
 import type { Server } from 'node:http';
-import type { CreateMatch, Match, MatchPage, TeamOverview } from '@focus-sash/contracts';
-import { matchRevisions, type Database } from '@focus-sash/db';
+import path from 'node:path';
+import type {
+	CreateMatch,
+	Match,
+	MatchDetail,
+	MatchPage,
+	TeamOverview,
+	UpdateMatch,
+} from '@focus-sash/contracts';
+import { games, matchRevisions, matches, replays, type Database } from '@focus-sash/db';
+import { parseReplay } from '@focus-sash/pasrs';
 import type { NestExpressApplication } from '@nestjs/platform-express';
 import { eq } from 'drizzle-orm';
 import request from 'supertest';
@@ -61,6 +71,46 @@ describe('match notebook (integration)', () => {
 
 	const create = (body: object, cookie = red) =>
 		request(server).post('/api/v1/matches').set('Cookie', cookie).send(body);
+	const detail = async (matchId: string) =>
+		(await request(server).get(`/api/v1/matches/${matchId}`).set('Cookie', red))
+			.body as MatchDetail;
+	const update = (matchId: string, body: object, cookie = red) =>
+		request(server).patch(`/api/v1/matches/${matchId}`).set('Cookie', cookie).send(body);
+	/** The edit that keeps a match as it is: its notes as the detail shows them. */
+	const unchanged = (match: MatchDetail): UpdateMatch => ({
+		version: match.version,
+		opponentName: match.opponentName,
+		roundLabel: match.roundLabel,
+		bestOf: match.bestOf as 1 | 3,
+		playedAt: match.playedAt,
+		notes: match.notes,
+		opponentTeam: match.opponentTeam.map(({ mon, ...set }) => ({
+			speciesId: mon.speciesId,
+			...set,
+		})),
+		games: match.games.map((game) => ({
+			id: game.id,
+			result: game.result,
+			notes: game.notes,
+			picks: game.picks.map(({ speciesId, megaEvolved, megaTurn }) => ({
+				speciesId,
+				megaEvolved,
+				megaTurn,
+			})),
+			opponentPicks: game.opponentPicks.map(({ speciesId, megaEvolved, megaTurn }) => ({
+				speciesId,
+				megaEvolved,
+				megaTurn,
+			})),
+		})),
+	});
+	const revisionsOf = (matchId: string) =>
+		app
+			.get<Database>(DATABASE)
+			.select()
+			.from(matchRevisions)
+			.where(eq(matchRevisions.matchId, matchId))
+			.orderBy(matchRevisions.revision);
 
 	beforeAll(async () => {
 		app = await createTestApp();
@@ -167,11 +217,122 @@ describe('match notebook (integration)', () => {
 		expect(errorOf(await create(bo1)).code).toBe('INVALID_GAMES');
 	});
 
+	it('reads a match with all its notes and edits it from the version it was read at', async () => {
+		const created = (await create(notes(teamId))).body as Match;
+		const match = await detail(created.id);
+		expect(match.opponentTeam[0]).toEqual({
+			mon: { speciesId: 'incineroar', name: 'Incineroar', spriteId: 'incineroar' },
+			item: 'Sitrus Berry',
+			ability: null,
+			nature: null,
+			moves: ['Fake Out', 'Parting Shot'],
+		});
+		expect(match.games[1]?.notes).toBe('Led Pelipper into their Trick Room.');
+		expect(match.games[0]?.picks[0]).toMatchObject({ megaEvolved: true, megaTurn: 1 });
+
+		// Game 3 was noted by mistake: without it the set is 1–1 and undecided.
+		const edit = unchanged(match);
+		edit.games = edit.games.slice(0, 2);
+		edit.notes = 'Their Amoonguss had Rocky Helmet.';
+		edit.opponentTeam[1] = { ...edit.opponentTeam[1], item: 'Rocky Helmet' } as never;
+		const edited = await update(match.id, edit);
+		expect(edited.status).toBe(200);
+		expect(edited.body as MatchDetail).toMatchObject({
+			version: 2,
+			result: null,
+			notes: 'Their Amoonguss had Rocky Helmet.',
+			score: { wins: 1, losses: 1 },
+		});
+		const after = edited.body as MatchDetail;
+		expect(after.games.map((game) => game.id)).toEqual(match.games.slice(0, 2).map((g) => g.id));
+		expect(after.opponentTeam[1]?.item).toBe('Rocky Helmet');
+		const revisions = await revisionsOf(match.id);
+		expect(revisions.map((revision) => revision.revision)).toEqual([1, 2]);
+		expect(revisions[1]?.diff).toEqual(
+			expect.arrayContaining([{ op: 'replace', path: '/match/notes', value: edit.notes }])
+		);
+
+		// Business rule 4: an edit made from version 1 lost the race to the one above.
+		const stale = await update(match.id, { ...unchanged(match), notes: 'From the phone' });
+		expect(stale.status).toBe(409);
+		expect(errorOf(stale).code).toBe('STALE_VERSION');
+
+		const reordered = unchanged(after);
+		reordered.games.reverse();
+		const outOfOrder = await update(match.id, reordered);
+		expect(outOfOrder.status).toBe(400);
+		expect(errorOf(outOfOrder).code).toBe('INVALID_GAMES');
+
+		// A new game 3 decides the set.
+		const added = unchanged(after);
+		added.games.push({ result: 'WIN', notes: '', picks: [], opponentPicks: [] });
+		const third = (await update(match.id, added)).body as MatchDetail;
+		expect(third).toMatchObject({ version: 3, result: 'WIN' });
+		expect(third.games.map((game) => game.gameNumber)).toEqual([1, 2, 3]);
+	});
+
+	it('edits an imported match without losing its replay', async () => {
+		const replay = JSON.parse(
+			readFileSync(path.join(__dirname, 'fixtures', 'bo3-game1.json'), 'utf8')
+		) as {
+			id: string;
+			formatid: string;
+			format: string;
+			players: string[];
+			uploadtime: number;
+			log: string;
+		};
+		const db = app.get<Database>(DATABASE);
+		const userId = (
+			(await request(server).get('/api/v1/me').set('Cookie', red)).body as { id: string }
+		).id;
+		await db.insert(replays).values({
+			id: replay.id,
+			formatId: replay.formatid,
+			players: replay.players,
+			uploadedAt: new Date(replay.uploadtime * 1000),
+			log: replay.log,
+			raw: parseReplay(replay, `https://replay.pokemonshowdown.com/${replay.id}`),
+			parserVersion: 1,
+		});
+		const [imported] = await db
+			.insert(matches)
+			.values({
+				userId,
+				teamId,
+				formatId: FORMAT,
+				source: 'SHOWDOWN',
+				opponentName: 'Trainer Blue',
+				bestOf: 3,
+				playedAt: new Date(replay.uploadtime * 1000),
+				filedByUser: true,
+			})
+			.returning({ id: matches.id });
+		const matchId = imported?.id ?? '';
+		await db
+			.insert(games)
+			.values({ matchId, userId, gameNumber: 1, result: 'LOSS', replayId: replay.id });
+
+		const match = await detail(matchId);
+		const edit = unchanged(match);
+		edit.notes = 'Should have led Garchomp.';
+		const edited = (await update(matchId, edit)).body as MatchDetail;
+
+		expect(edited).toMatchObject({ source: 'SHOWDOWN', version: 2, notes: edit.notes });
+		expect(edited.games[0]?.replayUrl).toBe(`https://replay.pokemonshowdown.com/${replay.id}`);
+		expect((await revisionsOf(matchId)).map((revision) => revision.source)).toEqual(['USER']);
+	});
+
 	it("keeps users to their own teams and checks the body's shape", async () => {
 		const gary = await signUp(server, 'gary@example.com');
 		const foreign = await create(notes(teamId), gary);
 		expect(foreign.status).toBe(404);
 		expect(errorOf(foreign).code).toBe('TEAM_NOT_FOUND');
+		const own = (await create(notes(teamId))).body as Match;
+		const othersMatch = await request(server).get(`/api/v1/matches/${own.id}`).set('Cookie', gary);
+		expect(othersMatch.status).toBe(404);
+		expect(errorOf(othersMatch).code).toBe('MATCH_NOT_FOUND');
+		expect((await update(own.id, unchanged(await detail(own.id)), gary)).status).toBe(404);
 
 		const malformed = await create({ teamId, opponentName: '', bestOf: 2, games: [] });
 		expect(malformed.status).toBe(400);

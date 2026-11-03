@@ -1,4 +1,4 @@
-import { Body, Controller, Delete, Get, HttpCode, Param, Post, Query } from '@nestjs/common';
+import { Body, Controller, Delete, Get, HttpCode, Param, Patch, Post, Query } from '@nestjs/common';
 import {
 	ApiCookieAuth,
 	ApiCreatedResponse,
@@ -14,6 +14,7 @@ import {
 	DeleteMatchesResultDto,
 	KeepMatchesDto,
 	KeepMatchesResultDto,
+	MatchDetailDto,
 	MatchDto,
 	MatchIdParamDto,
 	MatchPageDto,
@@ -21,6 +22,7 @@ import {
 	MoveMatchesDto,
 	MoveMatchesResultDto,
 	SortMatchesResultDto,
+	UpdateMatchDto,
 } from './matches.dto';
 import { MatchesService } from './matches.service';
 
@@ -85,6 +87,27 @@ export class MatchesController {
 	@ApiOkResponse({ type: DeleteMatchesResultDto })
 	deleteMany(@CurrentUser() user: ISessionUser, @Body() body: DeleteMatchesDto) {
 		return this.matchesService.delete(user.id, body);
+	}
+
+	/** A match with all of its notes: the opponent's sets, every game's notes and picks. */
+	@Get(':id')
+	@ApiOkResponse({ type: MatchDetailDto })
+	get(@CurrentUser() user: ISessionUser, @Param() { id }: MatchIdParamDto) {
+		return this.matchesService.get(user.id, id);
+	}
+
+	/**
+	 * Replaces a match's notes with an edit made from `version`; a newer version on the server gives
+	 * `409 STALE_VERSION`. Every edit is stored as a revision.
+	 */
+	@Patch(':id')
+	@ApiOkResponse({ type: MatchDetailDto })
+	update(
+		@CurrentUser() user: ISessionUser,
+		@Param() { id }: MatchIdParamDto,
+		@Body() body: UpdateMatchDto
+	) {
+		return this.matchesService.update(user.id, id, body);
 	}
 
 	@Delete(':id')

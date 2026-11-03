@@ -57,6 +57,8 @@ export * from './matches/opponentMemberInput.schema';
 export * from './matches/gameInput.schema';
 export * from './matches/matchNotes.schema';
 export * from './matches/createMatch.schema';
+export * from './matches/matchDetail.schema';
+export * from './matches/updateMatch.schema';
 export * from './analytics/statsMon.schema';
 export * from './analytics/winRecord.schema';
 export * from './analytics/analyticsQuery.schema';

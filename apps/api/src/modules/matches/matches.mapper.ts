@@ -1,7 +1,12 @@
-import type { Match, PickMon, PlayedGame, StatsMon } from '@focus-sash/contracts';
+import type { Match, MatchDetail, PickMon, PlayedGame, StatsMon } from '@focus-sash/contracts';
 import { replayUrl, teamPreviewSpeciesId, toId } from '@focus-sash/integrations';
 import { pickPlayerName } from '../../common/showdown/pickPlayerName';
-import type { IGameRecord, IPickRecord, MatchRecord } from './MatchesRepository.interface';
+import type {
+	IGameRecord,
+	IOpponentMemberRecord,
+	IPickRecord,
+	MatchRecord,
+} from './MatchesRepository.interface';
 import type { IOffPasteMoveRecord } from './findOffPasteMoves';
 import { parseElo } from './parseElo';
 import type { ITeamFit } from './teamFitOf';
@@ -113,3 +118,40 @@ export const toMatchResponse = (
 		};
 	}),
 });
+
+/** The match with all of its notes: the opponent's sets, every game's notes and the mega turns. */
+export const toMatchDetailResponse = (
+	match: MatchRecord,
+	matchGames: IGameRecord[],
+	opponentTeam: IOpponentMemberRecord[],
+	lookups: IMatchesLookups
+): MatchDetail => {
+	const detailPicks = (picks: IPickRecord[]) =>
+		picks.map((pick) => ({
+			...lookups.mon(pick.speciesId),
+			megaEvolved: pick.megaEvolved,
+			megaTurn: pick.megaTurn,
+		}));
+	return {
+		...toMatchResponse(match, matchGames, lookups),
+		opponentTeam: opponentTeam.map(({ speciesId, item, ability, nature, moves }) => ({
+			mon: lookups.mon(speciesId),
+			item,
+			ability,
+			nature,
+			moves,
+		})),
+		games: matchGames.map((game) => {
+			const picks = lookups.picksOf(game.id);
+			return {
+				id: game.id,
+				gameNumber: game.gameNumber,
+				result: game.result,
+				notes: game.notes,
+				replayUrl: toReplayUrl(game),
+				picks: detailPicks(picks.self),
+				opponentPicks: detailPicks(picks.opponent),
+			};
+		}),
+	};
+};

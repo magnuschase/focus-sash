@@ -5,6 +5,7 @@ import {
 	GamesQuerySchema,
 	KeepMatchesResultSchema,
 	KeepMatchesSchema,
+	MatchDetailSchema,
 	MatchPageSchema,
 	MatchSchema,
 	MatchesQuerySchema,
@@ -12,6 +13,7 @@ import {
 	MoveMatchesSchema,
 	PlayedGamePageSchema,
 	SortMatchesResultSchema,
+	UpdateMatchSchema,
 } from '@focus-sash/contracts';
 import { createZodDto } from 'nestjs-zod';
 import { z } from 'zod';
@@ -20,6 +22,8 @@ export class MatchesQueryDto extends createZodDto(MatchesQuerySchema) {}
 export class MatchPageDto extends createZodDto(MatchPageSchema) {}
 export class MatchDto extends createZodDto(MatchSchema) {}
 export class CreateMatchDto extends createZodDto(CreateMatchSchema) {}
+export class MatchDetailDto extends createZodDto(MatchDetailSchema) {}
+export class UpdateMatchDto extends createZodDto(UpdateMatchSchema) {}
 export class GamesQueryDto extends createZodDto(GamesQuerySchema) {}
 export class PlayedGamePageDto extends createZodDto(PlayedGamePageSchema) {}
 export class SortMatchesResultDto extends createZodDto(SortMatchesResultSchema) {}

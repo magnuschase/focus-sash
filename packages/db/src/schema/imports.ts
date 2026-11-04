@@ -45,7 +45,11 @@ export const replays = pgTable(
 	(table) => [index().on(table.uploadedAt), index().on(table.bestOfSetId)]
 );
 
-export const importJobKindEnum = pgEnum('import_job_kind', ['SHOWDOWN_REPLAYS', 'SHOWDOWN_USER']);
+export const importJobKindEnum = pgEnum('import_job_kind', [
+	'SHOWDOWN_REPLAYS',
+	'SHOWDOWN_USER',
+	'LIMITLESS_TOURNAMENT',
+]);
 
 export const importJobStatusEnum = pgEnum('import_job_status', [
 	'QUEUED',
@@ -61,11 +65,19 @@ export const importReplayStatusEnum = pgEnum('import_replay_status', [
 	'FAILED',
 ]);
 
-/** A username import: every replay of a Showdown name in a format (link imports list their replays as rows). */
-export interface IImportJobPayload {
+/** A username import: every replay of a Showdown name in a format. */
+export interface IShowdownUserPayload {
 	username: string;
 	formatId: string;
 }
+
+/** A tournament import: the rounds of the user's entry of a tournament. */
+export interface ITournamentImportPayload {
+	tournamentId: string;
+}
+
+/** Set for username and tournament imports; link imports list their replays as rows. */
+export type ImportJobPayload = IShowdownUserPayload | ITournamentImportPayload;
 
 /** A replay import run by the worker; progress is streamed to the browser while it runs. */
 export const importJobs = pgTable(
@@ -80,7 +92,7 @@ export const importJobs = pgTable(
 		kind: importJobKindEnum().notNull(),
 		status: importJobStatusEnum().notNull().default('QUEUED'),
 		/** Set for username imports; link imports list their replays in import_job_replays. */
-		payload: jsonb().$type<IImportJobPayload>(),
+		payload: jsonb().$type<ImportJobPayload>(),
 		/** Replays to import; a username import knows it once its search has finished. */
 		total: integer().notNull().default(0),
 		processed: integer().notNull().default(0),

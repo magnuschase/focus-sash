@@ -3,6 +3,8 @@ export const IMPORT_JOB_KIND = {
 	ShowdownReplays: 'SHOWDOWN_REPLAYS',
 	/** Every public replay of a Showdown name in a format. */
 	ShowdownUser: 'SHOWDOWN_USER',
+	/** The user's rounds of a Limitless tournament, with their opponents' team sheets. */
+	LimitlessTournament: 'LIMITLESS_TOURNAMENT',
 } as const;
 
 export type ImportJobKind = (typeof IMPORT_JOB_KIND)[keyof typeof IMPORT_JOB_KIND];

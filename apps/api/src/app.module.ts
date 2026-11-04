@@ -23,6 +23,7 @@ import { MeModule } from './modules/me/me.module';
 import { PasrsModule } from './modules/pasrs/pasrs.module';
 import { PlannerModule } from './modules/planner/planner.module';
 import { TeamsModule } from './modules/teams/teams.module';
+import { TournamentsModule } from './modules/tournaments/tournaments.module';
 
 @Module({
 	imports: [
@@ -64,6 +65,7 @@ import { TeamsModule } from './modules/teams/teams.module';
 		ArchetypesModule,
 		MatchesModule,
 		PlannerModule,
+		TournamentsModule,
 	],
 	providers: [
 		{ provide: APP_FILTER, useClass: AllExceptionsFilter },

@@ -3,6 +3,8 @@ export const ROUTING_KEY = {
 	SystemPong: 'system.pong',
 	/** API → worker: run an import job ({ jobId }). */
 	ImportShowdown: 'import.showdown',
+	/** API → worker: run a tournament import job ({ jobId }). */
+	ImportLimitless: 'import.limitless',
 	/** Worker → API: an import job changed (progress, finished). */
 	ImportProgress: 'import.progress',
 } as const;

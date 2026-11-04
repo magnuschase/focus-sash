@@ -22,7 +22,7 @@ currently juggle separately:
 | Team workspace over every source: games, matches, usage, lead pairs, matchups, move usage                       | ✅ stage 2            |
 | Match Notebook: opposing team, Bo3 picks and leads, mega evolutions, notes, revision history                    | ✅ stage 3            |
 | Opponent archetypes (auto-tagging, tags by hand), the archetype matrix and the Matchup Planner                  | ✅ stage 4            |
-| Limitless tournament import and live sync of followed tournaments                                               | ⏳ stage 5            |
+| Limitless tournament import and live sync of followed tournaments                                               | 🚧 stage 5            |
 
 ## Tech stack
 
@@ -79,6 +79,17 @@ Replay imports:
    2 minutes (they resume from their pending replays, and fail after 3 runs) and starts the queue of every user with
    imports waiting, so a lost message or a restart only delays an import.
 
+Tournament imports:
+
+1. `POST /tournaments/import` reads the tournament's details and standings on Limitless, finds the user among its
+   players by their Limitless names and the team by the six on their team sheet (or the team they pick), stores the
+   tournament and the user's entry of it, and queues an import job published on `import.limitless`.
+2. The worker runs it in the same per-user queue: each finished round the user played becomes a `LIMITLESS` match
+   with its games and the opponent's team sheet (an `IMPORT` revision, archetype tags). Rounds imported before are
+   skipped, so the user's edits stay.
+3. Live sync: every 3 minutes the worker does the same for every followed tournament (at most 3 per user). A
+   tournament stops being followed once its final (or last Swiss round) is decided, or 3 days after it started.
+
 ## Getting started
 
 Requirements: Docker (with Compose); for local development also Node.js 24 and pnpm 10 (`corepack enable`).
@@ -125,8 +136,8 @@ Integration tests start their own PostgreSQL container, so Docker has to be runn
 ## Data model (ERD)
 
 Current state: Better Auth tables, the dex (species, items, formats), teams, matches with their games and
-picks, the replay cache, import jobs, the archetypes matches are tagged with and the matchup planner (opposing
-teams a team is prepared for, with lead and back plans). Tournaments are added in stage 5. Held items are matched to
+picks, the replay cache, import jobs, the archetypes matches are tagged with, the matchup planner (opposing
+teams a team is prepared for, with lead and back plans) and Limitless tournaments with the user's entries. Held items are matched to
 `items` by name, so a team keeps its items even before the dex knows them.
 
 ```mermaid
@@ -158,6 +169,11 @@ erDiagram
   species ||--o{ archetype_species : "is"
   matches ||--o{ match_archetypes : "tagged with"
   archetypes ||--o{ match_archetypes : "tags"
+  tournaments ||--o{ tournament_entries : "entered"
+  users ||--o{ tournament_entries : "plays in"
+  teams ||--o{ tournament_entries : "rounds filed under"
+  formats ||--o{ tournaments : "played in"
+  tournaments |o--o{ matches : "rounds"
   users ||--o{ planned_opponents : "prepares for"
   teams ||--o{ planned_opponents : "planner of"
   matches |o--o{ planned_opponents : "six taken from"
@@ -254,6 +270,8 @@ erDiagram
     timestamptz played_at
     text notes
     boolean filed_by_user "kept in its team whatever its six"
+    uuid tournament_id FK "the round it was imported from"
+    text tournament_round_key "unique per user and tournament"
     int version "optimistic locking"
   }
   opponent_team_members {
@@ -332,6 +350,29 @@ erDiagram
     text back_b FK
     text notes
   }
+  tournaments {
+    uuid id PK
+    tournament_source source "LIMITLESS"
+    text external_id "unique per source"
+    text name
+    text format_id FK
+    timestamptz starts_at
+    int players
+    jsonb phases "Swiss, top cut: rounds, Bo1 / Bo3"
+    timestamptz finished_at "no more rounds"
+  }
+  tournament_entries {
+    text user_id PK,FK
+    uuid tournament_id PK,FK
+    uuid team_id FK
+    text player "username on the source"
+    boolean followed "live sync, at most 3"
+    int placing
+    int wins
+    int losses
+    int ties
+    int dropped_round
+  }
   match_revisions {
     uuid match_id PK,FK
     int revision PK
@@ -354,9 +395,9 @@ erDiagram
     uuid id PK
     text user_id FK
     uuid team_id FK
-    import_job_kind kind "SHOWDOWN_REPLAYS | SHOWDOWN_USER"
+    import_job_kind kind "SHOWDOWN_REPLAYS | SHOWDOWN_USER | LIMITLESS_TOURNAMENT"
     import_job_status status "QUEUED | RUNNING | SUCCEEDED | FAILED"
-    jsonb payload "username + format (username imports)"
+    jsonb payload "username + format, or the tournament"
     int total
     int processed
     int imported
@@ -424,6 +465,12 @@ Full documentation: Scalar at `/api/docs`, plus a copy of the document in [`apps
 | `POST`                     | `/api/v1/planned-opponents`                              | owner     | add an opposing team to a team's planner, `201` (rule 8: plans from the team's six, `INVALID_PLAN`)                             |
 | `POST`                     | `/api/v1/planned-opponents/reorder`                      | owner     | put a team's planner in a new order, every opposing team once, `204` (`INVALID_ORDER`)                                          |
 | `GET` / `PATCH` / `DELETE` | `/api/v1/planned-opponents/:id`                          | owner     | read it, replace its six and plans from `version` (`409 STALE_VERSION`), or delete it with its plans                            |
+| `GET`                      | `/api/v1/tournaments?followed&page&pageSize`             | owner     | the user's imported tournaments, latest first: team, record, placing, rounds imported, followed                                 |
+| `GET`                      | `/api/v1/tournaments/limitless?formatId&page&pageSize`   | signed in | recent Limitless tournaments of a format, the user's imports marked (`hasMore` instead of a total)                              |
+| `POST`                     | `/api/v1/tournaments/import`                             | signed in | import the user's rounds of a Limitless tournament, `202` (`PLAYER_NOT_FOUND`, `NO_MATCHING_TEAM`)                              |
+| `GET`                      | `/api/v1/tournaments/:id`                                | owner     | one of the user's tournaments with their entry                                                                                  |
+| `POST`                     | `/api/v1/tournaments/:id/sync`                           | owner     | import its new rounds now, `202`                                                                                                |
+| `POST` / `DELETE`          | `/api/v1/tournaments/:id/follow`                         | owner     | follow a running tournament, at most 3 (`409 FOLLOW_LIMIT`, `TOURNAMENT_FINISHED`), or stop                                     |
 | `DELETE`                   | `/api/v1/matches/:id`                                    | owner     | delete a match with its games, picks, opponent six and revisions, `204`                                                         |
 | `DELETE`                   | `/api/v1/games/:id`                                      | owner     | delete one game: the rest are numbered again and the result recomputed (revision); the last one takes its match, `204`          |
 | `GET`                      | `/api/v1/analytics/overview?teamId&source`               | owner     | the team's record over games, matches, Bo3 sets (with unfinished ones) and Bo1 games, and games per source                      |

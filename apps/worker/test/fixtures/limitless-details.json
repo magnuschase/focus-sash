@@ -1,0 +1,31 @@
+{
+	"id": "6adef5e191617679e84a118f",
+	"game": "VGC",
+	"format": "M-C",
+	"name": "Sunday Regulation M-C Tournament",
+	"date": "2026-11-02T02:00:00.000Z",
+	"players": 43,
+	"organizer": {
+		"id": 1,
+		"name": "Test Organizer"
+	},
+	"platform": "SWITCH",
+	"decklists": true,
+	"multideck": false,
+	"isPublic": true,
+	"isOnline": true,
+	"phases": [
+		{
+			"phase": 1,
+			"type": "SWISS",
+			"rounds": 6,
+			"mode": "BO3"
+		},
+		{
+			"phase": 2,
+			"type": "SINGLE_BRACKET",
+			"rounds": 1,
+			"mode": "BO3"
+		}
+	]
+}

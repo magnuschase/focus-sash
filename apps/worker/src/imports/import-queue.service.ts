@@ -3,7 +3,7 @@ import { InjectPinoLogger, PinoLogger } from 'nestjs-pino';
 import type { IClock } from '../clock/Clock.interface';
 import { CLOCK } from '../clock/clock.provider';
 import { ImportsRepository } from './imports.repository';
-import { ShowdownImportService } from './showdown-import.service';
+import { ImportJobRunner } from './import-job-runner.service';
 
 /**
  * Runs each user's imports one at a time, oldest first, and different users' imports side by side.
@@ -18,7 +18,7 @@ export class ImportQueue {
 
 	constructor(
 		private readonly importsRepository: ImportsRepository,
-		private readonly importService: ShowdownImportService,
+		private readonly jobRunner: ImportJobRunner,
 		@Inject(CLOCK) private readonly clock: IClock,
 		@InjectPinoLogger('ImportQueue') private readonly logger: PinoLogger
 	) {}
@@ -43,7 +43,7 @@ export class ImportQueue {
 			const job = await this.importsRepository.claimNextJob(userId, this.clock.now());
 			if (job) {
 				// eslint-disable-next-line no-await-in-loop -- a user's imports run one after another
-				await this.importService.run(job);
+				await this.jobRunner.run(job);
 			} else if (!this.wokenWhileDraining.has(userId)) {
 				// Removed in the same tick as the last check, so a later wake starts a new drain.
 				this.draining.delete(userId);

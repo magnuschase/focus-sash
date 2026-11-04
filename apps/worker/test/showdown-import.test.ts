@@ -16,7 +16,7 @@ import {
 	user,
 	type Database,
 	type IDatabaseConnection,
-	type IImportJobPayload,
+	type ImportJobPayload,
 } from '@focus-sash/db';
 import { HttpError, replayUrl, type IReplayRef } from '@focus-sash/integrations';
 import type { PinoLogger } from 'nestjs-pino';
@@ -73,7 +73,7 @@ describe('Showdown import (integration)', () => {
 	/** Queues a job the way the API does (link imports list their replays as rows) and runs it. */
 	const runJob = async (
 		userId: string,
-		input: { urls: string[] } | IImportJobPayload,
+		input: { urls: string[] } | ImportJobPayload,
 		teamId = teamIds.get(userId) ?? null
 	) => {
 		const urls = 'urls' in input ? input.urls : [];
@@ -128,18 +128,22 @@ describe('Showdown import (integration)', () => {
 			logger
 		);
 
-		await db.insert(species).values(
-			['Staraptor', 'Indeedee', 'Garchomp', 'Glimmora', 'Charizard', 'Whimsicott', 'Salamence']
-				.concat(['Sneasler', 'Kingambit', 'Basculegion', 'Gengar', 'Incineroar'])
-				.map((name, index) => ({
-					id: name.toLowerCase(),
-					num: index + 1,
-					name,
-					baseSpecies: name,
-					types: ['Normal'],
-					spriteId: name.toLowerCase(),
-				}))
-		);
+		await db
+			.insert(species)
+			.values(
+				['Staraptor', 'Indeedee', 'Garchomp', 'Glimmora', 'Charizard', 'Whimsicott', 'Salamence']
+					.concat(['Sneasler', 'Kingambit', 'Basculegion', 'Gengar', 'Incineroar'])
+					.map((name, index) => ({
+						id: name.toLowerCase(),
+						num: index + 1,
+						name,
+						baseSpecies: name,
+						types: ['Normal'],
+						spriteId: name.toLowerCase(),
+					}))
+			)
+			// Other test files seed some of the same species.
+			.onConflictDoNothing();
 		await Promise.all(
 			[RED, GREEN].map(async (id) => {
 				await db.insert(user).values({ id, name: id, email: `${id}@example.com` });

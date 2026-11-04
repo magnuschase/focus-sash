@@ -1,0 +1,312 @@
+import { Inject, Injectable } from '@nestjs/common';
+import {
+	MAX_FOLLOWED_TOURNAMENTS,
+	VALIDATION_LOCATION,
+	type ImportTournament,
+	type LimitlessTournamentPage,
+	type LimitlessTournamentsQuery,
+	type Tournament,
+	type TournamentImport,
+	type TournamentPage,
+	type TournamentsQuery,
+} from '@focus-sash/contracts';
+import {
+	findTeamForSix,
+	HttpError,
+	parseLimitlessTournamentId,
+	type LimitlessDetails,
+	type LimitlessStanding,
+} from '@focus-sash/integrations';
+import { BadGatewayError } from '../../common/errors/BadGatewayError';
+import { BadRequestError } from '../../common/errors/BadRequestError';
+import { ConflictError } from '../../common/errors/ConflictError';
+import { NotFoundError } from '../../common/errors/NotFoundError';
+import { ImportsService } from '../imports/imports.service';
+import { findEntrant } from './findEntrant';
+import type { ILimitlessSource } from './LimitlessSource.interface';
+import { toTournamentResponse } from './tournaments.mapper';
+import { LIMITLESS_SOURCE, TOURNAMENTS_REPOSITORY } from './tournaments.tokens';
+import type { ITournamentsRepository } from './TournamentsRepository.interface';
+
+const limitlessUrl = (externalId: string) =>
+	`https://play.limitlesstcg.com/tournament/${externalId}`;
+
+const notFound = () => new NotFoundError('Tournament not found', 'TOURNAMENT_NOT_FOUND');
+
+const body = (field: string, message: string) => [
+	{ location: VALIDATION_LOCATION.Body, field, message },
+];
+
+/** Runs a Limitless request; its failures become a 404 (no such tournament) or a 502. */
+const fromLimitless = async <T>(request: () => Promise<T>): Promise<T> => {
+	try {
+		return await request();
+	} catch (error) {
+		if (error instanceof HttpError && error.status === 404) {
+			throw notFound();
+		}
+		throw new BadGatewayError(
+			error instanceof HttpError
+				? `Limitless answered with HTTP ${error.status}`
+				: 'Limitless could not be reached',
+			'LIMITLESS_UNAVAILABLE'
+		);
+	}
+};
+
+/**
+ * Tournaments from Limitless: finding them, importing the user's rounds (their opponents' team
+ * sheets included) into the team they played, and following them while they run. Business rules:
+ * the user is found by their Limitless names, the team by the six they played (or the one they
+ * pick, in the tournament's format and in use), and at most MAX_FOLLOWED_TOURNAMENTS are followed
+ * at once, none of them finished.
+ */
+@Injectable()
+export class TournamentsService {
+	constructor(
+		@Inject(TOURNAMENTS_REPOSITORY) private readonly tournamentsRepository: ITournamentsRepository,
+		@Inject(LIMITLESS_SOURCE) private readonly limitless: ILimitlessSource,
+		private readonly imports: ImportsService
+	) {}
+
+	async list(userId: string, query: TournamentsQuery): Promise<TournamentPage> {
+		const { items, total } = await this.tournamentsRepository.findPage(userId, query);
+		return {
+			items: items.map(toTournamentResponse),
+			page: query.page,
+			pageSize: query.pageSize,
+			total,
+		};
+	}
+
+	async get(userId: string, tournamentId: string): Promise<Tournament> {
+		const record = await this.tournamentsRepository.findOne(userId, tournamentId);
+		if (!record) {
+			throw notFound();
+		}
+		return toTournamentResponse(record);
+	}
+
+	/** Recent Limitless tournaments of a format, each with the user's import of it. */
+	async searchLimitless(
+		userId: string,
+		{ formatId, page, pageSize }: LimitlessTournamentsQuery
+	): Promise<LimitlessTournamentPage> {
+		const regulation = await this.regulationOf(formatId);
+		const found = await fromLimitless(() =>
+			this.limitless.tournaments({ format: regulation, limit: pageSize, page })
+		);
+		const imported = await this.tournamentsRepository.findImported(
+			userId,
+			found.map((tournament) => tournament.id)
+		);
+		return {
+			items: found.map((tournament) => ({
+				externalId: tournament.id,
+				name: tournament.name,
+				url: limitlessUrl(tournament.id),
+				startsAt: new Date(tournament.date).toISOString(),
+				players: tournament.players,
+				tournamentId: imported.get(tournament.id) ?? null,
+			})),
+			page,
+			pageSize,
+			hasMore: found.length === pageSize,
+		};
+	}
+
+	/**
+	 * Stores the tournament and the user's entry of it, then queues the import of their rounds. A
+	 * tournament imported before gets its new rounds; its matches stay as they are.
+	 */
+	async import(userId: string, input: ImportTournament): Promise<TournamentImport> {
+		const externalId = parseLimitlessTournamentId(input.tournament);
+		if (!externalId) {
+			throw new BadRequestError(
+				'Not a Limitless tournament link',
+				'INVALID_TOURNAMENT_LINK',
+				body('tournament', 'Paste the tournament’s link from play.limitlesstcg.com')
+			);
+		}
+		const details = await fromLimitless(() => this.limitless.details(externalId));
+		const formatId = await this.formatOf(details);
+		const standings = await fromLimitless(() => this.limitless.standings(externalId));
+		const entrant = await this.entrantOf(userId, standings, input.player);
+		const teamId = await this.teamOf(userId, formatId, entrant, input.teamId);
+
+		const tournamentId = await this.tournamentsRepository.saveTournament({
+			externalId,
+			name: details.name,
+			formatId,
+			startsAt: new Date(details.date),
+			players: details.players,
+			organizer: details.organizer?.name ?? null,
+			url: limitlessUrl(externalId),
+			phases: details.phases,
+		});
+		const current = await this.tournamentsRepository.findOne(userId, tournamentId);
+		const follow = input.follow && !current?.followed;
+		if (follow) {
+			await this.assertCanFollow(userId, tournamentId, current?.finishedAt ?? null);
+		}
+		await this.tournamentsRepository.saveEntry({
+			userId,
+			tournamentId,
+			teamId,
+			player: entrant.player,
+			playerName: entrant.name,
+			placing: entrant.placing,
+			wins: entrant.record.wins,
+			losses: entrant.record.losses,
+			ties: entrant.record.ties,
+			droppedRound: entrant.drop,
+			follow,
+		});
+		return this.queueImport(userId, tournamentId);
+	}
+
+	/** Imports the tournament's new rounds now. */
+	async sync(userId: string, tournamentId: string): Promise<TournamentImport> {
+		await this.get(userId, tournamentId);
+		return this.queueImport(userId, tournamentId);
+	}
+
+	/** Follows a running tournament: its new rounds are imported every few minutes. */
+	async follow(userId: string, tournamentId: string): Promise<TournamentImport> {
+		const record = await this.tournamentsRepository.findOne(userId, tournamentId);
+		if (!record) {
+			throw notFound();
+		}
+		if (!record.followed) {
+			await this.assertCanFollow(userId, tournamentId, record.finishedAt);
+			await this.tournamentsRepository.setFollowed(userId, tournamentId, true);
+		}
+		return this.queueImport(userId, tournamentId);
+	}
+
+	async unfollow(userId: string, tournamentId: string) {
+		await this.get(userId, tournamentId);
+		await this.tournamentsRepository.setFollowed(userId, tournamentId, false);
+	}
+
+	private async queueImport(userId: string, tournamentId: string): Promise<TournamentImport> {
+		const tournament = await this.get(userId, tournamentId);
+		const job = await this.imports.importTournament(userId, tournament.entry.team.id, tournamentId);
+		return { job, tournament };
+	}
+
+	private async assertCanFollow(userId: string, tournamentId: string, finishedAt: Date | null) {
+		if (finishedAt) {
+			throw new ConflictError(
+				'The tournament is over: there are no new rounds to follow.',
+				'TOURNAMENT_FINISHED'
+			);
+		}
+		const followed = await this.tournamentsRepository.countFollowed(userId, tournamentId);
+		if (followed >= MAX_FOLLOWED_TOURNAMENTS) {
+			throw new ConflictError(
+				`You follow ${MAX_FOLLOWED_TOURNAMENTS} tournaments already: stop following one first.`,
+				'FOLLOW_LIMIT'
+			);
+		}
+	}
+
+	/** The Limitless code of one of our formats, e.g. "M-C". */
+	private async regulationOf(formatId: string) {
+		const regulation = await this.tournamentsRepository.findRegulation(formatId);
+		if (!regulation) {
+			throw new BadRequestError('No such format', 'FORMAT_NOT_FOUND', [
+				{ location: VALIDATION_LOCATION.Query, field: 'formatId', message: 'No such format' },
+			]);
+		}
+		return regulation;
+	}
+
+	/** Our format of a Limitless VGC tournament; house-rule formats are not supported. */
+	private async formatOf(details: LimitlessDetails) {
+		const formatId =
+			details.game === 'VGC' && details.format
+				? await this.tournamentsRepository.findFormatByRegulation(details.format)
+				: null;
+		if (!formatId) {
+			throw new BadRequestError(
+				`${details.name} is played in ${details.format ?? 'a format'} that Focus Sash does not support`,
+				'UNSUPPORTED_FORMAT',
+				body('tournament', 'Not a VGC tournament in a supported regulation')
+			);
+		}
+		return formatId;
+	}
+
+	private async entrantOf(userId: string, standings: LimitlessStanding[], player?: string) {
+		const names = player ? [player] : await this.tournamentsRepository.findLimitlessNames(userId);
+		if (!names.length) {
+			throw new ConflictError(
+				'Add your Limitless username in your profile, or say which player you were.',
+				'NO_LIMITLESS_ALIAS'
+			);
+		}
+		const entrant = findEntrant(standings, names);
+		if (!entrant) {
+			throw new BadRequestError(
+				`${names.join(', ')} did not play in this tournament`,
+				'PLAYER_NOT_FOUND',
+				body('player', 'Not a player of this tournament')
+			);
+		}
+		return entrant;
+	}
+
+	/**
+	 * The team picked (the user's, in the tournament's format and in use), or the one whose six the
+	 * user's team sheet shows.
+	 */
+	private async teamOf(
+		userId: string,
+		formatId: string,
+		entrant: LimitlessStanding,
+		teamId?: string
+	) {
+		if (teamId) {
+			const team = await this.tournamentsRepository.findTeam(userId, teamId);
+			if (!team) {
+				throw new NotFoundError('Team not found', 'TEAM_NOT_FOUND');
+			}
+			if (team.formatId !== formatId) {
+				throw new BadRequestError(
+					'The team is of another format than the tournament',
+					'FORMAT_MISMATCH',
+					body('teamId', 'A team of the tournament’s format')
+				);
+			}
+			if (team.archivedAt) {
+				throw new ConflictError(
+					'Restore the team before importing games into it.',
+					'TEAM_ARCHIVED'
+				);
+			}
+			return team.id;
+		}
+		const six = (entrant.decklist ?? []).map((member) => member.id);
+		const [candidates, baseSpecies] = await Promise.all([
+			this.tournamentsRepository.findTeamCandidates(userId),
+			this.tournamentsRepository.findBaseSpecies(),
+		]);
+		const found = findTeamForSix(
+			six,
+			formatId,
+			candidates,
+			(speciesId) => baseSpecies.get(speciesId) ?? speciesId
+		);
+		if (!found) {
+			throw new BadRequestError(
+				six.length
+					? `None of your teams has the six you played (${(entrant.decklist ?? []).map((member) => member.name).join(', ')}): import it, or pick a team.`
+					: 'Limitless has no team sheet of yours: pick the team you played.',
+				'NO_MATCHING_TEAM',
+				body('teamId', 'Pick the team you played')
+			);
+		}
+		return found;
+	}
+}

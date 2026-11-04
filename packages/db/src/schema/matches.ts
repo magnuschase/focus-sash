@@ -21,6 +21,7 @@ import { user } from './auth';
 import { formats, species } from './dex';
 import { replays } from './imports';
 import { teams } from './teams';
+import { tournaments } from './tournaments';
 import type { IMatchSnapshot } from '../matches/MatchSnapshot.interface';
 
 export const matchSourceEnum = pgEnum('match_source', [
@@ -67,6 +68,10 @@ export const matches = pgTable(
 		 * for that team even when its six in team preview is another one.
 		 */
 		filedByUser: boolean().notNull().default(false),
+		/** The tournament round it was imported from (with `tournamentRoundKey`). */
+		tournamentId: uuid().references(() => tournaments.id, { onDelete: 'restrict' }),
+		/** The round in its tournament, e.g. "3" or "7:T8-3" for a top cut match. */
+		tournamentRoundKey: text(),
 		/** Optimistic locking: every change bumps it and stores a revision. */
 		version: integer().notNull().default(1),
 		createdAt: timestamp({ withTimezone: true }).notNull().defaultNow(),
@@ -82,6 +87,14 @@ export const matches = pgTable(
 		unique('matches_id_user_unique').on(table.id, table.userId),
 		check('matches_best_of', sql`${table.bestOf} in (1, 3)`),
 		check('matches_version_positive', sql`${table.version} > 0`),
+		// A tournament round is imported once per user.
+		uniqueIndex('matches_user_tournament_round_unique')
+			.on(table.userId, table.tournamentId, table.tournamentRoundKey)
+			.where(sql`${table.tournamentId} is not null`),
+		check(
+			'matches_tournament_round_together',
+			sql`(${table.tournamentId} is null) = (${table.tournamentRoundKey} is null)`
+		),
 		check(
 			'matches_opponent_name_length',
 			sql`char_length(${table.opponentName}) between 1 and 100`

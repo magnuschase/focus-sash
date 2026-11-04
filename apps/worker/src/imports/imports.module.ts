@@ -2,10 +2,14 @@ import { Module } from '@nestjs/common';
 import { fetchShowdownReplay, searchShowdownReplays } from '@focus-sash/integrations';
 import { clockProvider } from '../clock/clock.provider';
 import { createConcurrencyLimiter } from './createConcurrencyLimiter';
+import { TournamentsModule } from '../tournaments/tournaments.module';
+import { ImportJobRunner } from './import-job-runner.service';
 import { ImportQueueJob } from './import-queue.job';
 import { ImportQueue } from './import-queue.service';
 import { ImportsRepository } from './imports.repository';
 import { SHOWDOWN_SOURCE } from './imports.tokens';
+import { LimitlessImportConsumer } from './limitless-import.consumer';
+import { LimitlessImportService } from './limitless-import.service';
 import { ShowdownImportConsumer } from './showdown-import.consumer';
 import { ShowdownImportService } from './showdown-import.service';
 import type { IShowdownSource } from './ShowdownSource.interface';
@@ -20,9 +24,13 @@ const showdownSource: IShowdownSource = {
 };
 
 @Module({
+	imports: [TournamentsModule],
 	providers: [
 		ShowdownImportConsumer,
 		ShowdownImportService,
+		LimitlessImportConsumer,
+		LimitlessImportService,
+		ImportJobRunner,
 		ImportQueue,
 		ImportQueueJob,
 		ImportsRepository,

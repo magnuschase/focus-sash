@@ -296,6 +296,24 @@ export class ImportsRepository {
 		});
 	}
 
+	/** The number of rounds (or replays) a job imports, once it is known. */
+	async setJobTotal(jobId: string, total: number) {
+		await this.db.update(importJobs).set({ total }).where(eq(importJobs.id, jobId));
+	}
+
+	/** Counts one round of a tournament import as done. */
+	async countRound(jobId: string, outcome: 'IMPORTED' | 'SKIPPED' | 'FAILED') {
+		const counter = {
+			IMPORTED: { imported: sql`${importJobs.imported} + 1` },
+			SKIPPED: { skipped: sql`${importJobs.skipped} + 1` },
+			FAILED: { failed: sql`${importJobs.failed} + 1` },
+		}[outcome];
+		await this.db
+			.update(importJobs)
+			.set({ processed: sql`${importJobs.processed} + 1`, ...counter })
+			.where(eq(importJobs.id, jobId));
+	}
+
 	/** The user's teams with their members' species, for matching replays to the team played. */
 	async findTeamCandidates(userId: string): Promise<ITeamCandidate[]> {
 		const rows = await this.db

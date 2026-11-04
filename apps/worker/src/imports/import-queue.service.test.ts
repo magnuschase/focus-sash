@@ -2,7 +2,7 @@ import type { PinoLogger } from 'nestjs-pino';
 import { describe, expect, it, vi } from 'vitest';
 import { ImportQueue } from './import-queue.service';
 import type { ImportJobRecord, ImportsRepository } from './imports.repository';
-import type { ShowdownImportService } from './showdown-import.service';
+import type { ImportJobRunner } from './import-job-runner.service';
 
 const job = (id: string) => ({ id, userId: 'ash' }) as ImportJobRecord;
 
@@ -28,7 +28,7 @@ const setup = (queued: string[]) => {
 	});
 	const queue = new ImportQueue(
 		{ claimNextJob } as unknown as ImportsRepository,
-		{ run: runs.run } as unknown as ShowdownImportService,
+		{ run: runs.run } as unknown as ImportJobRunner,
 		{ now: () => new Date('2026-11-03T12:00:00Z') },
 		{ error: vi.fn() } as unknown as PinoLogger
 	);

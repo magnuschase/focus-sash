@@ -12,6 +12,7 @@ const columnHelper = createColumnHelper<ImportJob>();
 const KIND_LABEL = {
 	[IMPORT_JOB_KIND.ShowdownReplays]: 'replay links',
 	[IMPORT_JOB_KIND.ShowdownUser]: 'Showdown name',
+	[IMPORT_JOB_KIND.LimitlessTournament]: 'Limitless tournament',
 } as const;
 
 export const useImportColumns = (selectedJobId: string | null, onSelect: (jobId: string) => void) =>

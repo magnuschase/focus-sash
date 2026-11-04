@@ -1,5 +1,5 @@
 import type { ImportJobReplaysQuery, ImportJobsQuery } from '@focus-sash/contracts';
-import type { IImportJobPayload, importJobReplays, importJobs } from '@focus-sash/db';
+import type { ImportJobPayload, importJobReplays, importJobs } from '@focus-sash/db';
 
 export type ImportJobRecord = typeof importJobs.$inferSelect;
 export type ImportJobReplayRecord = typeof importJobReplays.$inferSelect;
@@ -9,7 +9,7 @@ export interface INewImportJob {
 	/** Null: each replay goes to the team whose six matches its team preview. */
 	teamId: string | null;
 	kind: ImportJobRecord['kind'];
-	payload: IImportJobPayload | null;
+	payload: ImportJobPayload | null;
 	/** Replay links in the order they were pasted; empty for a username import (the worker searches). */
 	urls: string[];
 }

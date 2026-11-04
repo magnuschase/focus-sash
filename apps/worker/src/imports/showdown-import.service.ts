@@ -112,7 +112,7 @@ export class ShowdownImportService {
 					: this.importsRepository.findBaseSpecies(),
 			]);
 			const { payload } = job;
-			if (payload) {
+			if (payload && 'username' in payload) {
 				names.push(payload.username);
 				if (!(await this.importsRepository.hasReplays(job.id))) {
 					const showdownIds =

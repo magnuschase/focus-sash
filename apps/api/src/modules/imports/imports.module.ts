@@ -14,5 +14,6 @@ import { IMPORTS_REPOSITORY } from './imports.tokens';
 		ImportProgressConsumer,
 		{ provide: IMPORTS_REPOSITORY, useClass: ImportsRepository },
 	],
+	exports: [ImportsService],
 })
 export class ImportsModule {}

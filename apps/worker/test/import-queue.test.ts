@@ -14,6 +14,7 @@ import { HttpError, replayUrl, type IReplayRef } from '@focus-sash/integrations'
 import type { PinoLogger } from 'nestjs-pino';
 import { afterAll, beforeAll, beforeEach, describe, expect, inject, it, vi } from 'vitest';
 import { MAX_ATTEMPTS, STALLED_AFTER_MS, ImportQueueJob } from '../src/imports/import-queue.job';
+import type { ImportJobRunner } from '../src/imports/import-job-runner.service';
 import { ImportQueue } from '../src/imports/import-queue.service';
 import { ImportsRepository } from '../src/imports/imports.repository';
 import { ShowdownImportService } from '../src/imports/showdown-import.service';
@@ -96,7 +97,11 @@ describe('import queue (integration)', () => {
 			clock,
 			logger
 		);
-		queue = new ImportQueue(repository, service, clock, logger);
+		// Only Showdown imports here: the runner hands every job to the Showdown import.
+		const runner = {
+			run: (job: Parameters<ImportJobRunner['run']>[0]) => service.run(job),
+		} as unknown as ImportJobRunner;
+		queue = new ImportQueue(repository, runner, clock, logger);
 		sweeper = new ImportQueueJob(repository, queue, events, clock, logger);
 
 		await db.insert(user).values({ id: RED, name: RED, email: `${RED}@example.com` });

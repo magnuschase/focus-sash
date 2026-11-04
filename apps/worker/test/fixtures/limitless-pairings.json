@@ -1,0 +1,221 @@
+[
+	{
+		"round": 1,
+		"phase": 1,
+		"table": null,
+		"winner": -1,
+		"games": {},
+		"player1": "player4"
+	},
+	{
+		"round": 1,
+		"phase": 1,
+		"table": null,
+		"winner": -1,
+		"games": {},
+		"player1": "player2"
+	},
+	{
+		"round": 1,
+		"phase": 1,
+		"table": 5,
+		"winner": "player1",
+		"games": {
+			"1": {
+				"winner": "player1"
+			},
+			"2": {
+				"winner": "player1"
+			}
+		},
+		"player1": "player6",
+		"player2": "player1"
+	},
+	{
+		"round": 1,
+		"phase": 1,
+		"table": 20,
+		"winner": "player5",
+		"games": {},
+		"player1": "player5"
+	},
+	{
+		"round": 2,
+		"phase": 1,
+		"table": null,
+		"winner": -1,
+		"games": {},
+		"player1": "player4"
+	},
+	{
+		"round": 2,
+		"phase": 1,
+		"table": 4,
+		"winner": "player1",
+		"games": {
+			"1": {
+				"winner": "player1"
+			},
+			"2": {
+				"winner": "player1"
+			}
+		},
+		"player1": "player7",
+		"player2": "player1"
+	},
+	{
+		"round": 3,
+		"phase": 1,
+		"table": 2,
+		"winner": "player1",
+		"games": {
+			"1": {
+				"winner": "player8"
+			},
+			"2": {
+				"winner": "player1"
+			},
+			"3": {
+				"winner": "player1"
+			}
+		},
+		"player1": "player1",
+		"player2": "player8"
+	},
+	{
+		"round": 4,
+		"phase": 1,
+		"table": 2,
+		"winner": "player1",
+		"games": {
+			"1": {
+				"winner": "player1"
+			},
+			"2": {
+				"winner": "player1"
+			}
+		},
+		"player1": "player9",
+		"player2": "player1"
+	},
+	{
+		"round": 4,
+		"phase": 1,
+		"table": 5,
+		"winner": "player3",
+		"games": {},
+		"player1": "player5",
+		"player2": "player3"
+	},
+	{
+		"round": 5,
+		"phase": 1,
+		"table": 1,
+		"winner": "player10",
+		"games": {
+			"1": {
+				"winner": "player10"
+			},
+			"2": {
+				"winner": "player1"
+			},
+			"3": {
+				"winner": "player10"
+			}
+		},
+		"player1": "player1",
+		"player2": "player10"
+	},
+	{
+		"round": 6,
+		"phase": 1,
+		"table": 1,
+		"winner": "player10",
+		"games": {
+			"1": {
+				"winner": "player3"
+			},
+			"2": {
+				"winner": "player10"
+			},
+			"3": {
+				"winner": "player10"
+			}
+		},
+		"player1": "player10",
+		"player2": "player3"
+	},
+	{
+		"round": 6,
+		"phase": 1,
+		"table": 3,
+		"winner": "player1",
+		"games": {
+			"1": {
+				"winner": "player2"
+			},
+			"2": {
+				"winner": "player1"
+			},
+			"3": {
+				"winner": "player1"
+			}
+		},
+		"player1": "player2",
+		"player2": "player1"
+	},
+	{
+		"phase": 2,
+		"round": 7,
+		"winner": "player3",
+		"games": {
+			"1": {
+				"winner": "player8"
+			},
+			"2": {
+				"winner": "player3"
+			},
+			"3": {
+				"winner": "player3"
+			}
+		},
+		"match": "T8-4",
+		"player1": "player8",
+		"player2": "player3"
+	},
+	{
+		"phase": 2,
+		"round": 7,
+		"winner": "player1",
+		"games": {
+			"1": {
+				"winner": "player1"
+			},
+			"2": {
+				"winner": "player2"
+			},
+			"3": {
+				"winner": "player1"
+			}
+		},
+		"match": "T8-3",
+		"player1": "player1",
+		"player2": "player2"
+	},
+	{
+		"phase": 2,
+		"round": 7,
+		"winner": "player3",
+		"games": {
+			"1": {
+				"winner": "player3"
+			},
+			"2": {
+				"winner": "player3"
+			}
+		},
+		"match": "T4-2",
+		"player1": "player1",
+		"player2": "player3"
+	}
+]

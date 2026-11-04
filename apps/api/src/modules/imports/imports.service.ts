@@ -10,6 +10,7 @@ import {
 	type ImportJobsQuery,
 	type ImportShowdownReplays,
 	type ImportShowdownUser,
+	type RoutingKey,
 } from '@focus-sash/contracts';
 import { InjectPinoLogger, PinoLogger } from 'nestjs-pino';
 import {
@@ -157,6 +158,23 @@ export class ImportsService {
 		});
 	}
 
+	/**
+	 * Queues the import of the user's rounds of a tournament into `teamId`; the tournament and the
+	 * user's entry of it are stored already. A later import of the same tournament adds new rounds.
+	 */
+	importTournament(userId: string, teamId: string, tournamentId: string): Promise<ImportJob> {
+		return this.enqueue(
+			{
+				userId,
+				teamId,
+				kind: IMPORT_JOB_KIND.LimitlessTournament,
+				payload: { tournamentId },
+				urls: [],
+			},
+			ROUTING_KEY.ImportLimitless
+		);
+	}
+
 	/** A chosen team must be the user's and in use; matching by team preview needs some team. */
 	private async assertTeamAcceptsGames(userId: string, teamId: string | null) {
 		if (teamId === null) {
@@ -181,11 +199,14 @@ export class ImportsService {
 	 * Stores the job, then tells the worker. The job is queued either way: when the message cannot be
 	 * sent, the worker's periodic sweep finds the job in the database.
 	 */
-	private async enqueue(newJob: INewImportJob): Promise<ImportJob> {
+	private async enqueue(
+		newJob: INewImportJob,
+		routingKey: RoutingKey = ROUTING_KEY.ImportShowdown
+	): Promise<ImportJob> {
 		const job = await this.importsRepository.create(newJob);
 		const message: ImportJobMessage = { jobId: job.id };
 		try {
-			await this.jobPublisher.publish(ROUTING_KEY.ImportShowdown, message);
+			await this.jobPublisher.publish(routingKey, message);
 		} catch (error) {
 			this.logger.warn(
 				{ err: error, jobId: job.id },

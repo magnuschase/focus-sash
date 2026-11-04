@@ -21,10 +21,14 @@ const UNFINISHED = {
 
 const left = (job: ImportJob) => Math.max(job.total - job.processed, 0);
 
-const describeWaiting = (job: ImportJob) =>
-	job.kind === IMPORT_JOB_KIND.ShowdownUser
-		? 'replays of a Showdown name (found when it starts)'
+const describeWaiting = (job: ImportJob) => {
+	if (job.kind === IMPORT_JOB_KIND.ShowdownUser) {
+		return 'replays of a Showdown name (found when it starts)';
+	}
+	return job.kind === IMPORT_JOB_KIND.LimitlessTournament
+		? 'rounds of a Limitless tournament'
 		: formatReplayCount(job.total);
+};
 
 /**
  * The user's import queue: the running import with live progress and the measured speed, then the

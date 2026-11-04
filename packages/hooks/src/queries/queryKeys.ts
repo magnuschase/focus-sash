@@ -56,8 +56,12 @@ export const importKeys = {
 
 export const analyticsKeys = {
 	all: ['analytics'] as const,
-	section: (section: 'overview' | 'usage' | 'matchups' | 'moves', query: Partial<AnalyticsQuery>) =>
-		[...analyticsKeys.all, section, query] as const,
+	section: (
+		section: 'overview' | 'usage' | 'matchups' | 'moves' | 'archetypes',
+		query: Partial<AnalyticsQuery>
+	) => [...analyticsKeys.all, section, query] as const,
+	archetypeMatrix: (formatId: string) =>
+		[...analyticsKeys.all, 'archetype-matrix', formatId] as const,
 };
 
 export const matchKeys = {

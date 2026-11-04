@@ -13,6 +13,7 @@ import {
 } from '@focus-sash/ui';
 import { useState } from 'react';
 import { formatPercent } from '@/lib/formatPercent';
+import { ArchetypeStats } from './ArchetypeStats';
 import { ClientPagedTable } from './ClientPagedTable';
 import { CustomTeamAnalysis } from './CustomTeamAnalysis';
 import { MatchupHighlights } from './MatchupHighlights';
@@ -73,6 +74,7 @@ export const MatchupsTab = ({ teamId }: { teamId: string }) => {
 					/>
 				</div>
 			</Card>
+			<ArchetypeStats teamId={teamId} />
 			<CustomTeamAnalysis table={matchups.table} />
 			<Card>
 				<CardHeader className='justify-between gap-4'>

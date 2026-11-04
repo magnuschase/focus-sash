@@ -30,6 +30,8 @@ export * from './queries/useArchetypes';
 export * from './queries/useTeamOverview';
 export * from './queries/useTeamUsage';
 export * from './queries/useTeamMatchups';
+export * from './queries/useTeamArchetypes';
+export * from './queries/useArchetypeMatrix';
 export * from './queries/useTeamMoves';
 export * from './queries/useMatches';
 export * from './queries/useGames';

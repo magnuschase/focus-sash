@@ -1,6 +1,9 @@
 import { Inject, Injectable } from '@nestjs/common';
 import type {
 	AnalyticsQuery,
+	ArchetypeMatrix,
+	ArchetypeMatrixQuery,
+	TeamArchetypes,
 	TeamMatchups,
 	TeamMoves,
 	TeamOverview,
@@ -8,15 +11,17 @@ import type {
 } from '@focus-sash/contracts';
 import { toId } from '@focus-sash/integrations';
 import { NotFoundError } from '../../common/errors/NotFoundError';
-import { TeamFitsService } from '../matches/team-fits.service';
+import { OUTSIDE_FITS, TeamFitsService, withFit } from '../matches/team-fits.service';
 import { ANALYTICS_REPOSITORY } from './analytics.tokens';
 import type { IAnalyticsRepository, ITeamGamesFilter } from './AnalyticsRepository.interface';
+import { computeArchetypes } from './computeArchetypes';
 import { computeMatchups } from './computeMatchups';
 import { computeMoves } from './computeMoves';
 import { computeOverview } from './computeOverview';
 import { computeUsage } from './computeUsage';
 import type { MonLookup } from './MonLookup.type';
 import type { ITeamGame } from './TeamGame.interface';
+import { toPercent } from './toPercent';
 
 /** Every opponent species the games mention: their sixes and what they brought. */
 const opponentSpecies = (games: ITeamGame[]) =>
@@ -71,6 +76,70 @@ export class AnalyticsService {
 		]);
 		const { mon } = await this.lookups(members.map((member) => member.speciesId));
 		return computeMoves(replays, members, showdownNames, mon);
+	}
+
+	/** How the team does against each archetype its opponents were tagged with. */
+	async archetypes(userId: string, query: AnalyticsQuery): Promise<TeamArchetypes> {
+		const filter = await this.ownTeam(userId, query);
+		const [games, members] = await Promise.all([
+			this.analyticsRepository.findGames(filter),
+			this.analyticsRepository.findMembers(filter.teamId),
+		]);
+		const tags = await this.analyticsRepository.findArchetypeTags([
+			...new Set(games.map((game) => game.matchId)),
+		]);
+		const { mon, baseOf } = await this.lookups([
+			...members.map((member) => member.speciesId),
+			...games.flatMap((game) => game.selfPicks.map((pick) => pick.speciesId)),
+		]);
+		return computeArchetypes(games, tags, members, mon, baseOf);
+	}
+
+	/**
+	 * Every team of the user's in a format against every archetype it met, by the record of its
+	 * games; matches outside their team are left out, as everywhere.
+	 */
+	async archetypeMatrix(
+		userId: string,
+		{ formatId }: ArchetypeMatrixQuery
+	): Promise<ArchetypeMatrix> {
+		const outside = withFit(await this.teamFits.fits(userId), OUTSIDE_FITS);
+		const [teams, cells] = await Promise.all([
+			this.analyticsRepository.findTeamsOfFormat(userId, formatId),
+			this.analyticsRepository.findMatrixCells(userId, formatId, outside),
+		]);
+		const played = cells.filter((cell) => cell.games > 0);
+		const totals = new Map<string, { name: string; games: number }>();
+		played.forEach(({ archetypeId, archetypeName, games }) => {
+			const total = totals.get(archetypeId) ?? { name: archetypeName, games: 0 };
+			totals.set(archetypeId, { ...total, games: total.games + games });
+		});
+		const met = new Set(played.map((cell) => cell.teamId));
+		return {
+			teams: teams
+				.filter((team) => met.has(team.id))
+				.map(({ id, name, archived, six }) => ({
+					id,
+					name,
+					archived,
+					six: six.map(({ speciesId, name: speciesName, spriteId }) => ({
+						speciesId,
+						name: speciesName,
+						spriteId,
+					})),
+				})),
+			archetypes: [...totals]
+				.sort(([, a], [, b]) => b.games - a.games || a.name.localeCompare(b.name))
+				.map(([id, { name }]) => ({ id, name })),
+			cells: played.map(({ teamId, archetypeId, wins, losses, games }) => ({
+				teamId,
+				archetypeId,
+				games,
+				wins,
+				losses,
+				winPct: toPercent(wins, games),
+			})),
+		};
 	}
 
 	private async ownTeam(userId: string, { teamId, source }: AnalyticsQuery) {

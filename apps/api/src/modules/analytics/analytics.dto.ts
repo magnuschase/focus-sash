@@ -1,5 +1,8 @@
 import {
 	AnalyticsQuerySchema,
+	ArchetypeMatrixQuerySchema,
+	ArchetypeMatrixSchema,
+	TeamArchetypesSchema,
 	TeamMatchupsSchema,
 	TeamMovesSchema,
 	TeamOverviewSchema,
@@ -12,3 +15,6 @@ export class TeamOverviewDto extends createZodDto(TeamOverviewSchema) {}
 export class TeamUsageDto extends createZodDto(TeamUsageSchema) {}
 export class TeamMatchupsDto extends createZodDto(TeamMatchupsSchema) {}
 export class TeamMovesDto extends createZodDto(TeamMovesSchema) {}
+export class TeamArchetypesDto extends createZodDto(TeamArchetypesSchema) {}
+export class ArchetypeMatrixQueryDto extends createZodDto(ArchetypeMatrixQuerySchema) {}
+export class ArchetypeMatrixDto extends createZodDto(ArchetypeMatrixSchema) {}

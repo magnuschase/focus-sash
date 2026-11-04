@@ -4,6 +4,9 @@ import type { ISessionUser } from '../../auth/SessionUser.interface';
 import { CurrentUser } from '../../common/decorators/CurrentUser.decorator';
 import {
 	AnalyticsQueryDto,
+	ArchetypeMatrixDto,
+	ArchetypeMatrixQueryDto,
+	TeamArchetypesDto,
 	TeamMatchupsDto,
 	TeamMovesDto,
 	TeamOverviewDto,
@@ -44,5 +47,19 @@ export class AnalyticsController {
 	@ApiOkResponse({ type: TeamMovesDto })
 	moves(@CurrentUser() user: ISessionUser, @Query() query: AnalyticsQueryDto) {
 		return this.analyticsService.moves(user.id, query);
+	}
+
+	/** The record, lead pairs and brings against each archetype the team's opponents were tagged with. */
+	@Get('archetypes')
+	@ApiOkResponse({ type: TeamArchetypesDto })
+	archetypes(@CurrentUser() user: ISessionUser, @Query() query: AnalyticsQueryDto) {
+		return this.analyticsService.archetypes(user.id, query);
+	}
+
+	/** Every team of the user's in a format against every archetype it met. */
+	@Get('archetype-matrix')
+	@ApiOkResponse({ type: ArchetypeMatrixDto })
+	archetypeMatrix(@CurrentUser() user: ISessionUser, @Query() query: ArchetypeMatrixQueryDto) {
+		return this.analyticsService.archetypeMatrix(user.id, query);
 	}
 }

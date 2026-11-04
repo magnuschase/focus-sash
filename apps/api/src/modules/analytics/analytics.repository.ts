@@ -1,8 +1,10 @@
 import { Inject, Injectable } from '@nestjs/common';
 import { and, asc, eq, inArray, notInArray, sql } from 'drizzle-orm';
 import {
+	archetypes,
 	gamePicks,
 	games,
+	matchArchetypes,
 	matches,
 	opponentTeamMembers,
 	playerAliases,
@@ -14,7 +16,12 @@ import {
 } from '@focus-sash/db';
 import type { RawGame } from '@focus-sash/pasrs';
 import { DATABASE } from '../../database/database.tokens';
-import type { IAnalyticsRepository, ITeamGamesFilter } from './AnalyticsRepository.interface';
+import type { IArchetypeTag } from './ArchetypeTag.interface';
+import type {
+	IAnalyticsRepository,
+	IMatrixTeamRecord,
+	ITeamGamesFilter,
+} from './AnalyticsRepository.interface';
 import type { IGamePick, ITeamGame } from './TeamGame.interface';
 
 @Injectable()
@@ -138,6 +145,77 @@ export class AnalyticsRepository implements IAnalyticsRepository {
 			})
 			.from(species)
 			.where(inArray(species.id, [...new Set(ids)]));
+	}
+
+	async findArchetypeTags(matchIds: string[]): Promise<IArchetypeTag[]> {
+		if (!matchIds.length) {
+			return [];
+		}
+		return this.db
+			.select({
+				matchId: matchArchetypes.matchId,
+				archetypeId: archetypes.id,
+				name: archetypes.name,
+				userId: archetypes.userId,
+				tagThreshold: archetypes.tagThreshold,
+			})
+			.from(matchArchetypes)
+			.innerJoin(archetypes, eq(archetypes.id, matchArchetypes.archetypeId))
+			.where(and(inArray(matchArchetypes.matchId, matchIds), eq(matchArchetypes.hidden, false)));
+	}
+
+	async findTeamsOfFormat(userId: string, formatId: string): Promise<IMatrixTeamRecord[]> {
+		const rows = await this.db
+			.select({
+				id: teams.id,
+				name: teams.name,
+				isActive: teams.isActive,
+				archivedAt: teams.archivedAt,
+				speciesId: teamMembers.speciesId,
+				speciesName: species.name,
+				spriteId: species.spriteId,
+			})
+			.from(teams)
+			.leftJoin(teamMembers, eq(teamMembers.teamId, teams.id))
+			.leftJoin(species, eq(species.id, teamMembers.speciesId))
+			.where(and(eq(teams.userId, userId), eq(teams.formatId, formatId)))
+			.orderBy(sql`${teams.isActive} desc`, asc(teams.name), asc(teamMembers.slot));
+		const byId = new Map<string, IMatrixTeamRecord>();
+		rows.forEach(({ id, name, isActive, archivedAt, speciesId, speciesName, spriteId }) => {
+			const team = byId.get(id) ?? { id, name, isActive, archived: archivedAt !== null, six: [] };
+			if (speciesId && speciesName && spriteId) {
+				team.six.push({ speciesId, name: speciesName, spriteId });
+			}
+			byId.set(id, team);
+		});
+		return [...byId.values()];
+	}
+
+	findMatrixCells(userId: string, formatId: string, excludeMatchIds: string[]) {
+		return this.db
+			.select({
+				teamId: matches.teamId,
+				archetypeId: archetypes.id,
+				archetypeName: archetypes.name,
+				wins: sql<number>`count(*) filter (where ${games.result} = 'WIN')`.mapWith(Number),
+				losses: sql<number>`count(*) filter (where ${games.result} = 'LOSS')`.mapWith(Number),
+				games: sql<number>`count(*) filter (where ${games.result} is not null)`.mapWith(Number),
+			})
+			.from(games)
+			.innerJoin(matches, eq(matches.id, games.matchId))
+			.innerJoin(
+				matchArchetypes,
+				and(eq(matchArchetypes.matchId, matches.id), eq(matchArchetypes.hidden, false))
+			)
+			.innerJoin(archetypes, eq(archetypes.id, matchArchetypes.archetypeId))
+			.where(
+				and(
+					eq(matches.userId, userId),
+					eq(matches.formatId, formatId),
+					excludeMatchIds.length ? notInArray(matches.id, excludeMatchIds) : undefined
+				)
+			)
+			.groupBy(matches.teamId, archetypes.id, archetypes.name);
 	}
 
 	private teamMatches({ userId, teamId, sources, excludeMatchIds }: ITeamGamesFilter) {

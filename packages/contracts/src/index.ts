@@ -81,3 +81,5 @@ export * from './analytics/teamOverview.schema';
 export * from './analytics/teamUsage.schema';
 export * from './analytics/teamMatchups.schema';
 export * from './analytics/teamMoves.schema';
+export * from './analytics/teamArchetypes.schema';
+export * from './analytics/archetypeMatrix.schema';

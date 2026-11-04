@@ -1,5 +1,13 @@
 import type { Server } from 'node:http';
-import type { Archetype, ArchetypePage, Match, MatchPage, MatchTag } from '@focus-sash/contracts';
+import type {
+	Archetype,
+	ArchetypeMatrix,
+	ArchetypePage,
+	Match,
+	MatchPage,
+	MatchTag,
+	TeamArchetypes,
+} from '@focus-sash/contracts';
 import type { NestExpressApplication } from '@nestjs/platform-express';
 import request from 'supertest';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
@@ -212,6 +220,47 @@ describe('archetypes and match tags (integration)', () => {
 		expect(handOnly.status).toBe(201);
 		const mixed = await save(red, { ...sun, name: 'Half', tagThreshold: null });
 		expect(errorOf(mixed).code).toBe('VALIDATION_ERROR');
+	});
+
+	it('records the team against each archetype, and every team against every archetype', async () => {
+		const stats = await request(server)
+			.get(`/api/v1/analytics/archetypes?teamId=${teamId}`)
+			.set('Cookie', red);
+		expect(stats.status).toBe(200);
+		const body = stats.body as TeamArchetypes;
+		expect(
+			body.archetypes.map((row) => [
+				row.archetype.name,
+				row.archetype.byHand,
+				row.matches.games,
+				row.games.wins,
+			])
+		).toEqual([
+			['Sun', false, 2, 2],
+			['Balance', true, 1, 1],
+		]);
+		expect(body.untaggedMatches).toBe(2);
+
+		const matrix = await request(server)
+			.get(`/api/v1/analytics/archetype-matrix?formatId=${FORMAT}`)
+			.set('Cookie', red);
+		expect(matrix.status).toBe(200);
+		const grid = matrix.body as ArchetypeMatrix;
+		expect(grid.teams.map((team) => team.id)).toEqual([teamId]);
+		expect(grid.archetypes.map((archetype) => archetype.name)).toEqual(['Sun', 'Balance']);
+		expect(grid.cells.find((cell) => cell.archetypeId === sunId)).toEqual({
+			teamId,
+			archetypeId: sunId,
+			games: 2,
+			wins: 2,
+			losses: 0,
+			winPct: 100,
+		});
+		const someoneElse = await signUp(server, 'gary-matrix@example.com');
+		const empty = await request(server)
+			.get(`/api/v1/analytics/archetype-matrix?formatId=${FORMAT}`)
+			.set('Cookie', someoneElse);
+		expect(empty.body as ArchetypeMatrix).toEqual({ teams: [], archetypes: [], cells: [] });
 	});
 
 	it('checks an archetype before saving it and deletes it with its tags', async () => {

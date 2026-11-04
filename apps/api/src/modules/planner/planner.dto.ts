@@ -1,0 +1,18 @@
+import {
+	CreatePlannedOpponentSchema,
+	PlannedOpponentPageSchema,
+	PlannedOpponentSchema,
+	PlannedOpponentsQuerySchema,
+	ReorderPlannedOpponentsSchema,
+	UpdatePlannedOpponentSchema,
+} from '@focus-sash/contracts';
+import { createZodDto } from 'nestjs-zod';
+import { z } from 'zod';
+
+export class PlannedOpponentsQueryDto extends createZodDto(PlannedOpponentsQuerySchema) {}
+export class PlannedOpponentPageDto extends createZodDto(PlannedOpponentPageSchema) {}
+export class PlannedOpponentDto extends createZodDto(PlannedOpponentSchema) {}
+export class CreatePlannedOpponentDto extends createZodDto(CreatePlannedOpponentSchema) {}
+export class UpdatePlannedOpponentDto extends createZodDto(UpdatePlannedOpponentSchema) {}
+export class ReorderPlannedOpponentsDto extends createZodDto(ReorderPlannedOpponentsSchema) {}
+export class PlannedOpponentIdParamDto extends createZodDto(z.object({ id: z.uuid() })) {}

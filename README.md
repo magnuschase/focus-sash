@@ -125,8 +125,8 @@ Integration tests start their own PostgreSQL container, so Docker has to be runn
 ## Data model (ERD)
 
 Current state: Better Auth tables, the dex (species, items, formats), teams, matches with their games and
-picks, the replay cache, import jobs and the archetypes matches are tagged with. Matchup plans and tournaments
-are added in the following stages. Held items are matched to
+picks, the replay cache, import jobs, the archetypes matches are tagged with and the matchup planner (opposing
+teams a team is prepared for, with lead and back plans). Tournaments are added in stage 5. Held items are matched to
 `items` by name, so a team keeps its items even before the dex knows them.
 
 ```mermaid
@@ -158,6 +158,13 @@ erDiagram
   species ||--o{ archetype_species : "is"
   matches ||--o{ match_archetypes : "tagged with"
   archetypes ||--o{ match_archetypes : "tags"
+  users ||--o{ planned_opponents : "prepares for"
+  teams ||--o{ planned_opponents : "planner of"
+  matches |o--o{ planned_opponents : "six taken from"
+  planned_opponents ||--|{ planned_opponent_members : "slots 1-6"
+  species ||--o{ planned_opponent_members : "is"
+  planned_opponents ||--o{ matchup_plans : "plans in order"
+  species ||--o{ matchup_plans : "leads and back"
   users {
     text id PK
     text name
@@ -295,6 +302,36 @@ erDiagram
     smallint score "of an automatic tag"
     boolean hidden "taken off by the user"
   }
+  planned_opponents {
+    uuid id PK
+    text user_id FK
+    uuid team_id FK
+    text name
+    text notes
+    int position "order in the planner"
+    planned_opponent_source source "MANUAL | FROM_MATCH | LIMITLESS"
+    uuid source_match_id FK
+    int version "optimistic locking"
+  }
+  planned_opponent_members {
+    uuid planned_opponent_id PK,FK
+    smallint slot PK "1-6"
+    text species_id FK
+    text item
+    text ability
+    text nature
+    text_array moves "max 4"
+  }
+  matchup_plans {
+    uuid id PK
+    uuid planned_opponent_id FK
+    smallint position UK "per opponent"
+    text lead_a FK
+    text lead_b FK
+    text back_a FK
+    text back_b FK
+    text notes
+  }
   match_revisions {
     uuid match_id PK,FK
     int revision PK
@@ -383,6 +420,10 @@ Full documentation: Scalar at `/api/docs`, plus a copy of the document in [`apps
 | `GET`                      | `/api/v1/archetypes?formatId&page&pageSize`              | signed in | the presets and the user's own archetypes, with their Pokémon and tagged matches                                                |
 | `POST`                     | `/api/v1/archetypes`                                     | signed in | add an archetype (`preset`: ADMIN) and tag the matches it fits (rule 7)                                                         |
 | `PUT` / `DELETE`           | `/api/v1/archetypes/:id`                                 | owner     | replace and tag again, or delete with its tags (presets: ADMIN)                                                                 |
+| `GET`                      | `/api/v1/planned-opponents?teamId&species&page&pageSize` | owner     | a team's planner in order: opposing teams, their plans and archetypes, the matches against each                                 |
+| `POST`                     | `/api/v1/planned-opponents`                              | owner     | add an opposing team to a team's planner, `201` (rule 8: plans from the team's six, `INVALID_PLAN`)                             |
+| `POST`                     | `/api/v1/planned-opponents/reorder`                      | owner     | put a team's planner in a new order, every opposing team once, `204` (`INVALID_ORDER`)                                          |
+| `PATCH` / `DELETE`         | `/api/v1/planned-opponents/:id`                          | owner     | replace its six and plans from `version` (`409 STALE_VERSION`), or delete it with its plans                                     |
 | `DELETE`                   | `/api/v1/matches/:id`                                    | owner     | delete a match with its games, picks, opponent six and revisions, `204`                                                         |
 | `DELETE`                   | `/api/v1/games/:id`                                      | owner     | delete one game: the rest are numbered again and the result recomputed (revision); the last one takes its match, `204`          |
 | `GET`                      | `/api/v1/analytics/overview?teamId&source`               | owner     | the team's record over games, matches, Bo3 sets (with unfinished ones) and Bo1 games, and games per source                      |

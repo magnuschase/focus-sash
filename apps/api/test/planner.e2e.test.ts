@@ -1,0 +1,305 @@
+import type { Server } from 'node:http';
+import type { PlannedOpponent, PlannedOpponentPage } from '@focus-sash/contracts';
+import type { NestExpressApplication } from '@nestjs/platform-express';
+import request from 'supertest';
+import { afterAll, beforeAll, describe, expect, it } from 'vitest';
+import { errorOf } from './apiError';
+import { signUp } from './auth';
+import { createTestApp } from './createTestApp';
+import { seedSpecies } from './seedSpecies';
+
+const FORMAT = 'gen9championsvgc2026regmc';
+const TEAM = ['Garchomp', 'Kingambit', 'Sneasler', 'Amoonguss', 'Basculegion', 'Gholdengo'];
+const SUN = ['charizard', 'torkoal', 'venusaur', 'pelipper', 'archaludon', 'incineroar'];
+
+const member = (speciesId: string) => ({ speciesId });
+
+describe('matchup planner (integration)', () => {
+	let app: NestExpressApplication;
+	let server: Server;
+	let red: string;
+	let blue: string;
+	let teamId: string;
+	let bestOfThree: string;
+	let sunId: string;
+
+	const plannerOf = (cookie: string, query = `teamId=${teamId}`) =>
+		request(server).get(`/api/v1/planned-opponents?${query}`).set('Cookie', cookie);
+	const create = (cookie: string, body: object) =>
+		request(server)
+			.post('/api/v1/planned-opponents')
+			.set('Cookie', cookie)
+			.send({ teamId, ...body });
+	const noteMatch = async (
+		opponent: string,
+		six: string[],
+		results: Array<'WIN' | 'LOSS'>,
+		playedAt: string
+	) =>
+		(
+			(
+				await request(server)
+					.post('/api/v1/matches')
+					.set('Cookie', red)
+					.send({
+						teamId,
+						opponentName: opponent,
+						bestOf: results.length === 1 ? 1 : 3,
+						playedAt,
+						opponentTeam: six.map(member),
+						games: results.map((result) => ({ result, picks: [], opponentPicks: [] })),
+					})
+			).body as { id: string }
+		).id;
+
+	beforeAll(async () => {
+		app = await createTestApp();
+		server = app.getHttpServer();
+		await seedSpecies(app, [
+			['garchomp', 'Garchomp', 445],
+			['kingambit', 'Kingambit', 983],
+			['sneasler', 'Sneasler', 903],
+			['amoonguss', 'Amoonguss', 591],
+			['basculegion', 'Basculegion', 902],
+			['gholdengo', 'Gholdengo', 1000],
+			['charizard', 'Charizard', 6],
+			['torkoal', 'Torkoal', 324],
+			['venusaur', 'Venusaur', 3],
+			['pelipper', 'Pelipper', 279],
+			['archaludon', 'Archaludon', 1018],
+			['incineroar', 'Incineroar', 727],
+			['rillaboom', 'Rillaboom', 812],
+			['farigiraf', 'Farigiraf', 981],
+			['rotomwash', 'Rotom-Wash', 479],
+			['rotomheat', 'Rotom-Heat', 479],
+		]);
+		red = await signUp(server, 'red@example.com');
+		blue = await signUp(server, 'blue@example.com');
+		const team = await request(server)
+			.post('/api/v1/teams')
+			.set('Cookie', red)
+			.send({ formatId: FORMAT, pasteText: TEAM.map((name) => `${name}\n- Protect\n`).join('\n') });
+		teamId = (team.body as { id: string }).id;
+
+		// The same six twice (a Bo1 win and a Bo3 lost 1–2), four of it once and three once.
+		await noteMatch('Wolfe', SUN, ['WIN'], '2026-11-01T10:00:00.000Z');
+		bestOfThree = await noteMatch(
+			'Wolfe',
+			[...SUN].reverse(),
+			['WIN', 'LOSS', 'LOSS'],
+			'2026-11-02T10:00:00.000Z'
+		);
+		await noteMatch(
+			'Aaron',
+			[...SUN.slice(0, 4), 'rillaboom', 'farigiraf'],
+			['LOSS'],
+			'2026-11-03T10:00:00.000Z'
+		);
+		await noteMatch(
+			'Ian',
+			[...SUN.slice(0, 3), 'rillaboom', 'farigiraf', 'gholdengo'],
+			['WIN'],
+			'2026-11-04T10:00:00.000Z'
+		);
+		await request(server)
+			.post('/api/v1/archetypes')
+			.set('Cookie', red)
+			.send({
+				formatId: FORMAT,
+				name: 'Sun',
+				tagThreshold: 2,
+				species: [
+					{ speciesId: 'charizard', weight: 1 },
+					{ speciesId: 'torkoal', weight: 1 },
+				],
+			});
+	});
+
+	afterAll(async () => {
+		await app?.close();
+	});
+
+	it('adds an opposing team with plans, and finds the matches played against it', async () => {
+		const created = await create(red, {
+			name: "Wolfe's Sun",
+			notes: 'Torkoal sets sun; Venusaur sweeps.',
+			opponentTeam: SUN.map(member),
+			plans: [
+				{
+					leads: ['sneasler', 'garchomp'],
+					back: ['kingambit', 'gholdengo'],
+					notes: 'Fake Out Torkoal',
+				},
+				{ leads: ['amoonguss', 'basculegion'] },
+			],
+		});
+		expect(created.status).toBe(201);
+		const planned = created.body as PlannedOpponent;
+		sunId = planned.id;
+		expect(planned).toMatchObject({
+			name: "Wolfe's Sun",
+			source: 'MANUAL',
+			position: 0,
+			version: 1,
+		});
+		expect(planned.opponentTeam.map((entry) => entry.mon.name)).toEqual([
+			'Charizard',
+			'Torkoal',
+			'Venusaur',
+			'Pelipper',
+			'Archaludon',
+			'Incineroar',
+		]);
+		expect(
+			planned.plans.map((plan) => [
+				plan.leads.map((mon) => mon.name),
+				plan.back.map((mon) => mon.name),
+				plan.notes,
+			])
+		).toEqual([
+			[['Sneasler', 'Garchomp'], ['Kingambit', 'Gholdengo'], 'Fake Out Torkoal'],
+			[['Amoonguss', 'Basculegion'], [], ''],
+		]);
+		expect(planned.archetypes.map((archetype) => archetype.name)).toEqual(['Sun']);
+
+		// Latest first: the four in common, then the same six twice; three in common is not enough.
+		expect(
+			planned.matches.map((match) => [match.opponentName, match.confidence, match.shared])
+		).toEqual([
+			['Aaron', 'POSSIBLE', 4],
+			['Wolfe', 'CONFIRMED', 6],
+			['Wolfe', 'CONFIRMED', 6],
+		]);
+		expect(planned.matches[1]).toMatchObject({
+			id: bestOfThree,
+			bestOf: 3,
+			result: 'LOSS',
+			score: { wins: 1, losses: 2 },
+		});
+		expect(planned.games).toEqual({
+			confirmed: { games: 4, wins: 2, losses: 2, winPct: 50 },
+			possible: { games: 1, wins: 0, losses: 1, winPct: 0 },
+		});
+	});
+
+	it('keeps plans to the team and opponent teams to one of each Pokémon (rule 8)', async () => {
+		const offTeam = await create(red, {
+			name: 'Rain',
+			opponentTeam: SUN.map(member),
+			plans: [{ leads: ['sneasler', 'incineroar'], back: ['sneasler'] }],
+		});
+		expect(offTeam.status).toBe(400);
+		expect(errorOf(offTeam).code).toBe('INVALID_PLAN');
+		expect(errorOf(offTeam).details?.map((detail) => detail.field)).toEqual([
+			'plans.0.leads.1',
+			'plans.0.back.0',
+		]);
+
+		const twoRotoms = await create(red, {
+			name: 'Rotoms',
+			opponentTeam: ['rotomwash', 'rotomheat'].map(member),
+		});
+		expect(errorOf(twoRotoms).details?.map((detail) => detail.message)).toEqual([
+			'Rotom-Heat is in the opponent team twice',
+		]);
+		expect(
+			errorOf(await create(red, { name: 'Odd', opponentTeam: [member('missingno')] })).code
+		).toBe('UNKNOWN_SPECIES');
+		const noPlan = await create(red, { name: 'Empty', opponentTeam: [] });
+		expect(errorOf(noPlan).code).toBe('VALIDATION_ERROR');
+
+		// Another user's team, or a match of someone else's, is not found.
+		expect(errorOf(await create(blue, { name: 'Sun', opponentTeam: SUN.map(member) })).code).toBe(
+			'TEAM_NOT_FOUND'
+		);
+		const foreignMatch = await create(red, {
+			name: 'Sun',
+			opponentTeam: SUN.map(member),
+			sourceMatchId: '00000000-0000-4000-8000-000000000000',
+		});
+		expect(errorOf(foreignMatch).code).toBe('MATCH_NOT_FOUND');
+	});
+
+	it('takes a team from a match, filters by Pokémon and keeps the order the user gives', async () => {
+		const fromMatch = await create(red, {
+			name: 'Aaron',
+			opponentTeam: [...SUN.slice(0, 4), 'rillaboom', 'farigiraf'].map(member),
+			sourceMatchId: bestOfThree,
+		});
+		expect(fromMatch.status).toBe(201);
+		const aaron = fromMatch.body as PlannedOpponent;
+		expect(aaron).toMatchObject({ source: 'FROM_MATCH', sourceMatchId: bestOfThree, position: 1 });
+		const rotom = (
+			await create(red, { name: 'Rotom', opponentTeam: ['rotomwash', 'incineroar'].map(member) })
+		).body as PlannedOpponent;
+
+		const all = (await plannerOf(red)).body as PlannedOpponentPage;
+		expect(all.items.map((item) => item.name)).toEqual(["Wolfe's Sun", 'Aaron', 'Rotom']);
+		// Every Pokémon given has to be in the six; a form counts as its Pokémon.
+		const withBoth = (await plannerOf(red, `teamId=${teamId}&species=incineroar&species=torkoal`))
+			.body as PlannedOpponentPage;
+		expect(withBoth.items.map((item) => item.name)).toEqual(["Wolfe's Sun"]);
+		const anyRotom = (await plannerOf(red, `teamId=${teamId}&species=rotomheat`))
+			.body as PlannedOpponentPage;
+		expect(anyRotom.items.map((item) => item.name)).toEqual(['Rotom']);
+		const paged = (await plannerOf(red, `teamId=${teamId}&page=2&pageSize=2`))
+			.body as PlannedOpponentPage;
+		expect([paged.total, paged.items.map((item) => item.name)]).toEqual([3, ['Rotom']]);
+
+		const reorder = (ids: string[]) =>
+			request(server)
+				.post('/api/v1/planned-opponents/reorder')
+				.set('Cookie', red)
+				.send({ teamId, ids });
+		expect((await reorder([rotom.id, sunId, aaron.id])).status).toBe(204);
+		expect(((await plannerOf(red)).body as PlannedOpponentPage).items.map((i) => i.name)).toEqual([
+			'Rotom',
+			"Wolfe's Sun",
+			'Aaron',
+		]);
+		const missing = await reorder([rotom.id, sunId]);
+		expect(missing.status).toBe(400);
+		expect(errorOf(missing).code).toBe('INVALID_ORDER');
+		expect(errorOf(await reorder([rotom.id, sunId, sunId])).code).toBe('INVALID_ORDER');
+		expect((await plannerOf(blue)).status).toBe(404);
+	});
+
+	it('edits from the version it was opened at (rule 4) and deletes', async () => {
+		const edit = (cookie: string, version: number) =>
+			request(server)
+				.patch(`/api/v1/planned-opponents/${sunId}`)
+				.set('Cookie', cookie)
+				.send({
+					version,
+					name: "Wolfe's Sun",
+					opponentTeam: SUN.slice(0, 5).map(member),
+					plans: [{ leads: ['gholdengo', 'garchomp'], back: ['kingambit'], notes: 'Tailwind' }],
+				});
+
+		const edited = await edit(red, 1);
+		expect(edited.status).toBe(200);
+		const after = edited.body as PlannedOpponent;
+		expect(after.version).toBe(2);
+		expect(after.notes).toBe('');
+		expect(after.plans.map((plan) => plan.leads.map((mon) => mon.speciesId))).toEqual([
+			['gholdengo', 'garchomp'],
+		]);
+		// Five of the six known: none confirmed, every match with four of them possible.
+		expect(after.matches.map((match) => match.confidence)).toEqual([
+			'POSSIBLE',
+			'POSSIBLE',
+			'POSSIBLE',
+		]);
+
+		const stale = await edit(red, 1);
+		expect(stale.status).toBe(409);
+		expect(errorOf(stale).code).toBe('STALE_VERSION');
+		expect(errorOf(await edit(blue, 2)).code).toBe('PLANNED_OPPONENT_NOT_FOUND');
+
+		const deleted = await request(server)
+			.delete(`/api/v1/planned-opponents/${sunId}`)
+			.set('Cookie', red);
+		expect(deleted.status).toBe(204);
+		expect((await edit(red, 2)).status).toBe(404);
+	});
+});

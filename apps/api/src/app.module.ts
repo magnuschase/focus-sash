@@ -21,6 +21,7 @@ import { HealthModule } from './modules/health/health.module';
 import { MatchesModule } from './modules/matches/matches.module';
 import { MeModule } from './modules/me/me.module';
 import { PasrsModule } from './modules/pasrs/pasrs.module';
+import { PlannerModule } from './modules/planner/planner.module';
 import { TeamsModule } from './modules/teams/teams.module';
 
 @Module({
@@ -62,6 +63,7 @@ import { TeamsModule } from './modules/teams/teams.module';
 		AnalyticsModule,
 		ArchetypesModule,
 		MatchesModule,
+		PlannerModule,
 	],
 	providers: [
 		{ provide: APP_FILTER, useClass: AllExceptionsFilter },

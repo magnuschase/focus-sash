@@ -1,0 +1,91 @@
+import type {
+	CreatePlannedOpponent,
+	IArchetypeRule,
+	MatchResult,
+	PlannedOpponentSource,
+	PlannedOpponentsQuery,
+	SavePlannedOpponent,
+} from '@focus-sash/contracts';
+
+/** A planned opponent with its six in slot order and its plans in order. */
+export interface IPlannedOpponentRecord {
+	id: string;
+	teamId: string;
+	name: string;
+	notes: string;
+	position: number;
+	source: PlannedOpponentSource;
+	sourceMatchId: string | null;
+	version: number;
+	updatedAt: Date;
+	members: Array<{
+		speciesId: string;
+		item: string | null;
+		ability: string | null;
+		nature: string | null;
+		moves: string[];
+	}>;
+	plans: Array<{
+		id: string;
+		leadA: string;
+		leadB: string;
+		backA: string | null;
+		backB: string | null;
+		notes: string;
+	}>;
+}
+
+/** A match of the team's with its game results and its opponent six, to find it in the planner. */
+export interface IPlannerMatchRecord {
+	id: string;
+	opponentName: string;
+	playedAt: Date;
+	bestOf: number;
+	result: MatchResult | null;
+	/** In game order. */
+	gameResults: Array<MatchResult | null>;
+	six: string[];
+}
+
+export interface IPlannerRepository {
+	/** The team's format when the team is the user's, else null. */
+	findOwnTeamFormat(userId: string, teamId: string): Promise<string | null>;
+	/** Species ids of the team's six. */
+	findTeamSpecies(teamId: string): Promise<string[]>;
+	/** In the planner's order. */
+	findPage(
+		userId: string,
+		query: PlannedOpponentsQuery
+	): Promise<{ items: IPlannedOpponentRecord[]; total: number }>;
+	findOne(userId: string, plannedOpponentId: string): Promise<IPlannedOpponentRecord | null>;
+	/** Ids of the team's planned opponents. */
+	findIdsOfTeam(teamId: string): Promise<string[]>;
+	findSpecies(ids: string[]): Promise<Array<{ id: string; name: string; spriteId: string }>>;
+	/** Base species id of every species id. */
+	findBaseSpecies(): Promise<Map<string, string>>;
+	isOwnMatch(userId: string, matchId: string): Promise<boolean>;
+	/** The team's matches, latest first, leaving out `excludeMatchIds`. */
+	findTeamMatches(
+		userId: string,
+		teamId: string,
+		excludeMatchIds: string[]
+	): Promise<IPlannerMatchRecord[]>;
+	/** The presets and the user's own archetypes of the format that tag automatically. */
+	findArchetypeRules(
+		userId: string,
+		formatId: string
+	): Promise<Array<IArchetypeRule & { name: string }>>;
+	/** Stores a new planned opponent after the team's others. Returns its id. */
+	create(
+		userId: string,
+		input: CreatePlannedOpponent & { source: PlannedOpponentSource }
+	): Promise<string>;
+	/**
+	 * Replaces a planned opponent's notes, six and plans when it is still at `version`, raising it.
+	 * False when it was at another version.
+	 */
+	update(plannedOpponentId: string, input: SavePlannedOpponent, version: number): Promise<boolean>;
+	delete(plannedOpponentId: string): Promise<void>;
+	/** Puts the team's planned opponents in the order of `ids`. */
+	reorder(teamId: string, ids: string[]): Promise<void>;
+}

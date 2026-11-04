@@ -1,0 +1,75 @@
+import { Body, Controller, Delete, Get, HttpCode, Param, Patch, Post, Query } from '@nestjs/common';
+import {
+	ApiCookieAuth,
+	ApiCreatedResponse,
+	ApiNoContentResponse,
+	ApiOkResponse,
+	ApiTags,
+} from '@nestjs/swagger';
+import type { ISessionUser } from '../../auth/SessionUser.interface';
+import { CurrentUser } from '../../common/decorators/CurrentUser.decorator';
+import {
+	CreatePlannedOpponentDto,
+	PlannedOpponentDto,
+	PlannedOpponentIdParamDto,
+	PlannedOpponentPageDto,
+	PlannedOpponentsQueryDto,
+	ReorderPlannedOpponentsDto,
+	UpdatePlannedOpponentDto,
+} from './planner.dto';
+import { PlannerService } from './planner.service';
+
+@ApiTags('planner')
+@ApiCookieAuth()
+@Controller('planned-opponents')
+export class PlannerController {
+	constructor(private readonly plannerService: PlannerService) {}
+
+	/**
+	 * A team's planned opponents in the planner's order, with their plans and the team's matches
+	 * against each; only those with all of `species` in their six when given.
+	 */
+	@Get()
+	@ApiOkResponse({ type: PlannedOpponentPageDto })
+	list(@CurrentUser() user: ISessionUser, @Query() query: PlannedOpponentsQueryDto) {
+		return this.plannerService.list(user.id, query);
+	}
+
+	/** Adds an opposing team to a team's planner, after the others (rule 8 for its plans). */
+	@Post()
+	@HttpCode(201)
+	@ApiCreatedResponse({ type: PlannedOpponentDto })
+	create(@CurrentUser() user: ISessionUser, @Body() body: CreatePlannedOpponentDto) {
+		return this.plannerService.create(user.id, body);
+	}
+
+	/** Puts a team's planned opponents in a new order, `204`. */
+	@Post('reorder')
+	@HttpCode(204)
+	@ApiNoContentResponse()
+	async reorder(@CurrentUser() user: ISessionUser, @Body() body: ReorderPlannedOpponentsDto) {
+		await this.plannerService.reorder(user.id, body);
+	}
+
+	/**
+	 * Replaces a planned opponent's notes, six and plans from `version`; `409 STALE_VERSION` when it
+	 * changed since (rule 4).
+	 */
+	@Patch(':id')
+	@ApiOkResponse({ type: PlannedOpponentDto })
+	update(
+		@CurrentUser() user: ISessionUser,
+		@Param() { id }: PlannedOpponentIdParamDto,
+		@Body() body: UpdatePlannedOpponentDto
+	) {
+		return this.plannerService.update(user.id, id, body);
+	}
+
+	/** Deletes a planned opponent with its plans, `204`. */
+	@Delete(':id')
+	@HttpCode(204)
+	@ApiNoContentResponse()
+	async delete(@CurrentUser() user: ISessionUser, @Param() { id }: PlannedOpponentIdParamDto) {
+		await this.plannerService.delete(user.id, id);
+	}
+}

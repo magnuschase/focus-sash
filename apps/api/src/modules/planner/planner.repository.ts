@@ -1,0 +1,407 @@
+import { Inject, Injectable } from '@nestjs/common';
+import {
+	and,
+	asc,
+	count,
+	desc,
+	eq,
+	exists,
+	inArray,
+	isNotNull,
+	isNull,
+	max,
+	notInArray,
+	or,
+	sql,
+	type SQL,
+} from 'drizzle-orm';
+import { alias } from 'drizzle-orm/pg-core';
+import type {
+	CreatePlannedOpponent,
+	PlannedOpponentSource,
+	PlannedOpponentsQuery,
+	SavePlannedOpponent,
+} from '@focus-sash/contracts';
+import {
+	archetypeSpecies,
+	archetypes,
+	games,
+	matches,
+	matchupPlans,
+	opponentTeamMembers,
+	plannedOpponentMembers,
+	plannedOpponents,
+	species,
+	teamMembers,
+	teams,
+	type Database,
+	type DatabaseExecutor,
+} from '@focus-sash/db';
+import { toId } from '@focus-sash/integrations';
+import { DATABASE } from '../../database/database.tokens';
+import type {
+	IPlannedOpponentRecord,
+	IPlannerMatchRecord,
+	IPlannerRepository,
+} from './PlannerRepository.interface';
+
+const memberSpecies = alias(species, 'member_species');
+const wantedSpecies = alias(species, 'wanted_species');
+
+@Injectable()
+export class PlannerRepository implements IPlannerRepository {
+	constructor(@Inject(DATABASE) private readonly db: Database) {}
+
+	async findOwnTeamFormat(userId: string, teamId: string) {
+		const [team] = await this.db
+			.select({ formatId: teams.formatId })
+			.from(teams)
+			.where(and(eq(teams.userId, userId), eq(teams.id, teamId)))
+			.limit(1);
+		return team?.formatId ?? null;
+	}
+
+	async findTeamSpecies(teamId: string) {
+		const rows = await this.db
+			.select({ speciesId: teamMembers.speciesId })
+			.from(teamMembers)
+			.where(eq(teamMembers.teamId, teamId))
+			.orderBy(asc(teamMembers.slot));
+		return rows.map((row) => row.speciesId);
+	}
+
+	async findPage(
+		userId: string,
+		{ teamId, species: wanted = [], page, pageSize }: PlannedOpponentsQuery
+	) {
+		const where = and(
+			eq(plannedOpponents.userId, userId),
+			eq(plannedOpponents.teamId, teamId),
+			...wanted.map((speciesId) => this.hasSpecies(speciesId))
+		);
+		const [rows, totals] = await Promise.all([
+			this.db
+				.select({ id: plannedOpponents.id })
+				.from(plannedOpponents)
+				.where(where)
+				.orderBy(asc(plannedOpponents.position), asc(plannedOpponents.createdAt))
+				.limit(pageSize)
+				.offset((page - 1) * pageSize),
+			this.db.select({ total: count() }).from(plannedOpponents).where(where),
+		]);
+		return {
+			items: await this.load(
+				inArray(
+					plannedOpponents.id,
+					rows.map((row) => row.id)
+				),
+				rows.length
+			),
+			total: totals[0]?.total ?? 0,
+		};
+	}
+
+	async findOne(userId: string, plannedOpponentId: string) {
+		const [record] = await this.load(
+			and(eq(plannedOpponents.userId, userId), eq(plannedOpponents.id, plannedOpponentId)),
+			1
+		);
+		return record ?? null;
+	}
+
+	async findIdsOfTeam(teamId: string) {
+		const rows = await this.db
+			.select({ id: plannedOpponents.id })
+			.from(plannedOpponents)
+			.where(eq(plannedOpponents.teamId, teamId));
+		return rows.map((row) => row.id);
+	}
+
+	findSpecies(ids: string[]) {
+		if (!ids.length) {
+			return Promise.resolve([]);
+		}
+		return this.db
+			.select({ id: species.id, name: species.name, spriteId: species.spriteId })
+			.from(species)
+			.where(inArray(species.id, [...new Set(ids)]));
+	}
+
+	async findBaseSpecies() {
+		const rows = await this.db
+			.select({ id: species.id, baseSpecies: species.baseSpecies })
+			.from(species);
+		return new Map(rows.map((row) => [row.id, toId(row.baseSpecies)]));
+	}
+
+	async isOwnMatch(userId: string, matchId: string) {
+		const [match] = await this.db
+			.select({ id: matches.id })
+			.from(matches)
+			.where(and(eq(matches.userId, userId), eq(matches.id, matchId)))
+			.limit(1);
+		return Boolean(match);
+	}
+
+	async findTeamMatches(
+		userId: string,
+		teamId: string,
+		excludeMatchIds: string[]
+	): Promise<IPlannerMatchRecord[]> {
+		const rows = await this.db
+			.select({
+				id: matches.id,
+				opponentName: matches.opponentName,
+				playedAt: matches.playedAt,
+				bestOf: matches.bestOf,
+				result: matches.result,
+			})
+			.from(matches)
+			.where(
+				and(
+					eq(matches.userId, userId),
+					eq(matches.teamId, teamId),
+					excludeMatchIds.length ? notInArray(matches.id, excludeMatchIds) : undefined
+				)
+			)
+			.orderBy(desc(matches.playedAt));
+		if (!rows.length) {
+			return [];
+		}
+		const matchIds = rows.map((row) => row.id);
+		const [gameRows, memberRows] = await Promise.all([
+			this.db
+				.select({ matchId: games.matchId, result: games.result })
+				.from(games)
+				.where(inArray(games.matchId, matchIds))
+				.orderBy(asc(games.gameNumber)),
+			this.db
+				.select({ matchId: opponentTeamMembers.matchId, speciesId: opponentTeamMembers.speciesId })
+				.from(opponentTeamMembers)
+				.where(inArray(opponentTeamMembers.matchId, matchIds))
+				.orderBy(asc(opponentTeamMembers.slot)),
+		]);
+		return rows.map((row) => ({
+			...row,
+			gameResults: gameRows.filter((game) => game.matchId === row.id).map((game) => game.result),
+			six: memberRows
+				.filter((member) => member.matchId === row.id)
+				.map((member) => member.speciesId),
+		}));
+	}
+
+	async findArchetypeRules(userId: string, formatId: string) {
+		const rows = await this.db
+			.select({ id: archetypes.id, name: archetypes.name, tagThreshold: archetypes.tagThreshold })
+			.from(archetypes)
+			.where(
+				and(
+					or(isNull(archetypes.userId), eq(archetypes.userId, userId)),
+					eq(archetypes.formatId, formatId),
+					isNotNull(archetypes.tagThreshold)
+				)
+			)
+			.orderBy(asc(sql`lower(${archetypes.name})`));
+		if (!rows.length) {
+			return [];
+		}
+		const weights = await this.db
+			.select({
+				archetypeId: archetypeSpecies.archetypeId,
+				speciesId: archetypeSpecies.speciesId,
+				weight: archetypeSpecies.weight,
+			})
+			.from(archetypeSpecies)
+			.where(
+				inArray(
+					archetypeSpecies.archetypeId,
+					rows.map((row) => row.id)
+				)
+			);
+		return rows.map((row) => ({
+			id: row.id,
+			name: row.name,
+			tagThreshold: row.tagThreshold ?? 0,
+			species: weights
+				.filter((weight) => weight.archetypeId === row.id)
+				.map(({ speciesId, weight }) => ({ speciesId, weight })),
+		}));
+	}
+
+	create(userId: string, input: CreatePlannedOpponent & { source: PlannedOpponentSource }) {
+		return this.db.transaction(async (tx) => {
+			const [last] = await tx
+				.select({ position: max(plannedOpponents.position) })
+				.from(plannedOpponents)
+				.where(eq(plannedOpponents.teamId, input.teamId));
+			const [row] = await tx
+				.insert(plannedOpponents)
+				.values({
+					userId,
+					teamId: input.teamId,
+					name: input.name,
+					notes: input.notes,
+					position: (last?.position ?? -1) + 1,
+					source: input.source,
+					sourceMatchId: input.sourceMatchId ?? null,
+				})
+				.returning({ id: plannedOpponents.id });
+			if (!row) {
+				throw new Error('The planned opponent was not stored');
+			}
+			await this.writeTeamAndPlans(tx, row.id, input);
+			return row.id;
+		});
+	}
+
+	update(plannedOpponentId: string, input: SavePlannedOpponent, version: number) {
+		return this.db.transaction(async (tx) => {
+			const updated = await tx
+				.update(plannedOpponents)
+				.set({
+					name: input.name,
+					notes: input.notes,
+					version: sql`${plannedOpponents.version} + 1`,
+				})
+				.where(
+					and(eq(plannedOpponents.id, plannedOpponentId), eq(plannedOpponents.version, version))
+				)
+				.returning({ id: plannedOpponents.id });
+			if (!updated.length) {
+				return false;
+			}
+			await tx
+				.delete(plannedOpponentMembers)
+				.where(eq(plannedOpponentMembers.plannedOpponentId, plannedOpponentId));
+			await tx.delete(matchupPlans).where(eq(matchupPlans.plannedOpponentId, plannedOpponentId));
+			await this.writeTeamAndPlans(tx, plannedOpponentId, input);
+			return true;
+		});
+	}
+
+	async delete(plannedOpponentId: string) {
+		await this.db.delete(plannedOpponents).where(eq(plannedOpponents.id, plannedOpponentId));
+	}
+
+	async reorder(teamId: string, ids: string[]) {
+		// One statement, so the new order is stored whole or not at all.
+		await this.db
+			.update(plannedOpponents)
+			.set({
+				position: sql`case ${plannedOpponents.id} ${sql.join(
+					ids.map((id, position) => sql`when ${id}::uuid then ${position}::integer`),
+					sql` `
+				)} end`,
+			})
+			.where(and(eq(plannedOpponents.teamId, teamId), inArray(plannedOpponents.id, ids)));
+	}
+
+	/** Whether a planned opponent has the species, or a form of its base species, in its six. */
+	private hasSpecies(speciesId: string) {
+		return exists(
+			this.db
+				.select({ one: sql`1` })
+				.from(plannedOpponentMembers)
+				.innerJoin(memberSpecies, eq(memberSpecies.id, plannedOpponentMembers.speciesId))
+				.innerJoin(wantedSpecies, eq(wantedSpecies.id, speciesId))
+				.where(
+					and(
+						eq(plannedOpponentMembers.plannedOpponentId, plannedOpponents.id),
+						eq(memberSpecies.baseSpecies, wantedSpecies.baseSpecies)
+					)
+				)
+		);
+	}
+
+	private async writeTeamAndPlans(
+		tx: DatabaseExecutor,
+		plannedOpponentId: string,
+		{ opponentTeam, plans }: Pick<SavePlannedOpponent, 'opponentTeam' | 'plans'>
+	) {
+		await tx.insert(plannedOpponentMembers).values(
+			opponentTeam.map((member, index) => ({
+				plannedOpponentId,
+				slot: index + 1,
+				speciesId: member.speciesId,
+				item: member.item,
+				ability: member.ability,
+				nature: member.nature,
+				moves: member.moves,
+			}))
+		);
+		if (plans.length) {
+			await tx.insert(matchupPlans).values(
+				plans.map((plan, position) => ({
+					plannedOpponentId,
+					position,
+					leadA: plan.leads[0] ?? '',
+					leadB: plan.leads[1] ?? '',
+					backA: plan.back[0] ?? null,
+					backB: plan.back[1] ?? null,
+					notes: plan.notes,
+				}))
+			);
+		}
+	}
+
+	/** Planned opponents with their six and plans, in the planner's order. */
+	private async load(where: SQL | undefined, limit: number): Promise<IPlannedOpponentRecord[]> {
+		if (!limit) {
+			return [];
+		}
+		const rows = await this.db
+			.select({
+				id: plannedOpponents.id,
+				teamId: plannedOpponents.teamId,
+				name: plannedOpponents.name,
+				notes: plannedOpponents.notes,
+				position: plannedOpponents.position,
+				source: plannedOpponents.source,
+				sourceMatchId: plannedOpponents.sourceMatchId,
+				version: plannedOpponents.version,
+				updatedAt: plannedOpponents.updatedAt,
+			})
+			.from(plannedOpponents)
+			.where(where)
+			.orderBy(asc(plannedOpponents.position), asc(plannedOpponents.createdAt))
+			.limit(limit);
+		if (!rows.length) {
+			return [];
+		}
+		const ids = rows.map((row) => row.id);
+		const [memberRows, planRows] = await Promise.all([
+			this.db
+				.select()
+				.from(plannedOpponentMembers)
+				.where(inArray(plannedOpponentMembers.plannedOpponentId, ids))
+				.orderBy(asc(plannedOpponentMembers.slot)),
+			this.db
+				.select()
+				.from(matchupPlans)
+				.where(inArray(matchupPlans.plannedOpponentId, ids))
+				.orderBy(asc(matchupPlans.position)),
+		]);
+		return rows.map((row) => ({
+			...row,
+			members: memberRows
+				.filter((member) => member.plannedOpponentId === row.id)
+				.map(({ speciesId, item, ability, nature, moves }) => ({
+					speciesId,
+					item,
+					ability,
+					nature,
+					moves,
+				})),
+			plans: planRows
+				.filter((plan) => plan.plannedOpponentId === row.id)
+				.map(({ id, leadA, leadB, backA, backB, notes }) => ({
+					id,
+					leadA,
+					leadB,
+					backA,
+					backB,
+					notes,
+				})),
+		}));
+	}
+}

@@ -60,6 +60,10 @@ export class PlannerService {
 		};
 	}
 
+	getOne(userId: string, plannedOpponentId: string): Promise<PlannedOpponent> {
+		return this.get(userId, plannedOpponentId);
+	}
+
 	async create(userId: string, input: CreatePlannedOpponent): Promise<PlannedOpponent> {
 		await this.ownTeamFormat(userId, input.teamId);
 		if (

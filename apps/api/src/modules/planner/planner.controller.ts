@@ -51,6 +51,13 @@ export class PlannerController {
 		await this.plannerService.reorder(user.id, body);
 	}
 
+	/** A planned opponent with its plans and the team's matches against it. */
+	@Get(':id')
+	@ApiOkResponse({ type: PlannedOpponentDto })
+	get(@CurrentUser() user: ISessionUser, @Param() { id }: PlannedOpponentIdParamDto) {
+		return this.plannerService.getOne(user.id, id);
+	}
+
 	/**
 	 * Replaces a planned opponent's notes, six and plans from `version`; `409 STALE_VERSION` when it
 	 * changed since (rule 4).

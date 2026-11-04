@@ -291,6 +291,13 @@ describe('matchup planner (integration)', () => {
 			'POSSIBLE',
 		]);
 
+		const read = await request(server).get(`/api/v1/planned-opponents/${sunId}`).set('Cookie', red);
+		expect((read.body as PlannedOpponent).version).toBe(2);
+		const foreign = await request(server)
+			.get(`/api/v1/planned-opponents/${sunId}`)
+			.set('Cookie', blue);
+		expect(errorOf(foreign).code).toBe('PLANNED_OPPONENT_NOT_FOUND');
+
 		const stale = await edit(red, 1);
 		expect(stale.status).toBe(409);
 		expect(errorOf(stale).code).toBe('STALE_VERSION');

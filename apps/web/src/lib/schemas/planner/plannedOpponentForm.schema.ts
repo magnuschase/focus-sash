@@ -1,0 +1,35 @@
+import { z } from 'zod';
+import { OpponentTeamFormSchema } from '../matches/opponentTeamForm.schema';
+
+/** The most plans one opposing team can have. */
+export const MAX_PLANS = 10;
+
+/** A plan in the form: lead, lead, back, back as species ids, empty where none, and its notes. */
+const PlanSchema = z.object({
+	slots: z
+		.array(z.string())
+		.length(4)
+		.refine((slots) => Boolean(slots[0] && slots[1]), 'Pick both leads'),
+	notes: z.string().max(5000, 'At most 5,000 characters'),
+});
+
+/**
+ * The planner form for an opposing team: its name, its six (each with its set), the plans against
+ * it and notes. The API checks the plans again (`INVALID_PLAN`).
+ */
+export const PlannedOpponentFormSchema = z.object({
+	name: z.string().trim().min(1, 'Name the team, e.g. the player or its archetype').max(60),
+	notes: z.string().max(20_000),
+	opponentTeam: OpponentTeamFormSchema.superRefine((slots, context) => {
+		if (!slots.some((slot) => slot.mon)) {
+			context.addIssue({
+				code: 'custom',
+				path: [0, 'mon'],
+				message: 'Add at least one Pokémon of their team',
+			});
+		}
+	}),
+	plans: z.array(PlanSchema).max(MAX_PLANS),
+});
+
+export type PlannedOpponentFormValues = z.infer<typeof PlannedOpponentFormSchema>;

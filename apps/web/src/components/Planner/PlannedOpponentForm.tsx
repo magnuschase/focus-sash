@@ -1,0 +1,179 @@
+'use client';
+
+import type { ParsedPaste, PlannedOpponent } from '@focus-sash/contracts';
+import {
+	ApiRequestError,
+	useCreatePlannedOpponent,
+	useTeam,
+	useUpdatePlannedOpponent,
+} from '@focus-sash/hooks';
+import {
+	Button,
+	FormFieldWrapper,
+	InputFormFieldRHF,
+	MonoLabel,
+	Spinner,
+	TextareaFormFieldRHF,
+	toast,
+} from '@focus-sash/ui';
+import { zodResolver } from '@hookform/resolvers/zod';
+import { Plus } from 'lucide-react';
+import Link from 'next/link';
+import { FormProvider, useFieldArray, useForm, type Path } from 'react-hook-form';
+import { opponentTeamFromPaste } from '@/lib/opponentTeamFromPaste';
+import {
+	MAX_PLANS,
+	PlannedOpponentFormSchema,
+	type PlannedOpponentFormValues,
+} from '@/lib/schemas/planner/plannedOpponentForm.schema';
+import { toPlannerErrorPath } from '@/lib/toPlannerErrorPath';
+import { toSavePlannedOpponent } from '@/lib/toSavePlannedOpponent';
+import type { INotebookMon } from '../Notebook/NotebookMon.interface';
+import { OpponentTeamGrid } from '../Notebook/OpponentTeamGrid';
+import { PasteImportButton } from '../Notebook/PasteImportButton';
+import { PlanFields } from './PlanFields';
+
+const EMPTY_PLAN = { slots: ['', '', '', ''], notes: '' };
+
+/**
+ * The planner form for an opposing team: its name, its six with each set, the plans against it
+ * (two leads and up to two in the back from the team) and notes. A new team is added to `teamId`'s
+ * planner; an existing one is edited from the version it was loaded at.
+ */
+export const PlannedOpponentForm = ({
+	teamId,
+	planned,
+	defaultValues,
+	sourceMatchId,
+	backTo,
+	onSaved,
+}: {
+	teamId: string;
+	planned: PlannedOpponent | null;
+	defaultValues: PlannedOpponentFormValues;
+	/** The match a new team's six was taken from. */
+	sourceMatchId?: string;
+	backTo: string;
+	onSaved: () => void;
+}) => {
+	const form = useForm<PlannedOpponentFormValues>({
+		resolver: zodResolver(PlannedOpponentFormSchema),
+		defaultValues,
+	});
+	const plans = useFieldArray({ control: form.control, name: 'plans' });
+	const { data: team } = useTeam(teamId);
+	const createPlanned = useCreatePlannedOpponent();
+	const updatePlanned = useUpdatePlannedOpponent();
+	const teamSix: INotebookMon[] = (team?.members ?? []).map(({ species }) => ({
+		speciesId: species.id,
+		name: species.name,
+		spriteId: species.spriteId,
+	}));
+
+	const fillFromPaste = (paste: ParsedPaste) => {
+		form.setValue('opponentTeam', opponentTeamFromPaste(paste), { shouldDirty: true });
+		toast.success(`Filled the opponent team from the paste (${paste.members.length} Pokémon)`);
+	};
+
+	const onSubmit = async (values: PlannedOpponentFormValues) => {
+		const input = toSavePlannedOpponent(values);
+		try {
+			if (planned) {
+				await updatePlanned.mutateAsync({
+					plannedOpponentId: planned.id,
+					edit: { ...input, version: planned.version },
+				});
+			} else {
+				await createPlanned.mutateAsync({ ...input, teamId, sourceMatchId });
+			}
+			toast.success(planned ? 'Opponent team saved' : 'Opponent team added to the planner');
+			onSaved();
+		} catch (error) {
+			// The hooks show the error; the fields it is about are marked too.
+			if (error instanceof ApiRequestError) {
+				error.details.forEach((detail) => {
+					const path = toPlannerErrorPath(detail.field);
+					if (path) {
+						form.setError(path as Path<PlannedOpponentFormValues>, { message: detail.message });
+					}
+				});
+			}
+		}
+	};
+
+	return (
+		<FormProvider {...form}>
+			<form className='flex flex-col gap-8' onSubmit={form.handleSubmit(onSubmit)} noValidate>
+				<div className='grid items-end gap-4 md:grid-cols-[minmax(0,1fr)_auto]'>
+					<InputFormFieldRHF<PlannedOpponentFormValues>
+						name='name'
+						label='Name'
+						placeholder="The player or the archetype, e.g. Wolfe's Sun"
+						maxLength={60}
+						autocomplete={false}
+					/>
+					{/* In a field of its own, so it lines up with the input beside it. */}
+					<FormFieldWrapper name='opponentPaste' label='Team sheet' error={null}>
+						<PasteImportButton id='opponentPaste' onImport={fillFromPaste} />
+					</FormFieldWrapper>
+				</div>
+
+				<section className='flex flex-col gap-3'>
+					<MonoLabel>Opponent Team</MonoLabel>
+					<OpponentTeamGrid />
+				</section>
+
+				<section id='plans' className='flex scroll-mt-24 flex-col gap-3'>
+					<div className='flex flex-wrap items-center justify-between gap-3'>
+						<span className='flex flex-col gap-1'>
+							<MonoLabel>Plans</MonoLabel>
+							<span className='text-sm text-muted'>
+								Which two of your team lead and which two stay in the back, and how the game should
+								go. One for each way they may play.
+							</span>
+						</span>
+						<Button
+							type='button'
+							variant='outline'
+							disabled={plans.fields.length >= MAX_PLANS}
+							onClick={() => plans.append(EMPTY_PLAN)}
+						>
+							<Plus aria-hidden />
+							Add a plan
+						</Button>
+					</div>
+					{plans.fields.map((plan, index) => (
+						<PlanFields
+							key={plan.id}
+							index={index}
+							teamSix={teamSix}
+							onRemove={() => plans.remove(index)}
+						/>
+					))}
+					{!plans.fields.length && (
+						<p className='rounded-xl border border-dashed border-border px-4 py-6 text-center text-sm text-muted'>
+							No plans yet: add one for each way you expect them to play.
+						</p>
+					)}
+				</section>
+
+				<TextareaFormFieldRHF<PlannedOpponentFormValues>
+					name='notes'
+					label='Notes on this team'
+					placeholder='Their usual leads, speed tiers, items to watch out for…'
+					rows={5}
+				/>
+
+				<div className='flex flex-wrap justify-end gap-2'>
+					<Button asChild variant='ghost'>
+						<Link href={backTo}>Cancel</Link>
+					</Button>
+					<Button type='submit' variant='primary' disabled={form.formState.isSubmitting}>
+						{form.formState.isSubmitting && <Spinner className='text-white' />}
+						{planned ? 'Save changes' : 'Add to the planner'}
+					</Button>
+				</div>
+			</form>
+		</FormProvider>
+	);
+};

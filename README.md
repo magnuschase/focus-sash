@@ -21,7 +21,7 @@ currently juggle separately:
 | Showdown replay import (any number of links or a whole name) into the team that played, via the queue           | ✅ stage 2            |
 | Team workspace over every source: games, matches, usage, lead pairs, matchups, move usage                       | ✅ stage 2            |
 | Match Notebook: opposing team, Bo3 picks and leads, mega evolutions, notes, revision history                    | ✅ stage 3            |
-| Opponent archetypes (auto-tagging, tags by hand) and the Matchup Analyzer                                       | 🚧 stage 4            |
+| Opponent archetypes (auto-tagging, tags by hand), the archetype matrix and the Matchup Planner                  | ✅ stage 4            |
 | Limitless tournament import and live sync of followed tournaments                                               | ⏳ stage 5            |
 
 ## Tech stack

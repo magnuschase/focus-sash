@@ -8,6 +8,7 @@ import type {
 	ItemsQuery,
 	MatchesQuery,
 	MovesQuery,
+	PlannedOpponentsQuery,
 	SpeciesQuery,
 	TeamsQuery,
 } from '@focus-sash/contracts';
@@ -81,5 +82,15 @@ export const archetypeKeys = {
 	list: (query: Partial<ArchetypesQuery>) => [...archetypeKeys.all, 'list', query] as const,
 };
 
-/** Everything a finished import or a re-sort of games can change. */
-export const teamDataKeys = [analyticsKeys.all, matchKeys.all, gameKeys.all];
+export const plannerKeys = {
+	all: ['planner'] as const,
+	lists: () => [...plannerKeys.all, 'list'] as const,
+	list: (query: Partial<PlannedOpponentsQuery>) => [...plannerKeys.lists(), query] as const,
+	detail: (plannedOpponentId: string) => [...plannerKeys.all, 'detail', plannedOpponentId] as const,
+};
+
+/**
+ * Everything a finished import, a re-sort of games or a change to the matches can change: the
+ * planner lists the matches against each of its teams.
+ */
+export const teamDataKeys = [analyticsKeys.all, matchKeys.all, gameKeys.all, plannerKeys.all];

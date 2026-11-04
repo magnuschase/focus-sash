@@ -24,6 +24,7 @@ import { useState } from 'react';
 import { FormProvider, useForm, useWatch, type Path } from 'react-hook-form';
 import { formatPlayedAt } from '@/lib/formatPlayedAt';
 import { notebookDrafts } from '@/lib/notebookDrafts';
+import { opponentTeamFromPaste } from '@/lib/opponentTeamFromPaste';
 import {
 	MatchNotebookFormSchema,
 	type MatchNotebookFormValues,
@@ -38,8 +39,6 @@ import { OpponentTeamGrid } from './OpponentTeamGrid';
 import { PasteImportButton } from './PasteImportButton';
 import { useMegaStones } from './useMegaStones';
 import { useNotebookDraft } from './useNotebookDraft';
-
-const MOVES = 4;
 
 const banner =
 	'flex flex-wrap items-center justify-between gap-3 rounded-lg border border-accent/40 bg-accent-muted px-4 py-3 text-sm';
@@ -112,28 +111,9 @@ export const MatchNotebookForm = ({
 		.slice(1)
 		.some((game) => game.result || game.notes.trim() || game.self.slots.some(Boolean));
 
-	const fillFromPaste = ({ members }: ParsedPaste) => {
-		form.setValue(
-			'opponentTeam',
-			opponentTeam.map((slot, index) => {
-				const member = members[index];
-				return member
-					? {
-							mon: {
-								speciesId: member.species.id,
-								name: member.species.name,
-								spriteId: member.species.spriteId,
-							},
-							item: member.item ?? '',
-							ability: member.ability ?? '',
-							nature: member.nature ?? '',
-							moves: Array.from({ length: MOVES }, (_, move) => member.moves[move] ?? ''),
-						}
-					: { mon: null, item: '', ability: '', nature: '', moves: ['', '', '', ''] };
-			}),
-			{ shouldDirty: true }
-		);
-		toast.success(`Filled the opponent team from the paste (${members.length} Pokémon)`);
+	const fillFromPaste = (paste: ParsedPaste) => {
+		form.setValue('opponentTeam', opponentTeamFromPaste(paste), { shouldDirty: true });
+		toast.success(`Filled the opponent team from the paste (${paste.members.length} Pokémon)`);
 	};
 
 	const onSubmit = async (values: MatchNotebookFormValues) => {

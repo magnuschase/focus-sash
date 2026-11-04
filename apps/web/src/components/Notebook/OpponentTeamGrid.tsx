@@ -3,7 +3,7 @@
 import { FieldError, MonoLabel } from '@focus-sash/ui';
 import { Fragment, type ReactNode } from 'react';
 import { Controller, useFormContext, useWatch } from 'react-hook-form';
-import type { MatchNotebookFormValues } from '@/lib/schemas/matches/matchNotebookForm.schema';
+import type { OpponentTeamFormValues } from '@/lib/schemas/matches/opponentTeamForm.schema';
 import { AbilityCombobox } from './AbilityCombobox';
 import { ItemCombobox } from './ItemCombobox';
 import { MoveCombobox } from './MoveCombobox';
@@ -31,10 +31,11 @@ const Row = ({
 
 /**
  * The opponent's six as columns, with a row for each part of their sets: Pokémon, item, ability,
- * nature and four moves, every cell picked from the dex. Scrolls sideways on narrow screens.
+ * nature and four moves, every cell picked from the dex. Scrolls sideways on narrow screens. Works in
+ * any form with an `opponentTeam`.
  */
 export const OpponentTeamGrid = () => {
-	const { control } = useFormContext<MatchNotebookFormValues>();
+	const { control } = useFormContext<{ opponentTeam: OpponentTeamFormValues }>();
 	const team = useWatch({ control, name: 'opponentTeam' });
 	const of = (slot: number) =>
 		`#${slot + 1}${team[slot]?.mon ? ` (${team[slot]?.mon?.name})` : ''}`;

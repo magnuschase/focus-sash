@@ -1,10 +1,9 @@
 import type { MatchDetail } from '@focus-sash/contracts';
 import type { MatchNotebookFormValues } from '@/lib/schemas/matches/matchNotebookForm.schema';
+import { toOpponentTeamValues } from '@/lib/toOpponentTeamValues';
 
-const SLOTS = 6;
 const GAMES = 3;
 const PICKS = 4;
-const MOVES = 4;
 
 type Picks = MatchDetail['games'][number]['picks'];
 
@@ -34,16 +33,7 @@ export const toNotebookValues = (
 	bestOf: match?.bestOf === 1 ? '1' : '3',
 	playedAt: match?.playedAt ?? now.toISOString(),
 	notes: match?.notes ?? '',
-	opponentTeam: Array.from({ length: SLOTS }, (_, slot) => {
-		const member = match?.opponentTeam[slot];
-		return {
-			mon: member ? member.mon : null,
-			item: member?.item ?? '',
-			ability: member?.ability ?? '',
-			nature: member?.nature ?? '',
-			moves: Array.from({ length: MOVES }, (__, index) => member?.moves[index] ?? ''),
-		};
-	}),
+	opponentTeam: toOpponentTeamValues(match?.opponentTeam),
 	games: Array.from({ length: GAMES }, (_, index) => {
 		const game = match?.games[index];
 		return game

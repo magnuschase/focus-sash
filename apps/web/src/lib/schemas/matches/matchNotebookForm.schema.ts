@@ -1,11 +1,5 @@
 import { z } from 'zod';
-
-/** A Pokémon as the form shows it. */
-const MonSchema = z.object({
-	speciesId: z.string(),
-	name: z.string(),
-	spriteId: z.string().nullable(),
-});
+import { OpponentTeamFormSchema } from './opponentTeamForm.schema';
 
 /** What one side brought to a game: four slots in order, and the one that mega evolved. */
 const SideSchema = z
@@ -42,18 +36,7 @@ export const MatchNotebookFormSchema = z.object({
 	/** Not on the form: now for a new match, kept for an edit. */
 	playedAt: z.string(),
 	notes: z.string().max(20_000),
-	opponentTeam: z
-		.array(
-			z.object({
-				mon: MonSchema.nullable(),
-				item: z.string(),
-				ability: z.string(),
-				nature: z.string(),
-				/** Four slots, empty where unknown. */
-				moves: z.array(z.string()).length(4),
-			})
-		)
-		.length(6),
+	opponentTeam: OpponentTeamFormSchema,
 	games: z
 		.array(
 			z.object({

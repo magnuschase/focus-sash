@@ -1,5 +1,6 @@
 import type { UpdateMatch } from '@focus-sash/contracts';
 import type { MatchNotebookFormValues } from '@/lib/schemas/matches/matchNotebookForm.schema';
+import { toOpponentTeamInput } from '@/lib/toOpponentTeamInput';
 
 type Game = MatchNotebookFormValues['games'][number];
 
@@ -27,19 +28,7 @@ export const toMatchNotes = (values: MatchNotebookFormValues): Omit<UpdateMatch,
 		bestOf: values.bestOf === '1' ? 1 : 3,
 		playedAt: values.playedAt,
 		notes: values.notes,
-		opponentTeam: values.opponentTeam.flatMap(({ mon, item, ability, nature, moves }) =>
-			mon
-				? [
-						{
-							speciesId: mon.speciesId,
-							item: item || null,
-							ability: ability || null,
-							nature: nature || null,
-							moves: moves.filter(Boolean),
-						},
-					]
-				: []
-		),
+		opponentTeam: toOpponentTeamInput(values.opponentTeam),
 		// A match has at least its first game, even with nothing noted on it yet.
 		games: panels.slice(0, Math.max(played, 1)).map((game) => ({
 			id: game.id,

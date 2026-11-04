@@ -66,6 +66,7 @@ export interface ITournamentsRepository {
 	): Promise<{ id: string; formatId: string; archivedAt: Date | null } | null>;
 	findTeamCandidates(userId: string): Promise<ITeamCandidate[]>;
 	findBaseSpecies(): Promise<Map<string, string>>;
+	findSpecies(ids: string[]): Promise<Array<{ id: string; name: string; spriteId: string }>>;
 	/** Stores the tournament (shared by every user) or refreshes it. Returns its id. */
 	saveTournament(tournament: INewTournament): Promise<string>;
 	saveEntry(entry: INewTournamentEntry): Promise<void>;

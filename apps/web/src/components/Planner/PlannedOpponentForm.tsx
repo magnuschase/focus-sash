@@ -45,6 +45,7 @@ export const PlannedOpponentForm = ({
 	planned,
 	defaultValues,
 	sourceMatchId,
+	limitlessTournamentId,
 	backTo,
 	onSaved,
 }: {
@@ -53,6 +54,8 @@ export const PlannedOpponentForm = ({
 	defaultValues: PlannedOpponentFormValues;
 	/** The match a new team's six was taken from. */
 	sourceMatchId?: string;
+	/** The Limitless tournament a new team's six was taken from. */
+	limitlessTournamentId?: string;
 	backTo: string;
 	onSaved: () => void;
 }) => {
@@ -84,7 +87,7 @@ export const PlannedOpponentForm = ({
 					edit: { ...input, version: planned.version },
 				});
 			} else {
-				await createPlanned.mutateAsync({ ...input, teamId, sourceMatchId });
+				await createPlanned.mutateAsync({ ...input, teamId, sourceMatchId, limitlessTournamentId });
 			}
 			toast.success(planned ? 'Opponent team saved' : 'Opponent team added to the planner');
 			onSaved();

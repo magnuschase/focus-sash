@@ -5,16 +5,20 @@ import {
 	fetchLimitlessTournaments,
 } from '@focus-sash/integrations';
 import { ImportsModule } from '../imports/imports.module';
+import { cachedFor } from './cachedFor';
 import type { ILimitlessSource } from './LimitlessSource.interface';
 import { TournamentsController } from './tournaments.controller';
 import { TournamentsRepository } from './tournaments.repository';
 import { TournamentsService } from './tournaments.service';
 import { LIMITLESS_SOURCE, TOURNAMENTS_REPOSITORY } from './tournaments.tokens';
 
+/** A tournament read in the last minute is not asked for again, e.g. while paging its standings. */
+const FRESH_FOR_MS = 60_000;
+
 const limitless: ILimitlessSource = {
 	tournaments: (query) => fetchLimitlessTournaments(query),
-	details: (tournamentId) => fetchLimitlessDetails(tournamentId),
-	standings: (tournamentId) => fetchLimitlessStandings(tournamentId),
+	details: cachedFor(FRESH_FOR_MS, (tournamentId) => fetchLimitlessDetails(tournamentId)),
+	standings: cachedFor(FRESH_FOR_MS, (tournamentId) => fetchLimitlessStandings(tournamentId)),
 };
 
 @Module({

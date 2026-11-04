@@ -1,5 +1,6 @@
 import type { Server } from 'node:http';
 import type {
+	LimitlessStandingPage,
 	LimitlessTournamentPage,
 	TournamentImport,
 	TournamentPage,
@@ -244,6 +245,35 @@ describe('tournaments (integration)', () => {
 		const page = (await request(server).get('/api/v1/tournaments?followed=true').set('Cookie', red))
 			.body as TournamentPage;
 		expect(page.total).toBe(3);
+	});
+
+	it("lists a tournament's players with their team sheets, best placing first", async () => {
+		const standings = (query = '') =>
+			request(server)
+				.get(`/api/v1/tournaments/limitless/${SUNDAY}/standings${query}`)
+				.set('Cookie', red);
+		const first = await standings('?pageSize=1');
+		expect(first.status).toBe(200);
+		const page = first.body as LimitlessStandingPage;
+		expect([page.tournament.name, page.total, page.items.map((item) => item.player)]).toEqual([
+			'Sunday Cup',
+			2,
+			['bluevgc'],
+		]);
+		expect(page.items[0]?.team.map((member) => [member.mon.name, member.moves])).toEqual(
+			RAIN.map((name) => [name, ['Protect']])
+		);
+		const one = (await standings('?player=RED')).body as LimitlessStandingPage;
+		expect(one.items.map((item) => [item.player, item.placing])).toEqual([['redvgc', 5]]);
+
+		const missing = await request(server)
+			.get(`/api/v1/tournaments/limitless/${MISSING}/standings`)
+			.set('Cookie', red);
+		expect(errorOf(missing).code).toBe('TOURNAMENT_NOT_FOUND');
+		const invalid = await request(server)
+			.get('/api/v1/tournaments/limitless/abc/standings')
+			.set('Cookie', red);
+		expect(errorOf(invalid).code).toBe('VALIDATION_ERROR');
 	});
 
 	it("lists Limitless's tournaments of a format with the user's imports, and keeps tournaments private", async () => {

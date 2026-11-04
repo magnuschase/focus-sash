@@ -1,6 +1,6 @@
 'use client';
 
-import { useMatch, usePlannedOpponent } from '@focus-sash/hooks';
+import { useLimitlessStandings, useMatch, usePlannedOpponent } from '@focus-sash/hooks';
 import { Button, Card, CardDescription, CardHeader, CardTitle, Spinner } from '@focus-sash/ui';
 import { ArrowLeft } from 'lucide-react';
 import Link from 'next/link';
@@ -97,19 +97,63 @@ const FromMatch = ({
 	);
 };
 
+/** A new opposing team taken from a player's team sheet in a Limitless tournament. */
+const FromTournament = ({
+	teamId,
+	externalId,
+	player,
+	backTo,
+	onSaved,
+}: {
+	teamId: string;
+	externalId: string;
+	player: string;
+	backTo: string;
+	onSaved: () => void;
+}) => {
+	const { data, isError } = useLimitlessStandings(externalId, { player, page: 1, pageSize: 1 });
+	const standing = data?.items[0];
+	if (isError || (data && !standing)) {
+		return <p className='text-sm text-muted'>This player could not be found in the tournament.</p>;
+	}
+	if (!data || !standing) {
+		return <Spinner className='mx-auto size-6' />;
+	}
+	const { wins, losses, ties } = standing.record;
+	const place = standing.placing ? `#${standing.placing} ` : '';
+	return (
+		<PlannedOpponentForm
+			teamId={teamId}
+			planned={null}
+			defaultValues={{
+				...toPlannedOpponentValues(null),
+				name: `${standing.name} · ${place}${data.tournament.name}`.slice(0, 60),
+				notes: `${place}at ${data.tournament.name} (${wins}–${losses}${ties ? `–${ties}` : ''}): ${data.tournament.url}`,
+				opponentTeam: toOpponentTeamValues(standing.team),
+			}}
+			limitlessTournamentId={externalId}
+			backTo={backTo}
+			onSaved={onSaved}
+		/>
+	);
+};
+
 /**
  * An opposing team of a team's matchup planner on a page of its own: a new one (typed in, pasted,
- * or from the match `fromMatchId`), or the one with `plannedOpponentId` to edit. Saving goes back to
- * the planner.
+ * from the match `fromMatchId`, or from `fromTournament`'s `player`), or the one with
+ * `plannedOpponentId` to edit. Saving goes back to the planner.
  */
 export const PlannedOpponentPage = ({
 	teamId,
 	plannedOpponentId,
 	fromMatchId,
+	fromTournament,
 }: {
 	teamId: string;
 	plannedOpponentId?: string;
 	fromMatchId?: string;
+	/** A Limitless tournament and one of its players. */
+	fromTournament?: { externalId: string; player: string };
 }) => {
 	const router = useRouter();
 	const backTo = `/teams/${teamId}/planner`;
@@ -120,6 +164,17 @@ export const PlannedOpponentPage = ({
 				<EditPlanned
 					teamId={teamId}
 					plannedOpponentId={plannedOpponentId}
+					backTo={backTo}
+					onSaved={onSaved}
+				/>
+			);
+		}
+		if (fromTournament) {
+			return (
+				<FromTournament
+					teamId={teamId}
+					externalId={fromTournament.externalId}
+					player={fromTournament.player}
 					backTo={backTo}
 					onSaved={onSaved}
 				/>
@@ -139,6 +194,15 @@ export const PlannedOpponentPage = ({
 		);
 	})();
 
+	const description = (() => {
+		if (fromTournament) {
+			return 'Their six is the team sheet they played: name it and add the plans against it.';
+		}
+		return fromMatchId
+			? 'Their six comes from your match: name it and add the plans against it.'
+			: 'A team you expect to face: its six, the plans against it and your notes.';
+	})();
+
 	return (
 		<Card>
 			<CardHeader className='flex-col items-start gap-2'>
@@ -150,11 +214,7 @@ export const PlannedOpponentPage = ({
 					Planner
 				</Link>
 				<CardTitle>{plannedOpponentId ? 'edit opponent team' : 'add an opponent team'}</CardTitle>
-				<CardDescription>
-					{fromMatchId
-						? 'Their six comes from your match: name it and add the plans against it.'
-						: 'A team you expect to face: its six, the plans against it and your notes.'}
-				</CardDescription>
+				<CardDescription>{description}</CardDescription>
 			</CardHeader>
 			{form}
 		</Card>

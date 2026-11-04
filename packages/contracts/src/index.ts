@@ -100,3 +100,5 @@ export * from './tournaments/tournamentsQuery.schema';
 export * from './tournaments/limitlessTournamentsQuery.schema';
 export * from './tournaments/limitlessTournamentPage.schema';
 export * from './tournaments/tournamentImport.schema';
+export * from './tournaments/limitlessStandingsQuery.schema';
+export * from './tournaments/limitlessStandingPage.schema';

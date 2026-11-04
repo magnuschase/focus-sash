@@ -1,5 +1,7 @@
 import {
 	ImportTournamentSchema,
+	LimitlessStandingPageSchema,
+	LimitlessStandingsQuerySchema,
 	LimitlessTournamentPageSchema,
 	LimitlessTournamentsQuerySchema,
 	TournamentImportSchema,
@@ -18,3 +20,8 @@ export class TournamentImportDto extends createZodDto(TournamentImportSchema) {}
 export class LimitlessTournamentsQueryDto extends createZodDto(LimitlessTournamentsQuerySchema) {}
 export class LimitlessTournamentPageDto extends createZodDto(LimitlessTournamentPageSchema) {}
 export class TournamentIdParamDto extends createZodDto(z.object({ id: z.uuid() })) {}
+export class LimitlessStandingsQueryDto extends createZodDto(LimitlessStandingsQuerySchema) {}
+export class LimitlessStandingPageDto extends createZodDto(LimitlessStandingPageSchema) {}
+export class LimitlessTournamentParamDto extends createZodDto(
+	z.object({ externalId: z.string().regex(/^[0-9a-f]{24}$/i, 'A Limitless tournament id') })
+) {}

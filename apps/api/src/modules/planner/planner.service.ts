@@ -28,6 +28,14 @@ import type {
 	IPlannerRepository,
 } from './PlannerRepository.interface';
 
+/** Where a new planned opponent's six comes from. */
+const sourceOf = ({ sourceMatchId, limitlessTournamentId }: CreatePlannedOpponent) => {
+	if (sourceMatchId) {
+		return PLANNED_OPPONENT_SOURCE.FromMatch;
+	}
+	return limitlessTournamentId ? PLANNED_OPPONENT_SOURCE.Limitless : PLANNED_OPPONENT_SOURCE.Manual;
+};
+
 const notFound = () =>
 	new NotFoundError('Planned opponent not found', 'PLANNED_OPPONENT_NOT_FOUND');
 
@@ -75,9 +83,7 @@ export class PlannerService {
 		await this.assertValid(input, input.teamId);
 		const id = await this.plannerRepository.create(userId, {
 			...input,
-			source: input.sourceMatchId
-				? PLANNED_OPPONENT_SOURCE.FromMatch
-				: PLANNED_OPPONENT_SOURCE.Manual,
+			source: sourceOf(input),
 		});
 		return this.get(userId, id);
 	}

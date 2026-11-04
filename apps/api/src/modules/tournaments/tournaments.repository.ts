@@ -97,6 +97,17 @@ export class TournamentsRepository implements ITournamentsRepository {
 		return new Map(rows.map((row) => [row.id, toId(row.baseSpecies)]));
 	}
 
+	findSpecies(ids: string[]) {
+		const unique = [...new Set(ids)];
+		if (!unique.length) {
+			return Promise.resolve([]);
+		}
+		return this.db
+			.select({ id: species.id, name: species.name, spriteId: species.spriteId })
+			.from(species)
+			.where(inArray(species.id, unique));
+	}
+
 	async saveTournament(tournament: INewTournament) {
 		const { externalId, ...fields } = tournament;
 		const [row] = await this.db

@@ -3,6 +3,8 @@ import {
 	MAX_FOLLOWED_TOURNAMENTS,
 	VALIDATION_LOCATION,
 	type ImportTournament,
+	type LimitlessStandingPage,
+	type LimitlessStandingsQuery,
 	type LimitlessTournamentPage,
 	type LimitlessTournamentsQuery,
 	type Tournament,
@@ -13,6 +15,7 @@ import {
 import {
 	findTeamForSix,
 	HttpError,
+	limitlessSpeciesId,
 	parseLimitlessTournamentId,
 	type LimitlessDetails,
 	type LimitlessStanding,
@@ -112,6 +115,70 @@ export class TournamentsService {
 			page,
 			pageSize,
 			hasMore: found.length === pageSize,
+		};
+	}
+
+	/**
+	 * A Limitless tournament's standings, best placing first (those without one, e.g. dropped
+	 * players, last), each player with the team sheet they played; one player's with `player`.
+	 */
+	async limitlessStandings(
+		externalId: string,
+		{ page, pageSize, player }: LimitlessStandingsQuery
+	): Promise<LimitlessStandingPage> {
+		const [details, standings] = await Promise.all([
+			fromLimitless(() => this.limitless.details(externalId)),
+			fromLimitless(() => this.limitless.standings(externalId)),
+		]);
+		const ranked = [...standings].sort(
+			(a, b) =>
+				(a.placing ?? Number.MAX_SAFE_INTEGER) - (b.placing ?? Number.MAX_SAFE_INTEGER) ||
+				b.record.wins - a.record.wins
+		);
+		const wanted = player
+			? [findEntrant(ranked, [player])].filter((found) => found !== null)
+			: ranked;
+		const shown = wanted.slice((page - 1) * pageSize, page * pageSize);
+		const known = new Map(
+			(
+				await this.tournamentsRepository.findSpecies(
+					shown.flatMap((standing) =>
+						(standing.decklist ?? []).map((member) => limitlessSpeciesId(member.id))
+					)
+				)
+			).map((record) => [record.id, record])
+		);
+		return {
+			tournament: {
+				externalId,
+				name: details.name,
+				url: limitlessUrl(externalId),
+				startsAt: new Date(details.date).toISOString(),
+				players: details.players,
+			},
+			items: shown.map((standing) => ({
+				player: standing.player,
+				name: standing.name,
+				placing: standing.placing,
+				record: standing.record,
+				team: (standing.decklist ?? []).flatMap((member) => {
+					const mon = known.get(limitlessSpeciesId(member.id));
+					return mon
+						? [
+								{
+									mon: { speciesId: mon.id, name: mon.name, spriteId: mon.spriteId },
+									item: member.item,
+									ability: member.ability,
+									nature: member.nature,
+									moves: (member.attacks ?? []).slice(0, 4),
+								},
+							]
+						: [];
+				}),
+			})),
+			page,
+			pageSize,
+			total: wanted.length,
 		};
 	}
 

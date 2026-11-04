@@ -2582,6 +2582,72 @@
 				"tags": ["tournaments"]
 			}
 		},
+		"/api/v1/tournaments/limitless/{externalId}/standings": {
+			"get": {
+				"operationId": "TournamentsController_limitlessStandings",
+				"parameters": [
+					{
+						"name": "externalId",
+						"required": true,
+						"in": "path",
+						"schema": {
+							"pattern": "^[0-9a-f]{24}$",
+							"type": "string"
+						}
+					},
+					{
+						"name": "page",
+						"required": false,
+						"in": "query",
+						"schema": {
+							"minimum": 1,
+							"maximum": 9007199254740991,
+							"default": 1,
+							"type": "integer"
+						}
+					},
+					{
+						"name": "pageSize",
+						"required": false,
+						"in": "query",
+						"schema": {
+							"minimum": 1,
+							"maximum": 100,
+							"default": 20,
+							"type": "integer"
+						}
+					},
+					{
+						"name": "player",
+						"required": false,
+						"in": "query",
+						"schema": {
+							"minLength": 1,
+							"maxLength": 100,
+							"type": "string"
+						}
+					}
+				],
+				"responses": {
+					"200": {
+						"description": "",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/LimitlessStandingPageDto"
+								}
+							}
+						}
+					}
+				},
+				"security": [
+					{
+						"cookie": []
+					}
+				],
+				"tags": ["tournaments"]
+			}
+		},
 		"/api/v1/tournaments/{id}": {
 			"get": {
 				"operationId": "TournamentsController_get",
@@ -8338,6 +8404,10 @@
 						"type": "string",
 						"format": "uuid",
 						"pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+					},
+					"limitlessTournamentId": {
+						"type": "string",
+						"pattern": "^[0-9a-f]{24}$"
 					}
 				},
 				"required": ["name", "opponentTeam", "teamId"]
@@ -8973,6 +9043,133 @@
 					}
 				},
 				"required": ["items", "page", "pageSize", "hasMore"]
+			},
+			"LimitlessStandingPageDto": {
+				"type": "object",
+				"properties": {
+					"tournament": {
+						"type": "object",
+						"properties": {
+							"externalId": {
+								"type": "string"
+							},
+							"name": {
+								"type": "string"
+							},
+							"url": {
+								"type": "string"
+							},
+							"startsAt": {
+								"type": "string",
+								"format": "date-time",
+								"pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$"
+							},
+							"players": {
+								"type": "integer",
+								"minimum": -9007199254740991,
+								"maximum": 9007199254740991
+							}
+						},
+						"required": ["externalId", "name", "url", "startsAt", "players"]
+					},
+					"items": {
+						"type": "array",
+						"items": {
+							"type": "object",
+							"properties": {
+								"player": {
+									"type": "string"
+								},
+								"name": {
+									"type": "string"
+								},
+								"placing": {
+									"type": "integer",
+									"minimum": -9007199254740991,
+									"maximum": 9007199254740991,
+									"nullable": true
+								},
+								"record": {
+									"type": "object",
+									"properties": {
+										"wins": {
+											"type": "integer",
+											"minimum": -9007199254740991,
+											"maximum": 9007199254740991
+										},
+										"losses": {
+											"type": "integer",
+											"minimum": -9007199254740991,
+											"maximum": 9007199254740991
+										},
+										"ties": {
+											"type": "integer",
+											"minimum": -9007199254740991,
+											"maximum": 9007199254740991
+										}
+									},
+									"required": ["wins", "losses", "ties"]
+								},
+								"team": {
+									"type": "array",
+									"items": {
+										"type": "object",
+										"properties": {
+											"mon": {
+												"type": "object",
+												"properties": {
+													"speciesId": {
+														"type": "string"
+													},
+													"name": {
+														"type": "string"
+													},
+													"spriteId": {
+														"type": ["string", "null"]
+													}
+												},
+												"required": ["speciesId", "name", "spriteId"]
+											},
+											"item": {
+												"type": ["string", "null"]
+											},
+											"ability": {
+												"type": ["string", "null"]
+											},
+											"nature": {
+												"type": ["string", "null"]
+											},
+											"moves": {
+												"type": "array",
+												"items": {
+													"type": "string"
+												}
+											}
+										},
+										"required": ["mon", "item", "ability", "nature", "moves"]
+									}
+								}
+							},
+							"required": ["player", "name", "placing", "record", "team"]
+						}
+					},
+					"page": {
+						"type": "integer",
+						"minimum": -9007199254740991,
+						"maximum": 9007199254740991
+					},
+					"pageSize": {
+						"type": "integer",
+						"minimum": -9007199254740991,
+						"maximum": 9007199254740991
+					},
+					"total": {
+						"type": "integer",
+						"minimum": -9007199254740991,
+						"maximum": 9007199254740991
+					}
+				},
+				"required": ["tournament", "items", "page", "pageSize", "total"]
 			},
 			"TournamentDto": {
 				"type": "object",

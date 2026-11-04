@@ -229,6 +229,23 @@ describe('matchup planner (integration)', () => {
 		expect(fromMatch.status).toBe(201);
 		const aaron = fromMatch.body as PlannedOpponent;
 		expect(aaron).toMatchObject({ source: 'FROM_MATCH', sourceMatchId: bestOfThree, position: 1 });
+		// Or from a tournament's standings, but not from both.
+		const fromTournament = await create(red, {
+			name: 'Swiss R3 winner',
+			opponentTeam: SUN.map(member),
+			limitlessTournamentId: '6adef5e191617679e84a118f',
+		});
+		expect((fromTournament.body as PlannedOpponent).source).toBe('LIMITLESS');
+		const both = await create(red, {
+			name: 'Both',
+			opponentTeam: SUN.map(member),
+			sourceMatchId: bestOfThree,
+			limitlessTournamentId: '6adef5e191617679e84a118f',
+		});
+		expect(errorOf(both).code).toBe('VALIDATION_ERROR');
+		await request(server)
+			.delete(`/api/v1/planned-opponents/${(fromTournament.body as PlannedOpponent).id}`)
+			.set('Cookie', red);
 		const rotom = (
 			await create(red, { name: 'Rotom', opponentTeam: ['rotomwash', 'incineroar'].map(member) })
 		).body as PlannedOpponent;

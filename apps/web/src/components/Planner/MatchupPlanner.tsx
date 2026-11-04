@@ -5,6 +5,7 @@ import {
 	useDeletePlannedOpponent,
 	usePlannedOpponents,
 	useReorderPlannedOpponents,
+	useTeam,
 } from '@focus-sash/hooks';
 import {
 	Button,
@@ -22,6 +23,7 @@ import { ChevronsDownUp, ChevronsUpDown, Plus } from 'lucide-react';
 import Link from 'next/link';
 import { useState } from 'react';
 import { FromMatchDialog } from './FromMatchDialog';
+import { FromTournamentDialog } from './FromTournamentDialog';
 import { LeadGroups } from './LeadGroups';
 import { PlannedOpponentCard } from './PlannedOpponentCard';
 import { useCollapsedOpponents } from './useCollapsedOpponents';
@@ -42,6 +44,7 @@ const VIEW_OPTIONS = [
 export const MatchupPlanner = ({ teamId }: { teamId: string }) => {
 	const [species, setSpecies] = useState<string[]>([]);
 	const [view, setView] = useState<View>(VIEW.Teams);
+	const { data: team } = useTeam(teamId);
 	const all = usePlannedOpponents({ teamId, page: 1, pageSize: MAX_PAGE_SIZE });
 	const filtered = usePlannedOpponents({
 		// Only asked for while filtering.
@@ -90,6 +93,7 @@ export const MatchupPlanner = ({ teamId }: { teamId: string }) => {
 				<span className='flex flex-wrap items-center gap-2'>
 					{shown.isFetching && <Spinner />}
 					<FromMatchDialog teamId={teamId} />
+					<FromTournamentDialog teamId={teamId} formatId={team?.formatId} />
 					<Button asChild variant='primary'>
 						<Link href={`/teams/${teamId}/planner/new`}>
 							<Plus aria-hidden />
@@ -182,7 +186,7 @@ export const MatchupPlanner = ({ teamId }: { teamId: string }) => {
 				<p className='rounded-xl border border-dashed border-border px-4 py-8 text-center text-sm text-muted'>
 					{species.length
 						? 'No opponent team has all of these Pokémon.'
-						: 'No opponent teams yet: add the teams you expect to face, typed in, pasted or taken from one of your matches.'}
+						: 'No opponent teams yet: add the teams you expect to face, typed in, pasted, or taken from one of your matches or a tournament.'}
 				</p>
 			)}
 		</Card>

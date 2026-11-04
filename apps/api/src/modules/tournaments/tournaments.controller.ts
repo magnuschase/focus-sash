@@ -10,6 +10,9 @@ import type { ISessionUser } from '../../auth/SessionUser.interface';
 import { CurrentUser } from '../../common/decorators/CurrentUser.decorator';
 import {
 	ImportTournamentDto,
+	LimitlessStandingPageDto,
+	LimitlessStandingsQueryDto,
+	LimitlessTournamentParamDto,
 	LimitlessTournamentPageDto,
 	LimitlessTournamentsQueryDto,
 	TournamentDto,
@@ -38,6 +41,16 @@ export class TournamentsController {
 	@ApiOkResponse({ type: LimitlessTournamentPageDto })
 	searchLimitless(@CurrentUser() user: ISessionUser, @Query() query: LimitlessTournamentsQueryDto) {
 		return this.tournamentsService.searchLimitless(user.id, query);
+	}
+
+	/** A Limitless tournament's standings with every player's team sheet, best placing first. */
+	@Get('limitless/:externalId/standings')
+	@ApiOkResponse({ type: LimitlessStandingPageDto })
+	limitlessStandings(
+		@Param() { externalId }: LimitlessTournamentParamDto,
+		@Query() query: LimitlessStandingsQueryDto
+	) {
+		return this.tournamentsService.limitlessStandings(externalId.toLowerCase(), query);
 	}
 
 	@Get(':id')

@@ -281,7 +281,7 @@ erDiagram
     text format_id FK
     text name "unique per owner and format"
     text description
-    smallint tag_threshold "weights to reach"
+    smallint tag_threshold "weights to reach; null: tag by hand"
   }
   archetype_species {
     uuid archetype_id PK,FK
@@ -379,7 +379,7 @@ Full documentation: Scalar at `/api/docs`, plus a copy of the document in [`apps
 | `PATCH`                    | `/api/v1/matches/:id`                                    | owner     | replace a match's notes (imported ones too) from `version`; `409 STALE_VERSION` when it changed since, revision per edit        |
 | `GET`                      | `/api/v1/matches/:id/revisions`                          | owner     | a match's history, newest first, each version with what it changed                                                              |
 | `POST`                     | `/api/v1/matches/:id/revisions/:revision/restore`        | owner     | bring back an older version as a new revision, from the current `version`                                                       |
-| `PUT`                      | `/api/v1/matches/:id/archetypes`                         | owner     | tag a match by hand; a tag taken off stays off whatever automatic tagging finds                                                 |
+| `PUT`                      | `/api/v1/matches/:id/archetypes`                         | owner     | tag a match by hand, by archetype or by name (new tags by hand); one taken off stays off                                        |
 | `GET`                      | `/api/v1/archetypes?formatId&page&pageSize`              | signed in | the presets and the user's own archetypes, with their Pokémon and tagged matches                                                |
 | `POST`                     | `/api/v1/archetypes`                                     | signed in | add an archetype (`preset`: ADMIN) and tag the matches it fits (rule 7)                                                         |
 | `PUT` / `DELETE`           | `/api/v1/archetypes/:id`                                 | owner     | replace and tag again, or delete with its tags (presets: ADMIN)                                                                 |

@@ -428,8 +428,43 @@ export class MatchesRepository implements IMatchesRepository {
 		return rows.map((row) => row.id);
 	}
 
-	async setTags(matchId: string, archetypeIds: string[]) {
+	async setTags(
+		{ id: matchId, userId, formatId }: { id: string; userId: string; formatId: string },
+		archetypeIds: string[],
+		names: string[]
+	) {
 		await this.db.transaction(async (tx) => {
+			const named = names.length
+				? await tx
+						.select({ id: archetypes.id, name: archetypes.name })
+						.from(archetypes)
+						.where(
+							and(
+								eq(archetypes.formatId, formatId),
+								or(isNull(archetypes.userId), eq(archetypes.userId, userId)),
+								inArray(
+									sql`lower(${archetypes.name})`,
+									names.map((name) => name.toLowerCase())
+								)
+							)
+						)
+				: [];
+			const missing = names.filter(
+				(name) => !named.some((archetype) => archetype.name.toLowerCase() === name.toLowerCase())
+			);
+			const created = missing.length
+				? await tx
+						.insert(archetypes)
+						.values(missing.map((name) => ({ userId, formatId, name, tagThreshold: null })))
+						.returning({ id: archetypes.id })
+				: [];
+			const wanted = [
+				...new Set([
+					...archetypeIds,
+					...named.map((row) => row.id),
+					...created.map((row) => row.id),
+				]),
+			];
 			const current = await tx
 				.select({ archetypeId: matchArchetypes.archetypeId, score: matchArchetypes.score })
 				.from(matchArchetypes)
@@ -437,7 +472,7 @@ export class MatchesRepository implements IMatchesRepository {
 			await tx.delete(matchArchetypes).where(eq(matchArchetypes.matchId, matchId));
 			// What the user keeps is theirs; what they took off stays off, so tagging leaves it.
 			const rows = [
-				...archetypeIds.map((archetypeId) => ({
+				...wanted.map((archetypeId) => ({
 					matchId,
 					archetypeId,
 					assignedBy: 'USER' as const,
@@ -445,7 +480,7 @@ export class MatchesRepository implements IMatchesRepository {
 					hidden: false,
 				})),
 				...current
-					.filter((tag) => !archetypeIds.includes(tag.archetypeId))
+					.filter((tag) => !wanted.includes(tag.archetypeId))
 					.map((tag) => ({
 						matchId,
 						archetypeId: tag.archetypeId,

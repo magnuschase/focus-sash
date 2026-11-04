@@ -304,13 +304,14 @@ export class MatchesService {
 	}
 
 	/**
-	 * Tags a match with archetypes by hand: these, and no others. Business rule 7: automatic
-	 * tagging never undoes it, so a tag taken off stays off.
+	 * Tags a match by hand: these archetypes and these names, and no others; a name no archetype of
+	 * the format has becomes a new tag given by hand only. Business rule 7: automatic tagging never
+	 * undoes it, so a tag taken off stays off.
 	 */
 	async setTags(
 		userId: string,
 		matchId: string,
-		{ archetypeIds }: SetMatchTags
+		{ archetypeIds, names }: SetMatchTags
 	): Promise<MatchTag[]> {
 		const [own] = await this.matchesRepository.findOwnMatches(userId, [matchId]);
 		if (!own) {
@@ -331,7 +332,15 @@ export class MatchesService {
 				}))
 			);
 		}
-		await this.matchesRepository.setTags(matchId, [...new Set(archetypeIds)]);
+		const uniqueNames = names.filter(
+			(name, index) =>
+				names.findIndex((other) => other.toLowerCase() === name.toLowerCase()) === index
+		);
+		await this.matchesRepository.setTags(
+			{ id: matchId, userId, formatId: own.formatId },
+			[...new Set(archetypeIds)],
+			uniqueNames
+		);
 		return (await this.matchesRepository.findTags([matchId])).get(matchId) ?? [];
 	}
 

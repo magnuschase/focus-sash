@@ -187,10 +187,15 @@ export interface IMatchesRepository {
 	/** The archetypes a match of the user's in the format can be tagged with. */
 	findTaggableArchetypes(userId: string, formatId: string): Promise<string[]>;
 	/**
-	 * Sets the user's tags of a match in one transaction: these archetypes, and the others it had
-	 * taken off for good.
+	 * Sets the user's tags of a match in one transaction: these archetypes and those `names` stand
+	 * for (an archetype of the format with that name, whatever its case, or else a new tag of the
+	 * user's given by hand only), and the others it had taken off for good.
 	 */
-	setTags(matchId: string, archetypeIds: string[]): Promise<void>;
+	setTags(
+		match: { id: string; userId: string; formatId: string },
+		archetypeIds: string[],
+		names: string[]
+	): Promise<void>;
 	/** The match's revisions, oldest first. */
 	findRevisions(matchId: string): Promise<IRevisionRecord[]>;
 	/**

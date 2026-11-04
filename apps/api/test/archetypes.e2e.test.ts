@@ -181,6 +181,39 @@ describe('archetypes and match tags (integration)', () => {
 		expect(errorOf(unknown).code).toBe('UNKNOWN_ARCHETYPE');
 	});
 
+	it('tags a match by name: an existing archetype, or a new tag given by hand only', async () => {
+		const match = (await noteMatch('Silver', ['incineroar', 'kingambit'])).id;
+		const tag = (body: object) =>
+			request(server).put(`/api/v1/matches/${match}/archetypes`).set('Cookie', red).send(body);
+
+		const named = await tag({ archetypeIds: [], names: ['Balance', 'sun', ' balance '] });
+		expect(named.status).toBe(200);
+		expect((named.body as MatchTag[]).map((t) => [t.name, t.assignedBy])).toEqual([
+			['Balance', 'USER'],
+			['Sun', 'USER'],
+		]);
+		const balance = (await archetypesOf(red)).items.find((item) => item.name === 'Balance');
+		expect(balance).toMatchObject({ preset: false, tagThreshold: null, species: [], matches: 1 });
+
+		// Naming it again tags with the same one; and it never tags a match by itself.
+		const again = await tag({ archetypeIds: [], names: ['BALANCE'] });
+		expect((again.body as MatchTag[]).map((t) => t.archetypeId)).toEqual([balance?.id]);
+		expect((await noteMatch('Crystal', ['incineroar', 'kingambit'])).tags).toEqual([]);
+		// Gary's tags of the same name are his own.
+		const gary = await signUp(server, 'gary-tags@example.com');
+		expect((await archetypesOf(gary)).items.map((item) => item.name)).toEqual(['Rain']);
+
+		const handOnly = await save(red, {
+			formatId: FORMAT,
+			name: 'Goodstuffs',
+			tagThreshold: null,
+			species: [],
+		});
+		expect(handOnly.status).toBe(201);
+		const mixed = await save(red, { ...sun, name: 'Half', tagThreshold: null });
+		expect(errorOf(mixed).code).toBe('VALIDATION_ERROR');
+	});
+
 	it('checks an archetype before saving it and deletes it with its tags', async () => {
 		const unreachable = await save(red, { ...sun, name: 'Big Sun', tagThreshold: 9 });
 		expect(unreachable.status).toBe(400);

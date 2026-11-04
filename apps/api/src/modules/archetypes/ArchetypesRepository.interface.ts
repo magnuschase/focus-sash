@@ -7,7 +7,8 @@ export interface IArchetypeRecord {
 	formatId: string;
 	name: string;
 	description: string;
-	tagThreshold: number;
+	/** Null for a tag given by hand only. */
+	tagThreshold: number | null;
 	updatedAt: Date;
 	species: Array<{ speciesId: string; name: string; spriteId: string; weight: number }>;
 	matches: number;

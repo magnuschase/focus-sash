@@ -129,6 +129,10 @@ export class ArchetypesRepository implements IArchetypesRepository {
 		archetypeId: string,
 		list: SaveArchetype['species']
 	) {
+		// A tag given by hand only has no Pokémon.
+		if (!list.length) {
+			return;
+		}
 		await tx
 			.insert(archetypeSpecies)
 			.values(list.map(({ speciesId, weight }) => ({ archetypeId, speciesId, weight })));

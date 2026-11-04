@@ -68,6 +68,10 @@ export const retagMatches = async (db: DatabaseExecutor, scope: IRetagScope) => 
 
 	const rules = new Map<string, IArchetypeRule & { userId: string | null; formatId: string }>();
 	ruleRows.forEach(({ id, userId, formatId, tagThreshold, speciesId, weight }) => {
+		// A tag given by hand only never tags a match by itself.
+		if (tagThreshold === null) {
+			return;
+		}
 		const rule = rules.get(id) ?? { id, userId, formatId, tagThreshold, species: [] };
 		rule.species.push({ speciesId, weight });
 		rules.set(id, rule);

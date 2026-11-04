@@ -134,6 +134,13 @@
 			"when": 1793747799518,
 			"tag": "0018_archetypes",
 			"breakpoints": true
+		},
+		{
+			"idx": 19,
+			"version": "7",
+			"when": 1793827861327,
+			"tag": "0019_hand_only_tags",
+			"breakpoints": true
 		}
 	]
 }

@@ -95,4 +95,25 @@ describe('MultiCombobox', () => {
 		fireEvent.click(listbox().getByText('Sneasler'));
 		expect(screen.getByRole('status')).toHaveTextContent(/^incineroar$/);
 	});
+
+	it('offers to create an option from the search text when none is called that', () => {
+		const onCreate = vi.fn();
+		render(
+			<MultiCombobox
+				options={OPTIONS}
+				value={[]}
+				onChange={vi.fn()}
+				onCreate={onCreate}
+				createLabel={(label) => `Add tag "${label}"`}
+				data-testid='trigger'
+			/>
+		);
+
+		open();
+		fireEvent.change(screen.getByPlaceholderText('Search…'), { target: { value: 'sneasler' } });
+		expect(screen.queryByText(/Add tag/)).not.toBeInTheDocument();
+		fireEvent.change(screen.getByPlaceholderText('Search…'), { target: { value: 'Rain ' } });
+		fireEvent.click(listbox().getByText('Add tag "Rain"'));
+		expect(onCreate).toHaveBeenCalledWith('Rain');
+	});
 });

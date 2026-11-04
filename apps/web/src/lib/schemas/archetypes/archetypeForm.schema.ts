@@ -7,7 +7,10 @@ const MonSchema = z.object({
 	spriteId: z.string().nullable(),
 });
 
-/** The archetype editor: its name and format, the Pokémon with their weights and the threshold. */
+/**
+ * The archetype editor: its name and format, the Pokémon with their weights and the threshold.
+ * Without Pokémon it is a tag given by hand only.
+ */
 export const ArchetypeFormSchema = z
 	.object({
 		name: z.string().trim().min(1, 'Name it').max(40, 'At most 40 characters'),
@@ -19,7 +22,6 @@ export const ArchetypeFormSchema = z
 		species: z
 			.array(z.object({ mon: MonSchema.nullable(), weight: z.number().int().min(1).max(10) }))
 			.max(ARCHETYPE_MAX_SPECIES)
-			.refine((rows) => rows.some((row) => row.mon), 'Add at least one Pokémon')
 			.refine((rows) => {
 				const ids = rows.flatMap((row) => (row.mon ? [row.mon.speciesId] : []));
 				return new Set(ids).size === ids.length;
@@ -27,8 +29,9 @@ export const ArchetypeFormSchema = z
 	})
 	.refine(
 		(values) =>
+			!values.species.some((row) => row.mon) ||
 			values.species.reduce((total, row) => total + (row.mon ? row.weight : 0), 0) >=
-			values.tagThreshold,
+				values.tagThreshold,
 		{ message: 'Its Pokémon cannot reach the threshold', path: ['tagThreshold'] }
 	);
 

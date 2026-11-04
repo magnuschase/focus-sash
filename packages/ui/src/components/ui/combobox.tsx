@@ -86,12 +86,16 @@ export const ComboboxList = ({
 	isLoading,
 	emptyLabel,
 	item,
+	before,
 }: ComboboxOptionsProps & {
 	isLoading: boolean;
 	emptyLabel: string;
 	item: (option: ComboOption) => ReactNode;
+	/** Shown above the options, e.g. an item creating a new one. */
+	before?: ReactNode;
 }) => (
 	<CommandList>
+		{before}
 		{isLoading ? (
 			<div className='flex justify-center py-6'>
 				<Spinner />

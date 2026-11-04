@@ -69,17 +69,23 @@ const ArchetypeSummary = ({
 			</span>
 		</header>
 		{archetype.description && <p className='text-sm text-muted'>{archetype.description}</p>}
-		<ul className='flex flex-wrap items-center gap-3'>
-			{archetype.species.map(({ mon, weight }) => (
-				<li key={mon.speciesId} className='flex items-center gap-1'>
-					<MonSprites mons={[mon]} size={32} />
-					<span className='font-mono text-xs text-muted' title={`${mon.name} weighs ${weight}`}>
-						{`×${weight}`}
-					</span>
-				</li>
-			))}
-		</ul>
-		<p className='text-xs text-subtle'>{`Tags an opponent team whose Pokémon weigh ${archetype.tagThreshold} or more.`}</p>
+		{archetype.species.length > 0 && (
+			<ul className='flex flex-wrap items-center gap-3'>
+				{archetype.species.map(({ mon, weight }) => (
+					<li key={mon.speciesId} className='flex items-center gap-1'>
+						<MonSprites mons={[mon]} size={32} />
+						<span className='font-mono text-xs text-muted' title={`${mon.name} weighs ${weight}`}>
+							{`×${weight}`}
+						</span>
+					</li>
+				))}
+			</ul>
+		)}
+		<p className='text-xs text-subtle'>
+			{archetype.tagThreshold === null
+				? 'A tag given by hand: it tags no match by itself.'
+				: `Tags an opponent team whose Pokémon weigh ${archetype.tagThreshold} or more.`}
+		</p>
 	</article>
 );
 
@@ -106,8 +112,9 @@ export const ArchetypesPage = () => {
 				<span className='flex flex-col gap-1'>
 					<CardTitle>archetypes</CardTitle>
 					<CardDescription>
-						Kinds of opposing team, told apart by the Pokémon they bring. A match is tagged with
-						every archetype its opponent team fits; on a match you can add or take off tags.
+						Kinds of opposing team, told apart by the Pokémon they bring: a match is tagged with
+						every archetype its opponent team fits. Tags you type on a match show up here too, as
+						tags given by hand.
 					</CardDescription>
 				</span>
 				<Button

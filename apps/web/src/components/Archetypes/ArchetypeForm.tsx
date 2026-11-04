@@ -74,15 +74,18 @@ export const ArchetypeForm = ({
 	const total = species.reduce((sum, row) => sum + (row.mon ? row.weight : 0), 0);
 	const speciesError = form.formState.errors.species;
 
-	const onSubmit = async ({ species: list, ...values }: ArchetypeFormValues) => {
+	const onSubmit = async ({ species: list, tagThreshold, ...values }: ArchetypeFormValues) => {
+		const chosen = list.flatMap((row) =>
+			row.mon ? [{ speciesId: row.mon.speciesId, weight: row.weight }] : []
+		);
 		try {
 			await saveArchetype.mutateAsync({
 				archetypeId: archetype?.id,
+				// Without Pokémon it is a tag given by hand only.
 				archetype: {
 					...values,
-					species: list.flatMap((row) =>
-						row.mon ? [{ speciesId: row.mon.speciesId, weight: row.weight }] : []
-					),
+					species: chosen,
+					tagThreshold: chosen.length ? tagThreshold : null,
 				},
 			});
 			toast.success(
@@ -126,6 +129,7 @@ export const ArchetypeForm = ({
 					<MonoLabel>Pokémon and weights</MonoLabel>
 					<p className='text-xs text-muted'>
 						A core Pokémon weighs more than a common partner. Forms count for their base species.
+						Without Pokémon it is a tag you give matches by hand.
 					</p>
 					<ul className='flex flex-col gap-2'>
 						{rows.fields.map((row, index) => (
@@ -189,13 +193,15 @@ export const ArchetypeForm = ({
 					)}
 				</section>
 				<div className='grid items-start gap-4 sm:grid-cols-2'>
-					<NumberInputFormFieldRHF<ArchetypeFormValues>
-						name='tagThreshold'
-						label='Tag at'
-						description={`An opponent team is tagged when its Pokémon weigh ${threshold || '…'} or more together; these weigh ${total} in all.`}
-						min={1}
-						max={120}
-					/>
+					{total > 0 && (
+						<NumberInputFormFieldRHF<ArchetypeFormValues>
+							name='tagThreshold'
+							label='Tag at'
+							description={`An opponent team is tagged when its Pokémon weigh ${threshold || '…'} or more together; these weigh ${total} in all.`}
+							min={1}
+							max={120}
+						/>
+					)}
 					{canAddPreset && !archetype && (
 						<SwitchFormFieldRHF<ArchetypeFormValues>
 							name='preset'

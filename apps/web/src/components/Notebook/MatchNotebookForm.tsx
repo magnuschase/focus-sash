@@ -1,7 +1,13 @@
 'use client';
 
 import type { MatchDetail, ParsedPaste } from '@focus-sash/contracts';
-import { ApiRequestError, useCreateMatch, useTeam, useUpdateMatch } from '@focus-sash/hooks';
+import {
+	ApiRequestError,
+	useCreateMatch,
+	useSetMatchTags,
+	useTeam,
+	useUpdateMatch,
+} from '@focus-sash/hooks';
 import {
 	Button,
 	FormFieldWrapper,
@@ -26,7 +32,7 @@ import { toMatchNotes } from '@/lib/toMatchNotes';
 import { toNotebookErrorPath } from '@/lib/toNotebookErrorPath';
 import { toNotebookValues } from '@/lib/toNotebookValues';
 import { GameRow } from './GameRow';
-import { MatchTagsField } from './MatchTagsField';
+import { MatchTagsField, NewMatchTagsField } from './MatchTagsField';
 import type { INotebookMon } from './NotebookMon.interface';
 import { OpponentTeamGrid } from './OpponentTeamGrid';
 import { PasteImportButton } from './PasteImportButton';
@@ -69,6 +75,12 @@ export const MatchNotebookForm = ({
 	const holdsMegaStone = useMegaStones();
 	const createMatch = useCreateMatch();
 	const updateMatch = useUpdateMatch();
+	const setTags = useSetMatchTags();
+	/** The tags of a new note, given once it is saved. */
+	const [newTags, setNewTags] = useState<{ archetypeIds: string[]; names: string[] }>({
+		archetypeIds: [],
+		names: [],
+	});
 
 	const teamSix: INotebookMon[] = (team?.members ?? []).map(({ species }) => ({
 		speciesId: species.id,
@@ -133,11 +145,21 @@ export const MatchNotebookForm = ({
 					edit: { ...notes, version: match.version },
 				});
 			} else {
-				await createMatch.mutateAsync({
+				const created = await createMatch.mutateAsync({
 					...notes,
 					teamId,
 					games: notes.games.map(({ id: _id, ...game }) => game),
 				});
+				// Its automatic tags stay, with the ones picked or typed in.
+				if (newTags.archetypeIds.length || newTags.names.length) {
+					await setTags.mutateAsync({
+						matchId: created.id,
+						archetypeIds: [
+							...new Set([...created.tags.map((tag) => tag.archetypeId), ...newTags.archetypeIds]),
+						],
+						names: newTags.names,
+					});
+				}
 			}
 			clearDraft();
 			toast.success(match ? 'Match saved' : 'Note added');
@@ -209,9 +231,7 @@ export const MatchNotebookForm = ({
 				{match ? (
 					<MatchTagsField match={match} />
 				) : (
-					<p className='text-sm text-muted'>
-						When you save, the match is tagged with every archetype its opponent team fits.
-					</p>
+					<NewMatchTagsField formatId={team?.formatId} value={newTags} onChange={setNewTags} />
 				)}
 
 				<section className='flex flex-col gap-3'>

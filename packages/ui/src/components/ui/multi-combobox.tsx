@@ -1,6 +1,6 @@
 'use client';
 
-import { CheckIcon, ChevronsUpDownIcon, XIcon } from 'lucide-react';
+import { CheckIcon, ChevronsUpDownIcon, PlusIcon, XIcon } from 'lucide-react';
 import { useId, useState } from 'react';
 import { cn } from '../../lib/cn';
 import {
@@ -10,7 +10,7 @@ import {
 	type ComboboxOptionsProps,
 	type IComboboxCommonProps,
 } from './combobox';
-import { Command, CommandInput, CommandItem } from './command';
+import { Command, CommandGroup, CommandInput, CommandItem } from './command';
 import type { ComboOption } from './option.type';
 import { Popover, PopoverContent, PopoverTrigger } from './popover';
 
@@ -22,6 +22,10 @@ export type MultiComboboxProps = IComboboxCommonProps &
 		max?: number;
 		/** The selected options as removable pills under the field instead of in it. */
 		showSelectedAsPills?: boolean;
+		/** Offers to create an option from the search text when no option is called that. */
+		onCreate?: (label: string) => void;
+		/** The create item's text, e.g. `Add tag "${label}"`. */
+		createLabel?: (label: string) => string;
 	};
 
 /** A combobox picking several options, in the order they were picked. */
@@ -46,6 +50,8 @@ export const MultiCombobox = ({
 	size = 'default',
 	max,
 	showSelectedAsPills = false,
+	onCreate,
+	createLabel = (label) => `Create "${label}"`,
 	onBlur,
 	'data-testid': dataTestId,
 }: MultiComboboxProps) => {
@@ -70,6 +76,12 @@ export const MultiCombobox = ({
 				? value.filter((current) => current !== optionValue)
 				: [...value, optionValue]
 		);
+	const typed = search.trim();
+	const creatable =
+		onCreate &&
+		typed &&
+		!full &&
+		![...byValue.values()].some((option) => option.label.toLowerCase() === typed.toLowerCase());
 	const summary =
 		selected.length && !showSelectedAsPills
 			? selected.map((option) => option.label).join(', ')
@@ -129,6 +141,23 @@ export const MultiCombobox = ({
 							{...list}
 							isLoading={isLoading}
 							emptyLabel={emptyLabel}
+							before={
+								creatable && (
+									<CommandGroup>
+										<CommandItem
+											value={`create:${typed}`}
+											keywords={[typed]}
+											onSelect={() => {
+												onCreate(typed);
+												changeSearch('');
+											}}
+										>
+											<PlusIcon aria-hidden />
+											{createLabel(typed)}
+										</CommandItem>
+									</CommandGroup>
+								)
+							}
 							item={(option) => {
 								const checked = value.includes(option.value);
 								return (

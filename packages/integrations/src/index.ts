@@ -56,3 +56,4 @@ export * from './limitless/LimitlessRound.interface';
 export * from './limitless/toLimitlessRounds';
 export * from './limitless/isLimitlessTournamentFinished';
 export * from './limitless/limitlessSpeciesId';
+export * from './vsRecorder/vsRecorderExportUrl';

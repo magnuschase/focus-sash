@@ -3,6 +3,7 @@ import { deriveMatchResult, type ImportJobError } from '@focus-sash/contracts';
 import { and, asc, eq, exists, gt, inArray, lt, not, sql } from 'drizzle-orm';
 import { alias } from 'drizzle-orm/pg-core';
 import {
+	findOrCreateTags,
 	findSheetNames,
 	formats,
 	gamePicks,
@@ -10,6 +11,7 @@ import {
 	importJobReplays,
 	importJobs,
 	isUniqueViolation,
+	matchArchetypes,
 	matches,
 	opponentTeamMembers,
 	playerAliases,
@@ -32,6 +34,7 @@ import {
 import { DATABASE } from '../database/database.tokens';
 import type { IImportedPick } from './ImportedGame.interface';
 import type { ReplayResult } from './ReplayResult.type';
+import type { IImportedNotes } from './ImportedNotes.interface';
 import type { ISaveGameInput } from './SaveGameInput.interface';
 
 export type ReplayRecord = typeof replays.$inferSelect;
@@ -399,7 +402,7 @@ export class ImportsRepository {
 	 * anything else starts a new match with the opponent's team preview. The match result and date
 	 * follow the games, and the change is stored as an IMPORT revision.
 	 */
-	async saveGame({ userId, teamId, formatId, replayId, game }: ISaveGameInput) {
+	async saveGame({ userId, teamId, formatId, replayId, game, notes = null }: ISaveGameInput) {
 		await this.db.transaction(async (tx) => {
 			const known = await this.findKnownSpecies(tx, [
 				...game.opponentSix,
@@ -432,6 +435,9 @@ export class ImportsRepository {
 			if (picks.length) {
 				await tx.insert(gamePicks).values(picks);
 			}
+			if (notes) {
+				await this.fileNotes(tx, { userId, formatId, matchId, gameId: gameRow.id }, notes);
+			}
 
 			const matchGames = await tx
 				.select({ result: games.result, playedAt: games.playedAt })
@@ -457,6 +463,43 @@ export class ImportsRepository {
 			await retagMatches(tx, { matchIds: [matchId] });
 			await recordMatchRevision(tx, { matchId, source: 'IMPORT' });
 		});
+	}
+
+	/**
+	 * Files the notes an import brings: a game's and its match's where they have none yet, and the
+	 * match's tags by name as tags given by hand (new names become tags of their own).
+	 */
+	private async fileNotes(
+		tx: DatabaseExecutor,
+		{
+			userId,
+			formatId,
+			matchId,
+			gameId,
+		}: { userId: string; formatId: string; matchId: string; gameId: string },
+		{ game, match, tags }: IImportedNotes
+	) {
+		if (game) {
+			await tx
+				.update(games)
+				.set({ notes: game })
+				.where(and(eq(games.id, gameId), eq(games.notes, '')));
+		}
+		if (match) {
+			await tx
+				.update(matches)
+				.set({ notes: match })
+				.where(and(eq(matches.id, matchId), eq(matches.notes, '')));
+		}
+		const archetypeIds = await findOrCreateTags(tx, { userId, formatId }, tags);
+		if (archetypeIds.length) {
+			await tx
+				.insert(matchArchetypes)
+				.values(
+					archetypeIds.map((archetypeId) => ({ matchId, archetypeId, assignedBy: 'USER' as const }))
+				)
+				.onConflictDoNothing();
+		}
 	}
 
 	/**

@@ -15,5 +15,6 @@ const pokepasteSource: PasteSource = (pasteId) => fetchPokepaste(pasteId);
 		{ provide: TEAMS_REPOSITORY, useClass: TeamsRepository },
 		{ provide: PASTE_SOURCE, useValue: pokepasteSource },
 	],
+	exports: [TeamsService],
 })
 export class TeamsModule {}

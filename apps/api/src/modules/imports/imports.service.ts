@@ -12,6 +12,7 @@ import {
 	type ImportShowdownUser,
 	type RoutingKey,
 } from '@focus-sash/contracts';
+import type { IReplayNotesPayload } from '@focus-sash/db';
 import { InjectPinoLogger, PinoLogger } from 'nestjs-pino';
 import {
 	concatMap,
@@ -111,7 +112,12 @@ export class ImportsService {
 	 * Showdown name to tell which side they played. Without a team, each replay goes to the user's
 	 * team whose six matches its team preview. Imports queue up and run one at a time.
 	 */
-	async importReplays(userId: string, { teamId, urls }: ImportShowdownReplays): Promise<ImportJob> {
+	async importReplays(
+		userId: string,
+		{ teamId, urls }: ImportShowdownReplays,
+		/** Notes to file with the games, by replay link (as `toReplayLinks` writes them). */
+		notes: IReplayNotesPayload['notes'] | null = null
+	): Promise<ImportJob> {
 		await this.assertTeamAcceptsGames(userId, teamId ?? null);
 		const { refs, invalid } = parseReplayLinks(urls);
 		if (invalid.length) {
@@ -133,7 +139,7 @@ export class ImportsService {
 			userId,
 			teamId: teamId ?? null,
 			kind: IMPORT_JOB_KIND.ShowdownReplays,
-			payload: null,
+			payload: notes ? { notes } : null,
 			urls: toReplayLinks(refs),
 		});
 	}

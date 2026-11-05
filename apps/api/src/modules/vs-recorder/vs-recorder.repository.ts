@@ -92,6 +92,15 @@ export class VsRecorderRepository implements IVsRecorderRepository {
 		return names;
 	}
 
+	async findFormatOfRegulation(regulation: string) {
+		const [row] = await this.db
+			.select({ id: formats.id })
+			.from(formats)
+			.where(and(eq(formats.regulation, regulation), eq(formats.isActive, true)))
+			.limit(1);
+		return row?.id ?? null;
+	}
+
 	async findPastedPlans(teamId: string): Promise<IExportPlanRecord[]> {
 		const opponents = await this.db
 			.select({

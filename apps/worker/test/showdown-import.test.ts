@@ -1,10 +1,12 @@
 import { and, asc, desc, eq } from 'drizzle-orm';
 import {
+	archetypes,
 	createDatabase,
 	gamePicks,
 	games,
 	importJobReplays,
 	importJobs,
+	matchArchetypes,
 	matchRevisions,
 	matches,
 	opponentTeamMembers,
@@ -73,7 +75,7 @@ describe('Showdown import (integration)', () => {
 	/** Queues a job the way the API does (link imports list their replays as rows) and runs it. */
 	const runJob = async (
 		userId: string,
-		input: { urls: string[] } | ImportJobPayload,
+		input: { urls: string[]; payload?: ImportJobPayload } | ImportJobPayload,
 		teamId = teamIds.get(userId) ?? null
 	) => {
 		const urls = 'urls' in input ? input.urls : [];
@@ -83,7 +85,7 @@ describe('Showdown import (integration)', () => {
 				userId,
 				teamId,
 				kind: 'urls' in input ? 'SHOWDOWN_REPLAYS' : 'SHOWDOWN_USER',
-				payload: 'urls' in input ? null : input,
+				payload: 'urls' in input ? (input.payload ?? null) : input,
 				total: urls.length,
 			})
 			.returning();
@@ -295,6 +297,51 @@ describe('Showdown import (integration)', () => {
 
 		// Nothing is left to fill a second time.
 		expect(await repository.fillOpenTeamSheets()).toEqual({ matches: 0, pokemon: 0 });
+	});
+
+	it("files the notes an import brings: a game's, its set's and its tags", async () => {
+		const BLUE = 'import-blue';
+		await db.insert(user).values({ id: BLUE, name: BLUE, email: `${BLUE}@example.com` });
+		const [team] = await db
+			.insert(teams)
+			.values({ userId: BLUE, formatId: FORMAT, name: 'Team', isActive: true })
+			.returning({ id: teams.id });
+		await db
+			.insert(playerAliases)
+			.values({ userId: BLUE, platform: 'SHOWDOWN', handle: 'Trainer Blue' });
+
+		const job = await runJob(
+			BLUE,
+			{
+				urls: [G1, G2, G3],
+				payload: {
+					notes: {
+						games: { [G1]: 'Lost the lead' },
+						sets: [{ urls: [G1, G2, G3], notes: 'Watch Trick Room', tags: ['Trick Room', 'sun'] }],
+					},
+				},
+			},
+			team?.id
+		);
+		expect(job).toMatchObject({ status: 'SUCCEEDED', imported: 3 });
+		const [match] = await matchesOf(BLUE);
+		expect(match?.notes).toBe('Watch Trick Room');
+		const setGames = await db
+			.select({ gameNumber: games.gameNumber, notes: games.notes })
+			.from(games)
+			.where(eq(games.matchId, match?.id ?? ''))
+			.orderBy(asc(games.gameNumber));
+		expect(setGames.map((game) => game.notes)).toEqual(['Lost the lead', '', '']);
+		const tags = await db
+			.select({ name: archetypes.name, assignedBy: matchArchetypes.assignedBy })
+			.from(matchArchetypes)
+			.innerJoin(archetypes, eq(archetypes.id, matchArchetypes.archetypeId))
+			.where(eq(matchArchetypes.matchId, match?.id ?? ''))
+			.orderBy(asc(archetypes.name));
+		expect(tags).toEqual([
+			{ name: 'Trick Room', assignedBy: 'USER' },
+			{ name: 'sun', assignedBy: 'USER' },
+		]);
 	});
 
 	it('serves a cached private replay only to someone with its password', async () => {

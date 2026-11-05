@@ -9,5 +9,6 @@ import { PLANNER_REPOSITORY } from './planner.tokens';
 	imports: [MatchesModule],
 	controllers: [PlannerController],
 	providers: [PlannerService, { provide: PLANNER_REPOSITORY, useClass: PlannerRepository }],
+	exports: [PlannerService],
 })
 export class PlannerModule {}

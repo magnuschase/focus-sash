@@ -27,6 +27,7 @@ import {
 } from '@focus-sash/contracts';
 import {
 	archetypes,
+	findOrCreateTags,
 	findSheetNames as loadSheetNames,
 	gamePicks,
 	games,
@@ -435,37 +436,8 @@ export class MatchesRepository implements IMatchesRepository {
 		names: string[]
 	) {
 		await this.db.transaction(async (tx) => {
-			const named = names.length
-				? await tx
-						.select({ id: archetypes.id, name: archetypes.name })
-						.from(archetypes)
-						.where(
-							and(
-								eq(archetypes.formatId, formatId),
-								or(isNull(archetypes.userId), eq(archetypes.userId, userId)),
-								inArray(
-									sql`lower(${archetypes.name})`,
-									names.map((name) => name.toLowerCase())
-								)
-							)
-						)
-				: [];
-			const missing = names.filter(
-				(name) => !named.some((archetype) => archetype.name.toLowerCase() === name.toLowerCase())
-			);
-			const created = missing.length
-				? await tx
-						.insert(archetypes)
-						.values(missing.map((name) => ({ userId, formatId, name, tagThreshold: null })))
-						.returning({ id: archetypes.id })
-				: [];
-			const wanted = [
-				...new Set([
-					...archetypeIds,
-					...named.map((row) => row.id),
-					...created.map((row) => row.id),
-				]),
-			];
+			const named = await findOrCreateTags(tx, { userId, formatId }, names);
+			const wanted = [...new Set([...archetypeIds, ...named])];
 			const current = await tx
 				.select({ archetypeId: matchArchetypes.archetypeId, score: matchArchetypes.score })
 				.from(matchArchetypes)

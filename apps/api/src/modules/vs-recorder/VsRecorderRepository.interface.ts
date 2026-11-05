@@ -47,4 +47,6 @@ export interface IVsRecorderRepository {
 	findTagNames(matchIds: string[]): Promise<Map<string, string[]>>;
 	/** The team's planned opponents that have a pokepaste link, in the planner's order. */
 	findPastedPlans(teamId: string): Promise<IExportPlanRecord[]>;
+	/** The active format of a regulation, e.g. "M-C". */
+	findFormatOfRegulation(regulation: string): Promise<string | null>;
 }

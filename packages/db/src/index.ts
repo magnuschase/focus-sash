@@ -9,6 +9,7 @@ export * from './matches/recordMatchRevision';
 export * from './dex/findMegaDex';
 export * from './dex/findSheetNames';
 export * from './archetypes/findArchetypeGroups';
+export * from './archetypes/findOrCreateTags';
 export * from './archetypes/RetagScope.interface';
 export * from './archetypes/retagMatches';
 export * from './errors/isUniqueViolation';

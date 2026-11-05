@@ -24,6 +24,7 @@ import type { ReplayResult } from './ReplayResult.type';
 import { runWithConcurrency } from './runWithConcurrency';
 import type { IShowdownSource } from './ShowdownSource.interface';
 import { toImportedGame } from './toImportedGame';
+import { notesForReplay } from './notesForReplay';
 
 /** Replays downloaded at the same time. */
 const CONCURRENCY = 4;
@@ -317,6 +318,7 @@ export class ShowdownImportService {
 				formatId: outcome.formatId,
 				replayId: outcome.replayId,
 				game: outcome.game,
+				notes: notesForReplay(job.payload, url),
 			});
 			return { status: 'IMPORTED' };
 		} catch (error) {

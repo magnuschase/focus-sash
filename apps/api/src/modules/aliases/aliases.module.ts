@@ -7,5 +7,6 @@ import { ALIASES_REPOSITORY } from './aliases.tokens';
 @Module({
 	controllers: [AliasesController],
 	providers: [AliasesService, { provide: ALIASES_REPOSITORY, useClass: AliasesRepository }],
+	exports: [AliasesService],
 })
 export class AliasesModule {}

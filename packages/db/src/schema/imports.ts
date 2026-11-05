@@ -76,8 +76,23 @@ export interface ITournamentImportPayload {
 	tournamentId: string;
 }
 
-/** Set for username and tournament imports; link imports list their replays as rows. */
-export type ImportJobPayload = IShowdownUserPayload | ITournamentImportPayload;
+/**
+ * Notes a link import files with its games, e.g. from a VS Recorder export: a game's by its
+ * replay's link, a Bo3 set's (with tags by name) by the links of its replays.
+ */
+export interface IReplayNotesPayload {
+	notes: {
+		games: Record<string, string>;
+		sets: Array<{ urls: string[]; notes: string; tags: string[] }>;
+	};
+}
+
+/**
+ * Set for username and tournament imports, and for link imports that bring notes; link imports
+ * list their replays as rows.
+ */
+export type ImportJobPayload =
+	IShowdownUserPayload | ITournamentImportPayload | IReplayNotesPayload;
 
 /** A replay import run by the worker; progress is streamed to the browser while it runs. */
 export const importJobs = pgTable(
@@ -91,7 +106,7 @@ export const importJobs = pgTable(
 		teamId: uuid().references(() => teams.id, { onDelete: 'cascade' }),
 		kind: importJobKindEnum().notNull(),
 		status: importJobStatusEnum().notNull().default('QUEUED'),
-		/** Set for username imports; link imports list their replays in import_job_replays. */
+		/** See ImportJobPayload; link imports list their replays in import_job_replays. */
 		payload: jsonb().$type<ImportJobPayload>(),
 		/** Replays to import; a username import knows it once its search has finished. */
 		total: integer().notNull().default(0),

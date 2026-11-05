@@ -108,9 +108,9 @@ describe('matchup planner (integration)', () => {
 				formatId: FORMAT,
 				name: 'Sun',
 				tagThreshold: 2,
-				species: [
-					{ speciesId: 'charizard', weight: 1 },
-					{ speciesId: 'torkoal', weight: 1 },
+				groups: [
+					{ speciesIds: ['charizard'], weight: 1 },
+					{ speciesIds: ['torkoal'], weight: 1 },
 				],
 			});
 	});

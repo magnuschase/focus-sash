@@ -15,7 +15,17 @@ export const ArchetypeSchema = z.object({
 	 * a tag given by hand only, without Pokémon.
 	 */
 	tagThreshold: z.number().int().nullable(),
-	species: z.array(z.object({ mon: StatsMonSchema, weight: z.number().int() })),
+	/**
+	 * Its Pokémon in rows of Pokémon doing the same job, in order: a team with any of a row's scores
+	 * its weight once, and has to have one of every required row's.
+	 */
+	groups: z.array(
+		z.object({
+			pokemon: z.array(StatsMonSchema),
+			weight: z.number().int(),
+			required: z.boolean(),
+		})
+	),
 	/** Matches of the user's tagged with it. */
 	matches: z.number().int(),
 	updatedAt: z.iso.datetime(),

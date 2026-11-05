@@ -10,7 +10,12 @@ export interface IArchetypeRecord {
 	/** Null for a tag given by hand only. */
 	tagThreshold: number | null;
 	updatedAt: Date;
-	species: Array<{ speciesId: string; name: string; spriteId: string; weight: number }>;
+	/** Rows of Pokémon doing the same job, in order. */
+	groups: Array<{
+		weight: number;
+		required: boolean;
+		pokemon: Array<{ speciesId: string; name: string; spriteId: string }>;
+	}>;
 	matches: number;
 }
 

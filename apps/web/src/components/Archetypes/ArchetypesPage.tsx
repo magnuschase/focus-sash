@@ -8,6 +8,7 @@ import {
 	CardDescription,
 	CardHeader,
 	CardTitle,
+	cn,
 	Spinner,
 	toast,
 } from '@focus-sash/ui';
@@ -20,7 +21,7 @@ import { ArchetypeForm } from './ArchetypeForm';
 const ALL = { page: 1, pageSize: 100 } as const;
 const NEW = 'new';
 
-/** One archetype: its Pokémon with their weights, the threshold and the matches it tags. */
+/** One archetype: its rows of Pokémon with their weights, the threshold and the matches it tags. */
 const ArchetypeSummary = ({
 	archetype,
 	formatName,
@@ -69,14 +70,24 @@ const ArchetypeSummary = ({
 			</span>
 		</header>
 		{archetype.description && <p className='text-sm text-muted'>{archetype.description}</p>}
-		{archetype.species.length > 0 && (
+		{archetype.groups.length > 0 && (
 			<ul className='flex flex-wrap items-center gap-3'>
-				{archetype.species.map(({ mon, weight }) => (
-					<li key={mon.speciesId} className='flex items-center gap-1'>
-						<MonSprites mons={[mon]} size={32} />
-						<span className='font-mono text-xs text-muted' title={`${mon.name} weighs ${weight}`}>
-							{`×${weight}`}
-						</span>
+				{archetype.groups.map(({ pokemon, weight, required }) => (
+					<li
+						key={pokemon.map((mon) => mon.speciesId).join()}
+						className={cn(
+							'flex items-center gap-1',
+							(pokemon.length > 1 || required) && 'rounded-lg border border-border/70 px-1.5'
+						)}
+						title={`${pokemon.map((mon) => mon.name).join(' or ')}: weighs ${weight}${required ? ', required' : ''}`}
+					>
+						<MonSprites mons={pokemon} size={32} />
+						<span className='font-mono text-xs text-muted'>{`×${weight}`}</span>
+						{required && (
+							<span className='font-mono text-[0.65rem] tracking-wider text-accent-soft uppercase'>
+								required
+							</span>
+						)}
 					</li>
 				))}
 			</ul>
@@ -84,7 +95,7 @@ const ArchetypeSummary = ({
 		<p className='text-xs text-subtle'>
 			{archetype.tagThreshold === null
 				? 'A tag given by hand: it tags no match by itself.'
-				: `Tags an opponent team whose Pokémon weigh ${archetype.tagThreshold} or more.`}
+				: `Tags an opponent team whose rows weigh ${archetype.tagThreshold} or more${archetype.groups.some((group) => group.required) ? ', with a Pokémon of every required row' : ''}.`}
 		</p>
 	</article>
 );

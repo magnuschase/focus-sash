@@ -162,6 +162,13 @@
 			"when": 1793892780275,
 			"tag": "0022_foreign_key_indexes",
 			"breakpoints": true
+		},
+		{
+			"idx": 23,
+			"version": "7",
+			"when": 1793893316058,
+			"tag": "0023_archetype_rows",
+			"breakpoints": true
 		}
 	]
 }

@@ -1,6 +1,6 @@
 'use client';
 
-import type { Archetype } from '@focus-sash/contracts';
+import { ARCHETYPE_MAX_GROUPS, ARCHETYPE_MAX_SPECIES, type Archetype } from '@focus-sash/contracts';
 import { useFormats, useSaveArchetype } from '@focus-sash/hooks';
 import {
 	Button,
@@ -14,6 +14,7 @@ import {
 	SwitchFormFieldRHF,
 	TextareaFormFieldRHF,
 	toast,
+	Toggle,
 } from '@focus-sash/ui';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { Plus, Trash2 } from 'lucide-react';
@@ -24,9 +25,7 @@ import {
 	ArchetypeFormSchema,
 	type ArchetypeFormValues,
 } from '@/lib/schemas/archetypes/archetypeForm.schema';
-import { SpeciesCombobox } from '../Notebook/SpeciesCombobox';
-
-const MAX_SPECIES = 12;
+import { SpeciesMultiCombobox } from '../Notebook/SpeciesMultiCombobox';
 
 const toValues = (archetype: Archetype | null, formatId: string): ArchetypeFormValues => ({
 	name: archetype?.name ?? '',
@@ -34,14 +33,15 @@ const toValues = (archetype: Archetype | null, formatId: string): ArchetypeFormV
 	description: archetype?.description ?? '',
 	tagThreshold: archetype?.tagThreshold ?? 3,
 	preset: false,
-	species: archetype
-		? archetype.species.map(({ mon, weight }) => ({ mon, weight }))
-		: [{ mon: null, weight: 2 }],
+	groups: archetype
+		? archetype.groups.map(({ pokemon, weight, required }) => ({ pokemon, weight, required }))
+		: [{ pokemon: [], weight: 2, required: false }],
 });
 
 /**
- * Adds or edits an archetype: the Pokémon that tell it apart, each weighing how much it says, and
- * the total an opponent team has to reach for the automatic tag.
+ * Adds or edits an archetype: rows of Pokémon that tell it apart, each row holding Pokémon doing the
+ * same job and weighing how much it says (some rows required), and the total an opponent team has
+ * to reach for the automatic tag.
  */
 export const ArchetypeForm = ({
 	archetype,
@@ -66,17 +66,20 @@ export const ArchetypeForm = ({
 			form.setValue('formatId', pickDefaultFormatId(formats));
 		}
 	}, [form, formats]);
-	const rows = useFieldArray({ control: form.control, name: 'species' });
-	const [species, threshold] = useWatch({
+	const rows = useFieldArray({ control: form.control, name: 'groups' });
+	const [groups, threshold] = useWatch({
 		control: form.control,
-		name: ['species', 'tagThreshold'],
+		name: ['groups', 'tagThreshold'],
 	});
-	const total = species.reduce((sum, row) => sum + (row.mon ? row.weight : 0), 0);
-	const speciesError = form.formState.errors.species;
+	const filled = groups.filter((row) => row.pokemon.length);
+	const total = filled.reduce((sum, row) => sum + row.weight, 0);
+	const picked = groups.reduce((sum, row) => sum + row.pokemon.length, 0);
+	const requiredRows = filled.filter((row) => row.required).length;
+	const groupsError = form.formState.errors.groups;
 
-	const onSubmit = async ({ species: list, tagThreshold, ...values }: ArchetypeFormValues) => {
-		const chosen = list.flatMap((row) =>
-			row.mon ? [{ speciesId: row.mon.speciesId, weight: row.weight }] : []
+	const onSubmit = async ({ groups: list, tagThreshold, ...values }: ArchetypeFormValues) => {
+		const chosen = list.flatMap(({ pokemon, weight, required }) =>
+			pokemon.length ? [{ speciesIds: pokemon.map((mon) => mon.speciesId), weight, required }] : []
 		);
 		try {
 			await saveArchetype.mutateAsync({
@@ -84,7 +87,7 @@ export const ArchetypeForm = ({
 				// Without Pokémon it is a tag given by hand only.
 				archetype: {
 					...values,
-					species: chosen,
+					groups: chosen,
 					tagThreshold: chosen.length ? tagThreshold : null,
 				},
 			});
@@ -128,23 +131,28 @@ export const ArchetypeForm = ({
 				<section className='flex flex-col gap-2'>
 					<MonoLabel>Pokémon and weights</MonoLabel>
 					<p className='text-xs text-muted'>
-						A core Pokémon weighs more than a common partner. Forms count for their base species.
-						Without Pokémon it is a tag you give matches by hand.
+						Pokémon doing the same job share a row (e.g. the sun setters): a team with any of them
+						scores the row&apos;s weight once. A required row has to be on the team. A core row
+						weighs more than a common partner; forms count for their base species. Without Pokémon
+						it is a tag you give matches by hand.
 					</p>
 					<ul className='flex flex-col gap-2'>
 						{rows.fields.map((row, index) => (
-							<li key={row.id} className='flex items-center gap-2'>
-								<span className='min-w-0 flex-1'>
+							<li key={row.id} className='flex flex-wrap items-center gap-2 sm:flex-nowrap'>
+								<span className='min-w-0 basis-full sm:flex-1 sm:basis-auto'>
 									<Controller
 										control={form.control}
-										name={`species.${index}.mon`}
+										name={`groups.${index}.pokemon`}
 										render={({ field }) => (
-											<SpeciesCombobox
-												label={`Pokémon ${index + 1}`}
+											<SpeciesMultiCombobox
+												label={`Pokémon of row ${index + 1}`}
+												placeholder='Pokémon doing one job'
+												nameEach
 												value={field.value}
 												onChange={field.onChange}
-												taken={species.flatMap((other, at) =>
-													at !== index && other.mon ? [other.mon.speciesId] : []
+												max={ARCHETYPE_MAX_SPECIES - picked + field.value.length}
+												taken={groups.flatMap((other, at) =>
+													at === index ? [] : other.pokemon.map((mon) => mon.speciesId)
 												)}
 											/>
 										)}
@@ -152,10 +160,10 @@ export const ArchetypeForm = ({
 								</span>
 								<Controller
 									control={form.control}
-									name={`species.${index}.weight`}
+									name={`groups.${index}.weight`}
 									render={({ field }) => (
 										<NumberInput
-											aria-label={`Weight of Pokémon ${index + 1}`}
+											aria-label={`Weight of row ${index + 1}`}
 											value={field.value}
 											onChange={(weight) => field.onChange(weight ?? 1)}
 											min={1}
@@ -164,12 +172,26 @@ export const ArchetypeForm = ({
 										/>
 									)}
 								/>
+								<Controller
+									control={form.control}
+									name={`groups.${index}.required`}
+									render={({ field }) => (
+										<Toggle
+											variant='outline'
+											aria-label={`Row ${index + 1} required`}
+											pressed={field.value}
+											onPressedChange={field.onChange}
+										>
+											required
+										</Toggle>
+									)}
+								/>
 								<Button
 									type='button'
 									size='sm'
 									variant='ghost'
 									className='w-8 px-0'
-									aria-label={`Remove Pokémon ${index + 1}`}
+									aria-label={`Remove row ${index + 1}`}
 									disabled={rows.fields.length === 1}
 									onClick={() => rows.remove(index)}
 								>
@@ -178,17 +200,17 @@ export const ArchetypeForm = ({
 							</li>
 						))}
 					</ul>
-					{speciesError && <FieldError errors={[speciesError.root ?? speciesError]} />}
-					{rows.fields.length < MAX_SPECIES && (
+					{groupsError && <FieldError errors={[groupsError.root ?? groupsError]} />}
+					{rows.fields.length < ARCHETYPE_MAX_GROUPS && (
 						<Button
 							type='button'
 							size='sm'
 							variant='secondary'
 							className='self-start'
-							onClick={() => rows.append({ mon: null, weight: 1 })}
+							onClick={() => rows.append({ pokemon: [], weight: 1, required: false })}
 						>
 							<Plus aria-hidden />
-							Add a Pokémon
+							Add a row
 						</Button>
 					)}
 				</section>
@@ -197,7 +219,7 @@ export const ArchetypeForm = ({
 						<NumberInputFormFieldRHF<ArchetypeFormValues>
 							name='tagThreshold'
 							label='Tag at'
-							description={`An opponent team is tagged when its Pokémon weigh ${threshold || '…'} or more together; these weigh ${total} in all.`}
+							description={`An opponent team is tagged when its rows weigh ${threshold || '…'} or more together${requiredRows ? `, with a Pokémon of every required row` : ''}; the rows weigh ${total} in all.`}
 							min={1}
 							max={120}
 						/>

@@ -8,10 +8,7 @@ export const toArchetypeResponse = (record: IArchetypeRecord): Archetype => ({
 	description: record.description,
 	preset: record.userId === null,
 	tagThreshold: record.tagThreshold,
-	species: record.species.map(({ speciesId, name, spriteId, weight }) => ({
-		mon: { speciesId, name, spriteId },
-		weight,
-	})),
+	groups: record.groups,
 	matches: record.matches,
 	updatedAt: record.updatedAt.toISOString(),
 });

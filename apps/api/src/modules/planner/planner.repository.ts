@@ -23,8 +23,8 @@ import type {
 	SavePlannedOpponent,
 } from '@focus-sash/contracts';
 import {
-	archetypeSpecies,
 	archetypes,
+	findArchetypeGroups,
 	games,
 	matches,
 	matchupPlans,
@@ -205,26 +205,15 @@ export class PlannerRepository implements IPlannerRepository {
 		if (!rows.length) {
 			return [];
 		}
-		const weights = await this.db
-			.select({
-				archetypeId: archetypeSpecies.archetypeId,
-				speciesId: archetypeSpecies.speciesId,
-				weight: archetypeSpecies.weight,
-			})
-			.from(archetypeSpecies)
-			.where(
-				inArray(
-					archetypeSpecies.archetypeId,
-					rows.map((row) => row.id)
-				)
-			);
+		const groups = await findArchetypeGroups(
+			this.db,
+			rows.map((row) => row.id)
+		);
 		return rows.map((row) => ({
 			id: row.id,
 			name: row.name,
 			tagThreshold: row.tagThreshold ?? 0,
-			species: weights
-				.filter((weight) => weight.archetypeId === row.id)
-				.map(({ speciesId, weight }) => ({ speciesId, weight })),
+			groups: groups.get(row.id) ?? [],
 		}));
 	}
 

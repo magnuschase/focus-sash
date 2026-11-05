@@ -87,23 +87,29 @@ export class ArchetypesService {
 		return record;
 	}
 
-	private async assertValid({ formatId, species }: Omit<SaveArchetype, 'preset'>) {
+	private async assertValid({ formatId, groups }: Omit<SaveArchetype, 'preset'>) {
 		if (!(await this.archetypesRepository.formatExists(formatId))) {
 			throw new BadRequestError('No such format', 'FORMAT_NOT_FOUND', [
 				{ location: VALIDATION_LOCATION.Body, field: 'formatId', message: 'No such format' },
 			]);
 		}
-		const known = new Set(
-			await this.archetypesRepository.findKnownSpecies(species.map((entry) => entry.speciesId))
+		const entries = groups.flatMap((group, row) =>
+			group.speciesIds.map((speciesId, at) => ({
+				speciesId,
+				field: `groups.${row}.speciesIds.${at}`,
+			}))
 		);
-		const unknown = species.filter((entry) => !known.has(entry.speciesId));
+		const known = new Set(
+			await this.archetypesRepository.findKnownSpecies(entries.map((entry) => entry.speciesId))
+		);
+		const unknown = entries.filter((entry) => !known.has(entry.speciesId));
 		if (unknown.length) {
 			throw new BadRequestError(
 				`Unknown Pokémon: ${unknown.map((entry) => entry.speciesId).join(', ')}`,
 				'UNKNOWN_SPECIES',
-				unknown.map((entry) => ({
+				unknown.map(({ field }) => ({
 					location: VALIDATION_LOCATION.Body,
-					field: `species.${species.indexOf(entry)}`,
+					field,
 					message: 'Not a Pokémon of the dex',
 				}))
 			);

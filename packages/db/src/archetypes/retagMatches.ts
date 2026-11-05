@@ -1,14 +1,8 @@
-import { and, eq, inArray } from 'drizzle-orm';
+import { and, eq, inArray, isNotNull } from 'drizzle-orm';
 import { scoreArchetypes, type IArchetypeRule } from '@focus-sash/contracts';
-import {
-	archetypeSpecies,
-	archetypes,
-	matchArchetypes,
-	matches,
-	opponentTeamMembers,
-	species,
-} from '../schema';
+import { archetypes, matchArchetypes, matches, opponentTeamMembers, species } from '../schema';
 import type { DatabaseExecutor } from '../matches/DatabaseExecutor.type';
+import { findArchetypeGroups } from './findArchetypeGroups';
 import type { IRetagScope } from './RetagScope.interface';
 
 /** Rows of one insert, well below Postgres' limit on bound parameters. */
@@ -38,25 +32,35 @@ export const retagMatches = async (db: DatabaseExecutor, scope: IRetagScope) => 
 		return;
 	}
 	const matchIds = targets.map((target) => target.id);
-	const [sixRows, ruleRows] = await Promise.all([
-		db
-			.select({ matchId: opponentTeamMembers.matchId, speciesId: opponentTeamMembers.speciesId })
-			.from(opponentTeamMembers)
-			.where(inArray(opponentTeamMembers.matchId, matchIds)),
-		db
-			.select({
-				id: archetypes.id,
-				userId: archetypes.userId,
-				formatId: archetypes.formatId,
-				tagThreshold: archetypes.tagThreshold,
-				speciesId: archetypeSpecies.speciesId,
-				weight: archetypeSpecies.weight,
-			})
-			.from(archetypes)
-			.innerJoin(archetypeSpecies, eq(archetypeSpecies.archetypeId, archetypes.id))
-			.where(inArray(archetypes.formatId, [...new Set(targets.map((target) => target.formatId))])),
-	]);
-	const speciesIds = [...new Set([...sixRows, ...ruleRows].map((row) => row.speciesId))];
+	const sixRows = await db
+		.select({ matchId: opponentTeamMembers.matchId, speciesId: opponentTeamMembers.speciesId })
+		.from(opponentTeamMembers)
+		.where(inArray(opponentTeamMembers.matchId, matchIds));
+	// A tag given by hand only never tags a match by itself.
+	const archetypeRows = await db
+		.select({
+			id: archetypes.id,
+			userId: archetypes.userId,
+			formatId: archetypes.formatId,
+			tagThreshold: archetypes.tagThreshold,
+		})
+		.from(archetypes)
+		.where(
+			and(
+				inArray(archetypes.formatId, [...new Set(targets.map((target) => target.formatId))]),
+				isNotNull(archetypes.tagThreshold)
+			)
+		);
+	const groups = await findArchetypeGroups(
+		db,
+		archetypeRows.map((row) => row.id)
+	);
+	const speciesIds = [
+		...new Set([
+			...sixRows.map((row) => row.speciesId),
+			...[...groups.values()].flat().flatMap((group) => group.speciesIds),
+		]),
+	];
 	const baseRows = speciesIds.length
 		? await db
 				.select({ id: species.id, baseSpecies: species.baseSpecies })
@@ -66,22 +70,23 @@ export const retagMatches = async (db: DatabaseExecutor, scope: IRetagScope) => 
 	const bases = new Map(baseRows.map((row) => [row.id, row.baseSpecies]));
 	const baseOf = (speciesId: string) => bases.get(speciesId) ?? speciesId;
 
-	const rules = new Map<string, IArchetypeRule & { userId: string | null; formatId: string }>();
-	ruleRows.forEach(({ id, userId, formatId, tagThreshold, speciesId, weight }) => {
-		// A tag given by hand only never tags a match by itself.
-		if (tagThreshold === null) {
-			return;
-		}
-		const rule = rules.get(id) ?? { id, userId, formatId, tagThreshold, species: [] };
-		rule.species.push({ speciesId, weight });
-		rules.set(id, rule);
-	});
+	const rules = archetypeRows.flatMap(
+		({
+			id,
+			userId,
+			formatId,
+			tagThreshold,
+		}): Array<IArchetypeRule & { userId: string | null; formatId: string }> =>
+			tagThreshold === null
+				? []
+				: [{ id, userId, formatId, tagThreshold, groups: groups.get(id) ?? [] }]
+	);
 	const sixes = new Map<string, string[]>();
 	sixRows.forEach(({ matchId, speciesId }) => {
 		sixes.set(matchId, [...(sixes.get(matchId) ?? []), speciesId]);
 	});
 	const tags = targets.flatMap((target) => {
-		const candidates = [...rules.values()].filter(
+		const candidates = rules.filter(
 			(rule) =>
 				rule.formatId === target.formatId && (rule.userId === null || rule.userId === target.userId)
 		);

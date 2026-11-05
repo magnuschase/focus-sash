@@ -2,6 +2,7 @@ import { sql } from 'drizzle-orm';
 import {
 	boolean,
 	check,
+	foreignKey,
 	index,
 	pgEnum,
 	pgTable,
@@ -9,6 +10,7 @@ import {
 	smallint,
 	text,
 	timestamp,
+	unique,
 	uniqueIndex,
 	uuid,
 } from 'drizzle-orm/pg-core';
@@ -61,21 +63,53 @@ export const archetypes = pgTable(
 	]
 );
 
-/** The Pokémon of an archetype, each weighing what it says about it (a core Pokémon more). */
+/**
+ * A row of an archetype's Pokémon: Pokémon doing the same job (e.g. the sun setters), weighing what
+ * they say about it (a core Pokémon more). A team with any of them scores the weight once; a
+ * required row has to be on the team for the archetype to fit at all.
+ */
+export const archetypeGroups = pgTable(
+	'archetype_groups',
+	{
+		id: uuid().primaryKey().defaultRandom(),
+		archetypeId: uuid()
+			.notNull()
+			.references(() => archetypes.id, { onDelete: 'cascade' }),
+		/** Its place among the archetype's rows, from 0. */
+		position: smallint().notNull(),
+		weight: smallint().notNull(),
+		required: boolean().notNull().default(false),
+	},
+	(table) => [
+		unique('archetype_groups_archetype_position_unique').on(table.archetypeId, table.position),
+		// The target of archetype_species' key, which keeps a Pokémon in a row of its own archetype.
+		unique('archetype_groups_id_archetype_unique').on(table.id, table.archetypeId),
+		check('archetype_groups_weight_range', sql`${table.weight} between 1 and 10`),
+		check('archetype_groups_position', sql`${table.position} >= 0`),
+	]
+);
+
+/** The Pokémon of an archetype, each in one of its rows. */
 export const archetypeSpecies = pgTable(
 	'archetype_species',
 	{
 		archetypeId: uuid()
 			.notNull()
 			.references(() => archetypes.id, { onDelete: 'cascade' }),
+		groupId: uuid().notNull(),
 		speciesId: text()
 			.notNull()
 			.references(() => species.id, { onDelete: 'restrict' }),
-		weight: smallint().notNull(),
 	},
 	(table) => [
+		// A Pokémon is in one row of an archetype at most.
 		primaryKey({ columns: [table.archetypeId, table.speciesId] }),
-		check('archetype_species_weight_range', sql`${table.weight} between 1 and 10`),
+		foreignKey({
+			name: 'archetype_species_group_fk',
+			columns: [table.groupId, table.archetypeId],
+			foreignColumns: [archetypeGroups.id, archetypeGroups.archetypeId],
+		}).onDelete('cascade'),
+		index().on(table.groupId),
 	]
 );
 

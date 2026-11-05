@@ -6,6 +6,7 @@ export * from './matches/MatchSnapshot.interface';
 export * from './matches/DatabaseExecutor.type';
 export * from './matches/loadMatchSnapshot';
 export * from './matches/recordMatchRevision';
+export * from './archetypes/findArchetypeGroups';
 export * from './archetypes/RetagScope.interface';
 export * from './archetypes/retagMatches';
 export * from './errors/isUniqueViolation';

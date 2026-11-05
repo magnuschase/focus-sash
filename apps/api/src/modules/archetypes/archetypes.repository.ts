@@ -2,6 +2,7 @@ import { Inject, Injectable } from '@nestjs/common';
 import { and, asc, count, eq, inArray, isNull, or, sql, type SQL } from 'drizzle-orm';
 import type { ArchetypesQuery, SaveArchetype } from '@focus-sash/contracts';
 import {
+	archetypeGroups,
 	archetypeSpecies,
 	archetypes,
 	formats,
@@ -14,6 +15,26 @@ import {
 } from '@focus-sash/db';
 import { DATABASE } from '../../database/database.tokens';
 import type { IArchetypeRecord, IArchetypesRepository } from './ArchetypesRepository.interface';
+
+/** Rows of an archetype's Pokémon, in order, from one line per Pokémon. */
+const toGroups = (
+	rows: Array<{
+		groupId: string;
+		weight: number;
+		required: boolean;
+		speciesId: string;
+		name: string;
+		spriteId: string;
+	}>
+) => {
+	const groups = new Map<string, IArchetypeRecord['groups'][number]>();
+	rows.forEach(({ groupId, weight, required, speciesId, name, spriteId }) => {
+		const group = groups.get(groupId) ?? { weight, required, pokemon: [] };
+		group.pokemon.push({ speciesId, name, spriteId });
+		groups.set(groupId, group);
+	});
+	return [...groups.values()];
+};
 
 /** The archetypes a user sees: the presets and their own. */
 const visibleTo = (userId: string) => or(isNull(archetypes.userId), eq(archetypes.userId, userId));
@@ -89,7 +110,7 @@ export class ArchetypesRepository implements IArchetypesRepository {
 				})
 				.returning({ id: archetypes.id });
 			const archetypeId = created?.id ?? '';
-			await this.saveSpecies(tx, archetypeId, input.species);
+			await this.saveGroups(tx, archetypeId, input.groups);
 			await retagMatches(tx, { formatId: input.formatId, userId: ownerId ?? undefined });
 			return archetypeId;
 		});
@@ -110,8 +131,9 @@ export class ArchetypesRepository implements IArchetypesRepository {
 					tagThreshold: input.tagThreshold,
 				})
 				.where(eq(archetypes.id, archetypeId));
-			await tx.delete(archetypeSpecies).where(eq(archetypeSpecies.archetypeId, archetypeId));
-			await this.saveSpecies(tx, archetypeId, input.species);
+			// Its Pokémon go with their rows.
+			await tx.delete(archetypeGroups).where(eq(archetypeGroups.archetypeId, archetypeId));
+			await this.saveGroups(tx, archetypeId, input.groups);
 			// A tag of another format no longer applies: the user's go too.
 			if (before && before.formatId !== input.formatId) {
 				await tx.delete(matchArchetypes).where(eq(matchArchetypes.archetypeId, archetypeId));
@@ -124,18 +146,36 @@ export class ArchetypesRepository implements IArchetypesRepository {
 		await this.db.delete(archetypes).where(eq(archetypes.id, archetypeId));
 	}
 
-	private async saveSpecies(
+	private async saveGroups(
 		tx: DatabaseExecutor,
 		archetypeId: string,
-		list: SaveArchetype['species']
+		groups: SaveArchetype['groups']
 	) {
 		// A tag given by hand only has no Pokémon.
-		if (!list.length) {
+		if (!groups.length) {
 			return;
 		}
-		await tx
-			.insert(archetypeSpecies)
-			.values(list.map(({ speciesId, weight }) => ({ archetypeId, speciesId, weight })));
+		const saved = await tx
+			.insert(archetypeGroups)
+			.values(
+				groups.map(({ weight, required }, position) => ({
+					archetypeId,
+					position,
+					weight,
+					required,
+				}))
+			)
+			.returning({ id: archetypeGroups.id, position: archetypeGroups.position });
+		const idAt = new Map(saved.map((group) => [group.position, group.id]));
+		await tx.insert(archetypeSpecies).values(
+			groups.flatMap(({ speciesIds }, position) =>
+				speciesIds.map((speciesId) => ({
+					archetypeId,
+					groupId: idAt.get(position) ?? '',
+					speciesId,
+				}))
+			)
+		);
 	}
 
 	/** Archetypes with their Pokémon and the user's tagged matches, in the order asked for. */
@@ -155,16 +195,19 @@ export class ArchetypesRepository implements IArchetypesRepository {
 		const [speciesRows, countRows] = await Promise.all([
 			this.db
 				.select({
-					archetypeId: archetypeSpecies.archetypeId,
+					archetypeId: archetypeGroups.archetypeId,
+					groupId: archetypeGroups.id,
+					weight: archetypeGroups.weight,
+					required: archetypeGroups.required,
 					speciesId: archetypeSpecies.speciesId,
-					weight: archetypeSpecies.weight,
 					name: species.name,
 					spriteId: species.spriteId,
 				})
-				.from(archetypeSpecies)
+				.from(archetypeGroups)
+				.innerJoin(archetypeSpecies, eq(archetypeSpecies.groupId, archetypeGroups.id))
 				.innerJoin(species, eq(species.id, archetypeSpecies.speciesId))
-				.where(inArray(archetypeSpecies.archetypeId, ids))
-				.orderBy(sql`${archetypeSpecies.weight} desc`, asc(species.name)),
+				.where(inArray(archetypeGroups.archetypeId, ids))
+				.orderBy(asc(archetypeGroups.position), asc(species.name)),
 			this.db
 				.select({ archetypeId: matchArchetypes.archetypeId, total: count() })
 				.from(matchArchetypes)
@@ -187,9 +230,7 @@ export class ArchetypesRepository implements IArchetypesRepository {
 			description: row.description,
 			tagThreshold: row.tagThreshold,
 			updatedAt: row.updatedAt,
-			species: speciesRows
-				.filter((entry) => entry.archetypeId === row.id)
-				.map(({ speciesId, name, spriteId, weight }) => ({ speciesId, name, spriteId, weight })),
+			groups: toGroups(speciesRows.filter((entry) => entry.archetypeId === row.id)),
 			matches: totals.get(row.id) ?? 0,
 		}));
 	}

@@ -17,20 +17,28 @@ const MonName = ({ mon, size }: { mon: INotebookMon; size: number }) =>
 
 /**
  * Several Pokémon out of the whole dex, searched on the server as the user types. Mega forms are
- * left out (team preview shows the base form). The box shows one picked Pokémon with its name and
- * several as sprites.
+ * left out (team preview shows the base form), and those `taken` elsewhere can't be picked. The
+ * box shows one picked Pokémon with its name and several as sprites, or each with its name.
  */
 export const SpeciesMultiCombobox = ({
 	id,
+	label,
 	value,
 	onChange,
 	max = 6,
+	taken = [],
+	nameEach = false,
 	placeholder = 'Pokémon',
 }: {
 	id?: string;
+	/** For a box without a visible label. */
+	label?: string;
 	value: INotebookMon[];
 	onChange: (mons: INotebookMon[]) => void;
 	max?: number;
+	taken?: string[];
+	/** Every picked Pokémon with its name in the box, for a wide one. */
+	nameEach?: boolean;
 	placeholder?: string;
 }) => {
 	const [search, setSearch] = useState('');
@@ -47,8 +55,13 @@ export const SpeciesMultiCombobox = ({
 	return (
 		<MultiCombobox
 			id={id}
+			aria-label={label}
 			contentClassName='w-72'
-			options={shown.map((mon) => ({ value: mon.speciesId, label: mon.name }))}
+			options={shown.map((mon) => ({
+				value: mon.speciesId,
+				label: mon.name,
+				disabled: !picked.has(mon.speciesId) && taken.includes(mon.speciesId),
+			}))}
 			value={value.map((mon) => mon.speciesId)}
 			onChange={(speciesIds) =>
 				onChange(
@@ -74,6 +87,14 @@ export const SpeciesMultiCombobox = ({
 			}}
 			renderValue={() => {
 				const [only] = value;
+				if (nameEach) {
+					return value.map((mon) => (
+						<span key={mon.speciesId} className='flex shrink-0 items-center gap-1 pr-2'>
+							{mon.spriteId && <PokemonSprite spriteId={mon.spriteId} name={mon.name} size={24} />}
+							{mon.name}
+						</span>
+					));
+				}
 				if (only && value.length === 1) {
 					return (
 						<>

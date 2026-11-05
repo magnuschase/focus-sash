@@ -69,6 +69,7 @@ export * from './matches/restoreRevision.schema';
 export * from './matches/matchTag.schema';
 export * from './matches/setMatchTags.schema';
 export * from './archetypes/ArchetypeTagSource.enum';
+export * from './archetypes/ArchetypeGroupRule.interface';
 export * from './archetypes/ArchetypeRule.interface';
 export * from './archetypes/scoreArchetypes';
 export * from './archetypes/archetype.schema';

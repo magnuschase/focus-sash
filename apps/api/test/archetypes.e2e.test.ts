@@ -24,19 +24,20 @@ const sun = {
 	name: 'Sun',
 	description: 'Charizard or Torkoal setting sun for Venusaur.',
 	tagThreshold: 3,
-	species: [
-		{ speciesId: 'charizard', weight: 2 },
-		{ speciesId: 'torkoal', weight: 2 },
-		{ speciesId: 'venusaur', weight: 1 },
+	groups: [
+		// Either setter, counted once.
+		{ speciesIds: ['charizard', 'torkoal'], weight: 2, required: true },
+		{ speciesIds: ['venusaur'], weight: 1 },
 	],
 };
+/** Archaludon weighs enough on its own, but rain needs its setter. */
 const rain = {
 	formatId: FORMAT,
 	name: 'Rain',
 	tagThreshold: 2,
-	species: [
-		{ speciesId: 'pelipper', weight: 1 },
-		{ speciesId: 'archaludon', weight: 1 },
+	groups: [
+		{ speciesIds: ['pelipper'], weight: 1, required: true },
+		{ speciesIds: ['archaludon'], weight: 2 },
 	],
 };
 
@@ -120,10 +121,15 @@ describe('archetypes and match tags (integration)', () => {
 		const archetype = created.body as Archetype;
 		sunId = archetype.id;
 		expect(archetype).toMatchObject({ name: 'Sun', preset: false, tagThreshold: 3, matches: 1 });
-		expect(archetype.species.map((entry) => [entry.mon.name, entry.weight])).toEqual([
-			['Charizard', 2],
-			['Torkoal', 2],
-			['Venusaur', 1],
+		expect(
+			archetype.groups.map((group) => [
+				group.pokemon.map((mon) => mon.name),
+				group.weight,
+				group.required,
+			])
+		).toEqual([
+			[['Charizard', 'Torkoal'], 2, true],
+			[['Venusaur'], 1, false],
 		]);
 		expect(await tagsOf(sunMatch)).toEqual([['Sun', 'AUTO', 3]]);
 
@@ -201,7 +207,7 @@ describe('archetypes and match tags (integration)', () => {
 			['Sun', 'USER'],
 		]);
 		const balance = (await archetypesOf(red)).items.find((item) => item.name === 'Balance');
-		expect(balance).toMatchObject({ preset: false, tagThreshold: null, species: [], matches: 1 });
+		expect(balance).toMatchObject({ preset: false, tagThreshold: null, groups: [], matches: 1 });
 
 		// Naming it again tags with the same one; and it never tags a match by itself.
 		const again = await tag({ archetypeIds: [], names: ['BALANCE'] });
@@ -215,7 +221,7 @@ describe('archetypes and match tags (integration)', () => {
 			formatId: FORMAT,
 			name: 'Goodstuffs',
 			tagThreshold: null,
-			species: [],
+			groups: [],
 		});
 		expect(handOnly.status).toBe(201);
 		const mixed = await save(red, { ...sun, name: 'Half', tagThreshold: null });
@@ -270,12 +276,46 @@ describe('archetypes and match tags (integration)', () => {
 		const missing = await save(red, {
 			...sun,
 			name: 'Odd',
-			species: [{ speciesId: 'missingno', weight: 3 }],
+			groups: [{ speciesIds: ['venusaur', 'missingno'], weight: 3 }],
 		});
 		expect(errorOf(missing).code).toBe('UNKNOWN_SPECIES');
+		expect(errorOf(missing).details?.map((detail) => detail.field)).toEqual([
+			'groups.0.speciesIds.1',
+		]);
+		const twice = await save(red, {
+			...sun,
+			name: 'Twice',
+			groups: [
+				{ speciesIds: ['charizard', 'torkoal'], weight: 2 },
+				{ speciesIds: ['torkoal'], weight: 1 },
+			],
+		});
+		expect(errorOf(twice).code).toBe('VALIDATION_ERROR');
 
 		const deleted = await request(server).delete(`/api/v1/archetypes/${sunId}`).set('Cookie', red);
 		expect(deleted.status).toBe(204);
 		expect(await tagsOf(sunMatch)).toEqual([]);
+	});
+
+	it('scores a row once and needs every required row', async () => {
+		const doubleWeather = await save(red, {
+			formatId: FORMAT,
+			name: 'Double weather',
+			tagThreshold: 2,
+			groups: [
+				{ speciesIds: ['charizard', 'torkoal'], weight: 1 },
+				{ speciesIds: ['pelipper'], weight: 1 },
+			],
+		});
+		expect(doubleWeather.status).toBe(201);
+		const tagged = async (six: string[]) =>
+			(await noteMatch('Lyra', six)).tags.map((tag) => [tag.name, tag.score]);
+
+		// Both sun setters fill one row: that is sun, not double weather.
+		expect(await tagged(['charizard', 'torkoal', 'incineroar'])).toEqual([]);
+		expect(await tagged(['torkoal', 'pelipper'])).toEqual([['Double weather', 2]]);
+		// Archaludon reaches Rain's threshold, but without Pelipper it is not rain.
+		expect(await tagged(['archaludon', 'incineroar'])).toEqual([]);
+		expect(await tagged(['pelipper', 'archaludon'])).toEqual([['Rain', 3]]);
 	});
 });

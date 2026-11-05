@@ -7846,33 +7846,39 @@
 									"maximum": 9007199254740991,
 									"nullable": true
 								},
-								"species": {
+								"groups": {
 									"type": "array",
 									"items": {
 										"type": "object",
 										"properties": {
-											"mon": {
-												"type": "object",
-												"properties": {
-													"speciesId": {
-														"type": "string"
+											"pokemon": {
+												"type": "array",
+												"items": {
+													"type": "object",
+													"properties": {
+														"speciesId": {
+															"type": "string"
+														},
+														"name": {
+															"type": "string"
+														},
+														"spriteId": {
+															"type": ["string", "null"]
+														}
 													},
-													"name": {
-														"type": "string"
-													},
-													"spriteId": {
-														"type": ["string", "null"]
-													}
-												},
-												"required": ["speciesId", "name", "spriteId"]
+													"required": ["speciesId", "name", "spriteId"]
+												}
 											},
 											"weight": {
 												"type": "integer",
 												"minimum": -9007199254740991,
 												"maximum": 9007199254740991
+											},
+											"required": {
+												"type": "boolean"
 											}
 										},
-										"required": ["mon", "weight"]
+										"required": ["pokemon", "weight", "required"]
 									}
 								},
 								"matches": {
@@ -7893,7 +7899,7 @@
 								"description",
 								"preset",
 								"tagThreshold",
-								"species",
+								"groups",
 								"matches",
 								"updatedAt"
 							]
@@ -7940,24 +7946,33 @@
 						"maximum": 120,
 						"nullable": true
 					},
-					"species": {
+					"groups": {
 						"maxItems": 12,
 						"type": "array",
 						"items": {
 							"type": "object",
 							"properties": {
-								"speciesId": {
-									"type": "string",
-									"minLength": 1,
-									"maxLength": 60
+								"speciesIds": {
+									"minItems": 1,
+									"maxItems": 24,
+									"type": "array",
+									"items": {
+										"type": "string",
+										"minLength": 1,
+										"maxLength": 60
+									}
 								},
 								"weight": {
 									"type": "integer",
 									"minimum": 1,
 									"maximum": 10
+								},
+								"required": {
+									"default": false,
+									"type": "boolean"
 								}
 							},
-							"required": ["speciesId", "weight"]
+							"required": ["speciesIds", "weight"]
 						}
 					},
 					"preset": {
@@ -7965,7 +7980,7 @@
 						"type": "boolean"
 					}
 				},
-				"required": ["formatId", "name", "tagThreshold", "species"]
+				"required": ["formatId", "name", "tagThreshold", "groups"]
 			},
 			"ArchetypeDto": {
 				"type": "object",
@@ -7993,33 +8008,39 @@
 						"maximum": 9007199254740991,
 						"nullable": true
 					},
-					"species": {
+					"groups": {
 						"type": "array",
 						"items": {
 							"type": "object",
 							"properties": {
-								"mon": {
-									"type": "object",
-									"properties": {
-										"speciesId": {
-											"type": "string"
+								"pokemon": {
+									"type": "array",
+									"items": {
+										"type": "object",
+										"properties": {
+											"speciesId": {
+												"type": "string"
+											},
+											"name": {
+												"type": "string"
+											},
+											"spriteId": {
+												"type": ["string", "null"]
+											}
 										},
-										"name": {
-											"type": "string"
-										},
-										"spriteId": {
-											"type": ["string", "null"]
-										}
-									},
-									"required": ["speciesId", "name", "spriteId"]
+										"required": ["speciesId", "name", "spriteId"]
+									}
 								},
 								"weight": {
 									"type": "integer",
 									"minimum": -9007199254740991,
 									"maximum": 9007199254740991
+								},
+								"required": {
+									"type": "boolean"
 								}
 							},
-							"required": ["mon", "weight"]
+							"required": ["pokemon", "weight", "required"]
 						}
 					},
 					"matches": {
@@ -8040,7 +8061,7 @@
 					"description",
 					"preset",
 					"tagThreshold",
-					"species",
+					"groups",
 					"matches",
 					"updatedAt"
 				]

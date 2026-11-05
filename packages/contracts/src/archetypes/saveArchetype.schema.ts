@@ -1,10 +1,13 @@
 import { z } from 'zod';
 
-export const ARCHETYPE_MAX_SPECIES = 12;
+export const ARCHETYPE_MAX_GROUPS = 12;
+export const ARCHETYPE_MAX_SPECIES = 24;
 
 /**
- * An archetype as created or edited: its name, Pokémon with weights and threshold. Without Pokémon
- * (and threshold) it is a tag given by hand only.
+ * An archetype as created or edited: its name, rows of Pokémon with weights and threshold. A row
+ * holds Pokémon doing the same job (e.g. the sun setters): a team with any of them scores the row's
+ * weight once; a required row has to be on the team. Without Pokémon (and threshold) it is a tag
+ * given by hand only.
  */
 export const SaveArchetypeSchema = z
 	.object({
@@ -12,30 +15,35 @@ export const SaveArchetypeSchema = z
 		name: z.string().trim().min(1).max(40),
 		description: z.string().trim().max(500).default(''),
 		tagThreshold: z.number().int().min(1).max(120).nullable(),
-		species: z
+		groups: z
 			.array(
 				z.object({
-					speciesId: z.string().trim().min(1).max(60),
+					speciesIds: z.array(z.string().trim().min(1).max(60)).min(1).max(ARCHETYPE_MAX_SPECIES),
 					weight: z.number().int().min(1).max(10),
+					required: z.boolean().default(false),
 				})
 			)
-			.max(ARCHETYPE_MAX_SPECIES)
+			.max(ARCHETYPE_MAX_GROUPS)
 			.refine(
-				(list) => new Set(list.map((entry) => entry.speciesId)).size === list.length,
-				'A Pokémon can be in an archetype once'
-			),
+				(groups) => groups.flatMap((group) => group.speciesIds).length <= ARCHETYPE_MAX_SPECIES,
+				`At most ${ARCHETYPE_MAX_SPECIES} Pokémon in all`
+			)
+			.refine((groups) => {
+				const ids = groups.flatMap((group) => group.speciesIds);
+				return new Set(ids).size === ids.length;
+			}, 'A Pokémon can be in an archetype once'),
 		/** Create a preset every user has; admins only. Ignored when editing. */
 		preset: z.boolean().default(false),
 	})
-	.refine((input) => (input.species.length === 0) === (input.tagThreshold === null), {
+	.refine((input) => (input.groups.length === 0) === (input.tagThreshold === null), {
 		message: 'An archetype with Pokémon needs a threshold, a tag by hand neither',
 		path: ['tagThreshold'],
 	})
 	.refine(
 		(input) =>
 			input.tagThreshold === null ||
-			input.species.reduce((total, { weight }) => total + weight, 0) >= input.tagThreshold,
-		{ message: 'Its Pokémon cannot reach the threshold', path: ['tagThreshold'] }
+			input.groups.reduce((total, { weight }) => total + weight, 0) >= input.tagThreshold,
+		{ message: 'Its rows cannot reach the threshold', path: ['tagThreshold'] }
 	);
 
 export type SaveArchetype = z.infer<typeof SaveArchetypeSchema>;

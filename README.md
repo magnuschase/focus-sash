@@ -165,7 +165,8 @@ erDiagram
   species ||--o{ game_picks : "is"
   users |o--o{ archetypes : "owns (none: preset)"
   formats ||--o{ archetypes : "of"
-  archetypes ||--|{ archetype_species : "told by"
+  archetypes ||--o{ archetype_groups : "told by rows"
+  archetype_groups ||--|{ archetype_species : "holds"
   species ||--o{ archetype_species : "is"
   matches ||--o{ match_archetypes : "tagged with"
   archetypes ||--o{ match_archetypes : "tags"
@@ -306,12 +307,19 @@ erDiagram
     text format_id FK
     text name "unique per owner and format"
     text description
-    smallint tag_threshold "weights to reach; null: tag by hand"
+    smallint tag_threshold "row weights to reach; null: tag by hand"
+  }
+  archetype_groups {
+    uuid id PK
+    uuid archetype_id FK
+    smallint position "order of the rows"
+    smallint weight "1-10, scored once per row"
+    boolean required "a Pokémon of it must be on the team"
   }
   archetype_species {
     uuid archetype_id PK,FK
     text species_id PK,FK
-    smallint weight "1-10"
+    uuid group_id FK "its row"
   }
   match_archetypes {
     uuid match_id PK,FK

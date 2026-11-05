@@ -1,4 +1,4 @@
-import { ARCHETYPE_MAX_SPECIES } from '@focus-sash/contracts';
+import { ARCHETYPE_MAX_GROUPS, ARCHETYPE_MAX_SPECIES } from '@focus-sash/contracts';
 import { z } from 'zod';
 
 const MonSchema = z.object({
@@ -8,8 +8,9 @@ const MonSchema = z.object({
 });
 
 /**
- * The archetype editor: its name and format, the Pokémon with their weights and the threshold.
- * Without Pokémon it is a tag given by hand only.
+ * The archetype editor: its name and format, rows of Pokémon doing the same job with their weights
+ * (some required) and the threshold. Rows without Pokémon are left out; without any it is a tag
+ * given by hand only.
  */
 export const ArchetypeFormSchema = z
 	.object({
@@ -19,20 +20,30 @@ export const ArchetypeFormSchema = z
 		tagThreshold: z.number({ error: 'Set a threshold' }).int().min(1).max(120),
 		/** A preset every user has; admins only, when adding one. */
 		preset: z.boolean(),
-		species: z
-			.array(z.object({ mon: MonSchema.nullable(), weight: z.number().int().min(1).max(10) }))
-			.max(ARCHETYPE_MAX_SPECIES)
+		groups: z
+			.array(
+				z.object({
+					pokemon: z.array(MonSchema),
+					weight: z.number().int().min(1).max(10),
+					required: z.boolean(),
+				})
+			)
+			.max(ARCHETYPE_MAX_GROUPS)
+			.refine(
+				(rows) => rows.flatMap((row) => row.pokemon).length <= ARCHETYPE_MAX_SPECIES,
+				`At most ${ARCHETYPE_MAX_SPECIES} Pokémon in all`
+			)
 			.refine((rows) => {
-				const ids = rows.flatMap((row) => (row.mon ? [row.mon.speciesId] : []));
+				const ids = rows.flatMap((row) => row.pokemon.map((mon) => mon.speciesId));
 				return new Set(ids).size === ids.length;
-			}, 'A Pokémon can be in it once'),
+			}, 'A Pokémon can be in one row only'),
 	})
 	.refine(
 		(values) =>
-			!values.species.some((row) => row.mon) ||
-			values.species.reduce((total, row) => total + (row.mon ? row.weight : 0), 0) >=
+			!values.groups.some((row) => row.pokemon.length) ||
+			values.groups.reduce((total, row) => total + (row.pokemon.length ? row.weight : 0), 0) >=
 				values.tagThreshold,
-		{ message: 'Its Pokémon cannot reach the threshold', path: ['tagThreshold'] }
+		{ message: 'Its rows cannot reach the threshold', path: ['tagThreshold'] }
 	);
 
 export type ArchetypeFormValues = z.infer<typeof ArchetypeFormSchema>;

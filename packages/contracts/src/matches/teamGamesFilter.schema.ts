@@ -12,14 +12,17 @@ export const TeamGamesFilterSchema = PaginationQuerySchema.extend({
 	result: z.enum(MATCH_RESULT).optional(),
 	/** Only matches tagged with one of these archetypes: `?archetypeId=…&archetypeId=…`. */
 	archetypeId: createArrayQuerySchema(z.uuid()).optional(),
-	/** Part of the opponent's name, or of the name of the tournament the match was played at. */
+	/**
+	 * Words found in the opponent's name or in the name of the tournament the match was played at,
+	 * each anywhere and in any order.
+	 */
 	opponent: z.string().trim().min(1).max(100).optional(),
 	/**
 	 * Species ids the opponent had, every one of them (in their six or brought to a game):
 	 * `?opponentSpecies=incineroar&opponentSpecies=kingambit`.
 	 */
 	opponentSpecies: createArrayQuerySchema(z.string().trim().min(1).max(60), 6).optional(),
-	/** Part of the match's title, e.g. "Worlds Day 1". */
+	/** Words found in the match's title, each anywhere: "umbrenews r6" finds "UmbreNews · Swiss R6". */
 	title: z.string().trim().min(1).max(100).optional(),
 });
 

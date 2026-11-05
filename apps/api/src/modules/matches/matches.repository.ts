@@ -49,7 +49,7 @@ import {
 } from '@focus-sash/db';
 import { toId, type ITeamCandidate } from '@focus-sash/integrations';
 import type { RawGame } from '@focus-sash/pasrs';
-import { escapeLike } from '../../common/database/escapeLike';
+import { wordPatterns } from '../../common/database/wordPatterns';
 import { DATABASE } from '../../database/database.tokens';
 import type {
 	IGameMovesRecord,
@@ -903,15 +903,17 @@ export class MatchesRepository implements IMatchesRepository {
 	}: Partial<TeamGamesFilter>): Array<SQL | undefined> {
 		return [
 			archetypeId?.length ? this.taggedWith(archetypeId) : undefined,
-			opponent ? this.opponentNamed(opponent) : undefined,
+			...wordPatterns(opponent ?? '').map((pattern) => this.opponentNamed(pattern)),
 			...(opponentSpecies ?? []).map((speciesId) => this.opponentHad(speciesId)),
-			title ? ilike(matches.roundLabel, `%${escapeLike(title)}%`) : undefined,
+			...wordPatterns(title ?? '').map((pattern) => ilike(matches.roundLabel, pattern)),
 		];
 	}
 
-	/** The opponent's name, or the name of the tournament the match was played at, holds the text. */
-	private opponentNamed(text: string): SQL | undefined {
-		const pattern = `%${escapeLike(text)}%`;
+	/**
+	 * The opponent's name, or the name of the tournament the match was played at, is like the
+	 * pattern.
+	 */
+	private opponentNamed(pattern: string): SQL | undefined {
 		return or(
 			ilike(matches.opponentName, pattern),
 			exists(

@@ -377,6 +377,14 @@ describe('team workspace over every source (integration)', () => {
 		expect(await opponents('&opponent=sunday')).toEqual([['Rival'], ['Rival']]);
 		expect(await opponents('&opponent=BLUE')).toEqual([['Trainer Blue'], ['Trainer Blue']]);
 		expect(await opponents('&title=swiss%20r3')).toEqual([['Rival'], ['Rival']]);
+		// Every word counts on its own, in any order and with anything between them.
+		expect(await opponents('&title=r3%20%20swiss')).toEqual([['Rival'], ['Rival']]);
+		expect(await opponents('&title=swiss%20r4')).toEqual([[], []]);
+		expect(await opponents('&opponent=cup%20rival')).toEqual([['Rival'], ['Rival']]);
+		expect(await opponents('&opponent=blue%20trainer')).toEqual([
+			['Trainer Blue'],
+			['Trainer Blue'],
+		]);
 		expect(await opponents(`&archetypeId=${charizard?.id}`)).toEqual([
 			['Trainer Blue'],
 			['Trainer Blue'],

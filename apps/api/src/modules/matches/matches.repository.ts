@@ -22,6 +22,7 @@ import {
 	type GamePickInput,
 	type GamesQuery,
 	type MatchesQuery,
+	type MatchSource,
 	type TeamGamesFilter,
 	type UpdateMatch,
 } from '@focus-sash/contracts';
@@ -29,6 +30,7 @@ import {
 	archetypes,
 	findOrCreateTags,
 	findSheetNames as loadSheetNames,
+	isUniqueViolation,
 	gamePicks,
 	games,
 	matchArchetypes,
@@ -167,57 +169,123 @@ export class MatchesRepository implements IMatchesRepository {
 			.where(and(eq(matches.userId, userId), inArray(matches.id, matchIds)));
 	}
 
-	async createMatch({ userId, teamId, formatId, notes }: INewMatchRecord, authorId: string) {
-		return this.db.transaction(async (tx) => {
-			const [match] = await tx
-				.insert(matches)
-				.values({
-					userId,
-					teamId,
-					formatId,
-					source: 'CHAMPIONS_MANUAL',
-					opponentName: notes.opponentName,
-					roundLabel: notes.roundLabel,
-					bestOf: notes.bestOf,
-					result: deriveMatchResult(
-						notes.bestOf,
-						notes.games.map((game) => game.result)
-					),
-					playedAt: new Date(notes.playedAt),
-					notes: notes.notes,
-				})
-				.returning({ id: matches.id });
-			const matchId = match?.id ?? '';
-			if (notes.opponentTeam.length) {
-				await tx
-					.insert(opponentTeamMembers)
-					.values(
-						notes.opponentTeam.map((member, index) => ({ ...member, matchId, slot: index + 1 }))
-					);
-			}
-			const stored = await tx
-				.insert(games)
-				.values(
-					notes.games.map((game, index) => ({
-						matchId,
+	async createMatch(
+		{ userId, teamId, formatId, notes, imported }: INewMatchRecord,
+		authorId: string | null
+	) {
+		try {
+			return await this.db.transaction(async (tx) => {
+				const [match] = await tx
+					.insert(matches)
+					.values({
 						userId,
-						gameNumber: index + 1,
-						result: game.result,
-						notes: game.notes,
-					}))
-				)
-				.returning({ id: games.id, gameNumber: games.gameNumber });
-			const picks = stored.flatMap(({ id, gameNumber }) => {
-				const game = notes.games[gameNumber - 1];
-				return game ? pickRows(id, game) : [];
+						teamId,
+						formatId,
+						source: imported?.source ?? 'CHAMPIONS_MANUAL',
+						opponentName: notes.opponentName,
+						roundLabel: notes.roundLabel,
+						bestOf: notes.bestOf,
+						result: deriveMatchResult(
+							notes.bestOf,
+							notes.games.map((game) => game.result)
+						),
+						playedAt: new Date(notes.playedAt),
+						notes: notes.notes,
+						tournamentId: imported?.tournament?.id ?? null,
+						tournamentRoundKey: imported?.tournament?.roundKey ?? null,
+						filedByUser: imported?.filedByUser ?? false,
+					})
+					.returning({ id: matches.id });
+				const matchId = match?.id ?? '';
+				if (notes.opponentTeam.length) {
+					await tx
+						.insert(opponentTeamMembers)
+						.values(
+							notes.opponentTeam.map((member, index) => ({ ...member, matchId, slot: index + 1 }))
+						);
+				}
+				const stored = await tx
+					.insert(games)
+					.values(
+						notes.games.map((game, index) => ({
+							matchId,
+							userId,
+							gameNumber: index + 1,
+							result: game.result,
+							notes: game.notes,
+							playedAt: imported?.gamePlayedAt[index] ?? null,
+						}))
+					)
+					.returning({ id: games.id, gameNumber: games.gameNumber });
+				const picks = stored.flatMap(({ id, gameNumber }) => {
+					const game = notes.games[gameNumber - 1];
+					return game ? pickRows(id, game) : [];
+				});
+				if (picks.length) {
+					await tx.insert(gamePicks).values(picks);
+				}
+				const tags = imported?.tags ?? [];
+				for (const hidden of [false, true]) {
+					// eslint-disable-next-line no-await-in-loop -- the shown tags, then those taken off
+					const archetypeIds = await findOrCreateTags(
+						tx,
+						{ userId, formatId },
+						tags.filter((tag) => tag.hidden === hidden).map((tag) => tag.name)
+					);
+					if (archetypeIds.length) {
+						// eslint-disable-next-line no-await-in-loop -- inside the match's transaction
+						await tx
+							.insert(matchArchetypes)
+							.values(
+								archetypeIds.map((archetypeId) => ({
+									matchId,
+									archetypeId,
+									assignedBy: 'USER' as const,
+									hidden,
+								}))
+							)
+							.onConflictDoNothing();
+					}
+				}
+				await retagMatches(tx, { matchIds: [matchId] });
+				await recordMatchRevision(tx, {
+					matchId,
+					source: imported ? 'IMPORT' : 'USER',
+					authorId,
+				});
+				return matchId;
 			});
-			if (picks.length) {
-				await tx.insert(gamePicks).values(picks);
+		} catch (error) {
+			if (isUniqueViolation(error, 'matches_user_tournament_round_unique')) {
+				return null;
 			}
-			await retagMatches(tx, { matchIds: [matchId] });
-			await recordMatchRevision(tx, { matchId, source: 'USER', authorId });
-			return matchId;
-		});
+			throw error;
+		}
+	}
+
+	async hasMatch(
+		userId: string,
+		teamId: string,
+		{
+			source,
+			opponentName,
+			playedAt,
+		}: { source: MatchSource; opponentName: string; playedAt: Date }
+	) {
+		const [row] = await this.db
+			.select({ id: matches.id })
+			.from(matches)
+			.where(
+				and(
+					eq(matches.userId, userId),
+					eq(matches.teamId, teamId),
+					eq(matches.source, source),
+					eq(matches.opponentName, opponentName),
+					eq(matches.playedAt, playedAt)
+				)
+			)
+			.limit(1);
+		return Boolean(row);
 	}
 
 	async updateMatch(matchId: string, userId: string, edit: UpdateMatch) {

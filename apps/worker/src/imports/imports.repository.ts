@@ -1,6 +1,6 @@
 import { Inject, Injectable } from '@nestjs/common';
 import { deriveMatchResult, type ImportJobError } from '@focus-sash/contracts';
-import { and, asc, eq, exists, gt, inArray, lt, not, sql } from 'drizzle-orm';
+import { and, asc, eq, exists, gt, inArray, isNull, lt, not, sql } from 'drizzle-orm';
 import { alias } from 'drizzle-orm/pg-core';
 import {
 	findOrCreateTags,
@@ -23,6 +23,7 @@ import {
 	teams,
 	type Database,
 	type DatabaseExecutor,
+	type IImportedSet,
 } from '@focus-sash/db';
 import {
 	fillOpponentSets,
@@ -466,8 +467,9 @@ export class ImportsRepository {
 	}
 
 	/**
-	 * Files the notes an import brings: a game's and its match's where they have none yet, and the
-	 * match's tags by name as tags given by hand (new names become tags of their own).
+	 * Files the notes an import brings where the game and its match have none yet: notes, the
+	 * match's title, the opponent's sets, and its tags by name as tags given by hand (shown or taken
+	 * off; new names become tags of their own).
 	 */
 	private async fileNotes(
 		tx: DatabaseExecutor,
@@ -477,7 +479,7 @@ export class ImportsRepository {
 			matchId,
 			gameId,
 		}: { userId: string; formatId: string; matchId: string; gameId: string },
-		{ game, match, tags }: IImportedNotes
+		{ game, match, tags, hiddenTags, roundLabel, opponentTeam }: IImportedNotes
 	) {
 		if (game) {
 			await tx
@@ -491,14 +493,68 @@ export class ImportsRepository {
 				.set({ notes: match })
 				.where(and(eq(matches.id, matchId), eq(matches.notes, '')));
 		}
-		const archetypeIds = await findOrCreateTags(tx, { userId, formatId }, tags);
-		if (archetypeIds.length) {
+		if (roundLabel) {
 			await tx
-				.insert(matchArchetypes)
-				.values(
-					archetypeIds.map((archetypeId) => ({ matchId, archetypeId, assignedBy: 'USER' as const }))
-				)
-				.onConflictDoNothing();
+				.update(matches)
+				.set({ roundLabel })
+				.where(and(eq(matches.id, matchId), isNull(matches.roundLabel)));
+		}
+		for (const [names, hidden] of [
+			[tags, false],
+			[hiddenTags, true],
+		] as const) {
+			// eslint-disable-next-line no-await-in-loop -- shown tags, then those taken off
+			const archetypeIds = await findOrCreateTags(tx, { userId, formatId }, names);
+			if (archetypeIds.length) {
+				// eslint-disable-next-line no-await-in-loop -- inside the game's transaction
+				await tx
+					.insert(matchArchetypes)
+					.values(
+						archetypeIds.map((archetypeId) => ({
+							matchId,
+							archetypeId,
+							assignedBy: 'USER' as const,
+							hidden,
+						}))
+					)
+					.onConflictDoNothing();
+			}
+		}
+		if (opponentTeam.length) {
+			await this.fillOpponentSets(tx, matchId, opponentTeam);
+		}
+	}
+
+	/** Gives the Pokémon of the opponent's six what the sets say and their notes do not. */
+	private async fillOpponentSets(tx: DatabaseExecutor, matchId: string, sets: IImportedSet[]) {
+		const members = await tx
+			.select({
+				slot: opponentTeamMembers.slot,
+				speciesId: opponentTeamMembers.speciesId,
+				item: opponentTeamMembers.item,
+				ability: opponentTeamMembers.ability,
+				nature: opponentTeamMembers.nature,
+				moves: opponentTeamMembers.moves,
+			})
+			.from(opponentTeamMembers)
+			.where(eq(opponentTeamMembers.matchId, matchId));
+		for (const member of members) {
+			const set = sets.find((candidate) => candidate.speciesId === member.speciesId);
+			if (set) {
+				const next = {
+					item: member.item ?? set.item,
+					ability: member.ability ?? set.ability,
+					nature: member.nature ?? set.nature,
+					moves: member.moves.length ? member.moves : set.moves,
+				};
+				// eslint-disable-next-line no-await-in-loop -- at most six rows, inside the transaction
+				await tx
+					.update(opponentTeamMembers)
+					.set(next)
+					.where(
+						and(eq(opponentTeamMembers.matchId, matchId), eq(opponentTeamMembers.slot, member.slot))
+					);
+			}
 		}
 	}
 

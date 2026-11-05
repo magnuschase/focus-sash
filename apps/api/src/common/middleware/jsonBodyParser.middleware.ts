@@ -10,13 +10,17 @@ const isBodyParserError = (error: unknown): error is IBodyParserError =>
 	typeof error === 'object' && error !== null && 'type' in error;
 
 const parseJson = express.json({ limit: '1mb' });
+/** A team file holds every match of a team: it may be larger than any other body. */
+const parseTeamFile = express.json({ limit: '10mb' });
+const TEAM_FILE_IMPORT = '/api/v1/team-files';
 
 /**
- * `express.json()` with errors in the API format. Body parser errors happen before Nest's pipeline,
- * so the global exception filter never sees them.
+ * `express.json()` with errors in the API format (1 MB, 10 MB for a team file). Body parser errors
+ * happen before Nest's pipeline, so the global exception filter never sees them.
  */
 export const jsonBodyParserMiddleware = (req: Request, res: Response, next: NextFunction) => {
-	parseJson(req, res, (error?: unknown) => {
+	const parse = req.method === 'POST' && req.path === TEAM_FILE_IMPORT ? parseTeamFile : parseJson;
+	parse(req, res, (error?: unknown) => {
 		if (!error) {
 			next();
 			return;

@@ -12,16 +12,15 @@ const payload = {
 
 describe('notesForReplay', () => {
 	it("finds a game's notes and its set's notes and tags by the replay's link", () => {
-		expect(notesForReplay(payload, G1)).toEqual({
-			game: 'Lost the lead',
+		const fromSet = {
 			match: 'Watch Trick Room',
 			tags: ['Trick Room'],
-		});
-		expect(notesForReplay(payload, G2)).toEqual({
-			game: null,
-			match: 'Watch Trick Room',
-			tags: ['Trick Room'],
-		});
+			hiddenTags: [],
+			roundLabel: null,
+			opponentTeam: [],
+		};
+		expect(notesForReplay(payload, G1)).toEqual({ game: 'Lost the lead', ...fromSet });
+		expect(notesForReplay(payload, G2)).toEqual({ game: null, ...fromSet });
 	});
 
 	it('brings nothing for other replays or imports without notes', () => {

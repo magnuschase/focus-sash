@@ -13,6 +13,6 @@ import { TeamFitsService } from './team-fits.service';
 		TeamFitsService,
 		{ provide: MATCHES_REPOSITORY, useClass: MatchesRepository },
 	],
-	exports: [TeamFitsService],
+	exports: [TeamFitsService, MatchesService],
 })
 export class MatchesModule {}

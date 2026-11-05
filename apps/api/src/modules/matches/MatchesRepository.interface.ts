@@ -1,4 +1,10 @@
-import type { GamesQuery, MatchesQuery, MatchNotes, UpdateMatch } from '@focus-sash/contracts';
+import type {
+	GamesQuery,
+	MatchesQuery,
+	MatchNotes,
+	MatchSource,
+	UpdateMatch,
+} from '@focus-sash/contracts';
 import type { games, IMatchSnapshot, matches } from '@focus-sash/db';
 import type { ISheetNames, ITeamCandidate } from '@focus-sash/integrations';
 import type { RawGame } from '@focus-sash/pasrs';
@@ -92,6 +98,20 @@ export interface INewMatchRecord {
 	teamId: string;
 	formatId: string;
 	notes: MatchNotes;
+	/** What a match brought from a file keeps; a note by hand has none of it. */
+	imported?: IImportedMatchDetails;
+}
+
+/** What a match brought from a team file keeps besides its notes. */
+export interface IImportedMatchDetails {
+	source: MatchSource;
+	/** The Limitless round it comes from. */
+	tournament: { id: string; roundKey: string } | null;
+	filedByUser: boolean;
+	/** Each game's time, in order; null where it has none of its own. */
+	gamePlayedAt: Array<Date | null>;
+	/** Tags given by hand, by name; `hidden` for one taken off. */
+	tags: Array<{ name: string; hidden: boolean }>;
 }
 
 /** An archetype a match is tagged with. */
@@ -173,7 +193,17 @@ export interface IMatchesRepository {
 	 * Stores a match noted by hand with its opponent six, games and picks, and its first revision
 	 * (USER), in one transaction. Returns its id.
 	 */
-	createMatch(match: INewMatchRecord, authorId: string): Promise<string>;
+	/**
+	 * Stores a match with its games and picks, tagged and with its first revision (USER by the
+	 * author; IMPORT for one brought from a file). Null when the user has that Limitless round.
+	 */
+	createMatch(match: INewMatchRecord, authorId: string | null): Promise<string | null>;
+	/** Whether the user has a match of the source against the opponent at that moment. */
+	hasMatch(
+		userId: string,
+		teamId: string,
+		match: { source: MatchSource; opponentName: string; playedAt: Date }
+	): Promise<boolean>;
 	/**
 	 * Replaces the match's notes with an edit made from `edit.version`, in one transaction: games
 	 * left out are deleted, the others numbered again, and a USER revision is stored. False when the

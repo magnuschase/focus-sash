@@ -10,5 +10,6 @@ import { ARCHETYPES_REPOSITORY } from './archetypes.tokens';
 		ArchetypesService,
 		{ provide: ARCHETYPES_REPOSITORY, useClass: ArchetypesRepository },
 	],
+	exports: [ArchetypesService],
 })
 export class ArchetypesModule {}

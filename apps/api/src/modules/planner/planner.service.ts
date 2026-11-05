@@ -8,6 +8,7 @@ import {
 	type CreatePlannedOpponent,
 	type PlannedMatch,
 	type PlannedOpponent,
+	type PlannedOpponentSource,
 	type PlannedOpponentPage,
 	type PlannedOpponentsQuery,
 	type ReorderPlannedOpponents,
@@ -88,7 +89,12 @@ export class PlannerService {
 		return this.get(userId, plannedOpponentId);
 	}
 
-	async create(userId: string, input: CreatePlannedOpponent): Promise<PlannedOpponent> {
+	/** `source` says where its six came from, when it is not told by the input (e.g. an import). */
+	async create(
+		userId: string,
+		input: CreatePlannedOpponent,
+		source: PlannedOpponentSource = sourceOf(input)
+	): Promise<PlannedOpponent> {
 		await this.ownTeamFormat(userId, input.teamId);
 		if (
 			input.sourceMatchId &&
@@ -100,7 +106,7 @@ export class PlannerService {
 		const id = await this.plannerRepository.create(userId, {
 			...input,
 			pasteUrl: toPasteLink(input.pasteUrl),
-			source: sourceOf(input),
+			source,
 		});
 		return this.get(userId, id);
 	}

@@ -76,14 +76,31 @@ export interface ITournamentImportPayload {
 	tournamentId: string;
 }
 
+/** A set of the opponent's six as notes write it. */
+export interface IImportedSet {
+	speciesId: string;
+	item: string | null;
+	ability: string | null;
+	nature: string | null;
+	moves: string[];
+}
+
 /**
- * Notes a link import files with its games, e.g. from a VS Recorder export: a game's by its
- * replay's link, a Bo3 set's (with tags by name) by the links of its replays.
+ * Notes a link import files with its games, e.g. from a VS Recorder export or a team file: a
+ * game's by its replay's link, a match's by the links of its replays: its notes, tags by name
+ * (shown, and taken off), its title and the opponent's sets.
  */
 export interface IReplayNotesPayload {
 	notes: {
 		games: Record<string, string>;
-		sets: Array<{ urls: string[]; notes: string; tags: string[] }>;
+		sets: Array<{
+			urls: string[];
+			notes: string;
+			tags: string[];
+			hiddenTags?: string[];
+			roundLabel?: string | null;
+			opponentTeam?: IImportedSet[];
+		}>;
 	};
 }
 

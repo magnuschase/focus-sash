@@ -103,4 +103,23 @@ export interface ITeamFilesRepository {
 	findTournaments(userId: string, teamId: string): Promise<IFileTournamentRecord[]>;
 	/** The team's planned opponents, in the planner's order. */
 	findPlannedOpponents(teamId: string): Promise<IFilePlannedRecord[]>;
+	/** The names of the archetypes the user has in the format (presets and their own), lower case. */
+	findArchetypeNames(userId: string, formatId: string): Promise<Set<string>>;
+	/** The names of the team's planned opponents, lower case. */
+	findPlannedNames(teamId: string): Promise<Set<string>>;
+	setTeamPasteUrl(teamId: string, pasteUrl: string): Promise<void>;
+	/**
+	 * The tournament's id, storing it from the file when the app does not know it yet (a known one
+	 * keeps what its source said). Its link is the source's, whatever the file says.
+	 */
+	saveTournament(
+		tournament: Omit<IFileTournamentRecord, 'entry'> & { formatId: string }
+	): Promise<string>;
+	/** Stores the user's entry with the team unless they have one for the tournament. */
+	saveEntry(
+		userId: string,
+		tournamentId: string,
+		teamId: string,
+		entry: NonNullable<IFileTournamentRecord['entry']>
+	): Promise<void>;
 }

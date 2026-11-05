@@ -317,7 +317,24 @@ describe('Showdown import (integration)', () => {
 				payload: {
 					notes: {
 						games: { [G1]: 'Lost the lead' },
-						sets: [{ urls: [G1, G2, G3], notes: 'Watch Trick Room', tags: ['Trick Room', 'sun'] }],
+						sets: [
+							{
+								urls: [G1, G2, G3],
+								notes: 'Watch Trick Room',
+								tags: ['Trick Room', 'sun'],
+								hiddenTags: ['Rain'],
+								roundLabel: 'Weekly · Top 8',
+								opponentTeam: [
+									{
+										speciesId: 'staraptor',
+										item: 'Choice Band',
+										ability: null,
+										nature: 'Adamant',
+										moves: [],
+									},
+								],
+							},
+						],
 					},
 				},
 			},
@@ -325,7 +342,18 @@ describe('Showdown import (integration)', () => {
 		);
 		expect(job).toMatchObject({ status: 'SUCCEEDED', imported: 3 });
 		const [match] = await matchesOf(BLUE);
-		expect(match?.notes).toBe('Watch Trick Room');
+		expect([match?.notes, match?.roundLabel]).toEqual(['Watch Trick Room', 'Weekly · Top 8']);
+		// Red's open team sheet named Staraptor's set already: notes only add what it leaves out.
+		const [staraptor] = await db
+			.select({ item: opponentTeamMembers.item, nature: opponentTeamMembers.nature })
+			.from(opponentTeamMembers)
+			.where(
+				and(
+					eq(opponentTeamMembers.matchId, match?.id ?? ''),
+					eq(opponentTeamMembers.speciesId, 'staraptor')
+				)
+			);
+		expect(staraptor).toEqual({ item: 'Staraptite', nature: 'Jolly' });
 		const setGames = await db
 			.select({ gameNumber: games.gameNumber, notes: games.notes })
 			.from(games)
@@ -333,14 +361,19 @@ describe('Showdown import (integration)', () => {
 			.orderBy(asc(games.gameNumber));
 		expect(setGames.map((game) => game.notes)).toEqual(['Lost the lead', '', '']);
 		const tags = await db
-			.select({ name: archetypes.name, assignedBy: matchArchetypes.assignedBy })
+			.select({
+				name: archetypes.name,
+				assignedBy: matchArchetypes.assignedBy,
+				hidden: matchArchetypes.hidden,
+			})
 			.from(matchArchetypes)
 			.innerJoin(archetypes, eq(archetypes.id, matchArchetypes.archetypeId))
 			.where(eq(matchArchetypes.matchId, match?.id ?? ''))
 			.orderBy(asc(archetypes.name));
 		expect(tags).toEqual([
-			{ name: 'Trick Room', assignedBy: 'USER' },
-			{ name: 'sun', assignedBy: 'USER' },
+			{ name: 'Rain', assignedBy: 'USER', hidden: true },
+			{ name: 'Trick Room', assignedBy: 'USER', hidden: false },
+			{ name: 'sun', assignedBy: 'USER', hidden: false },
 		]);
 	});
 

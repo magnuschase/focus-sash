@@ -1,5 +1,5 @@
 import { Inject, Injectable } from '@nestjs/common';
-import { and, asc, eq, inArray, isNotNull, or } from 'drizzle-orm';
+import { and, asc, eq, inArray, isNotNull, isNull, or } from 'drizzle-orm';
 import {
 	archetypes,
 	findArchetypeGroups,
@@ -21,6 +21,7 @@ import {
 import { DATABASE } from '../../database/database.tokens';
 import type {
 	IFileMatchRecord,
+	IFileTournamentRecord,
 	IFilePickRecord,
 	IFilePlannedRecord,
 	IFileSetRecord,
@@ -334,5 +335,77 @@ export class TeamFilesRepository implements ITeamFilesRepository {
 			opponentTeam: sets.get(id) ?? [],
 			plans: plans.get(id) ?? [],
 		}));
+	}
+
+	async findArchetypeNames(userId: string, formatId: string) {
+		const rows = await this.db
+			.select({ name: archetypes.name })
+			.from(archetypes)
+			.where(
+				and(
+					eq(archetypes.formatId, formatId),
+					or(isNull(archetypes.userId), eq(archetypes.userId, userId))
+				)
+			);
+		return new Set(rows.map((row) => row.name.toLowerCase()));
+	}
+
+	async findPlannedNames(teamId: string) {
+		const rows = await this.db
+			.select({ name: plannedOpponents.name })
+			.from(plannedOpponents)
+			.where(eq(plannedOpponents.teamId, teamId));
+		return new Set(rows.map((row) => row.name.toLowerCase()));
+	}
+
+	async setTeamPasteUrl(teamId: string, pasteUrl: string) {
+		await this.db.update(teams).set({ pasteUrl }).where(eq(teams.id, teamId));
+	}
+
+	async saveTournament({
+		externalId,
+		name,
+		formatId,
+		startsAt,
+		players,
+		organizer,
+		phases,
+		finishedAt,
+	}: Omit<IFileTournamentRecord, 'entry'> & { formatId: string }) {
+		await this.db
+			.insert(tournaments)
+			.values({
+				source: 'LIMITLESS',
+				externalId,
+				name,
+				formatId,
+				startsAt,
+				players,
+				organizer,
+				url: `https://play.limitlesstcg.com/tournament/${externalId}`,
+				phases,
+				finishedAt,
+			})
+			.onConflictDoNothing();
+		const [row] = await this.db
+			.select({ id: tournaments.id })
+			.from(tournaments)
+			.where(and(eq(tournaments.source, 'LIMITLESS'), eq(tournaments.externalId, externalId)));
+		if (!row) {
+			throw new Error('The tournament was not stored');
+		}
+		return row.id;
+	}
+
+	async saveEntry(
+		userId: string,
+		tournamentId: string,
+		teamId: string,
+		entry: NonNullable<IFileTournamentRecord['entry']>
+	) {
+		await this.db
+			.insert(tournamentEntries)
+			.values({ userId, tournamentId, teamId, ...entry, followed: false })
+			.onConflictDoNothing();
 	}
 }

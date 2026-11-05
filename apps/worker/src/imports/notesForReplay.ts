@@ -11,7 +11,20 @@ export const notesForReplay = (
 	}
 	const game = payload.notes.games[url]?.trim() || null;
 	const set = payload.notes.sets.find((candidate) => candidate.urls.includes(url));
-	const match = set?.notes.trim() || null;
-	const tags = set?.tags ?? [];
-	return game || match || tags.length ? { game, match, tags } : null;
+	const notes: IImportedNotes = {
+		game,
+		match: set?.notes.trim() || null,
+		tags: set?.tags ?? [],
+		hiddenTags: set?.hiddenTags ?? [],
+		roundLabel: set?.roundLabel?.trim() || null,
+		opponentTeam: set?.opponentTeam ?? [],
+	};
+	const brings =
+		notes.game ||
+		notes.match ||
+		notes.roundLabel ||
+		notes.tags.length ||
+		notes.hiddenTags.length ||
+		notes.opponentTeam.length;
+	return brings ? notes : null;
 };

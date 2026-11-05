@@ -51,6 +51,7 @@ import type {
 	IMatchesRepository,
 	IOpponentMemberRecord,
 	IPickRecord,
+	IImportedMatchDetails,
 	MatchRecord,
 } from './MatchesRepository.interface';
 import { OUTSIDE_FITS, TeamFitsService, withFit } from './team-fits.service';
@@ -125,15 +126,41 @@ export class MatchesService {
 			{ userId, teamId, formatId: team.formatId, notes },
 			userId
 		);
-		const [match] = await this.present(
-			userId,
-			await this.matchesRepository.findMatches([matchId]),
-			new Map()
-		);
+		const [match] = matchId
+			? await this.present(userId, await this.matchesRepository.findMatches([matchId]), new Map())
+			: [];
 		if (!match) {
 			throw new NotFoundError('Match not found', 'MATCH_NOT_FOUND');
 		}
 		return match;
+	}
+
+	/**
+	 * Stores a match brought from a team file into one of the user's teams: checked as a note by
+	 * hand is (rules 1 and 2, known Pokémon), keeping its source, round, tags and game times, with an
+	 * IMPORT revision. Null when the user has it already: the same Limitless round, or a match of the
+	 * same source against the same opponent at the same moment.
+	 */
+	async importMatch(
+		userId: string,
+		team: { id: string; formatId: string },
+		notes: MatchNotes,
+		details: IImportedMatchDetails
+	): Promise<string | null> {
+		const playedAt = new Date(notes.playedAt);
+		const known = await this.matchesRepository.hasMatch(userId, team.id, {
+			source: details.source,
+			opponentName: notes.opponentName,
+			playedAt,
+		});
+		if (known) {
+			return null;
+		}
+		await this.assertValidNotes(notes, team.id);
+		return this.matchesRepository.createMatch(
+			{ userId, teamId: team.id, formatId: team.formatId, notes, imported: details },
+			null
+		);
 	}
 
 	/** One of the user's matches with all of its notes, e.g. to edit it. */

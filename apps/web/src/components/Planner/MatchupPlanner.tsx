@@ -132,7 +132,9 @@ export const MatchupPlanner = ({ teamId }: { teamId: string }) => {
 						error={null}
 					/>
 					{view === VIEW.Teams && (
-						<span className='flex gap-1'>
+						// The fields keep room for a description under them; the buttons line up with
+						// their boxes, not with that room.
+						<span className='flex gap-1 md:mb-2'>
 							<Button
 								type='button'
 								variant='ghost'

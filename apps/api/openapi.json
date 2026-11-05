@@ -1474,17 +1474,44 @@
 						}
 					},
 					{
-						"name": "opponentSpecies",
+						"name": "archetypeId",
 						"required": false,
 						"in": "query",
 						"schema": {
-							"minLength": 1,
-							"maxLength": 60,
-							"type": "string"
+							"type": "array",
+							"items": {
+								"type": "string",
+								"format": "uuid",
+								"pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+							}
 						}
 					},
 					{
 						"name": "opponent",
+						"required": false,
+						"in": "query",
+						"schema": {
+							"minLength": 1,
+							"maxLength": 100,
+							"type": "string"
+						}
+					},
+					{
+						"name": "opponentSpecies",
+						"required": false,
+						"in": "query",
+						"schema": {
+							"maxItems": 6,
+							"type": "array",
+							"items": {
+								"type": "string",
+								"minLength": 1,
+								"maxLength": 60
+							}
+						}
+					},
+					{
+						"name": "title",
 						"required": false,
 						"in": "query",
 						"schema": {
@@ -1502,19 +1529,6 @@
 							"items": {
 								"type": "string",
 								"enum": ["TEAM", "OTHER_TEAM", "NONE"]
-							}
-						}
-					},
-					{
-						"name": "archetypeId",
-						"required": false,
-						"in": "query",
-						"schema": {
-							"type": "array",
-							"items": {
-								"type": "string",
-								"format": "uuid",
-								"pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
 							}
 						}
 					}
@@ -2001,12 +2015,49 @@
 						}
 					},
 					{
-						"name": "opponentSpecies",
+						"name": "archetypeId",
+						"required": false,
+						"in": "query",
+						"schema": {
+							"type": "array",
+							"items": {
+								"type": "string",
+								"format": "uuid",
+								"pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+							}
+						}
+					},
+					{
+						"name": "opponent",
 						"required": false,
 						"in": "query",
 						"schema": {
 							"minLength": 1,
-							"maxLength": 60,
+							"maxLength": 100,
+							"type": "string"
+						}
+					},
+					{
+						"name": "opponentSpecies",
+						"required": false,
+						"in": "query",
+						"schema": {
+							"maxItems": 6,
+							"type": "array",
+							"items": {
+								"type": "string",
+								"minLength": 1,
+								"maxLength": 60
+							}
+						}
+					},
+					{
+						"name": "title",
+						"required": false,
+						"in": "query",
+						"schema": {
+							"minLength": 1,
+							"maxLength": 100,
 							"type": "string"
 						}
 					},

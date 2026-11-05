@@ -22,6 +22,7 @@ import {
 	type GamePickInput,
 	type GamesQuery,
 	type MatchesQuery,
+	type TeamGamesFilter,
 	type UpdateMatch,
 } from '@focus-sash/contracts';
 import {
@@ -41,6 +42,7 @@ import {
 	species,
 	teamMembers,
 	teams,
+	tournaments,
 	type Database,
 	type DatabaseExecutor,
 	type IMatchSnapshot,
@@ -563,9 +565,7 @@ export class MatchesRepository implements IMatchesRepository {
 			only.matchIds ? inArray(matches.id, only.matchIds) : undefined,
 			only.excludeMatchIds?.length ? notInArray(matches.id, only.excludeMatchIds) : undefined,
 			query.result ? eq(matches.result, query.result) : undefined,
-			query.opponent ? ilike(matches.opponentName, `%${escapeLike(query.opponent)}%`) : undefined,
-			query.opponentSpecies ? this.opponentHad(query.opponentSpecies) : undefined,
-			query.archetypeId?.length ? this.taggedWith(query.archetypeId) : undefined
+			...this.sharedFilters(query)
 		);
 		const [items, totals] = await Promise.all([
 			this.db
@@ -589,7 +589,7 @@ export class MatchesRepository implements IMatchesRepository {
 			only.gameIds ? inArray(games.id, only.gameIds) : undefined,
 			only.excludeMatchIds?.length ? notInArray(games.matchId, only.excludeMatchIds) : undefined,
 			query.result ? eq(games.result, query.result) : undefined,
-			query.opponentSpecies ? this.opponentHad(query.opponentSpecies) : undefined
+			...this.sharedFilters(query)
 		);
 		const [items, totals] = await Promise.all([
 			this.gameRows(where)
@@ -891,6 +891,35 @@ export class MatchesRepository implements IMatchesRepository {
 			eq(matches.userId, userId),
 			teamId ? eq(matches.teamId, teamId) : undefined,
 			source?.length ? inArray(matches.source, source) : undefined
+		);
+	}
+
+	/** The filters of matches that games share (a game is filtered by its match). */
+	private sharedFilters({
+		archetypeId,
+		opponent,
+		opponentSpecies,
+		title,
+	}: Partial<TeamGamesFilter>): Array<SQL | undefined> {
+		return [
+			archetypeId?.length ? this.taggedWith(archetypeId) : undefined,
+			opponent ? this.opponentNamed(opponent) : undefined,
+			...(opponentSpecies ?? []).map((speciesId) => this.opponentHad(speciesId)),
+			title ? ilike(matches.roundLabel, `%${escapeLike(title)}%`) : undefined,
+		];
+	}
+
+	/** The opponent's name, or the name of the tournament the match was played at, holds the text. */
+	private opponentNamed(text: string): SQL | undefined {
+		const pattern = `%${escapeLike(text)}%`;
+		return or(
+			ilike(matches.opponentName, pattern),
+			exists(
+				this.db
+					.select({ id: tournaments.id })
+					.from(tournaments)
+					.where(and(eq(tournaments.id, matches.tournamentId), ilike(tournaments.name, pattern)))
+			)
 		);
 	}
 

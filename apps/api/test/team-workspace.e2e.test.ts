@@ -10,13 +10,17 @@ import type {
 	TeamUsage,
 } from '@focus-sash/contracts';
 import {
+	archetypes,
 	gamePicks,
 	games,
+	matchArchetypes,
 	matches,
 	opponentTeamMembers,
 	replays,
+	tournaments,
 	type Database,
 } from '@focus-sash/db';
+import { eq } from 'drizzle-orm';
 import { toId } from '@focus-sash/integrations';
 import { parseReplay } from '@focus-sash/pasrs';
 import type { NestExpressApplication } from '@nestjs/platform-express';
@@ -326,6 +330,71 @@ describe('team workspace over every source (integration)', () => {
 		const all = await list<PlayedGamePage>('games');
 		const game3 = all.items.find((game) => game.source === 'SHOWDOWN' && game.gameNumber === 3);
 		expect(game3?.offPasteMoves).toEqual([]);
+	});
+
+	it('filters games and matches by the same fields', async () => {
+		const db = app.get<Database>(DATABASE);
+		const getMe = async () =>
+			(await request(server).get('/api/v1/me').set('Cookie', red)).body as { id: string };
+		const { items } = await list<MatchPage>('matches');
+		const rival = items.find((match) => match.opponentName === 'Rival');
+		const blue = items.find((match) => match.opponentName === 'Trainer Blue');
+		// Rival was met at a tournament; Trainer Blue's set is tagged Charizard.
+		const [tournament] = await db
+			.insert(tournaments)
+			.values({
+				source: 'LIMITLESS',
+				externalId: 'dddddddddddddddddddddddd',
+				name: 'Sunday Cup',
+				formatId: FORMAT,
+				startsAt: new Date('2026-11-01T09:00:00Z'),
+				url: 'https://play.limitlesstcg.com/tournament/dddddddddddddddddddddddd',
+			})
+			.returning({ id: tournaments.id });
+		await db
+			.update(matches)
+			.set({ tournamentId: tournament?.id, tournamentRoundKey: 'R3', roundLabel: 'Swiss R3' })
+			.where(eq(matches.id, rival?.id ?? ''));
+		const [charizard] = await db
+			.insert(archetypes)
+			.values({ userId: (await getMe()).id, formatId: FORMAT, name: 'Charizard' })
+			.returning({ id: archetypes.id });
+		await db
+			.insert(matchArchetypes)
+			.values({ matchId: blue?.id ?? '', archetypeId: charizard?.id ?? '', assignedBy: 'USER' });
+
+		const opponents = async (query: string) => {
+			const [matchPage, gamePage] = await Promise.all([
+				list<MatchPage>('matches', query),
+				list<PlayedGamePage>('games', query),
+			]);
+			return [
+				matchPage.items.map((match) => match.opponentName).sort(),
+				[...new Set(gamePage.items.map((game) => game.opponentName))].sort(),
+			];
+		};
+		// The tournament's name finds its matches, as the opponent's name does.
+		expect(await opponents('&opponent=sunday')).toEqual([['Rival'], ['Rival']]);
+		expect(await opponents('&opponent=BLUE')).toEqual([['Trainer Blue'], ['Trainer Blue']]);
+		expect(await opponents('&title=swiss%20r3')).toEqual([['Rival'], ['Rival']]);
+		expect(await opponents(`&archetypeId=${charizard?.id}`)).toEqual([
+			['Trainer Blue'],
+			['Trainer Blue'],
+		]);
+		// Every Pokémon asked for: only Trainer Blue had Whimsicott with Kingambit.
+		expect(await opponents('&opponentSpecies=kingambit&opponentSpecies=whimsicott')).toEqual([
+			['Trainer Blue'],
+			['Trainer Blue'],
+		]);
+		expect(await opponents('&opponentSpecies=kingambit&opponentSpecies=sneasler')).toEqual([
+			['Rival', 'Trainer Blue'],
+			['Rival', 'Trainer Blue'],
+		]);
+		const seven = Array.from({ length: 7 }, () => 'opponentSpecies=kingambit').join('&');
+		const tooMany = await request(server)
+			.get(`/api/v1/games?teamId=${teamId}&${seven}`)
+			.set('Cookie', red);
+		expect(tooMany.status).toBe(400);
 	});
 
 	it('keeps other users out and checks the query', async () => {

@@ -114,6 +114,8 @@ export const importJobs = pgTable(
 	},
 	(table) => [
 		index().on(table.userId, table.createdAt),
+		// Deleting a team finds its imports here instead of reading every import.
+		index().on(table.teamId),
 		// A user's imports queue up and run one at a time, oldest first.
 		uniqueIndex('import_jobs_one_running_per_user')
 			.on(table.userId)

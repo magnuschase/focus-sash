@@ -56,6 +56,8 @@ export const plannedOpponents = pgTable(
 	(table) => [
 		index().on(table.teamId, table.position),
 		index().on(table.userId),
+		// Deleting a match finds the plans taken from it here instead of reading every plan.
+		index().on(table.sourceMatchId),
 		check('planned_opponents_name_length', sql`char_length(${table.name}) between 1 and 60`),
 		check('planned_opponents_position', sql`${table.position} >= 0`),
 		check('planned_opponents_version_positive', sql`${table.version} > 0`),

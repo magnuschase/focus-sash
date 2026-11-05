@@ -96,6 +96,8 @@ export const tournamentEntries = pgTable(
 	(table) => [
 		primaryKey({ columns: [table.userId, table.tournamentId] }),
 		index().on(table.tournamentId),
+		// Deleting a team finds its entries here instead of reading every entry.
+		index().on(table.teamId),
 		index('tournament_entries_followed_index')
 			.on(table.userId)
 			.where(sql`${table.followed}`),

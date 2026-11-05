@@ -2873,6 +2873,41 @@
 				],
 				"tags": ["tournaments"]
 			}
+		},
+		"/api/v1/vs-recorder/exports/{teamId}": {
+			"get": {
+				"operationId": "VsRecorderController_exportTeam",
+				"parameters": [
+					{
+						"name": "teamId",
+						"required": true,
+						"in": "path",
+						"schema": {
+							"format": "uuid",
+							"pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+							"type": "string"
+						}
+					}
+				],
+				"responses": {
+					"200": {
+						"description": "",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/VsRecorderExportDto"
+								}
+							}
+						}
+					}
+				},
+				"security": [
+					{
+						"cookie": []
+					}
+				],
+				"tags": ["vs-recorder"]
+			}
 		}
 	},
 	"info": {
@@ -9681,6 +9716,186 @@
 					}
 				},
 				"required": ["job", "tournament"]
+			},
+			"VsRecorderExportDto": {
+				"type": "object",
+				"properties": {
+					"version": {
+						"type": "string"
+					},
+					"exportedAt": {
+						"type": "array",
+						"items": {
+							"type": "string"
+						}
+					},
+					"options": {
+						"type": "object",
+						"propertyNames": {
+							"type": "string"
+						},
+						"additionalProperties": {
+							"type": "boolean"
+						},
+						"nullable": true
+					},
+					"team": {
+						"type": "object",
+						"properties": {
+							"name": {
+								"type": "string",
+								"minLength": 1,
+								"maxLength": 100
+							},
+							"pokepaste": {
+								"type": ["string", "null"]
+							},
+							"regulation": {
+								"type": ["string", "null"]
+							},
+							"showdownUsernames": {
+								"type": "array",
+								"items": {
+									"type": "string"
+								},
+								"nullable": true
+							},
+							"teamMembers": {
+								"type": "array",
+								"items": {
+									"type": "object",
+									"properties": {
+										"pokemonName": {
+											"type": "string"
+										},
+										"slot": {
+											"type": "integer",
+											"minimum": -9007199254740991,
+											"maximum": 9007199254740991,
+											"nullable": true
+										},
+										"notes": {
+											"type": ["string", "null"]
+										},
+										"calcs": {
+											"type": "array",
+											"items": {
+												"type": "string"
+											},
+											"nullable": true
+										}
+									},
+									"required": ["pokemonName"]
+								},
+								"nullable": true
+							}
+						},
+						"required": ["name"]
+					},
+					"replays": {
+						"type": "array",
+						"items": {
+							"type": "object",
+							"properties": {
+								"url": {
+									"type": "string"
+								},
+								"battleLog": {
+									"type": ["string", "null"]
+								},
+								"opponent": {
+									"type": ["string", "null"]
+								},
+								"result": {
+									"type": ["string", "null"]
+								},
+								"gameNumber": {
+									"type": "integer",
+									"minimum": -9007199254740991,
+									"maximum": 9007199254740991,
+									"nullable": true
+								},
+								"date": {
+									"type": ["string", "null"]
+								},
+								"notes": {
+									"type": ["string", "null"]
+								}
+							},
+							"required": ["url"]
+						},
+						"nullable": true
+					},
+					"matches": {
+						"type": "array",
+						"items": {
+							"type": "object",
+							"properties": {
+								"opponent": {
+									"type": ["string", "null"]
+								},
+								"notes": {
+									"type": ["string", "null"]
+								},
+								"tags": {
+									"type": "array",
+									"items": {
+										"type": "string"
+									},
+									"nullable": true
+								},
+								"replayUrls": {
+									"type": "array",
+									"items": {
+										"type": "string"
+									},
+									"nullable": true
+								}
+							}
+						},
+						"nullable": true
+					},
+					"opponentPlans": {
+						"type": "array",
+						"items": {
+							"type": "object",
+							"properties": {
+								"pokepaste": {
+									"type": ["string", "null"]
+								},
+								"notes": {
+									"type": ["string", "null"]
+								},
+								"compositions": {
+									"type": "array",
+									"items": {
+										"type": "object",
+										"properties": {
+											"lead1": {
+												"type": ["string", "null"]
+											},
+											"lead2": {
+												"type": ["string", "null"]
+											},
+											"back1": {
+												"type": ["string", "null"]
+											},
+											"back2": {
+												"type": ["string", "null"]
+											},
+											"notes": {
+												"type": ["string", "null"]
+											}
+										}
+									},
+									"nullable": true
+								}
+							}
+						},
+						"nullable": true
+					}
+				},
+				"required": ["version", "team"]
 			}
 		}
 	}

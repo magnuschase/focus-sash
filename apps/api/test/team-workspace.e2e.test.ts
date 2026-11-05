@@ -1,13 +1,14 @@
 import { readFileSync } from 'node:fs';
 import path from 'node:path';
 import type { Server } from 'node:http';
-import type {
-	MatchPage,
-	PlayedGamePage,
-	TeamMatchups,
-	TeamMoves,
-	TeamOverview,
-	TeamUsage,
+import {
+	VsRecorderExportSchema,
+	type MatchPage,
+	type PlayedGamePage,
+	type TeamMatchups,
+	type TeamMoves,
+	type TeamOverview,
+	type TeamUsage,
 } from '@focus-sash/contracts';
 import {
 	archetypes,
@@ -403,6 +404,40 @@ describe('team workspace over every source (integration)', () => {
 			.get(`/api/v1/games?teamId=${teamId}&${seven}`)
 			.set('Cookie', red);
 		expect(tooMany.status).toBe(400);
+	});
+
+	it("exports the team in VS Recorder's format: its replays and Bo3 sets", async () => {
+		const exported = await request(server)
+			.get(`/api/v1/vs-recorder/exports/${teamId}`)
+			.set('Cookie', red);
+		expect(exported.status).toBe(200);
+		const body = VsRecorderExportSchema.parse(exported.body);
+		expect(body.team).toMatchObject({
+			pokepaste: null,
+			regulation: 'VGC 2026 Regulation M-C',
+		});
+		// The Bo3 set's three replays, with their logs; Rival's notes have no replay to go with.
+		expect(body.replays.map((replay) => [replay.url, replay.result])).toEqual(
+			SET.map((replay, index) => [
+				`https://replay.pokemonshowdown.com/${replay.id}`,
+				index === 1 ? 'win' : 'loss',
+			])
+		);
+		expect(body.replays.every((replay) => replay.battleLog?.includes('|player|'))).toBe(true);
+		expect(body.matches).toEqual([
+			{
+				opponent: 'Trainer Blue',
+				notes: '',
+				tags: ['Charizard'],
+				replayUrls: SET.map((replay) => `https://replay.pokemonshowdown.com/${replay.id}`),
+			},
+		]);
+
+		const gary = await signUp(server, 'gary-export@example.com');
+		const foreign = await request(server)
+			.get(`/api/v1/vs-recorder/exports/${teamId}`)
+			.set('Cookie', gary);
+		expect(errorOf(foreign).code).toBe('TEAM_NOT_FOUND');
 	});
 
 	it('keeps other users out and checks the query', async () => {

@@ -106,3 +106,4 @@ export * from './tournaments/limitlessTournamentPage.schema';
 export * from './tournaments/tournamentImport.schema';
 export * from './tournaments/limitlessStandingsQuery.schema';
 export * from './tournaments/limitlessStandingPage.schema';
+export * from './vsRecorder/vsRecorderExport.schema';

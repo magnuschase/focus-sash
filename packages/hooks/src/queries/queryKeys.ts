@@ -91,6 +91,11 @@ export const plannerKeys = {
 	detail: (plannedOpponentId: string) => [...plannerKeys.all, 'detail', plannedOpponentId] as const,
 };
 
+export const vsRecorderKeys = {
+	all: ['vsRecorder'] as const,
+	export: (teamId: string) => [...vsRecorderKeys.all, 'export', teamId] as const,
+};
+
 export const tournamentKeys = {
 	all: ['tournaments'] as const,
 	lists: () => [...tournamentKeys.all, 'list'] as const,

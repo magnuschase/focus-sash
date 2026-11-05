@@ -3,12 +3,13 @@
 import { PLAYER_PLATFORM, TEAM_FIT, type Team } from '@focus-sash/contracts';
 import { useAliases, useFormats, useMatches, useTeamOverview } from '@focus-sash/hooks';
 import { Button, Card, CardTitle, TeamStrip } from '@focus-sash/ui';
-import { NotebookPen, Plus } from 'lucide-react';
+import { FileDown, NotebookPen, Plus } from 'lucide-react';
 import Link from 'next/link';
 import { formatPercent } from '@/lib/formatPercent';
 import { MATCH_SOURCE_LABEL } from '@/lib/matchSourceLabel';
 import { ImportDialog } from '../Showdown/ImportDialog';
 import { TeamStatus } from '../Teams/TeamStatus';
+import { VsRecorderExportDialog } from './VsRecorderExportDialog';
 
 /** The team workspace header: name, format, the six and the record over every source. */
 export const TeamHeader = ({ team }: { team: Team }) => {
@@ -53,6 +54,12 @@ export const TeamHeader = ({ team }: { team: Team }) => {
 							Add a note
 						</Link>
 					</Button>
+					<VsRecorderExportDialog team={team}>
+						<Button variant='outline' size='sm'>
+							<FileDown aria-hidden />
+							Export
+						</Button>
+					</VsRecorderExportDialog>
 				</span>
 			</div>
 			<TeamStrip

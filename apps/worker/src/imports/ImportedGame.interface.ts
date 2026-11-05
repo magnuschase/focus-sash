@@ -1,3 +1,5 @@
+import type { IShowteamSet } from '@focus-sash/integrations';
+
 export interface IImportedPick {
 	/** Species name as Showdown shows it, e.g. "Charizard" (mega forms reported on the base species). */
 	name: string;
@@ -18,6 +20,8 @@ export interface IImportedGame {
 	selfSix: string[];
 	/** Opponent's team preview, in order. */
 	opponentSix: string[];
+	/** The opponent's open team sheet (items, abilities, natures, moves); empty without one. */
+	opponentSheet: IShowteamSet[];
 	/** In bring order: 1–2 lead, 3–4 back (only the Pokémon that actually came out). */
 	selfPicks: IImportedPick[];
 	opponentPicks: IImportedPick[];

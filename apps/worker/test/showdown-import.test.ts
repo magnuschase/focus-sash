@@ -1,4 +1,4 @@
-import { and, asc, eq } from 'drizzle-orm';
+import { and, asc, desc, eq } from 'drizzle-orm';
 import {
 	createDatabase,
 	gamePicks,
@@ -231,10 +231,20 @@ describe('Showdown import (integration)', () => {
 		const [match] = await matchesOf(RED);
 		expect(match).toMatchObject({ version: 3, result: 'LOSS' });
 		const opponentSix = await db
-			.select({ speciesId: opponentTeamMembers.speciesId })
+			.select()
 			.from(opponentTeamMembers)
-			.where(eq(opponentTeamMembers.matchId, match?.id ?? ''));
+			.where(eq(opponentTeamMembers.matchId, match?.id ?? ''))
+			.orderBy(asc(opponentTeamMembers.slot));
 		expect(opponentSix).toHaveLength(6);
+		// The replay's open team sheet fills in their sets.
+		expect(opponentSix[0]).toMatchObject({
+			speciesId: 'salamence',
+			item: 'Salamencite',
+			ability: 'Intimidate',
+			nature: 'Modest',
+			moves: ['Hyper Voice', 'Draco Meteor', 'Flamethrower', 'Protect'],
+		});
+		expect(opponentSix.every((member) => member.item !== null)).toBe(true);
 
 		const [game2] = await db
 			.select()
@@ -250,6 +260,41 @@ describe('Showdown import (integration)', () => {
 			{ side: 'SELF', speciesId: 'charizard', turn: 1 },
 			{ side: 'OPPONENT', speciesId: 'salamence', turn: 2 },
 		]);
+	});
+
+	it('fills the sets of matches imported before sheets were stored, once', async () => {
+		const [match] = await matchesOf(RED);
+		const matchId = match?.id ?? '';
+		// As an older import left them: the six without sets; the user wrote one item themselves.
+		await db
+			.update(opponentTeamMembers)
+			.set({ item: null, ability: null, nature: null, moves: [] })
+			.where(eq(opponentTeamMembers.matchId, matchId));
+		await db
+			.update(opponentTeamMembers)
+			.set({ item: 'Choice Specs' })
+			.where(and(eq(opponentTeamMembers.matchId, matchId), eq(opponentTeamMembers.slot, 1)));
+
+		expect(await repository.fillOpenTeamSheets()).toEqual({ matches: 1, pokemon: 6 });
+		const six = await db
+			.select()
+			.from(opponentTeamMembers)
+			.where(eq(opponentTeamMembers.matchId, matchId))
+			.orderBy(asc(opponentTeamMembers.slot));
+		expect(six[0]).toMatchObject({ item: 'Choice Specs', ability: 'Intimidate', nature: 'Modest' });
+		expect(six[1]).toMatchObject({ speciesId: 'sneasler', item: 'White Herb' });
+		const [filled] = await matchesOf(RED);
+		expect(filled?.version).toBe((match?.version ?? 0) + 1);
+		const [revision] = await db
+			.select({ source: matchRevisions.source, revision: matchRevisions.revision })
+			.from(matchRevisions)
+			.where(eq(matchRevisions.matchId, matchId))
+			.orderBy(desc(matchRevisions.revision))
+			.limit(1);
+		expect(revision).toEqual({ source: 'IMPORT', revision: filled?.version });
+
+		// Nothing is left to fill a second time.
+		expect(await repository.fillOpenTeamSheets()).toEqual({ matches: 0, pokemon: 0 });
 	});
 
 	it('serves a cached private replay only to someone with its password', async () => {

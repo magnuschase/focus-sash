@@ -72,7 +72,10 @@ Replay imports:
 3. Each replay is filed under the user's team whose six matches its team preview (compared by base species; a
    team picked in the import overrides it). Replays no team matches fail with `NO_MATCHING_TEAM`. A match whose six
    is not its team's (e.g. picked by hand) is left out of that team's games and statistics and listed at
-   `/import/unsorted` until the user keeps it there, moves it or deletes it.
+   `/import/unsorted` until the user keeps it there, moves it or deletes it. The opponent's open team sheet, when
+   the replay shows one, fills in their six's items, abilities, natures and moves; what the user wrote stays.
+   Matches imported before that are filled once with `pnpm --filter @focus-sash/worker sheets:fill` (after a
+   build).
 4. Each replay's outcome is saved on its row and counted on the job in one transaction; `import.progress` goes back
    to the API, which streams the job to the browser as server-sent events.
 5. A running import sends a heartbeat every 20 s. Every 30 s the worker takes back imports without a heartbeat for

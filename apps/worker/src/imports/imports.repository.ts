@@ -3,6 +3,7 @@ import { deriveMatchResult, type ImportJobError } from '@focus-sash/contracts';
 import { and, asc, eq, exists, gt, inArray, lt, not, sql } from 'drizzle-orm';
 import { alias } from 'drizzle-orm/pg-core';
 import {
+	findSheetNames,
 	formats,
 	gamePicks,
 	games,
@@ -21,7 +22,13 @@ import {
 	type Database,
 	type DatabaseExecutor,
 } from '@focus-sash/db';
-import { toId, type ITeamCandidate } from '@focus-sash/integrations';
+import {
+	fillOpponentSets,
+	parseShowteams,
+	toId,
+	type IShowteamSet,
+	type ITeamCandidate,
+} from '@focus-sash/integrations';
 import { DATABASE } from '../database/database.tokens';
 import type { IImportedPick } from './ImportedGame.interface';
 import type { ReplayResult } from './ReplayResult.type';
@@ -402,6 +409,7 @@ export class ImportsRepository {
 			const existingMatchId = game.setId ? await this.findSetMatch(tx, userId, game.setId) : null;
 			const matchId =
 				existingMatchId ?? (await this.createMatch(tx, { userId, teamId, formatId, game, known }));
+			await this.fillOpponentSheet(tx, matchId, game.opponentSheet);
 
 			const [gameRow] = await tx
 				.insert(games)
@@ -451,6 +459,130 @@ export class ImportsRepository {
 			}
 			await recordMatchRevision(tx, { matchId, source: 'IMPORT' });
 		});
+	}
+
+	/**
+	 * Fills the opponent's sets of the Showdown matches imported before open team sheets were stored,
+	 * from their replays' sheets, where the notes say nothing yet. A match it fills gets an IMPORT
+	 * revision and is tagged again. Returns how many matches and Pokémon it filled.
+	 */
+	async fillOpenTeamSheets() {
+		const candidates = await this.db
+			.selectDistinct({ matchId: matches.id })
+			.from(matches)
+			.innerJoin(games, eq(games.matchId, matches.id))
+			.innerJoin(replays, eq(replays.id, games.replayId))
+			.where(and(eq(matches.source, 'SHOWDOWN'), sql`${replays.log} like '%|showteam|%'`));
+		let filledMatches = 0;
+		let filledPokemon = 0;
+		for (const { matchId } of candidates) {
+			// eslint-disable-next-line no-await-in-loop -- one transaction per match, one after another
+			const filled = await this.db.transaction(async (tx) => {
+				const sheet = await this.findOpponentSheet(tx, matchId);
+				const count = await this.fillOpponentSheet(tx, matchId, sheet);
+				if (count) {
+					await tx
+						.update(matches)
+						.set({ version: sql`${matches.version} + 1` })
+						.where(eq(matches.id, matchId));
+					await retagMatches(tx, { matchIds: [matchId] });
+					await recordMatchRevision(tx, { matchId, source: 'IMPORT' });
+				}
+				return count;
+			});
+			filledMatches += filled ? 1 : 0;
+			filledPokemon += filled;
+		}
+		return { matches: filledMatches, pokemon: filledPokemon };
+	}
+
+	/**
+	 * The opponent's open team sheet in the first of the match's replays that has one: the side that
+	 * is not one of the user's Showdown names, or else the one with the opponent's name.
+	 */
+	private async findOpponentSheet(tx: DatabaseExecutor, matchId: string) {
+		const [match] = await tx
+			.select({ userId: matches.userId, opponentName: matches.opponentName })
+			.from(matches)
+			.where(eq(matches.id, matchId));
+		if (!match) {
+			return [];
+		}
+		const names = new Set(
+			(
+				await tx
+					.select({ handle: playerAliases.handle })
+					.from(playerAliases)
+					.where(
+						and(eq(playerAliases.userId, match.userId), eq(playerAliases.platform, 'SHOWDOWN'))
+					)
+			).map((row) => toId(row.handle))
+		);
+		const replayRows = await tx
+			.select({
+				log: replays.log,
+				p1: sql<string>`${replays.raw}->>'p1'`,
+				p2: sql<string>`${replays.raw}->>'p2'`,
+			})
+			.from(games)
+			.innerJoin(replays, eq(replays.id, games.replayId))
+			.where(eq(games.matchId, matchId))
+			.orderBy(asc(games.gameNumber));
+		const opponent = toId(match.opponentName);
+		const sheets = replayRows.map(({ log, p1, p2 }) => {
+			let side: 'p1' | 'p2' | null = null;
+			if (names.has(toId(p1)) || toId(p2) === opponent) {
+				side = 'p2';
+			} else if (names.has(toId(p2)) || toId(p1) === opponent) {
+				side = 'p1';
+			}
+			return side ? (parseShowteams(log)[side] ?? []) : [];
+		});
+		return sheets.find((sheet) => sheet.length) ?? [];
+	}
+
+	/**
+	 * Stores what the opponent's open team sheet says of their six (item, ability, nature, moves) in
+	 * the dex's names, where the notes say nothing yet: a set the user wrote stays as it is.
+	 * Returns how many Pokémon it filled.
+	 */
+	private async fillOpponentSheet(tx: DatabaseExecutor, matchId: string, sheet: IShowteamSet[]) {
+		if (!sheet.length) {
+			return 0;
+		}
+		const members = await tx
+			.select({
+				slot: opponentTeamMembers.slot,
+				speciesId: opponentTeamMembers.speciesId,
+				item: opponentTeamMembers.item,
+				ability: opponentTeamMembers.ability,
+				nature: opponentTeamMembers.nature,
+				moves: opponentTeamMembers.moves,
+			})
+			.from(opponentTeamMembers)
+			.where(eq(opponentTeamMembers.matchId, matchId));
+		if (!members.length) {
+			return 0;
+		}
+		const names = await findSheetNames(tx, {
+			itemIds: sheet.flatMap((set) => (set.item ? [toId(set.item)] : [])),
+			moveIds: sheet.flatMap((set) => set.moves.map(toId)),
+			speciesIds: [
+				...members.map((member) => member.speciesId),
+				...sheet.map((set) => toId(set.species)),
+			],
+		});
+		const filled = fillOpponentSets(members, sheet, names).members.filter(
+			(member, index) => member !== members[index]
+		);
+		for (const { slot, item, ability, nature, moves } of filled) {
+			// eslint-disable-next-line no-await-in-loop -- at most six rows, inside the caller's transaction
+			await tx
+				.update(opponentTeamMembers)
+				.set({ item, ability, nature, moves })
+				.where(and(eq(opponentTeamMembers.matchId, matchId), eq(opponentTeamMembers.slot, slot)));
+		}
+		return filled.length;
 	}
 
 	private async findKnownSpecies(tx: DatabaseExecutor, names: string[]) {

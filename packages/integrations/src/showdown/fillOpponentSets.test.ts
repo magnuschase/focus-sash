@@ -1,12 +1,13 @@
 import { describe, expect, it } from 'vitest';
-import { fillOpponentSets, type ISheetNames } from './fillOpponentSets';
-import type { IOpponentMemberRecord } from './MatchesRepository.interface';
+import { fillOpponentSets } from './fillOpponentSets';
+import type { IOpponentSet } from './OpponentSet.interface';
+import type { ISheetNames } from './SheetNames.interface';
 
 const member = (
 	slot: number,
 	speciesId: string,
-	set: Partial<IOpponentMemberRecord> = {}
-): IOpponentMemberRecord => ({
+	set: Partial<IOpponentSet> = {}
+): IOpponentSet & { slot: number } => ({
 	slot,
 	speciesId,
 	item: null,

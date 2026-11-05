@@ -7,6 +7,7 @@
 		"build": "nest build",
 		"dev": "nest start --watch",
 		"start": "node dist/main.js",
+		"sheets:fill": "node dist/scripts/fillOpenTeamSheets.js",
 		"lint": "eslint .",
 		"lint:fix": "eslint . --fix",
 		"typecheck": "tsc --noEmit",

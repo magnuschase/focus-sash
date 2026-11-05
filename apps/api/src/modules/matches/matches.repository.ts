@@ -27,13 +27,12 @@ import {
 } from '@focus-sash/contracts';
 import {
 	archetypes,
+	findSheetNames as loadSheetNames,
 	gamePicks,
 	games,
-	items as itemsTable,
 	matchArchetypes,
 	matchRevisions,
 	matches,
-	moves as movesTable,
 	opponentTeamMembers,
 	playerAliases,
 	recordMatchRevision,
@@ -509,31 +508,12 @@ export class MatchesRepository implements IMatchesRepository {
 	}
 
 	async findSheetNames(itemIds: string[], moveIds: string[], speciesIds: string[]) {
-		const [itemRows, moveRows, speciesRows] = await Promise.all([
-			itemIds.length
-				? this.db
-						.select({ id: itemsTable.id, name: itemsTable.name })
-						.from(itemsTable)
-						.where(inArray(itemsTable.id, itemIds))
-				: [],
-			moveIds.length
-				? this.db
-						.select({ id: movesTable.id, name: movesTable.name })
-						.from(movesTable)
-						.where(inArray(movesTable.id, moveIds))
-				: [],
-			speciesIds.length
-				? this.db
-						.select({ id: species.id, abilities: species.abilities })
-						.from(species)
-						.where(inArray(species.id, speciesIds))
-				: [],
-		]);
-		return {
-			items: new Map(itemRows.map((row) => [row.id, row.name])),
-			moves: new Map(moveRows.map((row) => [row.id, row.name])),
-			abilities: new Map(speciesRows.map((row) => [row.id, row.abilities])),
-		};
+		const { items, moves, abilities } = await loadSheetNames(this.db, {
+			itemIds,
+			moveIds,
+			speciesIds,
+		});
+		return { items, moves, abilities };
 	}
 
 	findMatches(matchIds: string[]) {

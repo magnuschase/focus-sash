@@ -1,4 +1,4 @@
-import { findBestOfSetId, findMegaTurns, toId } from '@focus-sash/integrations';
+import { findBestOfSetId, findMegaTurns, parseShowteams, toId } from '@focus-sash/integrations';
 import type { RawGame } from '@focus-sash/pasrs';
 import type { IImportedGame, IImportedPick } from './ImportedGame.interface';
 
@@ -51,6 +51,7 @@ export const toImportedGame = (
 		playedAt: new Date(raw.uploadtime * 1000),
 		selfSix: self ? raw.team1 : raw.team2,
 		opponentSix: self ? raw.team2 : raw.team1,
+		opponentSheet: parseShowteams(log)[self ? 'p2' : 'p1'] ?? [],
 		selfPicks: self
 			? toPicks(raw.p1Used, raw.p1Mega, megaTurns.p1)
 			: toPicks(raw.p2Used, raw.p2Mega, megaTurns.p2),

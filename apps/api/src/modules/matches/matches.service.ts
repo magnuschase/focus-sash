@@ -22,7 +22,12 @@ import {
 	type SortMatchesResult,
 	type UpdateMatch,
 } from '@focus-sash/contracts';
-import { parseShowteams, teamPreviewSpeciesId, toId } from '@focus-sash/integrations';
+import {
+	fillOpponentSets,
+	parseShowteams,
+	teamPreviewSpeciesId,
+	toId,
+} from '@focus-sash/integrations';
 import { BadRequestError } from '../../common/errors/BadRequestError';
 import { ConflictError } from '../../common/errors/ConflictError';
 import { NotFoundError } from '../../common/errors/NotFoundError';
@@ -30,7 +35,6 @@ import { createBattleNameLookup } from '../../common/showdown/createBattleNameLo
 import { pickPlayerName } from '../../common/showdown/pickPlayerName';
 import { playerMovesOf } from '../../common/showdown/playerMovesOf';
 import { describeRevisionChanges } from './describeRevisionChanges';
-import { fillOpponentSets } from './fillOpponentSets';
 import { findGameOrderProblem } from './findGameOrderProblem';
 import { findOffPasteMoves, type IOffPasteMoveRecord } from './findOffPasteMoves';
 import { findPickProblems } from './findPickProblems';

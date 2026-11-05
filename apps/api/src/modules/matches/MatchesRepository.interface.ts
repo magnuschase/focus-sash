@@ -1,9 +1,8 @@
 import type { GamesQuery, MatchesQuery, MatchNotes, UpdateMatch } from '@focus-sash/contracts';
 import type { games, IMatchSnapshot, matches } from '@focus-sash/db';
-import type { ITeamCandidate } from '@focus-sash/integrations';
+import type { ISheetNames, ITeamCandidate } from '@focus-sash/integrations';
 import type { RawGame } from '@focus-sash/pasrs';
 import type { IBattleNamedMember } from '../../common/showdown/createBattleNameLookup';
-import type { ISheetNames } from './fillOpponentSets';
 
 export type MatchRecord = typeof matches.$inferSelect;
 

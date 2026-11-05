@@ -1,6 +1,7 @@
 import { Inject, Injectable } from '@nestjs/common';
 import {
 	PLAYER_PLATFORM,
+	regulationCode,
 	TEAM_NAME_MAX_LENGTH,
 	type ImportVsRecorder,
 	type Team,
@@ -20,7 +21,6 @@ import { ImportsService } from '../imports/imports.service';
 import { TeamFitsService } from '../matches/team-fits.service';
 import { PlannerService } from '../planner/planner.service';
 import { TeamsService } from '../teams/teams.service';
-import { regulationCode } from './regulationCode';
 import { toPlannedOpponentInput } from './toPlannedOpponentInput';
 import { toReplayImport } from './toReplayImport';
 import { toVsRecorderExport } from './toVsRecorderExport';

@@ -1,6 +1,5 @@
-import { VsRecorderExportSchema } from '@focus-sash/contracts';
+import { regulationCode, VsRecorderExportSchema } from '@focus-sash/contracts';
 import { describe, expect, it } from 'vitest';
-import { regulationCode } from './regulationCode';
 import { toReplayImport } from './toReplayImport';
 
 const R = 'https://replay.pokemonshowdown.com/gen9championsvgc2026regmc';

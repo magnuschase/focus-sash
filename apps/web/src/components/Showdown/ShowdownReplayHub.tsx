@@ -8,6 +8,7 @@ import { ImportProgressCard } from './ImportProgressCard';
 import { ImportQueueCard } from './ImportQueueCard';
 import { SortMatchesCard } from './SortMatchesCard';
 import { ShowdownImportForm } from './ShowdownImportForm';
+import { TeamFileImportCard } from '../TeamFiles/TeamFileImportCard';
 
 const PAGE_SIZE = 10;
 
@@ -30,6 +31,7 @@ export const ShowdownReplayHub = () => {
 				</CardHeader>
 				<ShowdownImportForm onQueued={setSelectedJobId} />
 			</Card>
+			<TeamFileImportCard />
 			<ImportQueueCard />
 			{shownJobId && <ImportProgressCard key={shownJobId} jobId={shownJobId} />}
 			<ImportHistoryTable

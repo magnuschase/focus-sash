@@ -22,7 +22,8 @@ currently juggle separately:
 | Team workspace over every source: games, matches, usage, lead pairs, matchups, move usage                       | ✅ stage 2            |
 | Match Notebook: opposing team, Bo3 picks and leads, mega evolutions, notes, revision history                    | ✅ stage 3            |
 | Opponent archetypes (auto-tagging, tags by hand), the archetype matrix and the Matchup Planner                  | ✅ stage 4            |
-| Limitless tournament import and live sync of followed tournaments                                               | 🚧 stage 5            |
+| Limitless tournament import and live sync of followed tournaments                                               | ✅ stage 5            |
+| Team files: export and import a team with everything noted about it; VS Recorder's format both ways             | ✅ stage 5            |
 
 ## Tech stack
 
@@ -92,6 +93,19 @@ Tournament imports:
    skipped, so the user's edits stay.
 3. Live sync: every 3 minutes the worker does the same for every followed tournament (at most 3 per user). A
    tournament stops being followed once its final (or last Swiss round) is decided, or 3 days after it started.
+
+Team files:
+
+1. `GET /team-files/:teamId` writes a team in the app's own format (`focus-sash.team`, version 1): its paste,
+   the user's names and own archetypes of its format, every match filed under it from every source (sets,
+   games, picks, megas, notes, tags given by hand, rounds), its tournaments and planned opponents.
+2. `POST /team-files` imports one into a new team or one of the same format. Matches noted by hand or from
+   Limitless are checked as notes are and stored; the matches played on Showdown become a replay import whose
+   worker reads the replays again and files the notes, titles, tags and sets the file had for them. Replays and
+   tournaments are shared by every user, so a file never writes them: a known tournament keeps what Limitless
+   said, and its link is always Limitless's.
+3. VS Recorder's format goes both ways: `GET /vs-recorder/exports/:teamId` writes a team as VS Recorder
+   imports it, and `POST /vs-recorder/imports` takes its export or a share code (read from VS Recorder).
 
 ## Getting started
 

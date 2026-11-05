@@ -1,0 +1,106 @@
+import type {
+	IArchetypeGroupRule,
+	MatchResult,
+	MatchSource,
+	PlannedOpponentSource,
+	PlayerPlatform,
+} from '@focus-sash/contracts';
+import type { ITournamentPhase } from '@focus-sash/db';
+
+export interface IFileTeamRecord {
+	id: string;
+	name: string;
+	formatId: string;
+	pasteUrl: string | null;
+	pasteText: string | null;
+	archivedAt: Date | null;
+}
+
+export interface IFileSetRecord {
+	speciesId: string;
+	item: string | null;
+	ability: string | null;
+	nature: string | null;
+	moves: string[];
+}
+
+export interface IFilePickRecord {
+	speciesId: string;
+	megaEvolved: boolean;
+	megaTurn: number | null;
+}
+
+/** A match filed under the team, with everything noted about it. */
+export interface IFileMatchRecord {
+	id: string;
+	source: MatchSource;
+	opponentName: string;
+	roundLabel: string | null;
+	bestOf: number;
+	playedAt: Date;
+	notes: string;
+	filedByUser: boolean;
+	opponentTeam: IFileSetRecord[];
+	games: Array<{
+		gameNumber: number;
+		result: MatchResult | null;
+		playedAt: Date | null;
+		notes: string;
+		replay: { id: string; password: string | null } | null;
+		picks: IFilePickRecord[];
+		opponentPicks: IFilePickRecord[];
+	}>;
+	/** Tags given by hand. */
+	tags: Array<{ name: string; hidden: boolean }>;
+	tournament: { externalId: string; roundKey: string } | null;
+}
+
+export interface IFileTournamentRecord {
+	externalId: string;
+	name: string;
+	startsAt: Date;
+	players: number;
+	organizer: string | null;
+	phases: ITournamentPhase[];
+	finishedAt: Date | null;
+	/** The user's entry with the team; null for a tournament only its matches point at. */
+	entry: {
+		player: string;
+		playerName: string;
+		placing: number | null;
+		wins: number;
+		losses: number;
+		ties: number;
+		droppedRound: number | null;
+	} | null;
+}
+
+export interface IFileArchetypeRecord {
+	name: string;
+	description: string;
+	tagThreshold: number | null;
+	groups: IArchetypeGroupRule[];
+}
+
+export interface IFilePlannedRecord {
+	name: string;
+	notes: string;
+	source: PlannedOpponentSource;
+	pasteUrl: string | null;
+	sourceMatchId: string | null;
+	opponentTeam: IFileSetRecord[];
+	plans: Array<{ leads: string[]; back: string[]; notes: string }>;
+}
+
+export interface ITeamFilesRepository {
+	findTeam(userId: string, teamId: string): Promise<IFileTeamRecord | null>;
+	findAliases(userId: string): Promise<Array<{ platform: PlayerPlatform; handle: string }>>;
+	/** The user's own archetypes of the format (not the presets), by name. */
+	findOwnArchetypes(userId: string, formatId: string): Promise<IFileArchetypeRecord[]>;
+	/** Every match filed under the team, oldest first. */
+	findMatches(userId: string, teamId: string): Promise<IFileMatchRecord[]>;
+	/** The tournaments the team's matches come from or the user entered with it. */
+	findTournaments(userId: string, teamId: string): Promise<IFileTournamentRecord[]>;
+	/** The team's planned opponents, in the planner's order. */
+	findPlannedOpponents(teamId: string): Promise<IFilePlannedRecord[]>;
+}

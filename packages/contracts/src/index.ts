@@ -109,3 +109,6 @@ export * from './tournaments/limitlessStandingPage.schema';
 export * from './vsRecorder/vsRecorderExport.schema';
 export * from './vsRecorder/importVsRecorder.schema';
 export * from './vsRecorder/vsRecorderImport.schema';
+export * from './teamFiles/teamFile.schema';
+export * from './teamFiles/importTeamFile.schema';
+export * from './teamFiles/teamFileImport.schema';

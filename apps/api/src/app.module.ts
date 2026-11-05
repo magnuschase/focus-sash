@@ -24,6 +24,7 @@ import { PasrsModule } from './modules/pasrs/pasrs.module';
 import { PlannerModule } from './modules/planner/planner.module';
 import { TeamsModule } from './modules/teams/teams.module';
 import { TournamentsModule } from './modules/tournaments/tournaments.module';
+import { TeamFilesModule } from './modules/team-files/team-files.module';
 import { VsRecorderModule } from './modules/vs-recorder/vs-recorder.module';
 
 @Module({
@@ -68,6 +69,7 @@ import { VsRecorderModule } from './modules/vs-recorder/vs-recorder.module';
 		PlannerModule,
 		TournamentsModule,
 		VsRecorderModule,
+		TeamFilesModule,
 	],
 	providers: [
 		{ provide: APP_FILTER, useClass: AllExceptionsFilter },

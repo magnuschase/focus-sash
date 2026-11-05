@@ -42,6 +42,7 @@ export * from './queries/useMatches';
 export * from './queries/useGames';
 export * from './queries/useImportJobReplays';
 export * from './queries/useVsRecorderExport';
+export * from './queries/useTeamFile';
 export * from './mutations/useSignIn';
 export * from './mutations/useSignUp';
 export * from './mutations/useSignOut';

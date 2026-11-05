@@ -2,6 +2,7 @@ import { readFileSync } from 'node:fs';
 import path from 'node:path';
 import type { Server } from 'node:http';
 import {
+	TeamFileSchema,
 	VsRecorderExportSchema,
 	type MatchPage,
 	type PlayedGamePage,
@@ -438,6 +439,46 @@ describe('team workspace over every source (integration)', () => {
 			.get(`/api/v1/vs-recorder/exports/${teamId}`)
 			.set('Cookie', gary);
 		expect(errorOf(foreign).code).toBe('TEAM_NOT_FOUND');
+	});
+
+	it("exports the team in the app's own format: every match, its tournament and tags", async () => {
+		const exported = await request(server).get(`/api/v1/team-files/${teamId}`).set('Cookie', red);
+		expect(exported.status).toBe(200);
+		const file = TeamFileSchema.parse(exported.body);
+		expect(file.team.formatId).toBe(FORMAT);
+		expect(file.team.pasteText).toContain('Garchomp');
+		const bySource = new Map(file.matches.map((match) => [match.source, match]));
+		expect(bySource.get('SHOWDOWN')).toMatchObject({
+			opponentName: 'Trainer Blue',
+			bestOf: 3,
+			tags: [{ name: 'Charizard', hidden: false }],
+			tournament: null,
+		});
+		expect(bySource.get('SHOWDOWN')?.games.map((game) => game.replayUrl)).toEqual(
+			SET.map((replay) => `https://replay.pokemonshowdown.com/${replay.id}`)
+		);
+		// The notes Rival's match was written with: its picks and megas, its round and tournament.
+		const rival = bySource.get('CHAMPIONS_MANUAL');
+		expect(rival).toMatchObject({
+			roundLabel: 'Swiss R3',
+			tournament: { externalId: 'dddddddddddddddddddddddd', roundKey: 'R3' },
+		});
+		expect(rival?.opponentTeam.map((member) => member.speciesId)).toEqual([
+			'kingambit',
+			'sneasler',
+			'salamence',
+			'basculegion',
+		]);
+		expect(rival?.games[0]?.picks.find((pick) => pick.megaEvolved)?.speciesId).toBe('charizard');
+		expect(
+			file.tournaments.map((tournament) => [
+				tournament.externalId,
+				tournament.name,
+				tournament.entry,
+			])
+		).toEqual([['dddddddddddddddddddddddd', 'Sunday Cup', null]]);
+		// Archetypes of its format the user made, here the one tagged by hand.
+		expect(file.archetypes.map((archetype) => archetype.name)).toEqual(['Charizard']);
 	});
 
 	it('keeps other users out and checks the query', async () => {

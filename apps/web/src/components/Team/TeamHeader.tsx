@@ -9,7 +9,7 @@ import { formatPercent } from '@/lib/formatPercent';
 import { MATCH_SOURCE_LABEL } from '@/lib/matchSourceLabel';
 import { ImportDialog } from '../Showdown/ImportDialog';
 import { TeamStatus } from '../Teams/TeamStatus';
-import { VsRecorderExportDialog } from './VsRecorderExportDialog';
+import { TeamExportDialog } from './TeamExportDialog';
 
 /** The team workspace header: name, format, the six and the record over every source. */
 export const TeamHeader = ({ team }: { team: Team }) => {
@@ -54,12 +54,12 @@ export const TeamHeader = ({ team }: { team: Team }) => {
 							Add a note
 						</Link>
 					</Button>
-					<VsRecorderExportDialog team={team}>
+					<TeamExportDialog team={team}>
 						<Button variant='outline' size='sm'>
 							<FileDown aria-hidden />
 							Export
 						</Button>
-					</VsRecorderExportDialog>
+					</TeamExportDialog>
 				</span>
 			</div>
 			<TeamStrip

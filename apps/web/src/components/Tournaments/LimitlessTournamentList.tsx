@@ -1,12 +1,13 @@
 'use client';
 
-import { useFormats, useLimitlessTournaments } from '@focus-sash/hooks';
+import { useDebounceValue, useFormats, useLimitlessTournaments } from '@focus-sash/hooks';
 import {
 	Button,
 	Card,
 	CardDescription,
 	CardHeader,
 	CardTitle,
+	InputFormField,
 	SelectFormField,
 	Spinner,
 	StatusPill,
@@ -17,15 +18,22 @@ import { formatPlayedAt } from '@/lib/formatPlayedAt';
 import { pickDefaultFormatId, toFormatOptions } from '@/lib/formats';
 
 const PAGE_SIZE = 10;
+const TYPING_DELAY_MS = 300;
 
-/** Limitless's latest VGC tournaments of a format, to import one of them in a click. */
+/**
+ * Limitless's latest VGC tournaments of a format, or those named like a search, to import one of
+ * them in a click.
+ */
 export const LimitlessTournamentList = ({ onImport }: { onImport: (link: string) => void }) => {
 	const { data: formats = [] } = useFormats();
 	const [picked, setPicked] = useState<string | null>(null);
 	const formatId = picked ?? pickDefaultFormatId(formats);
 	const [page, setPage] = useState(1);
+	const [search, setSearch] = useState('');
+	const q = useDebounceValue(search.trim(), TYPING_DELAY_MS);
 	const { data, isPending, isFetching, isError } = useLimitlessTournaments({
 		formatId: formatId || undefined,
+		q: q || undefined,
 		page,
 		pageSize: PAGE_SIZE,
 	});
@@ -37,8 +45,21 @@ export const LimitlessTournamentList = ({ onImport }: { onImport: (link: string)
 					<CardTitle>on limitless</CardTitle>
 					<CardDescription>The latest tournaments of the regulation, newest first.</CardDescription>
 				</span>
-				<span className='flex items-end gap-3'>
+				<span className='flex flex-wrap items-end gap-3'>
 					{isFetching && <Spinner className='mb-3' />}
+					<span className='w-full sm:w-64'>
+						<InputFormField
+							name='limitlessSearch'
+							label='Search'
+							placeholder='Tournament name'
+							value={search}
+							onChange={(value) => {
+								setSearch(value);
+								setPage(1);
+							}}
+							error={null}
+						/>
+					</span>
 					<SelectFormField
 						name='limitlessFormat'
 						label='Regulation'
@@ -92,7 +113,11 @@ export const LimitlessTournamentList = ({ onImport }: { onImport: (link: string)
 				))}
 			</ul>
 			{data && !data.items.length && (
-				<p className='py-6 text-center text-sm text-muted'>No tournaments of this regulation.</p>
+				<p className='py-6 text-center text-sm text-muted'>
+					{q
+						? 'No recent tournament of this regulation by that name.'
+						: 'No tournaments of this regulation.'}
+				</p>
 			)}
 			{data && (page > 1 || data.hasMore) && (
 				<div className='mt-3 flex justify-end gap-2'>

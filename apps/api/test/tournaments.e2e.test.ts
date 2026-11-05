@@ -44,19 +44,24 @@ const sheet = (names: string[]) =>
 		nature: 'Jolly',
 	}));
 
+/** Limitless's latest M-C tournaments. */
+const latest: LimitlessTournament[] = [
+	SUNDAY,
+	'eeeeeeeeeeeeeeeeeeeeeeee',
+	'ffffffffffffffffffffffff',
+].map((id, index) => ({
+	id,
+	game: 'VGC',
+	format: 'M-C',
+	name: index < 2 ? `Weekly #${index + 1}` : 'Pokémon Café Cup',
+	date: `2026-11-0${index + 1}T18:00:00.000Z`,
+	players: 32,
+}));
+
 /** Limitless as recorded: every 24-hex id is an M-C tournament, except the special ones. */
 const limitless: ILimitlessSource = {
-	tournaments: () =>
-		Promise.resolve<LimitlessTournament[]>(
-			[SUNDAY, 'eeeeeeeeeeeeeeeeeeeeeeee'].map((id, index) => ({
-				id,
-				game: 'VGC',
-				format: 'M-C',
-				name: `Weekly #${index + 1}`,
-				date: `2026-11-0${index + 1}T18:00:00.000Z`,
-				players: 32,
-			}))
-		),
+	tournaments: () => Promise.resolve(latest.slice(0, 2)),
+	latestTournaments: () => Promise.resolve(latest),
 	details: (id) => {
 		if (id === MISSING) {
 			return Promise.reject(new HttpError(`limitless/${id}`, 404));
@@ -287,6 +292,21 @@ describe('tournaments (integration)', () => {
 			['Weekly #2', false],
 		]);
 		expect(page.hasMore).toBe(true);
+		const named = async (q: string, pageSize = 20) =>
+			(
+				await request(server)
+					.get('/api/v1/tournaments/limitless')
+					.query({ formatId: FORMAT, q, pageSize })
+					.set('Cookie', red)
+			).body as LimitlessTournamentPage;
+		const weekly = await named('weekly', 1);
+		expect([weekly.items.map((item) => item.name), weekly.hasMore]).toEqual([['Weekly #1'], true]);
+		const cafe = await named('cafe CUP');
+		expect([cafe.items.map((item) => item.name), cafe.hasMore]).toEqual([
+			['Pokémon Café Cup'],
+			false,
+		]);
+		expect((await named('regionals')).items).toEqual([]);
 		const unknown = await request(server)
 			.get('/api/v1/tournaments/limitless?formatId=gen1ou')
 			.set('Cookie', red);

@@ -27,6 +27,7 @@ import { NotFoundError } from '../../common/errors/NotFoundError';
 import { ImportsService } from '../imports/imports.service';
 import { findEntrant } from './findEntrant';
 import type { ILimitlessSource } from './LimitlessSource.interface';
+import { nameMatches } from './nameMatches';
 import { toTournamentResponse } from './tournaments.mapper';
 import { LIMITLESS_SOURCE, TOURNAMENTS_REPOSITORY } from './tournaments.tokens';
 import type { ITournamentsRepository } from './TournamentsRepository.interface';
@@ -90,15 +91,32 @@ export class TournamentsService {
 		return toTournamentResponse(record);
 	}
 
-	/** Recent Limitless tournaments of a format, each with the user's import of it. */
+	/**
+	 * Recent Limitless tournaments of a format, each with the user's import of it. Limitless cannot
+	 * search by name, so with `q` its latest tournaments are searched here.
+	 */
 	async searchLimitless(
 		userId: string,
-		{ formatId, page, pageSize }: LimitlessTournamentsQuery
+		{ formatId, q, page, pageSize }: LimitlessTournamentsQuery
 	): Promise<LimitlessTournamentPage> {
 		const regulation = await this.regulationOf(formatId);
-		const found = await fromLimitless(() =>
-			this.limitless.tournaments({ format: regulation, limit: pageSize, page })
-		);
+		const { found, hasMore } = await fromLimitless(async () => {
+			if (!q) {
+				const listed = await this.limitless.tournaments({
+					format: regulation,
+					limit: pageSize,
+					page,
+				});
+				return { found: listed, hasMore: listed.length === pageSize };
+			}
+			const named = (await this.limitless.latestTournaments(regulation)).filter((tournament) =>
+				nameMatches(tournament.name, q)
+			);
+			return {
+				found: named.slice((page - 1) * pageSize, page * pageSize),
+				hasMore: named.length > page * pageSize,
+			};
+		});
 		const imported = await this.tournamentsRepository.findImported(
 			userId,
 			found.map((tournament) => tournament.id)
@@ -114,7 +132,7 @@ export class TournamentsService {
 			})),
 			page,
 			pageSize,
-			hasMore: found.length === pageSize,
+			hasMore,
 		};
 	}
 

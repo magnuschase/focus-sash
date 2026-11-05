@@ -3,6 +3,7 @@ import {
 	MATCH_CONFIDENCE,
 	PLANNED_OPPONENT_SOURCE,
 	VALIDATION_LOCATION,
+	findShownMegas,
 	scoreArchetypes,
 	type CreatePlannedOpponent,
 	type PlannedMatch,
@@ -214,6 +215,7 @@ export class PlannerService {
 			this.plannerRepository.findBaseSpecies(),
 		]);
 		const baseOf = (speciesId: string) => baseSpecies.get(speciesId) ?? speciesId;
+		const dex = await this.plannerRepository.findMegaDex(baseOf);
 		const speciesRecords = await this.plannerRepository.findSpecies(
 			records.flatMap((record) => [
 				...record.members.map((member) => member.speciesId),
@@ -239,7 +241,12 @@ export class PlannerService {
 					.flatMap((entry) => entry.gameResults);
 			return toPlannedOpponentResponse(record, {
 				mon,
-				archetypes: scoreArchetypes(six, rules, baseOf).map(({ archetypeId }) => ({
+				archetypes: scoreArchetypes(
+					// A planned team has no games: its Megas are those its sheet holds the stones of.
+					{ six, megas: findShownMegas({ members: record.members, megaEvolved: [] }, dex) },
+					rules,
+					dex
+				).map(({ archetypeId }) => ({
 					id: archetypeId,
 					name: names.get(archetypeId) ?? '',
 				})),

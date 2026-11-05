@@ -1,6 +1,15 @@
 import { and, eq, inArray, isNotNull } from 'drizzle-orm';
-import { scoreArchetypes, type IArchetypeRule } from '@focus-sash/contracts';
-import { archetypes, matchArchetypes, matches, opponentTeamMembers, species } from '../schema';
+import { findShownMegas, scoreArchetypes, type IArchetypeRule } from '@focus-sash/contracts';
+import { findMegaDex } from '../dex/findMegaDex';
+import {
+	archetypes,
+	gamePicks,
+	games,
+	matchArchetypes,
+	matches,
+	opponentTeamMembers,
+	species,
+} from '../schema';
 import type { DatabaseExecutor } from '../matches/DatabaseExecutor.type';
 import { findArchetypeGroups } from './findArchetypeGroups';
 import type { IRetagScope } from './RetagScope.interface';
@@ -33,9 +42,25 @@ export const retagMatches = async (db: DatabaseExecutor, scope: IRetagScope) => 
 	}
 	const matchIds = targets.map((target) => target.id);
 	const sixRows = await db
-		.select({ matchId: opponentTeamMembers.matchId, speciesId: opponentTeamMembers.speciesId })
+		.select({
+			matchId: opponentTeamMembers.matchId,
+			speciesId: opponentTeamMembers.speciesId,
+			item: opponentTeamMembers.item,
+		})
 		.from(opponentTeamMembers)
 		.where(inArray(opponentTeamMembers.matchId, matchIds));
+	// The opponent's Pokémon that mega evolved in the matches' games.
+	const megaRows = await db
+		.select({ matchId: games.matchId, speciesId: gamePicks.speciesId })
+		.from(gamePicks)
+		.innerJoin(games, eq(games.id, gamePicks.gameId))
+		.where(
+			and(
+				inArray(games.matchId, matchIds),
+				eq(gamePicks.side, 'OPPONENT'),
+				eq(gamePicks.megaEvolved, true)
+			)
+		);
 	// A tag given by hand only never tags a match by itself.
 	const archetypeRows = await db
 		.select({
@@ -58,6 +83,7 @@ export const retagMatches = async (db: DatabaseExecutor, scope: IRetagScope) => 
 	const speciesIds = [
 		...new Set([
 			...sixRows.map((row) => row.speciesId),
+			...megaRows.map((row) => row.speciesId),
 			...[...groups.values()].flat().flatMap((group) => group.speciesIds),
 		]),
 	];
@@ -68,7 +94,7 @@ export const retagMatches = async (db: DatabaseExecutor, scope: IRetagScope) => 
 				.where(inArray(species.id, speciesIds))
 		: [];
 	const bases = new Map(baseRows.map((row) => [row.id, row.baseSpecies]));
-	const baseOf = (speciesId: string) => bases.get(speciesId) ?? speciesId;
+	const dex = await findMegaDex(db, (speciesId) => bases.get(speciesId) ?? speciesId);
 
 	const rules = archetypeRows.flatMap(
 		({
@@ -81,23 +107,30 @@ export const retagMatches = async (db: DatabaseExecutor, scope: IRetagScope) => 
 				? []
 				: [{ id, userId, formatId, tagThreshold, groups: groups.get(id) ?? [] }]
 	);
-	const sixes = new Map<string, string[]>();
-	sixRows.forEach(({ matchId, speciesId }) => {
-		sixes.set(matchId, [...(sixes.get(matchId) ?? []), speciesId]);
+	const megaEvolved = new Map<string, string[]>();
+	megaRows.forEach(({ matchId, speciesId }) => {
+		megaEvolved.set(matchId, [...(megaEvolved.get(matchId) ?? []), speciesId]);
+	});
+	const sixes = new Map<string, Array<{ speciesId: string; item: string | null }>>();
+	sixRows.forEach(({ matchId, speciesId, item }) => {
+		sixes.set(matchId, [...(sixes.get(matchId) ?? []), { speciesId, item }]);
 	});
 	const tags = targets.flatMap((target) => {
 		const candidates = rules.filter(
 			(rule) =>
 				rule.formatId === target.formatId && (rule.userId === null || rule.userId === target.userId)
 		);
-		return scoreArchetypes(sixes.get(target.id) ?? [], candidates, baseOf).map(
-			({ archetypeId, score }) => ({
-				matchId: target.id,
-				archetypeId,
-				assignedBy: 'AUTO' as const,
-				score,
-			})
-		);
+		const members = sixes.get(target.id) ?? [];
+		const team = {
+			six: members.map((member) => member.speciesId),
+			megas: findShownMegas({ members, megaEvolved: megaEvolved.get(target.id) ?? [] }, dex),
+		};
+		return scoreArchetypes(team, candidates, dex).map(({ archetypeId, score }) => ({
+			matchId: target.id,
+			archetypeId,
+			assignedBy: 'AUTO' as const,
+			score,
+		}));
 	});
 
 	await db

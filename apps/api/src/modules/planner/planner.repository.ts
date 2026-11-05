@@ -25,6 +25,7 @@ import type {
 import {
 	archetypes,
 	findArchetypeGroups,
+	findMegaDex,
 	games,
 	matches,
 	matchupPlans,
@@ -132,6 +133,10 @@ export class PlannerRepository implements IPlannerRepository {
 			.select({ id: species.id, baseSpecies: species.baseSpecies })
 			.from(species);
 		return new Map(rows.map((row) => [row.id, toId(row.baseSpecies)]));
+	}
+
+	findMegaDex(baseOf: (speciesId: string) => string) {
+		return findMegaDex(this.db, baseOf);
 	}
 
 	async isOwnMatch(userId: string, matchId: string) {

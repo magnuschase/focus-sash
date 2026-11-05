@@ -133,8 +133,9 @@ export const ArchetypeForm = ({
 					<p className='text-xs text-muted'>
 						Pokémon doing the same job share a row (e.g. the sun setters): a team with any of them
 						scores the row&apos;s weight once. A required row has to be on the team. A core row
-						weighs more than a common partner; forms count for their base species. Without Pokémon
-						it is a tag you give matches by hand.
+						weighs more than a common partner; forms count for their base species. A Mega form (e.g.
+						Gengar-Mega) counts only when the team sheet holds its Mega Stone or it mega evolved in
+						a game. Without Pokémon it is a tag you give matches by hand.
 					</p>
 					<ul className='flex flex-col gap-2'>
 						{rows.fields.map((row, index) => (
@@ -148,6 +149,7 @@ export const ArchetypeForm = ({
 												label={`Pokémon of row ${index + 1}`}
 												placeholder='Pokémon doing one job'
 												nameEach
+												withMegas
 												value={field.value}
 												onChange={field.onChange}
 												max={ARCHETYPE_MAX_SPECIES - picked + field.value.length}

@@ -17,8 +17,9 @@ const MonName = ({ mon, size }: { mon: INotebookMon; size: number }) =>
 
 /**
  * Several Pokémon out of the whole dex, searched on the server as the user types. Mega forms are
- * left out (team preview shows the base form), and those `taken` elsewhere can't be picked. The
- * box shows one picked Pokémon with its name and several as sprites, or each with its name.
+ * left out unless asked for (team preview shows the base form), and those `taken` elsewhere can't
+ * be picked. The box shows one picked Pokémon with its name and several as sprites, or each with
+ * its name.
  */
 export const SpeciesMultiCombobox = ({
 	id,
@@ -28,6 +29,7 @@ export const SpeciesMultiCombobox = ({
 	max = 6,
 	taken = [],
 	nameEach = false,
+	withMegas = false,
 	placeholder = 'Pokémon',
 }: {
 	id?: string;
@@ -39,13 +41,15 @@ export const SpeciesMultiCombobox = ({
 	taken?: string[];
 	/** Every picked Pokémon with its name in the box, for a wide one. */
 	nameEach?: boolean;
+	/** Offers Mega forms too, e.g. for an archetype that needs Mega Gengar itself. */
+	withMegas?: boolean;
 	placeholder?: string;
 }) => {
 	const [search, setSearch] = useState('');
 	const query = useDebounceValue(search.trim(), TYPING_DELAY_MS);
 	const { data, isFetching } = useSpecies({ q: query || undefined, page: 1, pageSize: RESULTS });
 	const found = (data?.items ?? [])
-		.filter((species) => !species.isMega)
+		.filter((species) => withMegas || !species.isMega)
 		.map((species) => ({ speciesId: species.id, name: species.name, spriteId: species.spriteId }));
 	const known = new Map([...value, ...found].map((mon) => [mon.speciesId, mon]));
 	const picked = new Set(value.map((mon) => mon.speciesId));

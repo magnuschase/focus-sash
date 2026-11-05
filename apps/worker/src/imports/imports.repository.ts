@@ -453,10 +453,8 @@ export class ImportsRepository {
 					...(existingMatchId ? { version: sql`${matches.version} + 1` } : {}),
 				})
 				.where(eq(matches.id, matchId));
-			// A new match brings its opponent team: tag it with the archetypes it fits.
-			if (!existingMatchId) {
-				await retagMatches(tx, { matchIds: [matchId] });
-			}
+			// Tag it with the archetypes its opponent fits: a later game may show a Mega or a sheet.
+			await retagMatches(tx, { matchIds: [matchId] });
 			await recordMatchRevision(tx, { matchId, source: 'IMPORT' });
 		});
 	}

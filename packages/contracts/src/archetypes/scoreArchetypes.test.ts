@@ -40,47 +40,67 @@ const SET_RAIN: IArchetypeRule = {
 		{ speciesIds: ['kingdra'], weight: 1, required: false },
 	],
 };
-const BASE: Record<string, string> = { urshifurapidstrike: 'urshifu', charizardmegay: 'charizard' };
-const baseOf = (speciesId: string) => BASE[speciesId] ?? speciesId;
+/** Perish trap needs Mega Gengar, the Shadow Tag one: any Gengar is not enough. */
+const PERISH_TRAP: IArchetypeRule = {
+	id: 'perish-trap',
+	tagThreshold: 1,
+	groups: [{ speciesIds: ['gengarmega'], weight: 1, required: true }],
+};
+const BASE: Record<string, string> = {
+	urshifurapidstrike: 'urshifu',
+	charizardmegay: 'charizard',
+	gengarmega: 'gengar',
+};
+const dex = {
+	baseOf: (speciesId: string) => BASE[speciesId] ?? speciesId,
+	isMega: (speciesId: string) => speciesId.includes('mega'),
+};
+const score = (six: string[], archetypes: IArchetypeRule[], megas: string[] = []) =>
+	scoreArchetypes({ six, megas }, archetypes, dex);
 
 describe('scoreArchetypes', () => {
 	it('tags a team whose weights reach the threshold, with its score', () => {
-		expect(scoreArchetypes(['charizard', 'venusaur', 'incineroar'], [SUN, RAIN], baseOf)).toEqual([
+		expect(score(['charizard', 'venusaur', 'incineroar'], [SUN, RAIN])).toEqual([
 			{ archetypeId: 'sun', score: 3 },
 		]);
 		// Two of Sun's partners and no setter fall short.
-		expect(scoreArchetypes(['venusaur', 'lilligant', 'pelipper'], [SUN], baseOf)).toEqual([]);
+		expect(score(['venusaur', 'lilligant', 'pelipper'], [SUN])).toEqual([]);
 	});
 
 	it('counts a form for its base species, as team preview may hide it', () => {
-		expect(scoreArchetypes(['pelipper', 'urshifu'], [RAIN], baseOf)).toEqual([
-			{ archetypeId: 'rain', score: 2 },
+		expect(score(['pelipper', 'urshifu'], [RAIN])).toEqual([{ archetypeId: 'rain', score: 2 }]);
+		expect(score(['charizardmegay', 'torkoal'], [SUN])).toEqual([{ archetypeId: 'sun', score: 4 }]);
+	});
+
+	it('scores a row once, however many of its Pokémon the team has', () => {
+		expect(score(['charizard', 'torkoal'], [DOUBLE_WEATHER])).toEqual([]);
+		expect(score(['pelipper', 'politoed'], [DOUBLE_WEATHER])).toEqual([]);
+		expect(score(['torkoal', 'politoed'], [DOUBLE_WEATHER])).toEqual([
+			{ archetypeId: 'double-weather', score: 2 },
 		]);
-		expect(scoreArchetypes(['charizardmegay', 'torkoal'], [SUN], baseOf)).toEqual([
+		expect(score(['charizardmegay', 'torkoal', 'pelipper'], [DOUBLE_WEATHER])).toEqual([
+			{ archetypeId: 'double-weather', score: 2 },
+		]);
+	});
+
+	it('counts a Mega form only when the team showed it, and its base form for any', () => {
+		expect(score(['gengar', 'politoed'], [PERISH_TRAP])).toEqual([]);
+		expect(score(['gengar', 'politoed'], [PERISH_TRAP], ['gengarmega'])).toEqual([
+			{ archetypeId: 'perish-trap', score: 1 },
+		]);
+		// A Mega Charizard is still a Charizard for the rows that ask for any.
+		expect(score(['charizardmegay', 'torkoal'], [SUN], ['charizardmegay'])).toEqual([
 			{ archetypeId: 'sun', score: 4 },
 		]);
 	});
 
-	it('scores a row once, however many of its Pokémon the team has', () => {
-		expect(scoreArchetypes(['charizard', 'torkoal'], [DOUBLE_WEATHER], baseOf)).toEqual([]);
-		expect(scoreArchetypes(['pelipper', 'politoed'], [DOUBLE_WEATHER], baseOf)).toEqual([]);
-		expect(scoreArchetypes(['torkoal', 'politoed'], [DOUBLE_WEATHER], baseOf)).toEqual([
-			{ archetypeId: 'double-weather', score: 2 },
-		]);
-		expect(
-			scoreArchetypes(['charizardmegay', 'torkoal', 'pelipper'], [DOUBLE_WEATHER], baseOf)
-		).toEqual([{ archetypeId: 'double-weather', score: 2 }]);
-	});
-
 	it('fits only teams with a Pokémon of every required row, whatever their score', () => {
 		// Three rain abusers without a setter weigh 4, yet are not set rain.
-		expect(scoreArchetypes(['archaludon', 'basculegion', 'kingdra'], [SET_RAIN], baseOf)).toEqual(
-			[]
-		);
-		expect(scoreArchetypes(['politoed', 'archaludon'], [SET_RAIN], baseOf)).toEqual([
+		expect(score(['archaludon', 'basculegion', 'kingdra'], [SET_RAIN])).toEqual([]);
+		expect(score(['politoed', 'archaludon'], [SET_RAIN])).toEqual([
 			{ archetypeId: 'set-rain', score: 3 },
 		]);
 		// The setter alone has it, but not the threshold.
-		expect(scoreArchetypes(['pelipper', 'kingdra'], [SET_RAIN], baseOf)).toEqual([]);
+		expect(score(['pelipper', 'kingdra'], [SET_RAIN])).toEqual([]);
 	});
 });

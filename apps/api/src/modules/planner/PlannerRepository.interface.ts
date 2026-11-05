@@ -1,6 +1,7 @@
 import type {
 	CreatePlannedOpponent,
 	IArchetypeRule,
+	IMegaDex,
 	MatchResult,
 	PlannedOpponentSource,
 	PlannedOpponentsQuery,
@@ -63,6 +64,8 @@ export interface IPlannerRepository {
 	findSpecies(ids: string[]): Promise<Array<{ id: string; name: string; spriteId: string }>>;
 	/** Base species id of every species id. */
 	findBaseSpecies(): Promise<Map<string, string>>;
+	/** The dex's Mega forms and Mega Stones; `baseOf` answers for the other species. */
+	findMegaDex(baseOf: (speciesId: string) => string): Promise<IMegaDex>;
 	isOwnMatch(userId: string, matchId: string): Promise<boolean>;
 	/** The team's matches, latest first, leaving out `excludeMatchIds`. */
 	findTeamMatches(

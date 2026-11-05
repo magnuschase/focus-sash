@@ -8,9 +8,11 @@ import type {
 	MatchTag,
 	TeamArchetypes,
 } from '@focus-sash/contracts';
+import { items, species, type Database } from '@focus-sash/db';
 import type { NestExpressApplication } from '@nestjs/platform-express';
 import request from 'supertest';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
+import { DATABASE } from '../src/database/database.tokens';
 import { errorOf } from './apiError';
 import { promoteToAdmin, signUp } from './auth';
 import { createTestApp } from './createTestApp';
@@ -317,5 +319,71 @@ describe('archetypes and match tags (integration)', () => {
 		// Archaludon reaches Rain's threshold, but without Pelipper it is not rain.
 		expect(await tagged(['archaludon', 'incineroar'])).toEqual([]);
 		expect(await tagged(['pelipper', 'archaludon'])).toEqual([['Rain', 3]]);
+	});
+
+	it('counts a Mega form only when the team sheet holds its stone or it mega evolved', async () => {
+		const db = app.get<Database>(DATABASE);
+		await seedSpecies(app, [['gengar', 'Gengar', 94]]);
+		await db.insert(species).values({
+			id: 'gengarmega',
+			num: 94,
+			name: 'Gengar-Mega',
+			baseSpecies: 'Gengar',
+			forme: 'Mega',
+			types: ['Ghost', 'Poison'],
+			spriteId: 'gengar-mega',
+			isMega: true,
+		});
+		await db.insert(items).values({
+			id: 'gengarite',
+			num: 656,
+			name: 'Gengarite',
+			spriteNum: 0,
+			megaEvolvesTo: 'Gengar-Mega',
+		});
+		const perishTrap = await save(red, {
+			formatId: FORMAT,
+			name: 'Perish trap',
+			tagThreshold: 1,
+			groups: [{ speciesIds: ['gengarmega'], weight: 1, required: true }],
+		});
+		expect(perishTrap.status).toBe(201);
+		const tagsOfNoted = async (
+			opponentTeam: Array<{ speciesId: string; item?: string }>,
+			opponentPicks: Array<{ speciesId: string; megaEvolved: boolean }> = []
+		) =>
+			(
+				(
+					await request(server)
+						.post('/api/v1/matches')
+						.set('Cookie', red)
+						.send({
+							teamId,
+							opponentName: 'Morty',
+							bestOf: 1,
+							playedAt: '2026-11-02T14:00:00.000Z',
+							opponentTeam,
+							games: [{ result: 'LOSS', picks: [], opponentPicks }],
+						})
+				).body as Match
+			).tags.map((tag) => tag.name);
+
+		// Any Gengar is not a Mega Gengar.
+		expect(await tagsOfNoted([{ speciesId: 'gengar' }, { speciesId: 'incineroar' }])).toEqual([]);
+		expect(
+			await tagsOfNoted([{ speciesId: 'gengar', item: 'Leftovers' }, { speciesId: 'incineroar' }])
+		).toEqual([]);
+		expect(await tagsOfNoted([{ speciesId: 'gengar', item: 'Gengarite' }])).toEqual([
+			'Perish trap',
+		]);
+		expect(
+			await tagsOfNoted(
+				[{ speciesId: 'gengar' }, { speciesId: 'incineroar' }],
+				[
+					{ speciesId: 'gengar', megaEvolved: true },
+					{ speciesId: 'incineroar', megaEvolved: false },
+				]
+			)
+		).toEqual(['Perish trap']);
 	});
 });

@@ -116,4 +116,32 @@ describe('MultiCombobox', () => {
 		fireEvent.click(listbox().getByText('Add tag "Rain"'));
 		expect(onCreate).toHaveBeenCalledWith('Rain');
 	});
+
+	it('shows the selected options in the box as rendered, or the placeholder without any', () => {
+		const renderValue = (selected: Array<{ label: string }>) =>
+			selected.map((option) => option.label.slice(0, 3)).join('+');
+		const { rerender } = render(
+			<MultiCombobox
+				options={OPTIONS}
+				value={[]}
+				onChange={vi.fn()}
+				placeholder='Any Pokémon'
+				renderValue={renderValue}
+				data-testid='trigger'
+			/>
+		);
+		expect(screen.getByTestId('trigger')).toHaveTextContent('Any Pokémon');
+
+		rerender(
+			<MultiCombobox
+				options={OPTIONS}
+				value={['kingambit', 'incineroar']}
+				onChange={vi.fn()}
+				placeholder='Any Pokémon'
+				renderValue={renderValue}
+				data-testid='trigger'
+			/>
+		);
+		expect(screen.getByTestId('trigger')).toHaveTextContent('Kin+Inc');
+	});
 });

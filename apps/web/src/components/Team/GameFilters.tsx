@@ -6,34 +6,18 @@ import {
 	type MatchResult,
 	type MatchSource,
 } from '@focus-sash/contracts';
-import { InputFormField, SelectFormField } from '@focus-sash/ui';
+import { useArchetypes } from '@focus-sash/hooks';
+import { FormFieldWrapper, InputFormField, SelectFormField } from '@focus-sash/ui';
 import { MATCH_SOURCE_LABEL } from '@/lib/matchSourceLabel';
+import { SpeciesMultiCombobox } from '../Notebook/SpeciesMultiCombobox';
+import type { IGameFilterValues } from './GameFilterValues.interface';
 
 const ALL = 'all';
-
-export interface IGameFilterValues {
-	result: MatchResult | null;
-	source: MatchSource | null;
-	/** As typed; turned into a species id for the query. */
-	opponentPokemon: string;
-	/** Matches only: part of the opponent's name. */
-	opponent?: string;
-	/** Matches only: one of their archetype tags. */
-	archetypeId?: string | null;
-	/** Games only: a move the user's side used. */
-	move?: string;
-	/** Games only: just the games with a move that is not in the paste. */
-	offPaste?: boolean;
-}
 
 const RESULT_OPTIONS = [
 	{ value: ALL, label: 'All results' },
 	{ value: MATCH_RESULT.Win, label: 'Wins' },
 	{ value: MATCH_RESULT.Loss, label: 'Losses' },
-];
-const MOVE_OPTIONS = [
-	{ value: ALL, label: 'Any moves' },
-	{ value: 'offPaste', label: 'Not in the paste' },
 ];
 
 const SOURCE_OPTIONS = [
@@ -44,86 +28,76 @@ const SOURCE_OPTIONS = [
 	})),
 ];
 
-/** Result, source, opponent and archetype filters shared by the team's games and matches. */
+/** The filters a team's games and matches share; archetypes are those of the team's format. */
 export const GameFilters = ({
+	formatId,
 	values,
 	onChange,
-	archetypes = [],
 }: {
+	formatId: string | undefined;
 	values: IGameFilterValues;
 	onChange: (values: IGameFilterValues) => void;
-	/** The archetypes to filter matches by. */
-	archetypes?: Array<{ value: string; label: string }>;
-}) => (
-	// The fields share one bottom line, even when a label wraps.
-	<div className='grid items-end gap-3 sm:grid-cols-2 lg:grid-cols-[repeat(auto-fit,minmax(10rem,1fr))]'>
-		<SelectFormField
-			name='result'
-			label='Result'
-			options={RESULT_OPTIONS}
-			value={values.result ?? ALL}
-			onChange={(value) =>
-				onChange({ ...values, result: value === ALL ? null : (value as MatchResult) })
-			}
-			error={null}
-		/>
-		<SelectFormField
-			name='source'
-			label='Source'
-			options={SOURCE_OPTIONS}
-			value={values.source ?? ALL}
-			onChange={(value) =>
-				onChange({ ...values, source: value === ALL ? null : (value as MatchSource) })
-			}
-			error={null}
-		/>
-		<InputFormField
-			name='opponentPokemon'
-			label="Opponent's Pokémon"
-			placeholder='e.g. Incineroar'
-			value={values.opponentPokemon}
-			onChange={(value) => onChange({ ...values, opponentPokemon: value })}
-			error={null}
-		/>
-		{values.offPaste !== undefined && (
+}) => {
+	const { data: archetypes } = useArchetypes({ formatId, page: 1, pageSize: 100 });
+	const set = (changed: Partial<IGameFilterValues>) => onChange({ ...values, ...changed });
+
+	return (
+		// The fields share one bottom line, even when a label wraps.
+		<div className='grid items-end gap-3 sm:grid-cols-2 lg:grid-cols-[repeat(auto-fit,minmax(10rem,1fr))]'>
 			<SelectFormField
-				name='moves'
-				label='Moves'
-				options={MOVE_OPTIONS}
-				value={values.offPaste ? 'offPaste' : ALL}
-				onChange={(value) => onChange({ ...values, offPaste: value === 'offPaste' })}
+				name='result'
+				label='Result'
+				options={RESULT_OPTIONS}
+				value={values.result ?? ALL}
+				onChange={(value) => set({ result: value === ALL ? null : (value as MatchResult) })}
 				error={null}
 			/>
-		)}
-		{values.move !== undefined && (
-			<InputFormField
-				name='move'
-				label='Move used'
-				placeholder='e.g. Snarl'
-				value={values.move}
-				onChange={(value) => onChange({ ...values, move: value })}
+			<SelectFormField
+				name='source'
+				label='Source'
+				options={SOURCE_OPTIONS}
+				value={values.source ?? ALL}
+				onChange={(value) => set({ source: value === ALL ? null : (value as MatchSource) })}
 				error={null}
 			/>
-		)}
-		{values.archetypeId !== undefined && (
 			<SelectFormField
 				name='archetypeId'
 				label='Archetype'
-				options={[{ value: ALL, label: 'Any archetype' }, ...archetypes]}
+				options={[
+					{ value: ALL, label: 'Any archetype' },
+					...(archetypes?.items ?? []).map((archetype) => ({
+						value: archetype.id,
+						label: archetype.name,
+					})),
+				]}
 				value={values.archetypeId ?? ALL}
-				onChange={(value) => onChange({ ...values, archetypeId: value === ALL ? null : value })}
+				onChange={(value) => set({ archetypeId: value === ALL ? null : value })}
 				error={null}
 			/>
-		)}
-		{values.opponent !== undefined && (
 			<InputFormField
 				name='opponent'
-				label='Opponent'
+				label='Opponent or tournament'
 				placeholder='Name'
 				value={values.opponent}
-				onChange={(value) => onChange({ ...values, opponent: value })}
+				onChange={(value) => set({ opponent: value })}
 				error={null}
 			/>
-		)}
-	</div>
-);
+			<FormFieldWrapper name='opponentPokemon' label="Opponent's Pokémon" error={null}>
+				<SpeciesMultiCombobox
+					id='opponentPokemon'
+					placeholder='Any Pokémon'
+					value={values.opponentPokemon}
+					onChange={(opponentPokemon) => set({ opponentPokemon })}
+				/>
+			</FormFieldWrapper>
+			<InputFormField
+				name='title'
+				label='Title'
+				placeholder='e.g. Worlds Day 1'
+				value={values.title}
+				onChange={(value) => set({ title: value })}
+				error={null}
+			/>
+		</div>
+	);
+};

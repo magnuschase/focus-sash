@@ -1,12 +1,6 @@
 'use client';
 
-import {
-	useArchetypes,
-	useDeleteMatch,
-	useMatches,
-	useTeam,
-	useTeamOverview,
-} from '@focus-sash/hooks';
+import { useDeleteMatch, useMatches, useTeam, useTeamOverview } from '@focus-sash/hooks';
 import {
 	Card,
 	CardDescription,
@@ -18,29 +12,23 @@ import {
 } from '@focus-sash/ui';
 import { useState } from 'react';
 import { formatPercent } from '@/lib/formatPercent';
-import { GameFilters, type IGameFilterValues } from './GameFilters';
+import { GameFilters } from './GameFilters';
 import { MatchCard } from './MatchCard';
 import { MatchSelectionBar } from './MatchSelectionBar';
+import { NO_GAME_FILTERS } from './noGameFilters';
 import { SelectPageCheckbox } from './SelectPageCheckbox';
 import { StatTile } from './StatTile';
 import { useGameFilterQuery } from './useGameFilterQuery';
 
 const PAGE_SIZE = 10;
-const NO_FILTERS: IGameFilterValues = {
-	result: null,
-	source: null,
-	opponentPokemon: '',
-	opponent: '',
-	archetypeId: null,
-};
 
 /** Match by match: the record over Bo3 sets and Bo1 games, then every match, newest first. */
 export const MatchesTab = ({ teamId }: { teamId: string }) => {
-	const [filters, setFilters] = useState<IGameFilterValues>(NO_FILTERS);
+	const [filters, setFilters] = useState(NO_GAME_FILTERS);
 	const [page, setPage] = useState(1);
 	const query = useGameFilterQuery(filters);
+	const filtered = Object.values(query).some((value) => value !== undefined);
 	const { data: team } = useTeam(teamId);
-	const { data: archetypes } = useArchetypes({ formatId: team?.formatId, page: 1, pageSize: 100 });
 	const { data: overview } = useTeamOverview({ teamId });
 	const { data, isPending, isFetching } = useMatches({
 		teamId,
@@ -104,10 +92,7 @@ export const MatchesTab = ({ teamId }: { teamId: string }) => {
 					{isFetching && <Spinner />}
 				</CardHeader>
 				<GameFilters
-					archetypes={(archetypes?.items ?? []).map((archetype) => ({
-						value: archetype.id,
-						label: archetype.name,
-					}))}
+					formatId={team?.formatId}
 					values={filters}
 					onChange={(values) => {
 						setFilters(values);
@@ -151,7 +136,9 @@ export const MatchesTab = ({ teamId }: { teamId: string }) => {
 						/>
 					))}
 					{data && !data.items.length && (
-						<p className='py-6 text-center text-sm text-muted'>No matches here yet.</p>
+						<p className='py-6 text-center text-sm text-muted'>
+							{filtered ? 'No matches for these filters.' : 'No matches here yet.'}
+						</p>
 					)}
 					{data && data.total > PAGE_SIZE && (
 						<Pager

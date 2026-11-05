@@ -1,7 +1,7 @@
 'use client';
 
 import { CheckIcon, ChevronsUpDownIcon, PlusIcon, XIcon } from 'lucide-react';
-import { useId, useState } from 'react';
+import { useId, useState, type ReactNode } from 'react';
 import { cn } from '../../lib/cn';
 import {
 	allComboOptions,
@@ -22,6 +22,8 @@ export type MultiComboboxProps = IComboboxCommonProps &
 		max?: number;
 		/** The selected options as removable pills under the field instead of in it. */
 		showSelectedAsPills?: boolean;
+		/** How the selected options show in the box, e.g. as sprites; their labels by default. */
+		renderValue?: (selected: ComboOption[]) => ReactNode;
 		/** Offers to create an option from the search text when no option is called that. */
 		onCreate?: (label: string) => void;
 		/** The create item's text, e.g. `Add tag "${label}"`. */
@@ -50,6 +52,7 @@ export const MultiCombobox = ({
 	size = 'default',
 	max,
 	showSelectedAsPills = false,
+	renderValue,
 	onCreate,
 	createLabel = (label) => `Create "${label}"`,
 	onBlur,
@@ -113,14 +116,20 @@ export const MultiCombobox = ({
 						data-testid={dataTestId}
 						className={cn(comboboxTriggerClassName, className)}
 					>
-						<span
-							className={cn(
-								'min-w-0 truncate',
-								(!selected.length || showSelectedAsPills) && 'text-subtle'
-							)}
-						>
-							{summary}
-						</span>
+						{renderValue && selected.length > 0 && !showSelectedAsPills ? (
+							<span className='flex min-w-0 items-center gap-1 overflow-hidden'>
+								{renderValue(selected)}
+							</span>
+						) : (
+							<span
+								className={cn(
+									'min-w-0 truncate',
+									(!selected.length || showSelectedAsPills) && 'text-subtle'
+								)}
+							>
+								{summary}
+							</span>
+						)}
 						<ChevronsUpDownIcon aria-hidden className='size-4 text-muted' />
 					</button>
 				</PopoverTrigger>

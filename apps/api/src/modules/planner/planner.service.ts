@@ -14,6 +14,7 @@ import {
 	type SavePlannedOpponent,
 	type UpdatePlannedOpponent,
 } from '@focus-sash/contracts';
+import { parsePokepasteId } from '@focus-sash/integrations';
 import { BadRequestError } from '../../common/errors/BadRequestError';
 import { ConflictError } from '../../common/errors/ConflictError';
 import { NotFoundError } from '../../common/errors/NotFoundError';
@@ -35,6 +36,20 @@ const sourceOf = ({ sourceMatchId, limitlessTournamentId }: CreatePlannedOpponen
 		return PLANNED_OPPONENT_SOURCE.FromMatch;
 	}
 	return limitlessTournamentId ? PLANNED_OPPONENT_SOURCE.Limitless : PLANNED_OPPONENT_SOURCE.Manual;
+};
+
+/** A pokepast.es link as it is stored, `https://pokepast.es/<id>`; anything else is refused. */
+const toPasteLink = (pasteUrl: string | null) => {
+	if (pasteUrl === null) {
+		return null;
+	}
+	const id = parsePokepasteId(pasteUrl);
+	if (!id) {
+		throw new BadRequestError('Not a pokepast.es link', 'INVALID_PASTE_LINK', [
+			{ location: VALIDATION_LOCATION.Body, field: 'pasteUrl', message: 'Not a pokepast.es link' },
+		]);
+	}
+	return `https://pokepast.es/${id}`;
 };
 
 const notFound = () =>
@@ -84,6 +99,7 @@ export class PlannerService {
 		await this.assertValid(input, input.teamId);
 		const id = await this.plannerRepository.create(userId, {
 			...input,
+			pasteUrl: toPasteLink(input.pasteUrl),
 			source: sourceOf(input),
 		});
 		return this.get(userId, id);
@@ -102,7 +118,8 @@ export class PlannerService {
 			throw staleVersion();
 		}
 		await this.assertValid(input, current.teamId);
-		if (!(await this.plannerRepository.update(plannedOpponentId, input, version))) {
+		const saved = { ...input, pasteUrl: toPasteLink(input.pasteUrl) };
+		if (!(await this.plannerRepository.update(plannedOpponentId, saved, version))) {
 			throw staleVersion();
 		}
 		return this.get(userId, plannedOpponentId);

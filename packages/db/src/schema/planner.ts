@@ -45,6 +45,8 @@ export const plannedOpponents = pgTable(
 		source: plannedOpponentSourceEnum().notNull().default('MANUAL'),
 		/** The match its six was taken from. */
 		sourceMatchId: uuid().references(() => matches.id, { onDelete: 'set null' }),
+		/** The pokepast.es link its six was imported from, e.g. to share it. */
+		pasteUrl: text(),
 		/** Raised by every edit, for optimistic locking (business rule 4). */
 		version: integer().notNull().default(1),
 		createdAt: timestamp({ withTimezone: true }).notNull().defaultNow(),

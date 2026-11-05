@@ -18,4 +18,5 @@ export const toPlannedOpponentValues = (
 		],
 		notes: plan.notes,
 	})),
+	pasteUrl: planned?.pasteUrl ?? null,
 });

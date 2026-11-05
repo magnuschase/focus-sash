@@ -17,9 +17,9 @@ import {
 	toast,
 } from '@focus-sash/ui';
 import { zodResolver } from '@hookform/resolvers/zod';
-import { Plus } from 'lucide-react';
+import { ExternalLink, Plus } from 'lucide-react';
 import Link from 'next/link';
-import { FormProvider, useFieldArray, useForm, type Path } from 'react-hook-form';
+import { FormProvider, useFieldArray, useForm, useWatch, type Path } from 'react-hook-form';
 import { opponentTeamFromPaste } from '@/lib/opponentTeamFromPaste';
 import {
 	MAX_PLANS,
@@ -64,6 +64,7 @@ export const PlannedOpponentForm = ({
 		defaultValues,
 	});
 	const plans = useFieldArray({ control: form.control, name: 'plans' });
+	const pasteUrl = useWatch({ control: form.control, name: 'pasteUrl' });
 	const { data: team } = useTeam(teamId);
 	const createPlanned = useCreatePlannedOpponent();
 	const updatePlanned = useUpdatePlannedOpponent();
@@ -73,8 +74,9 @@ export const PlannedOpponentForm = ({
 		spriteId: species.spriteId,
 	}));
 
-	const fillFromPaste = (paste: ParsedPaste) => {
+	const fillFromPaste = (paste: ParsedPaste, link: string | null) => {
 		form.setValue('opponentTeam', opponentTeamFromPaste(paste), { shouldDirty: true });
+		form.setValue('pasteUrl', link, { shouldDirty: true });
 		toast.success(`Filled the opponent team from the paste (${paste.members.length} Pokémon)`);
 	};
 
@@ -120,6 +122,28 @@ export const PlannedOpponentForm = ({
 						<PasteImportButton id='opponentPaste' onImport={fillFromPaste} />
 					</FormFieldWrapper>
 				</div>
+				{pasteUrl && (
+					<p className='-mt-5 flex flex-wrap items-center gap-2 text-xs text-muted'>
+						Imported from
+						<a
+							href={pasteUrl}
+							target='_blank'
+							rel='noreferrer'
+							className='inline-flex items-center gap-1 text-link hover:underline'
+						>
+							{pasteUrl.replace(/^https?:\/\//, '')}
+							<ExternalLink aria-hidden className='size-3' />
+						</a>
+						<Button
+							type='button'
+							size='sm'
+							variant='ghost'
+							onClick={() => form.setValue('pasteUrl', null, { shouldDirty: true })}
+						>
+							Forget the link
+						</Button>
+					</p>
+				)}
 
 				<section className='flex flex-col gap-3'>
 					<MonoLabel>Opponent Team</MonoLabel>

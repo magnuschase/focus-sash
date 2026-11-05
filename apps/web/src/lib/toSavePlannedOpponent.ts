@@ -12,4 +12,5 @@ export const toSavePlannedOpponent = (values: PlannedOpponentFormValues): SavePl
 		back: slots.slice(2).filter(Boolean),
 		notes,
 	})),
+	pasteUrl: values.pasteUrl,
 });

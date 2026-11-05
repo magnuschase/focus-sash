@@ -8100,6 +8100,9 @@
 									"pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
 									"nullable": true
 								},
+								"pasteUrl": {
+									"type": ["string", "null"]
+								},
 								"position": {
 									"type": "integer",
 									"minimum": -9007199254740991,
@@ -8352,6 +8355,7 @@
 								"notes",
 								"source",
 								"sourceMatchId",
+								"pasteUrl",
 								"position",
 								"version",
 								"opponentTeam",
@@ -8477,6 +8481,13 @@
 							"required": ["leads"]
 						}
 					},
+					"pasteUrl": {
+						"type": "string",
+						"minLength": 1,
+						"maxLength": 200,
+						"default": null,
+						"nullable": true
+					},
 					"teamId": {
 						"type": "string",
 						"format": "uuid",
@@ -8522,6 +8533,12 @@
 						"format": "uuid",
 						"pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
 						"nullable": true
+					},
+					"pasteUrl": {
+						"type": "array",
+						"items": {
+							"type": "string"
+						}
 					},
 					"position": {
 						"type": "integer",
@@ -8775,6 +8792,7 @@
 					"notes",
 					"source",
 					"sourceMatchId",
+					"pasteUrl",
 					"position",
 					"version",
 					"opponentTeam",
@@ -8901,6 +8919,13 @@
 							},
 							"required": ["leads"]
 						}
+					},
+					"pasteUrl": {
+						"type": "string",
+						"minLength": 1,
+						"maxLength": 200,
+						"default": null,
+						"nullable": true
 					},
 					"version": {
 						"type": "integer",

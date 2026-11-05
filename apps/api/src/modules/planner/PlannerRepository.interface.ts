@@ -17,6 +17,7 @@ export interface IPlannedOpponentRecord {
 	position: number;
 	source: PlannedOpponentSource;
 	sourceMatchId: string | null;
+	pasteUrl: string | null;
 	version: number;
 	updatedAt: Date;
 	members: Array<{

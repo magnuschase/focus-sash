@@ -238,6 +238,7 @@ export class PlannerRepository implements IPlannerRepository {
 					position: (last?.position ?? -1) + 1,
 					source: input.source,
 					sourceMatchId: input.sourceMatchId ?? null,
+					pasteUrl: input.pasteUrl,
 				})
 				.returning({ id: plannedOpponents.id });
 			if (!row) {
@@ -255,6 +256,7 @@ export class PlannerRepository implements IPlannerRepository {
 				.set({
 					name: input.name,
 					notes: input.notes,
+					pasteUrl: input.pasteUrl,
 					version: sql`${plannedOpponents.version} + 1`,
 				})
 				.where(
@@ -352,6 +354,7 @@ export class PlannerRepository implements IPlannerRepository {
 				position: plannedOpponents.position,
 				source: plannedOpponents.source,
 				sourceMatchId: plannedOpponents.sourceMatchId,
+				pasteUrl: plannedOpponents.pasteUrl,
 				version: plannedOpponents.version,
 				updatedAt: plannedOpponents.updatedAt,
 			})

@@ -30,6 +30,8 @@ export const PlannedOpponentFormSchema = z.object({
 		}
 	}),
 	plans: z.array(PlanSchema).max(MAX_PLANS),
+	/** The pokepast.es link the six was imported from, kept to share the team. */
+	pasteUrl: z.string().nullable(),
 });
 
 export type PlannedOpponentFormValues = z.infer<typeof PlannedOpponentFormSchema>;

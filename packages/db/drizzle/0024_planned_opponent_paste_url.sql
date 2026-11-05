@@ -1,0 +1,1 @@
+ALTER TABLE "planned_opponents" ADD COLUMN "paste_url" text;

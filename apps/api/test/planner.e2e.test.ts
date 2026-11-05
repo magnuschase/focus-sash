@@ -132,6 +132,7 @@ describe('matchup planner (integration)', () => {
 				},
 				{ leads: ['amoonguss', 'basculegion'] },
 			],
+			pasteUrl: 'pokepast.es/8A4D3C2B1E0F9A77/raw',
 		});
 		expect(created.status).toBe(201);
 		const planned = created.body as PlannedOpponent;
@@ -141,7 +142,16 @@ describe('matchup planner (integration)', () => {
 			source: 'MANUAL',
 			position: 0,
 			version: 1,
+			// The link it came from, as pokepast.es writes it.
+			pasteUrl: 'https://pokepast.es/8a4d3c2b1e0f9a77',
 		});
+		const notAPaste = await create(red, {
+			teamId,
+			name: 'Elsewhere',
+			opponentTeam: SUN.map(member),
+			pasteUrl: 'https://pastebin.com/abc',
+		});
+		expect(errorOf(notAPaste).code).toBe('INVALID_PASTE_LINK');
 		expect(planned.opponentTeam.map((entry) => entry.mon.name)).toEqual([
 			'Charizard',
 			'Torkoal',

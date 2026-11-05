@@ -169,6 +169,13 @@
 			"when": 1793893316058,
 			"tag": "0023_archetype_rows",
 			"breakpoints": true
+		},
+		{
+			"idx": 24,
+			"version": "7",
+			"when": 1793897437703,
+			"tag": "0024_planned_opponent_paste_url",
+			"breakpoints": true
 		}
 	]
 }

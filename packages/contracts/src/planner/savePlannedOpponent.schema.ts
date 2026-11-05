@@ -11,6 +11,8 @@ export const SavePlannedOpponentSchema = z.object({
 	opponentTeam: z.array(OpponentMemberInputSchema).min(1).max(6),
 	/** In order; business rule 8 holds for each. */
 	plans: z.array(MatchupPlanInputSchema).max(10).default([]),
+	/** The pokepast.es link the six was imported from; null when typed in or taken elsewhere. */
+	pasteUrl: z.string().trim().min(1).max(200).nullable().default(null),
 });
 
 export type SavePlannedOpponent = z.infer<typeof SavePlannedOpponentSchema>;

@@ -340,6 +340,7 @@ erDiagram
     int position "order in the planner"
     planned_opponent_source source "MANUAL | FROM_MATCH | LIMITLESS"
     uuid source_match_id FK
+    text paste_url "the pokepast.es link of its six"
     int version "optimistic locking"
   }
   planned_opponent_members {

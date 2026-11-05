@@ -19,6 +19,7 @@ export const toPlannedOpponentResponse = (
 	notes: record.notes,
 	source: record.source,
 	sourceMatchId: record.sourceMatchId,
+	pasteUrl: record.pasteUrl,
 	position: record.position,
 	version: record.version,
 	opponentTeam: record.members.map(({ speciesId, ...set }) => ({ mon: mon(speciesId), ...set })),

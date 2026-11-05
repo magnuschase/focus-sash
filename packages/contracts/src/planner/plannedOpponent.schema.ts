@@ -28,6 +28,8 @@ export const PlannedOpponentSchema = z.object({
 	notes: z.string(),
 	source: z.enum(PLANNED_OPPONENT_SOURCE),
 	sourceMatchId: z.uuid().nullable(),
+	/** The pokepast.es link its six was imported from. */
+	pasteUrl: z.string().nullable(),
 	/** Its place in the planner, from 0. */
 	position: z.number().int(),
 	version: z.number().int(),

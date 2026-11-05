@@ -17,14 +17,14 @@ const PASTE_LINK = /^https?:\/\/pokepast\.es\/\S+$/;
 
 /**
  * Fills their six from a pokepast.es link or Showdown export text (e.g. their open team sheet):
- * species, items, abilities, natures and moves.
+ * species, items, abilities, natures and moves. `onImport` also gets the link, if it was one.
  */
 export const PasteImportButton = ({
 	id,
 	onImport,
 }: {
 	id?: string;
-	onImport: (paste: ParsedPaste) => void;
+	onImport: (paste: ParsedPaste, pasteUrl: string | null) => void;
 }) => {
 	const [open, setOpen] = useState(false);
 	const [text, setText] = useState('');
@@ -32,10 +32,9 @@ export const PasteImportButton = ({
 	const input = text.trim();
 
 	const submit = async () => {
-		const paste = await parsePaste.mutateAsync(
-			PASTE_LINK.test(input) ? { pasteUrl: input } : { pasteText: input }
-		);
-		onImport(paste);
+		const pasteUrl = PASTE_LINK.test(input) ? input : null;
+		const paste = await parsePaste.mutateAsync(pasteUrl ? { pasteUrl } : { pasteText: input });
+		onImport(paste, pasteUrl);
 		setText('');
 		setOpen(false);
 	};

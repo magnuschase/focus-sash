@@ -49,7 +49,8 @@ export const PasteImportButton = ({
 			</PopoverTrigger>
 			<PopoverContent align='end' className='flex w-96 flex-col gap-3'>
 				<TextareaFormField
-					name='opponentPaste'
+					// Its own id: the button may carry the field's, for the label beside it.
+					name={`${id ?? 'opponentPaste'}Text`}
 					label='Their team: a pokepast.es link or the export text'
 					rows={6}
 					value={text}

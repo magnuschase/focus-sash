@@ -1,3 +1,4 @@
+import type { ReactNode } from 'react';
 import type { IFormFieldProps } from '../../types/FormField.interface';
 import { Select, SelectContent, SelectTrigger, SelectValue } from '../ui/select';
 import type { ComboGroup, ComboOption } from '../ui/option.type';
@@ -8,12 +9,16 @@ interface ISelectFormFieldWithGroups extends IFormFieldProps<string | undefined,
 	groups: ComboGroup[];
 	options?: never;
 	size?: 'sm' | 'default';
+	/** How an option shows, in the list and once chosen; its label by default. */
+	renderOption?: (option: ComboOption) => ReactNode;
 }
 
 interface ISelectFormFieldWithOptions extends IFormFieldProps<string | undefined, string> {
 	options: ComboOption[];
 	groups?: never;
 	size?: 'sm' | 'default';
+	/** How an option shows, in the list and once chosen; its label by default. */
+	renderOption?: (option: ComboOption) => ReactNode;
 }
 
 export type SelectFormFieldProps = ISelectFormFieldWithOptions | ISelectFormFieldWithGroups;
@@ -28,6 +33,7 @@ export const SelectFormField = ({
 	groups,
 	options,
 	size,
+	renderOption,
 	value,
 	onChange,
 	error,
@@ -53,7 +59,7 @@ export const SelectFormField = ({
 				<SelectValue placeholder={placeholder} />
 			</SelectTrigger>
 			<SelectContent>
-				<SelectOptions groups={groups} options={options} />
+				<SelectOptions groups={groups} options={options} renderOption={renderOption} />
 			</SelectContent>
 		</Select>
 	</FormFieldWrapper>

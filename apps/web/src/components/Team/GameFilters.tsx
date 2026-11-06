@@ -10,6 +10,7 @@ import { useArchetypes } from '@focus-sash/hooks';
 import { FormFieldWrapper, InputFormField, SelectFormField } from '@focus-sash/ui';
 import { MATCH_SOURCE_LABEL } from '@/lib/matchSourceLabel';
 import { SpeciesMultiCombobox } from '../Notebook/SpeciesMultiCombobox';
+import { ColorDot } from '../Palette/ColorDot';
 import type { IGameFilterValues } from './GameFilterValues.interface';
 
 const ALL = 'all';
@@ -39,6 +40,9 @@ export const GameFilters = ({
 	onChange: (values: IGameFilterValues) => void;
 }) => {
 	const { data: archetypes } = useArchetypes({ formatId, page: 1, pageSize: 100 });
+	const colors = new Map(
+		(archetypes?.items ?? []).map((archetype) => [archetype.id, archetype.color])
+	);
 	const set = (changed: Partial<IGameFilterValues>) => onChange({ ...values, ...changed });
 
 	return (
@@ -70,6 +74,12 @@ export const GameFilters = ({
 						label: archetype.name,
 					})),
 				]}
+				renderOption={(option) => (
+					<span className='flex min-w-0 items-center gap-2'>
+						<ColorDot color={colors.get(option.value) ?? null} />
+						{option.label}
+					</span>
+				)}
 				value={values.archetypeId ?? ALL}
 				onChange={(value) => set({ archetypeId: value === ALL ? null : value })}
 				error={null}

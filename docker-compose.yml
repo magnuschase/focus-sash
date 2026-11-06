@@ -52,6 +52,13 @@ services:
         condition: service_healthy
       rabbitmq:
         condition: service_healthy
+    # Healthy once it serves requests, i.e. after the migrations it runs on boot.
+    healthcheck:
+      test: ['CMD-SHELL', 'wget -qO- http://localhost:4000/api/v1/health > /dev/null || exit 1']
+      interval: 5s
+      timeout: 3s
+      retries: 20
+      start_period: 10s
 
   worker:
     build:
@@ -62,9 +69,10 @@ services:
     environment:
       DATABASE_URL: postgres://${POSTGRES_USER}:${POSTGRES_PASSWORD}@postgres:5432/${POSTGRES_DB}
       RABBITMQ_URL: amqp://${RABBITMQ_USER}:${RABBITMQ_PASSWORD}@rabbitmq:5672
+    # The API migrates the database: the worker starts once it is done.
     depends_on:
       api:
-        condition: service_started
+        condition: service_healthy
       rabbitmq:
         condition: service_healthy
 

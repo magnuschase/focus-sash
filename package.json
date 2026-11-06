@@ -19,6 +19,8 @@
 		"infra:down": "docker compose down",
 		"db:generate": "pnpm --filter @focus-sash/db generate",
 		"db:migrate": "pnpm --filter @focus-sash/db migrate",
+		"storybook": "pnpm --filter @focus-sash/ui storybook",
+		"build-storybook": "pnpm --filter @focus-sash/ui build-storybook",
 		"prepare": "husky"
 	},
 	"devDependencies": {

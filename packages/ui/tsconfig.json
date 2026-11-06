@@ -1,4 +1,4 @@
 {
 	"extends": "@focus-sash/tsconfig/react-library.json",
-	"include": ["src", "vitest.config.ts"]
+	"include": ["src", ".storybook/*.ts", ".storybook/*.tsx", "vitest.config.ts"]
 }

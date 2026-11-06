@@ -141,6 +141,7 @@ pnpm infra:up                     # PostgreSQL (5440) + RabbitMQ (5672)
 pnpm db:migrate
 pnpm dev                          # web :3000, api :4000, worker
 pnpm --filter @focus-sash/api admin:promote you@example.com
+pnpm storybook                    # the UI package's components and tokens, :6006
 ```
 
 ## Tests
@@ -148,6 +149,7 @@ pnpm --filter @focus-sash/api admin:promote you@example.com
 ```bash
 pnpm test                            # every package
 pnpm --filter @focus-sash/api test   # unit (business rules) + REST integration tests (Testcontainers)
+pnpm --filter @focus-sash/ui test    # components, and every Storybook story renders
 ```
 
 Integration tests start their own PostgreSQL container, so Docker has to be running.
@@ -533,7 +535,7 @@ packages/
   contracts/  Zod schemas and types shared by web, api and worker
   db/         Drizzle schema, migrations, database client
   pasrs/      PASRS spreadsheet port (calculation logic unchanged)
-  ui/         design tokens, components, React Bits backgrounds
+  ui/         design tokens, components, React Bits backgrounds, Storybook (`*.stories.tsx`)
   hooks/      API client, Better Auth client, TanStack Query hooks
   eslint-config/, tsconfig/
 ```

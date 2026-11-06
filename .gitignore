@@ -3,6 +3,7 @@ dist/
 .next/
 out/
 coverage/
+storybook-static/
 .turbo/
 *.tsbuildinfo
 next-env.d.ts

@@ -16,6 +16,7 @@ pnpm dev                 # turbo: api (4000), web (3000), worker, package watche
 pnpm lint | typecheck | test | build | prettier
 pnpm db:generate --name <change>   # after editing packages/db/src/schema
 docker compose up --build          # everything in containers
+pnpm storybook                     # packages/ui stories (:6006); every story is rendered by its tests
 ```
 
 Integration tests (`apps/api/test`, `apps/worker/test`) start their own Postgres (and RabbitMQ for the API) with
@@ -36,7 +37,8 @@ tests UI flows themselves. Say what to check in the UI instead.
 - `packages/contracts` — Zod schemas, enums, interfaces shared by web/api/worker (built with tsup).
 - `packages/db` — Drizzle schema, SQL migrations (`drizzle/`), client, `runMigrations`.
 - `packages/pasrs` — verbatim port of the PASRS sheet. **Do not change `src/lib`** (QUIRKs are intentional).
-- `packages/ui` — design tokens (`globals.css`), components, React Bits wrappers (vendored in `src/react-bits`).
+- `packages/ui` — design tokens (`globals.css`), components, React Bits wrappers (vendored in `src/react-bits`),
+  Storybook stories next to the components (`*.stories.tsx`; config in `.storybook`).
 - `packages/hooks` — API client, Better Auth client, TanStack Query hooks (`queries/`, `mutations/`).
 - `packages/eslint-config`, `packages/tsconfig` — shared presets.
 

@@ -2,6 +2,7 @@ pnpm-lock.yaml
 **/dist
 **/.next
 **/coverage
+**/storybook-static
 **/drizzle/meta
 packages/pasrs/src/lib
 packages/ui/src/react-bits

@@ -1,0 +1,11 @@
+/* What the app's stylesheet and fonts give the components, for Storybook. */
+@import 'tailwindcss';
+@import '../src/globals.css';
+@source '../src';
+
+/* The app sets these with next/font; here they come from Google Fonts (preview-head.html). */
+:root {
+	--font-sans: 'IBM Plex Sans';
+	--font-mono: 'IBM Plex Mono';
+	--font-display: 'Space Grotesk';
+}

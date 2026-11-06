@@ -14,7 +14,7 @@ type DeleteStep = (typeof DELETE_STEP)[keyof typeof DELETE_STEP];
 const DELETE_LABEL: Record<DeleteStep, string> = {
 	idle: 'Delete',
 	confirm: 'Click again to delete',
-	withMatches: 'Delete with its matches',
+	withMatches: 'Are you absolutely sure you want to delete this team?',
 };
 
 /**

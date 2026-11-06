@@ -55,24 +55,36 @@ export const MatchSelectionBar = ({
 		if (!targetTeamId) {
 			return;
 		}
-		const { moved } = await moveMatches.mutateAsync({ matchIds, teamId: targetTeamId });
-		toast.success(`Moved ${matchCount(moved)}`);
-		onDone();
+		try {
+			const { moved } = await moveMatches.mutateAsync({ matchIds, teamId: targetTeamId });
+			toast.success(`Moved ${matchCount(moved)}`);
+			onDone();
+		} catch {
+			// The mutation's hook shows the error.
+		}
 	};
 	const keep = async () => {
-		const { kept } = await keepMatches.mutateAsync({ matchIds });
-		toast.success(`Kept ${matchCount(kept)} in their team`);
-		onDone();
+		try {
+			const { kept } = await keepMatches.mutateAsync({ matchIds });
+			toast.success(`Kept ${matchCount(kept)} in their team`);
+			onDone();
+		} catch {
+			// The mutation's hook shows the error.
+		}
 	};
 	const remove = async () => {
 		if (!confirmDelete) {
 			setConfirmDelete(true);
 			return;
 		}
-		const { deleted } = await deleteMatches.mutateAsync({ matchIds });
-		toast.success(`Deleted ${matchCount(deleted)}`);
-		setConfirmDelete(false);
-		onDone();
+		try {
+			const { deleted } = await deleteMatches.mutateAsync({ matchIds });
+			toast.success(`Deleted ${matchCount(deleted)}`);
+			setConfirmDelete(false);
+			onDone();
+		} catch {
+			// The mutation's hook shows the error.
+		}
 	};
 
 	return (

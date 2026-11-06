@@ -22,7 +22,12 @@ export const UserProfile = () => {
 	const signOut = useSignOut();
 
 	const handleSignOut = async () => {
-		await signOut.mutateAsync();
+		try {
+			await signOut.mutateAsync();
+		} catch {
+			// The mutation's hook shows the error.
+			return;
+		}
 		router.replace('/login');
 		router.refresh();
 	};

@@ -21,8 +21,12 @@ export const TeamSettingsForm = ({ team }: { team: Team }) => {
 	});
 
 	const onSubmit = async (patch: TeamSettingsValues) => {
-		await updateTeam.mutateAsync({ teamId: team.id, patch });
-		toast.success('Team updated');
+		try {
+			await updateTeam.mutateAsync({ teamId: team.id, patch });
+			toast.success('Team updated');
+		} catch {
+			// The mutation's hook shows the error.
+		}
 	};
 
 	return (

@@ -22,12 +22,16 @@ export const SourceProposalBanner = ({
 	}
 
 	const answer = async (take: boolean) => {
-		const resolved = await resolve.mutateAsync({ matchId: match.id, take });
-		if (take) {
-			toast.success(`Limitless’s version saved as version ${resolved.version}`);
-			onTaken(resolved.version);
-		} else {
-			toast.success('Kept your version');
+		try {
+			const resolved = await resolve.mutateAsync({ matchId: match.id, take });
+			if (take) {
+				toast.success(`Limitless’s version saved as version ${resolved.version}`);
+				onTaken(resolved.version);
+			} else {
+				toast.success('Kept your version');
+			}
+		} catch {
+			// The mutation's hook shows the error.
 		}
 	};
 

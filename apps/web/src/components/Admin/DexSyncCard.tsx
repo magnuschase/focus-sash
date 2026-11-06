@@ -18,10 +18,14 @@ export const DexSyncCard = () => {
 	const syncDex = useSyncDex();
 
 	const handleSync = async () => {
-		const result = await syncDex.mutateAsync();
-		toast.success(
-			`Synced ${result.species} species and forms, ${result.items} items, ${result.moves} moves`
-		);
+		try {
+			const result = await syncDex.mutateAsync();
+			toast.success(
+				`Synced ${result.species} species and forms, ${result.items} items, ${result.moves} moves`
+			);
+		} catch {
+			// The mutation's hook shows the error.
+		}
 	};
 
 	if (me?.role !== USER_ROLE.Admin) {

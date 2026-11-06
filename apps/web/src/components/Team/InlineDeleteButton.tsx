@@ -41,6 +41,8 @@ export const InlineDeleteButton = ({
 		setPending(true);
 		try {
 			await onConfirm();
+		} catch {
+			// The mutation behind it shows the error.
 		} finally {
 			setPending(false);
 			setConfirming(false);

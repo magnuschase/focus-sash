@@ -31,10 +31,15 @@ export const LoginForm = () => {
 	});
 
 	const onSubmit = async (values: AuthFormValues) => {
-		if (isSignUp) {
-			await signUp.mutateAsync({ ...values, name: values.name ?? '' });
-		} else {
-			await signIn.mutateAsync({ email: values.email, password: values.password });
+		try {
+			if (isSignUp) {
+				await signUp.mutateAsync({ ...values, name: values.name ?? '' });
+			} else {
+				await signIn.mutateAsync({ email: values.email, password: values.password });
+			}
+		} catch {
+			// The mutation's hook shows the error.
+			return;
 		}
 		const next = searchParams.get('next');
 		router.replace(next?.startsWith('/') ? next : '/');

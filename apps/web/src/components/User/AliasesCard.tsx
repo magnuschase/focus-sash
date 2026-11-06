@@ -30,8 +30,12 @@ export const AliasesCard = () => {
 	});
 
 	const onSubmit = async (values: AliasFormValues) => {
-		await createAlias.mutateAsync(values);
-		form.reset({ platform: values.platform, handle: '' });
+		try {
+			await createAlias.mutateAsync(values);
+			form.reset({ platform: values.platform, handle: '' });
+		} catch {
+			// The mutation's hook shows the error.
+		}
 	};
 
 	return (

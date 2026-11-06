@@ -44,9 +44,13 @@ export const MatchHistory = ({
 			return;
 		}
 		setConfirming(null);
-		const match = await restoreRevision.mutateAsync({ matchId, revision, version });
-		toast.success(`Version ${revision} is back, as version ${match.version}`);
-		onRestored(match.version);
+		try {
+			const match = await restoreRevision.mutateAsync({ matchId, revision, version });
+			toast.success(`Version ${revision} is back, as version ${match.version}`);
+			onRestored(match.version);
+		} catch {
+			// The mutation's hook shows the error.
+		}
 	};
 
 	return (

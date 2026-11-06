@@ -50,13 +50,17 @@ export const ImportTeamForm = () => {
 	}, [form, formats]);
 
 	const onSubmit = async ({ name, formatId, pasteUrl, pasteText }: ImportTeamFormValues) => {
-		const team = await importTeam.mutateAsync({
-			formatId,
-			name: name.trim() || undefined,
-			...(source === IMPORT_SOURCE.Link ? { pasteUrl: pasteUrl.trim() } : { pasteText }),
-		});
-		toast.success(`Imported ${team.name}`);
-		router.push(`/teams/${team.id}`);
+		try {
+			const team = await importTeam.mutateAsync({
+				formatId,
+				name: name.trim() || undefined,
+				...(source === IMPORT_SOURCE.Link ? { pasteUrl: pasteUrl.trim() } : { pasteText }),
+			});
+			toast.success(`Imported ${team.name}`);
+			router.push(`/teams/${team.id}`);
+		} catch {
+			// The mutation's hook shows the error.
+		}
 	};
 
 	return (

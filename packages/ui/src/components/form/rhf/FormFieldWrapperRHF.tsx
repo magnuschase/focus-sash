@@ -19,7 +19,8 @@ export const FormFieldWrapperRHF = <TFieldValues extends FieldValues>({
 	<Field data-invalid={fieldState.invalid} className={cn('gap-2', className)} style={style}>
 		<FieldLabelRow name={name} label={label} labelRight={labelRight} tooltip={tooltip} />
 		{children}
-		<FieldDescription>{description}</FieldDescription>
+		{/* Only when there is one: an empty one would leave a gap under the control. */}
+		{description && <FieldDescription>{description}</FieldDescription>}
 		{fieldState.invalid && !hideErrorMessage && <FieldError errors={[fieldState.error]} />}
 	</Field>
 );

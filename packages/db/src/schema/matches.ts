@@ -46,7 +46,7 @@ export const matches = pgTable(
 		userId: text()
 			.notNull()
 			.references(() => user.id, { onDelete: 'cascade' }),
-		/** Teams with matches cannot be deleted, only archived. */
+		/** A team with matches is deleted with them only when the user asks (business rule 6). */
 		teamId: uuid()
 			.notNull()
 			.references(() => teams.id, { onDelete: 'restrict' }),

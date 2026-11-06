@@ -1,0 +1,22 @@
+{
+	"name": "@focus-sash/e2e",
+	"version": "0.0.0",
+	"private": true,
+	"description": "End-to-end tests of the web app with Playwright, run against a running stack",
+	"type": "module",
+	"scripts": {
+		"lint": "eslint .",
+		"lint:fix": "eslint . --fix",
+		"typecheck": "tsc --noEmit",
+		"test:e2e": "playwright test",
+		"test:e2e:ui": "playwright test --ui"
+	},
+	"devDependencies": {
+		"@focus-sash/eslint-config": "workspace:*",
+		"@focus-sash/tsconfig": "workspace:*",
+		"@playwright/test": "~1.64.1",
+		"@types/node": "^24.19.2",
+		"eslint": "^9.39.5",
+		"typescript": "~5.9.3"
+	}
+}

@@ -13,6 +13,7 @@
 		"lint:fix": "turbo run lint:fix",
 		"typecheck": "turbo run typecheck",
 		"test": "turbo run test",
+		"test:e2e": "pnpm --filter @focus-sash/e2e test:e2e",
 		"prettier": "prettier --check .",
 		"prettier:fix": "prettier --write .",
 		"infra:up": "docker compose up -d --wait postgres rabbitmq",

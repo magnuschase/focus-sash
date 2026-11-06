@@ -3,6 +3,8 @@ pnpm-lock.yaml
 **/.next
 **/coverage
 **/storybook-static
+**/playwright-report
+**/test-results
 **/drizzle/meta
 packages/pasrs/src/lib
 packages/ui/src/react-bits

@@ -150,9 +150,13 @@ pnpm storybook                    # the UI package's components and tokens, :600
 pnpm test                            # every package
 pnpm --filter @focus-sash/api test   # unit (business rules) + REST integration tests (Testcontainers)
 pnpm --filter @focus-sash/ui test    # components, and every Storybook story renders
+pnpm test:e2e                        # Playwright: the web app's flows in Chromium, against a running stack
 ```
 
-Integration tests start their own PostgreSQL container, so Docker has to be running.
+Integration tests start their own PostgreSQL container, so Docker has to be running. The end-to-end tests
+(`apps/e2e`) run against the stack `pnpm dev` or `docker compose up` serves (`E2E_BASE_URL`, default
+`http://localhost:3000`), with the dex synced; each test signs up users of its own, and a page error left
+uncaught fails it. Install the browser once with `pnpm --filter @focus-sash/e2e exec playwright install chromium`.
 
 ## Data model (ERD)
 
@@ -531,6 +535,7 @@ apps/
   api/        NestJS REST API (modules: controller → service → repository)
   worker/     NestJS + RabbitMQ consumers + scheduler
   web/        Next.js
+  e2e/        Playwright end-to-end tests of the web app
 packages/
   contracts/  Zod schemas and types shared by web, api and worker
   db/         Drizzle schema, migrations, database client

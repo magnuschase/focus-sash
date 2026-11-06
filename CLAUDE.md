@@ -17,6 +17,7 @@ pnpm lint | typecheck | test | build | prettier
 pnpm db:generate --name <change>   # after editing packages/db/src/schema
 docker compose up --build          # everything in containers
 pnpm storybook                     # packages/ui stories (:6006); every story is rendered by its tests
+pnpm test:e2e                      # Playwright (apps/e2e) against the running stack (pnpm dev)
 ```
 
 Integration tests (`apps/api/test`, `apps/worker/test`) start their own Postgres (and RabbitMQ for the API) with
@@ -34,6 +35,7 @@ tests UI flows themselves. Say what to check in the UI instead.
 - `apps/worker` — NestJS standalone context: RabbitMQ consumers (`@golevelup/nestjs-rabbitmq`) + cron.
 - `apps/web` — Next.js 16 App Router. `/api/*` is **rewritten** to the API (same-origin cookies);
   `src/proxy.ts` only does an optimistic session-cookie redirect.
+- `apps/e2e` — Playwright tests of the web app's flows; they sign up users of their own on a running stack.
 - `packages/contracts` — Zod schemas, enums, interfaces shared by web/api/worker (built with tsup).
 - `packages/db` — Drizzle schema, SQL migrations (`drizzle/`), client, `runMigrations`.
 - `packages/pasrs` — verbatim port of the PASRS sheet. **Do not change `src/lib`** (QUIRKs are intentional).

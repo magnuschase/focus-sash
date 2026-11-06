@@ -163,6 +163,7 @@ export class ArchetypesRepository implements IArchetypesRepository {
 					formatId: input.formatId,
 					name: input.name,
 					description: input.description,
+					color: input.color,
 					tagThreshold: input.tagThreshold,
 				})
 				.returning({ id: archetypes.id });
@@ -185,6 +186,7 @@ export class ArchetypesRepository implements IArchetypesRepository {
 					formatId: input.formatId,
 					name: input.name,
 					description: input.description,
+					color: input.color,
 					tagThreshold: input.tagThreshold,
 				})
 				.where(eq(archetypes.id, archetypeId));
@@ -285,6 +287,7 @@ export class ArchetypesRepository implements IArchetypesRepository {
 			formatId: row.formatId,
 			name: row.name,
 			description: row.description,
+			color: row.color,
 			tagThreshold: row.tagThreshold,
 			updatedAt: row.updatedAt,
 			groups: toGroups(speciesRows.filter((entry) => entry.archetypeId === row.id)),

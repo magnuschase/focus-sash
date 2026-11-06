@@ -1,15 +1,33 @@
 'use client';
 
-import { ARCHETYPE_TAG_SOURCE, type MatchDetail } from '@focus-sash/contracts';
+import {
+	ARCHETYPE_TAG_SOURCE,
+	type Archetype,
+	type MatchDetail,
+	type PaletteColor,
+} from '@focus-sash/contracts';
 import { useArchetypes, useSetMatchTags } from '@focus-sash/hooks';
 import { FormFieldWrapper, MultiCombobox, toast } from '@focus-sash/ui';
 import Link from 'next/link';
+import { ColorDot } from '../Palette/ColorDot';
 
 /** "Manage archetypes" beside the field's label. */
 const manageLink = (
 	<Link href='/archetypes' className='text-link hover:underline'>
 		Manage archetypes
 	</Link>
+);
+
+/** Each archetype's colour by its id, to show its option and pill with it. */
+const colorsOf = (archetypes: Archetype[] | undefined) =>
+	new Map((archetypes ?? []).map((archetype) => [archetype.id, archetype.color]));
+
+/** An archetype option, or its pill, with the archetype's colour. */
+const ArchetypeOption = ({ label, color }: { label: string; color: PaletteColor | null }) => (
+	<span className='flex min-w-0 items-center gap-2'>
+		<ColorDot color={color} />
+		{label}
+	</span>
 );
 
 /**
@@ -26,6 +44,7 @@ export const NewMatchTagsField = ({
 	onChange: (value: { archetypeIds: string[]; names: string[] }) => void;
 }) => {
 	const { data: archetypes } = useArchetypes({ formatId, page: 1, pageSize: 100 });
+	const colors = colorsOf(archetypes?.items);
 	const named = (name: string) => `name:${name}`;
 
 	return (
@@ -55,6 +74,9 @@ export const NewMatchTagsField = ({
 				onCreate={(name) => onChange({ ...value, names: [...value.names, name] })}
 				createLabel={(name) => `Add tag "${name}"`}
 				placeholder='Add a tag'
+				renderOption={(option) => (
+					<ArchetypeOption label={option.label} color={colors.get(option.value) ?? null} />
+				)}
 				showSelectedAsPills
 				searchPlaceholder='Search or type a new tag…'
 				emptyLabel='Type a name to add it as a tag'
@@ -70,6 +92,7 @@ export const NewMatchTagsField = ({
  */
 export const MatchTagsField = ({ match }: { match: MatchDetail }) => {
 	const { data: archetypes } = useArchetypes({ formatId: match.formatId, page: 1, pageSize: 100 });
+	const colors = colorsOf(archetypes?.items);
 	const setTags = useSetMatchTags();
 	const automatic = match.tags.filter((tag) => tag.assignedBy === ARCHETYPE_TAG_SOURCE.Auto);
 	const current = match.tags.map((tag) => tag.archetypeId);
@@ -103,6 +126,9 @@ export const MatchTagsField = ({ match }: { match: MatchDetail }) => {
 				createLabel={(name) => `Add tag "${name}"`}
 				placeholder='Add a tag'
 				disabled={setTags.isPending}
+				renderOption={(option) => (
+					<ArchetypeOption label={option.label} color={colors.get(option.value) ?? null} />
+				)}
 				showSelectedAsPills
 				searchPlaceholder='Search or type a new tag…'
 				emptyLabel='Type a name to add it as a tag'

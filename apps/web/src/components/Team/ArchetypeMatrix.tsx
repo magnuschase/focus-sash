@@ -16,6 +16,7 @@ import Link from 'next/link';
 import { useMemo } from 'react';
 import { MonSprites } from './MonSprites';
 import { WinRate } from './WinRate';
+import { ColorDot } from '../Palette/ColorDot';
 
 type Row = Matrix['archetypes'][number];
 
@@ -38,7 +39,12 @@ export const ArchetypeMatrix = ({ teamId }: { teamId: string }) => {
 			columnHelper.display({
 				id: 'archetype',
 				header: 'Archetype',
-				cell: ({ row }) => row.original.name,
+				cell: ({ row }) => (
+					<span className='flex items-center gap-2'>
+						<ColorDot color={row.original.color} />
+						{row.original.name}
+					</span>
+				),
 			}),
 			...matrix.teams.map((column) =>
 				columnHelper.display({

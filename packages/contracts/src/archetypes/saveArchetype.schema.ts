@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { PALETTE_COLOR } from '../common/PaletteColor.enum';
 
 export const ARCHETYPE_MAX_GROUPS = 12;
 export const ARCHETYPE_MAX_SPECIES = 24;
@@ -14,6 +15,8 @@ export const SaveArchetypeSchema = z
 		formatId: z.string().min(1),
 		name: z.string().trim().min(1).max(40),
 		description: z.string().trim().max(500).default(''),
+		/** Tints its tags; none by default. */
+		color: z.enum(PALETTE_COLOR).nullable().default(null),
 		tagThreshold: z.number().int().min(1).max(120).nullable(),
 		groups: z
 			.array(

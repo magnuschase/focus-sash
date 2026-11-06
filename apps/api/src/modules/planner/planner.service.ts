@@ -253,7 +253,7 @@ export class PlannerService {
 			name: byId.get(speciesId)?.name ?? speciesId,
 			spriteId: byId.get(speciesId)?.spriteId ?? null,
 		});
-		const names = new Map(rules.map((rule) => [rule.id, rule.name]));
+		const byArchetype = new Map(rules.map((rule) => [rule.id, rule]));
 
 		return records.map((record) => {
 			const six = record.members.map((member) => member.speciesId);
@@ -271,7 +271,8 @@ export class PlannerService {
 					dex
 				).map(({ archetypeId }) => ({
 					id: archetypeId,
-					name: names.get(archetypeId) ?? '',
+					name: byArchetype.get(archetypeId)?.name ?? '',
+					color: byArchetype.get(archetypeId)?.color ?? null,
 				})),
 				games: {
 					confirmed: toWinRecord(resultsOf(MATCH_CONFIDENCE.Confirmed)),

@@ -28,6 +28,7 @@ import {
 } from '@/lib/schemas/planner/plannedOpponentForm.schema';
 import { toPlannerErrorPath } from '@/lib/toPlannerErrorPath';
 import { toSavePlannedOpponent } from '@/lib/toSavePlannedOpponent';
+import { PaletteColorField } from '../Palette/PaletteColorField';
 import type { INotebookMon } from '../Notebook/NotebookMon.interface';
 import { OpponentTeamGrid } from '../Notebook/OpponentTeamGrid';
 import { PasteImportButton } from '../Notebook/PasteImportButton';
@@ -144,6 +145,7 @@ export const PlannedOpponentForm = ({
 						</Button>
 					</p>
 				)}
+				<PaletteColorField<PlannedOpponentFormValues> name='color' />
 
 				<section className='flex flex-col gap-3'>
 					<MonoLabel>Opponent Team</MonoLabel>

@@ -1,3 +1,4 @@
+import { PALETTE_COLOR } from '@focus-sash/contracts';
 import { z } from 'zod';
 import { OpponentTeamFormSchema } from '../matches/opponentTeamForm.schema';
 
@@ -20,6 +21,7 @@ const PlanSchema = z.object({
 export const PlannedOpponentFormSchema = z.object({
 	name: z.string().trim().min(1, 'Name the team, e.g. the player or its archetype').max(60),
 	notes: z.string().max(20_000),
+	color: z.enum(PALETTE_COLOR).nullable(),
 	opponentTeam: OpponentTeamFormSchema.superRefine((slots, context) => {
 		if (!slots.some((slot) => slot.mon)) {
 			context.addIssue({

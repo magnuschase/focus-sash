@@ -55,7 +55,8 @@ tests UI flows themselves. Say what to check in the UI instead.
   `{ items, page, pageSize, total }`. `POST` for create and actions. No `QUERY` method.
 - Web: all server state through TanStack Query hooks from `@focus-sash/hooks` (components never call fetch);
   tables use TanStack Table v8 (`DataTable` in `@focus-sash/ui`); forms use React Hook Form + Zod;
-  mutation errors surface as sonner toasts. Pokémon sprites are the only full-colour UI elements.
+  mutation errors surface as sonner toasts. Pokémon sprites are the only full-colour UI elements; type and
+  palette colours (archetypes, planned teams) only tint.
 - Everything in the repository is written in English (README, docs, comments, UI copy, commit messages).
 - Commits: Conventional Commits (`feat:`, `fix:`, `refactor:`, `style:`, `chore:` …), enforced by commitlint.
   Work in commit-sized chunks: finish and verify one logical change, propose its commit message, and only then

@@ -81,6 +81,7 @@ export class TeamFilesRepository implements ITeamFilesRepository {
 				id: archetypes.id,
 				name: archetypes.name,
 				description: archetypes.description,
+				color: archetypes.color,
 				tagThreshold: archetypes.tagThreshold,
 			})
 			.from(archetypes)
@@ -285,6 +286,7 @@ export class TeamFilesRepository implements ITeamFilesRepository {
 				id: plannedOpponents.id,
 				name: plannedOpponents.name,
 				notes: plannedOpponents.notes,
+				color: plannedOpponents.color,
 				source: plannedOpponents.source,
 				pasteUrl: plannedOpponents.pasteUrl,
 				sourceMatchId: plannedOpponents.sourceMatchId,

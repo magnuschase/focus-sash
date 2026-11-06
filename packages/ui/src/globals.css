@@ -19,6 +19,16 @@
 	--color-success: #4ade80;
 	--color-danger: #f87171;
 
+	/* Marks for archetypes and planned teams; only ever used as tints (sprites keep full colour). */
+	--color-palette-rose: #fb7185;
+	--color-palette-orange: #fb923c;
+	--color-palette-amber: #fbbf24;
+	--color-palette-lime: #a3e635;
+	--color-palette-teal: #2dd4bf;
+	--color-palette-sky: #38bdf8;
+	--color-palette-violet: #c084fc;
+	--color-palette-pink: #f472b6;
+
 	--font-sans: var(--font-sans), ui-sans-serif, system-ui, sans-serif;
 	--font-mono: var(--font-mono), ui-monospace, 'SFMono-Regular', monospace;
 	--font-heading: var(--font-display);

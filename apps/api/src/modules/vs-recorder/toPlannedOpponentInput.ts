@@ -36,6 +36,8 @@ export const toPlannedOpponentInput = (
 		input: {
 			name: name.slice(0, 60),
 			notes,
+			// VS Recorder has no colours.
+			color: null,
 			opponentTeam: paste.members.slice(0, 6).map(({ species, item, ability, nature, moves }) => ({
 				speciesId: species.id,
 				item,

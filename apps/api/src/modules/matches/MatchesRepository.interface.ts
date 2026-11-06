@@ -3,6 +3,7 @@ import type {
 	MatchesQuery,
 	MatchNotes,
 	MatchSource,
+	PaletteColor,
 	UpdateMatch,
 } from '@focus-sash/contracts';
 import type { games, IMatchSnapshot, ISourceState, matches } from '@focus-sash/db';
@@ -120,6 +121,7 @@ export interface IImportedMatchDetails {
 export interface IMatchTagRecord {
 	archetypeId: string;
 	name: string;
+	color: PaletteColor | null;
 	assignedBy: 'AUTO' | 'USER';
 	score: number | null;
 }

@@ -1,6 +1,7 @@
 import type { PlannedOpponent, StatsMon } from '@focus-sash/contracts';
 import { MonoLabel } from '@focus-sash/ui';
 import Link from 'next/link';
+import { ColorDot } from '../Palette/ColorDot';
 import { MonSprites } from '../Team/MonSprites';
 
 interface ILeadGroup {
@@ -60,13 +61,16 @@ export const LeadGroups = ({ items }: { items: PlannedOpponent[] }) => {
 								className='grid items-start gap-3 rounded-lg border border-border/70 p-3 md:grid-cols-[minmax(0,14rem)_auto_minmax(0,1fr)]'
 							>
 								<span className='flex min-w-0 flex-col gap-1'>
-									<Link
-										href={`/teams/${planned.teamId}/planner/${planned.id}`}
-										className='truncate text-sm hover:underline'
-										title={planned.name}
-									>
-										{planned.name}
-									</Link>
+									<span className='flex min-w-0 items-center gap-2'>
+										<ColorDot color={planned.color} />
+										<Link
+											href={`/teams/${planned.teamId}/planner/${planned.id}`}
+											className='truncate text-sm hover:underline'
+											title={planned.name}
+										>
+											{planned.name}
+										</Link>
+									</span>
 									<MonSprites mons={planned.opponentTeam.map((member) => member.mon)} size={24} />
 								</span>
 								<span className='flex flex-col gap-1'>

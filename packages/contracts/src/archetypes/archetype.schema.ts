@@ -1,6 +1,7 @@
 import { z } from 'zod';
 import { StatsMonSchema } from '../analytics/statsMon.schema';
 import { createPageSchema } from '../common/pagination.schema';
+import { PALETTE_COLOR } from '../common/PaletteColor.enum';
 
 /** A kind of opposing team and the Pokémon that tell it apart. */
 export const ArchetypeSchema = z.object({
@@ -8,6 +9,8 @@ export const ArchetypeSchema = z.object({
 	formatId: z.string(),
 	name: z.string(),
 	description: z.string(),
+	/** Tints its tags; none by default. */
+	color: z.enum(PALETTE_COLOR).nullable(),
 	/** A preset every user has, kept by admins; otherwise the user's own. */
 	preset: z.boolean(),
 	/**

@@ -56,6 +56,7 @@ const file: TeamFileInput = {
 		{
 			name: 'Sun',
 			description: 'Torkoal or Charizard setting sun',
+			color: 'AMBER',
 			tagThreshold: 2,
 			groups: [{ speciesIds: ['charizard', 'torkoal'], weight: 2, required: true }],
 		},
@@ -273,12 +274,14 @@ describe('team files (integration)', () => {
 			tournament: { externalId: SUNDAY, roundKey: 'R1' },
 		});
 		expect(exported.tournaments[0]).toMatchObject({ name: 'Sunday Cup', entry: { placing: 4 } });
-		expect(exported.archetypes.map((archetype) => [archetype.name, archetype.groups])).toEqual(
-			expect.arrayContaining([['Sun', file.archetypes[0]?.groups]])
-		);
+		expect(
+			exported.archetypes.map((archetype) => [archetype.name, archetype.color, archetype.groups])
+		).toEqual(expect.arrayContaining([['Sun', 'AMBER', file.archetypes[0]?.groups]]));
 		expect(exported.plannedOpponents).toEqual([
 			expect.objectContaining({
 				name: "Wolfe's Sun",
+				// A file written before planned teams had colours has none.
+				color: null,
 				source: 'FROM_MATCH',
 				sourceMatchRef: manual?.ref,
 			}),

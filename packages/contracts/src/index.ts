@@ -23,6 +23,7 @@ export * from './dex/format.schema';
 export * from './dex/dexSyncResult.schema';
 export * from './common/booleanQuery.schema';
 export * from './common/arrayQuery.schema';
+export * from './common/PaletteColor.enum';
 export * from './teams/statSpread.schema';
 export * from './teams/team.schema';
 export * from './teams/teamsQuery.schema';

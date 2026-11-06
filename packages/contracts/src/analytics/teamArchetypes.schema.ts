@@ -2,6 +2,7 @@ import { z } from 'zod';
 import { LeadPairSchema, UsageRecordSchema } from './teamUsage.schema';
 import { StatsMonSchema } from './statsMon.schema';
 import { WinRecordSchema } from './winRecord.schema';
+import { PALETTE_COLOR } from '../common/PaletteColor.enum';
 
 /** How the team does against each archetype its opponents were tagged with. */
 export const TeamArchetypesSchema = z.object({
@@ -15,6 +16,7 @@ export const TeamArchetypesSchema = z.object({
 			archetype: z.object({
 				id: z.uuid(),
 				name: z.string(),
+				color: z.enum(PALETTE_COLOR).nullable(),
 				preset: z.boolean(),
 				/** A tag given by hand only, without Pokémon. */
 				byHand: z.boolean(),

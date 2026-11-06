@@ -26,6 +26,7 @@ const sun = {
 	formatId: FORMAT,
 	name: 'Sun',
 	description: 'Charizard or Torkoal setting sun for Venusaur.',
+	color: 'AMBER',
 	tagThreshold: 3,
 	groups: [
 		// Either setter, counted once.
@@ -123,7 +124,13 @@ describe('archetypes and match tags (integration)', () => {
 		expect(created.status).toBe(201);
 		const archetype = created.body as Archetype;
 		sunId = archetype.id;
-		expect(archetype).toMatchObject({ name: 'Sun', preset: false, tagThreshold: 3, matches: 1 });
+		expect(archetype).toMatchObject({
+			name: 'Sun',
+			color: 'AMBER',
+			preset: false,
+			tagThreshold: 3,
+			matches: 1,
+		});
 		expect(
 			archetype.groups.map((group) => [
 				group.pokemon.map((mon) => mon.name),
@@ -139,7 +146,8 @@ describe('archetypes and match tags (integration)', () => {
 		// A match noted later is tagged as it is saved; one that does not fit is not.
 		const torkoal = await noteMatch('Green', ['torkoal', 'venusaur']);
 		const neither = await noteMatch('Gold', ['incineroar', 'pelipper']);
-		expect(torkoal.tags.map((tag) => tag.name)).toEqual(['Sun']);
+		// Its tags carry its colour.
+		expect(torkoal.tags.map((tag) => [tag.name, tag.color])).toEqual([['Sun', 'AMBER']]);
 		expect(neither.tags).toEqual([]);
 
 		const filtered = await request(server)
@@ -240,13 +248,14 @@ describe('archetypes and match tags (integration)', () => {
 		expect(
 			body.archetypes.map((row) => [
 				row.archetype.name,
+				row.archetype.color,
 				row.archetype.byHand,
 				row.matches.games,
 				row.games.wins,
 			])
 		).toEqual([
-			['Sun', false, 2, 2],
-			['Balance', true, 1, 1],
+			['Sun', 'AMBER', false, 2, 2],
+			['Balance', null, true, 1, 1],
 		]);
 		expect(body.untaggedMatches).toBe(2);
 
@@ -256,7 +265,10 @@ describe('archetypes and match tags (integration)', () => {
 		expect(matrix.status).toBe(200);
 		const grid = matrix.body as ArchetypeMatrix;
 		expect(grid.teams.map((team) => team.id)).toEqual([teamId]);
-		expect(grid.archetypes.map((archetype) => archetype.name)).toEqual(['Sun', 'Balance']);
+		expect(grid.archetypes.map(({ name, color }) => [name, color])).toEqual([
+			['Sun', 'AMBER'],
+			['Balance', null],
+		]);
 		expect(grid.cells.find((cell) => cell.archetypeId === sunId)).toEqual({
 			teamId,
 			archetypeId: sunId,
@@ -294,6 +306,8 @@ describe('archetypes and match tags (integration)', () => {
 			],
 		});
 		expect(errorOf(twice).code).toBe('VALIDATION_ERROR');
+		const colour = await save(red, { ...sun, name: 'Gold', color: 'GOLD' });
+		expect(errorOf(colour).details?.map((detail) => detail.field)).toEqual(['color']);
 
 		const deleted = await request(server).delete(`/api/v1/archetypes/${sunId}`).set('Cookie', red);
 		expect(deleted.status).toBe(204);

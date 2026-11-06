@@ -20,6 +20,18 @@ import { matches } from './matches';
 
 export const archetypeTagSourceEnum = pgEnum('archetype_tag_source', ['AUTO', 'USER']);
 
+/** The colours an archetype or a planned team can be marked with; the UI tints with them. */
+export const paletteColorEnum = pgEnum('palette_color', [
+	'ROSE',
+	'ORANGE',
+	'AMBER',
+	'LIME',
+	'TEAL',
+	'SKY',
+	'VIOLET',
+	'PINK',
+]);
+
 /**
  * A kind of opposing team (Sun, Trick Room, Rain…), told apart by the Pokémon it brings, or a tag
  * the user gives by hand. Without a user it is a preset every user has, kept by admins.
@@ -35,6 +47,8 @@ export const archetypes = pgTable(
 			.references(() => formats.id, { onDelete: 'restrict' }),
 		name: text().notNull(),
 		description: text().notNull().default(''),
+		/** Tints its tags; none by default. */
+		color: paletteColorEnum(),
 		/**
 		 * The weights of its Pokémon an opponent team has to add up to for the automatic tag; null
 		 * for a tag given by hand only, which has no Pokémon.

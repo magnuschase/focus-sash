@@ -1,4 +1,4 @@
-import { ARCHETYPE_MAX_GROUPS, ARCHETYPE_MAX_SPECIES } from '@focus-sash/contracts';
+import { ARCHETYPE_MAX_GROUPS, ARCHETYPE_MAX_SPECIES, PALETTE_COLOR } from '@focus-sash/contracts';
 import { z } from 'zod';
 
 const MonSchema = z.object({
@@ -17,6 +17,7 @@ export const ArchetypeFormSchema = z
 		name: z.string().trim().min(1, 'Name it').max(40, 'At most 40 characters'),
 		formatId: z.string().min(1, 'Pick a format'),
 		description: z.string().trim().max(500, 'At most 500 characters'),
+		color: z.enum(PALETTE_COLOR).nullable(),
 		tagThreshold: z.number({ error: 'Set a threshold' }).int().min(1).max(120),
 		/** A preset every user has; admins only, when adding one. */
 		preset: z.boolean(),

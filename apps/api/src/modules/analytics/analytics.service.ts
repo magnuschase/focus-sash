@@ -3,6 +3,7 @@ import type {
 	AnalyticsQuery,
 	ArchetypeMatrix,
 	ArchetypeMatrixQuery,
+	PaletteColor,
 	TeamArchetypes,
 	TeamMatchups,
 	TeamMoves,
@@ -109,9 +110,13 @@ export class AnalyticsService {
 			this.analyticsRepository.findMatrixCells(userId, formatId, outside),
 		]);
 		const played = cells.filter((cell) => cell.games > 0);
-		const totals = new Map<string, { name: string; games: number }>();
-		played.forEach(({ archetypeId, archetypeName, games }) => {
-			const total = totals.get(archetypeId) ?? { name: archetypeName, games: 0 };
+		const totals = new Map<string, { name: string; color: PaletteColor | null; games: number }>();
+		played.forEach(({ archetypeId, archetypeName, archetypeColor, games }) => {
+			const total = totals.get(archetypeId) ?? {
+				name: archetypeName,
+				color: archetypeColor,
+				games: 0,
+			};
 			totals.set(archetypeId, { ...total, games: total.games + games });
 		});
 		const met = new Set(played.map((cell) => cell.teamId));
@@ -130,7 +135,7 @@ export class AnalyticsService {
 				})),
 			archetypes: [...totals]
 				.sort(([, a], [, b]) => b.games - a.games || a.name.localeCompare(b.name))
-				.map(([id, { name }]) => ({ id, name })),
+				.map(([id, { name, color }]) => ({ id, name, color })),
 			cells: played.map(({ teamId, archetypeId, wins, losses, games }) => ({
 				teamId,
 				archetypeId,

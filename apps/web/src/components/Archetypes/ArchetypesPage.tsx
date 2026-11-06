@@ -14,6 +14,7 @@ import {
 } from '@focus-sash/ui';
 import { Pencil, Plus } from 'lucide-react';
 import { useState } from 'react';
+import { ColorDot } from '../Palette/ColorDot';
 import { InlineDeleteButton } from '../Team/InlineDeleteButton';
 import { MonSprites } from '../Team/MonSprites';
 import { ArchetypeForm } from './ArchetypeForm';
@@ -39,7 +40,10 @@ const ArchetypeSummary = ({
 	<article className='flex flex-col gap-3 rounded-xl border border-border/70 bg-background/60 p-4'>
 		<header className='flex flex-wrap items-center justify-between gap-3'>
 			<span className='flex flex-wrap items-center gap-3'>
-				<span className='font-heading text-lg'>{archetype.name}</span>
+				<span className='flex items-center gap-2 font-heading text-lg'>
+					<ColorDot color={archetype.color} className='size-3' />
+					{archetype.name}
+				</span>
 				{archetype.preset && (
 					<span className='rounded bg-accent-muted px-1.5 py-0.5 font-mono text-[0.65rem] tracking-wider text-accent-soft uppercase'>
 						preset

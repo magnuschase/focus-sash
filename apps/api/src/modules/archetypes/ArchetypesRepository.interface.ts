@@ -2,6 +2,7 @@ import type {
 	ArchetypesQuery,
 	IArchetypeRule,
 	IMegaDex,
+	PaletteColor,
 	SaveArchetype,
 } from '@focus-sash/contracts';
 
@@ -12,6 +13,7 @@ export interface IArchetypeRecord {
 	formatId: string;
 	name: string;
 	description: string;
+	color: PaletteColor | null;
 	/** Null for a tag given by hand only. */
 	tagThreshold: number | null;
 	updatedAt: Date;

@@ -197,7 +197,12 @@ export class PlannerRepository implements IPlannerRepository {
 
 	async findArchetypeRules(userId: string, formatId: string) {
 		const rows = await this.db
-			.select({ id: archetypes.id, name: archetypes.name, tagThreshold: archetypes.tagThreshold })
+			.select({
+				id: archetypes.id,
+				name: archetypes.name,
+				color: archetypes.color,
+				tagThreshold: archetypes.tagThreshold,
+			})
 			.from(archetypes)
 			.where(
 				and(
@@ -217,6 +222,7 @@ export class PlannerRepository implements IPlannerRepository {
 		return rows.map((row) => ({
 			id: row.id,
 			name: row.name,
+			color: row.color,
 			tagThreshold: row.tagThreshold ?? 0,
 			groups: groups.get(row.id) ?? [],
 		}));
@@ -235,6 +241,7 @@ export class PlannerRepository implements IPlannerRepository {
 					teamId: input.teamId,
 					name: input.name,
 					notes: input.notes,
+					color: input.color,
 					position: (last?.position ?? -1) + 1,
 					source: input.source,
 					sourceMatchId: input.sourceMatchId ?? null,
@@ -256,6 +263,7 @@ export class PlannerRepository implements IPlannerRepository {
 				.set({
 					name: input.name,
 					notes: input.notes,
+					color: input.color,
 					pasteUrl: input.pasteUrl,
 					version: sql`${plannedOpponents.version} + 1`,
 				})
@@ -351,6 +359,7 @@ export class PlannerRepository implements IPlannerRepository {
 				teamId: plannedOpponents.teamId,
 				name: plannedOpponents.name,
 				notes: plannedOpponents.notes,
+				color: plannedOpponents.color,
 				position: plannedOpponents.position,
 				source: plannedOpponents.source,
 				sourceMatchId: plannedOpponents.sourceMatchId,

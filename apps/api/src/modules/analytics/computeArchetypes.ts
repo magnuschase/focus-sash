@@ -44,6 +44,7 @@ export const computeArchetypes = (
 					archetype: {
 						id: tag.archetypeId,
 						name: tag.name,
+						color: tag.color,
 						preset: tag.userId === null,
 						byHand: tag.tagThreshold === null,
 					},

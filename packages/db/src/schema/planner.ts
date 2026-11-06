@@ -13,6 +13,7 @@ import {
 	uniqueIndex,
 	uuid,
 } from 'drizzle-orm/pg-core';
+import { paletteColorEnum } from './archetypes';
 import { user } from './auth';
 import { species } from './dex';
 import { matches } from './matches';
@@ -40,6 +41,8 @@ export const plannedOpponents = pgTable(
 			.references(() => teams.id, { onDelete: 'cascade' }),
 		name: text().notNull(),
 		notes: text().notNull().default(''),
+		/** Tints its card; none by default. */
+		color: paletteColorEnum(),
 		/** Its place in the team's planner, from 0. */
 		position: integer().notNull(),
 		source: plannedOpponentSourceEnum().notNull().default('MANUAL'),

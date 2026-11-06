@@ -107,6 +107,7 @@ describe('matchup planner (integration)', () => {
 			.send({
 				formatId: FORMAT,
 				name: 'Sun',
+				color: 'AMBER',
 				tagThreshold: 2,
 				groups: [
 					{ speciesIds: ['charizard'], weight: 1 },
@@ -123,6 +124,7 @@ describe('matchup planner (integration)', () => {
 		const created = await create(red, {
 			name: "Wolfe's Sun",
 			notes: 'Torkoal sets sun; Venusaur sweeps.',
+			color: 'ROSE',
 			opponentTeam: SUN.map(member),
 			plans: [
 				{
@@ -139,6 +141,7 @@ describe('matchup planner (integration)', () => {
 		sunId = planned.id;
 		expect(planned).toMatchObject({
 			name: "Wolfe's Sun",
+			color: 'ROSE',
 			source: 'MANUAL',
 			position: 0,
 			version: 1,
@@ -170,7 +173,7 @@ describe('matchup planner (integration)', () => {
 			[['Sneasler', 'Garchomp'], ['Kingambit', 'Gholdengo'], 'Fake Out Torkoal'],
 			[['Amoonguss', 'Basculegion'], [], ''],
 		]);
-		expect(planned.archetypes.map((archetype) => archetype.name)).toEqual(['Sun']);
+		expect(planned.archetypes.map(({ name, color }) => [name, color])).toEqual([['Sun', 'AMBER']]);
 
 		// Latest first: the four in common, then the same six twice; three in common is not enough.
 		expect(
@@ -307,7 +310,9 @@ describe('matchup planner (integration)', () => {
 		expect(edited.status).toBe(200);
 		const after = edited.body as PlannedOpponent;
 		expect(after.version).toBe(2);
+		// The whole of it is replaced: no notes and no colour given, none kept.
 		expect(after.notes).toBe('');
+		expect(after.color).toBeNull();
 		expect(after.plans.map((plan) => plan.leads.map((mon) => mon.speciesId))).toEqual([
 			['gholdengo', 'garchomp'],
 		]);

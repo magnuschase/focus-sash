@@ -329,6 +329,7 @@ erDiagram
     text format_id FK
     text name "unique per owner and format"
     text description
+    palette_color color "tints its tags; null: none"
     smallint tag_threshold "row weights to reach; null: tag by hand"
   }
   archetype_groups {
@@ -356,6 +357,7 @@ erDiagram
     uuid team_id FK
     text name
     text notes
+    palette_color color "tints its card; null: none"
     int position "order in the planner"
     planned_opponent_source source "MANUAL | FROM_MATCH | LIMITLESS"
     uuid source_match_id FK

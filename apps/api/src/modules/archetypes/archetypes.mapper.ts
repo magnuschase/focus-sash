@@ -6,6 +6,7 @@ export const toArchetypeResponse = (record: IArchetypeRecord): Archetype => ({
 	formatId: record.formatId,
 	name: record.name,
 	description: record.description,
+	color: record.color,
 	preset: record.userId === null,
 	tagThreshold: record.tagThreshold,
 	groups: record.groups,

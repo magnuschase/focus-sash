@@ -3,6 +3,7 @@ import type {
 	IArchetypeRule,
 	IMegaDex,
 	MatchResult,
+	PaletteColor,
 	PlannedOpponentSource,
 	PlannedOpponentsQuery,
 	SavePlannedOpponent,
@@ -14,6 +15,7 @@ export interface IPlannedOpponentRecord {
 	teamId: string;
 	name: string;
 	notes: string;
+	color: PaletteColor | null;
 	position: number;
 	source: PlannedOpponentSource;
 	sourceMatchId: string | null;
@@ -78,7 +80,7 @@ export interface IPlannerRepository {
 	findArchetypeRules(
 		userId: string,
 		formatId: string
-	): Promise<Array<IArchetypeRule & { name: string }>>;
+	): Promise<Array<IArchetypeRule & { name: string; color: PaletteColor | null }>>;
 	/** Stores a new planned opponent after the team's others. Returns its id. */
 	create(
 		userId: string,

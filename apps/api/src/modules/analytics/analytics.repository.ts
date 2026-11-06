@@ -156,6 +156,7 @@ export class AnalyticsRepository implements IAnalyticsRepository {
 				matchId: matchArchetypes.matchId,
 				archetypeId: archetypes.id,
 				name: archetypes.name,
+				color: archetypes.color,
 				userId: archetypes.userId,
 				tagThreshold: archetypes.tagThreshold,
 			})
@@ -197,6 +198,7 @@ export class AnalyticsRepository implements IAnalyticsRepository {
 				teamId: matches.teamId,
 				archetypeId: archetypes.id,
 				archetypeName: archetypes.name,
+				archetypeColor: archetypes.color,
 				wins: sql<number>`count(*) filter (where ${games.result} = 'WIN')`.mapWith(Number),
 				losses: sql<number>`count(*) filter (where ${games.result} = 'LOSS')`.mapWith(Number),
 				games: sql<number>`count(*) filter (where ${games.result} is not null)`.mapWith(Number),
@@ -215,7 +217,7 @@ export class AnalyticsRepository implements IAnalyticsRepository {
 					excludeMatchIds.length ? notInArray(matches.id, excludeMatchIds) : undefined
 				)
 			)
-			.groupBy(matches.teamId, archetypes.id, archetypes.name);
+			.groupBy(matches.teamId, archetypes.id);
 	}
 
 	private teamMatches({ userId, teamId, sources, excludeMatchIds }: ITeamGamesFilter) {

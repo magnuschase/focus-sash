@@ -2,6 +2,7 @@ import type {
 	IArchetypeGroupRule,
 	MatchResult,
 	MatchSource,
+	PaletteColor,
 	PlannedOpponentSource,
 	PlayerPlatform,
 } from '@focus-sash/contracts';
@@ -78,6 +79,7 @@ export interface IFileTournamentRecord {
 export interface IFileArchetypeRecord {
 	name: string;
 	description: string;
+	color: PaletteColor | null;
 	tagThreshold: number | null;
 	groups: IArchetypeGroupRule[];
 }
@@ -85,6 +87,7 @@ export interface IFileArchetypeRecord {
 export interface IFilePlannedRecord {
 	name: string;
 	notes: string;
+	color: PaletteColor | null;
 	source: PlannedOpponentSource;
 	pasteUrl: string | null;
 	sourceMatchId: string | null;

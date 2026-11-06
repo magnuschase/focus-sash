@@ -6138,6 +6138,21 @@
 										"name": {
 											"type": "string"
 										},
+										"color": {
+											"type": "string",
+											"enum": [
+												"ROSE",
+												"ORANGE",
+												"AMBER",
+												"LIME",
+												"TEAL",
+												"SKY",
+												"VIOLET",
+												"PINK",
+												null
+											],
+											"nullable": true
+										},
 										"preset": {
 											"type": "boolean"
 										},
@@ -6145,7 +6160,7 @@
 											"type": "boolean"
 										}
 									},
-									"required": ["id", "name", "preset", "byHand"]
+									"required": ["id", "name", "color", "preset", "byHand"]
 								},
 								"games": {
 									"type": "object",
@@ -6439,9 +6454,24 @@
 								},
 								"name": {
 									"type": "string"
+								},
+								"color": {
+									"type": "string",
+									"enum": [
+										"ROSE",
+										"ORANGE",
+										"AMBER",
+										"LIME",
+										"TEAL",
+										"SKY",
+										"VIOLET",
+										"PINK",
+										null
+									],
+									"nullable": true
 								}
 							},
-							"required": ["id", "name"]
+							"required": ["id", "name", "color"]
 						}
 					},
 					"cells": {
@@ -6614,6 +6644,21 @@
 											"name": {
 												"type": "string"
 											},
+											"color": {
+												"type": "string",
+												"enum": [
+													"ROSE",
+													"ORANGE",
+													"AMBER",
+													"LIME",
+													"TEAL",
+													"SKY",
+													"VIOLET",
+													"PINK",
+													null
+												],
+												"nullable": true
+											},
 											"assignedBy": {
 												"type": "string",
 												"enum": ["AUTO", "USER"]
@@ -6625,7 +6670,7 @@
 												"nullable": true
 											}
 										},
-										"required": ["archetypeId", "name", "assignedBy", "score"]
+										"required": ["archetypeId", "name", "color", "assignedBy", "score"]
 									}
 								},
 								"games": {
@@ -7040,6 +7085,21 @@
 								"name": {
 									"type": "string"
 								},
+								"color": {
+									"type": "string",
+									"enum": [
+										"ROSE",
+										"ORANGE",
+										"AMBER",
+										"LIME",
+										"TEAL",
+										"SKY",
+										"VIOLET",
+										"PINK",
+										null
+									],
+									"nullable": true
+								},
 								"assignedBy": {
 									"type": "string",
 									"enum": ["AUTO", "USER"]
@@ -7051,7 +7111,7 @@
 									"nullable": true
 								}
 							},
-							"required": ["archetypeId", "name", "assignedBy", "score"]
+							"required": ["archetypeId", "name", "color", "assignedBy", "score"]
 						}
 					},
 					"games": {
@@ -7404,6 +7464,21 @@
 								"name": {
 									"type": "string"
 								},
+								"color": {
+									"type": "string",
+									"enum": [
+										"ROSE",
+										"ORANGE",
+										"AMBER",
+										"LIME",
+										"TEAL",
+										"SKY",
+										"VIOLET",
+										"PINK",
+										null
+									],
+									"nullable": true
+								},
 								"assignedBy": {
 									"type": "string",
 									"enum": ["AUTO", "USER"]
@@ -7415,7 +7490,7 @@
 									"nullable": true
 								}
 							},
-							"required": ["archetypeId", "name", "assignedBy", "score"]
+							"required": ["archetypeId", "name", "color", "assignedBy", "score"]
 						}
 					},
 					"games": {
@@ -7799,6 +7874,11 @@
 					"name": {
 						"type": "string"
 					},
+					"color": {
+						"type": "string",
+						"enum": ["ROSE", "ORANGE", "AMBER", "LIME", "TEAL", "SKY", "VIOLET", "PINK", null],
+						"nullable": true
+					},
 					"assignedBy": {
 						"type": "string",
 						"enum": ["AUTO", "USER"]
@@ -7810,7 +7890,7 @@
 						"nullable": true
 					}
 				},
-				"required": ["archetypeId", "name", "assignedBy", "score"]
+				"required": ["archetypeId", "name", "color", "assignedBy", "score"]
 			},
 			"MatchRevisionDto": {
 				"type": "object",
@@ -8170,6 +8250,21 @@
 								"description": {
 									"type": "string"
 								},
+								"color": {
+									"type": "string",
+									"enum": [
+										"ROSE",
+										"ORANGE",
+										"AMBER",
+										"LIME",
+										"TEAL",
+										"SKY",
+										"VIOLET",
+										"PINK",
+										null
+									],
+									"nullable": true
+								},
 								"preset": {
 									"type": "boolean"
 								},
@@ -8230,6 +8325,7 @@
 								"formatId",
 								"name",
 								"description",
+								"color",
 								"preset",
 								"tagThreshold",
 								"groups",
@@ -8351,6 +8447,12 @@
 						"type": "string",
 						"maxLength": 500
 					},
+					"color": {
+						"type": "string",
+						"enum": ["ROSE", "ORANGE", "AMBER", "LIME", "TEAL", "SKY", "VIOLET", "PINK", null],
+						"default": null,
+						"nullable": true
+					},
 					"tagThreshold": {
 						"type": "integer",
 						"minimum": 1,
@@ -8409,6 +8511,11 @@
 					},
 					"description": {
 						"type": "string"
+					},
+					"color": {
+						"type": "string",
+						"enum": ["ROSE", "ORANGE", "AMBER", "LIME", "TEAL", "SKY", "VIOLET", "PINK", null],
+						"nullable": true
 					},
 					"preset": {
 						"type": "boolean"
@@ -8470,6 +8577,7 @@
 					"formatId",
 					"name",
 					"description",
+					"color",
 					"preset",
 					"tagThreshold",
 					"groups",
@@ -8500,6 +8608,21 @@
 								},
 								"notes": {
 									"type": "string"
+								},
+								"color": {
+									"type": "string",
+									"enum": [
+										"ROSE",
+										"ORANGE",
+										"AMBER",
+										"LIME",
+										"TEAL",
+										"SKY",
+										"VIOLET",
+										"PINK",
+										null
+									],
+									"nullable": true
 								},
 								"source": {
 									"type": "string",
@@ -8628,9 +8751,24 @@
 											},
 											"name": {
 												"type": "string"
+											},
+											"color": {
+												"type": "string",
+												"enum": [
+													"ROSE",
+													"ORANGE",
+													"AMBER",
+													"LIME",
+													"TEAL",
+													"SKY",
+													"VIOLET",
+													"PINK",
+													null
+												],
+												"nullable": true
 											}
 										},
-										"required": ["id", "name"]
+										"required": ["id", "name", "color"]
 									}
 								},
 								"games": {
@@ -8764,6 +8902,7 @@
 								"teamId",
 								"name",
 								"notes",
+								"color",
 								"source",
 								"sourceMatchId",
 								"pasteUrl",
@@ -8808,6 +8947,12 @@
 						"default": "",
 						"type": "string",
 						"maxLength": 20000
+					},
+					"color": {
+						"type": "string",
+						"enum": ["ROSE", "ORANGE", "AMBER", "LIME", "TEAL", "SKY", "VIOLET", "PINK", null],
+						"default": null,
+						"nullable": true
 					},
 					"opponentTeam": {
 						"minItems": 1,
@@ -8934,6 +9079,11 @@
 					},
 					"notes": {
 						"type": "string"
+					},
+					"color": {
+						"type": "string",
+						"enum": ["ROSE", "ORANGE", "AMBER", "LIME", "TEAL", "SKY", "VIOLET", "PINK", null],
+						"nullable": true
 					},
 					"source": {
 						"type": "string",
@@ -9065,9 +9215,24 @@
 								},
 								"name": {
 									"type": "string"
+								},
+								"color": {
+									"type": "string",
+									"enum": [
+										"ROSE",
+										"ORANGE",
+										"AMBER",
+										"LIME",
+										"TEAL",
+										"SKY",
+										"VIOLET",
+										"PINK",
+										null
+									],
+									"nullable": true
 								}
 							},
-							"required": ["id", "name"]
+							"required": ["id", "name", "color"]
 						}
 					},
 					"games": {
@@ -9201,6 +9366,7 @@
 					"teamId",
 					"name",
 					"notes",
+					"color",
 					"source",
 					"sourceMatchId",
 					"pasteUrl",
@@ -9247,6 +9413,12 @@
 						"default": "",
 						"type": "string",
 						"maxLength": 20000
+					},
+					"color": {
+						"type": "string",
+						"enum": ["ROSE", "ORANGE", "AMBER", "LIME", "TEAL", "SKY", "VIOLET", "PINK", null],
+						"default": null,
+						"nullable": true
 					},
 					"opponentTeam": {
 						"minItems": 1,
@@ -10669,6 +10841,22 @@
 									"type": "string",
 									"maxLength": 500
 								},
+								"color": {
+									"type": "string",
+									"enum": [
+										"ROSE",
+										"ORANGE",
+										"AMBER",
+										"LIME",
+										"TEAL",
+										"SKY",
+										"VIOLET",
+										"PINK",
+										null
+									],
+									"default": null,
+									"nullable": true
+								},
 								"tagThreshold": {
 									"type": "integer",
 									"minimum": 1,
@@ -11099,6 +11287,22 @@
 									"type": "string",
 									"maxLength": 20000
 								},
+								"color": {
+									"type": "string",
+									"enum": [
+										"ROSE",
+										"ORANGE",
+										"AMBER",
+										"LIME",
+										"TEAL",
+										"SKY",
+										"VIOLET",
+										"PINK",
+										null
+									],
+									"default": null,
+									"nullable": true
+								},
 								"source": {
 									"type": "string",
 									"enum": ["MANUAL", "FROM_MATCH", "LIMITLESS"]
@@ -11297,6 +11501,22 @@
 										"description": {
 											"type": "string",
 											"maxLength": 500
+										},
+										"color": {
+											"type": "string",
+											"enum": [
+												"ROSE",
+												"ORANGE",
+												"AMBER",
+												"LIME",
+												"TEAL",
+												"SKY",
+												"VIOLET",
+												"PINK",
+												null
+											],
+											"default": null,
+											"nullable": true
 										},
 										"tagThreshold": {
 											"type": "integer",
@@ -11727,6 +11947,22 @@
 										"notes": {
 											"type": "string",
 											"maxLength": 20000
+										},
+										"color": {
+											"type": "string",
+											"enum": [
+												"ROSE",
+												"ORANGE",
+												"AMBER",
+												"LIME",
+												"TEAL",
+												"SKY",
+												"VIOLET",
+												"PINK",
+												null
+											],
+											"default": null,
+											"nullable": true
 										},
 										"source": {
 											"type": "string",

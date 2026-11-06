@@ -1,6 +1,7 @@
 import { z } from 'zod';
 import { StatsMonSchema } from './statsMon.schema';
 import { WinRecordSchema } from './winRecord.schema';
+import { PALETTE_COLOR } from '../common/PaletteColor.enum';
 
 /** Every team of the user's in a format against every archetype it met: the game records. */
 export const ArchetypeMatrixSchema = z.object({
@@ -14,7 +15,9 @@ export const ArchetypeMatrixSchema = z.object({
 		})
 	),
 	/** Archetypes met, most played first. */
-	archetypes: z.array(z.object({ id: z.uuid(), name: z.string() })),
+	archetypes: z.array(
+		z.object({ id: z.uuid(), name: z.string(), color: z.enum(PALETTE_COLOR).nullable() })
+	),
 	cells: z.array(WinRecordSchema.extend({ teamId: z.uuid(), archetypeId: z.uuid() })),
 });
 

@@ -1,4 +1,4 @@
-import type { MatchSource } from '@focus-sash/contracts';
+import type { MatchSource, PaletteColor } from '@focus-sash/contracts';
 import type { IArchetypeTag } from './ArchetypeTag.interface';
 import type { IReplayMovesRecord } from './ReplayMovesRecord.interface';
 import type { ISpeciesRecord } from './SpeciesRecord.interface';
@@ -28,6 +28,7 @@ export interface IMatrixCellRecord {
 	teamId: string;
 	archetypeId: string;
 	archetypeName: string;
+	archetypeColor: PaletteColor | null;
 	wins: number;
 	losses: number;
 	games: number;

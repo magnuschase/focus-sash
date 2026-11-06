@@ -506,6 +506,7 @@ export class MatchesRepository implements IMatchesRepository {
 				matchId: matchArchetypes.matchId,
 				archetypeId: matchArchetypes.archetypeId,
 				name: archetypes.name,
+				color: archetypes.color,
 				assignedBy: matchArchetypes.assignedBy,
 				score: matchArchetypes.score,
 			})

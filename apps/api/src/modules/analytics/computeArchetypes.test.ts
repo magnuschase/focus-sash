@@ -14,6 +14,7 @@ const tag = (
 	matchId,
 	archetypeId,
 	name: archetypeId.charAt(0).toUpperCase() + archetypeId.slice(1),
+	color: archetypeId === 'sun' ? 'AMBER' : null,
 	userId: archetypeId === 'rain' ? null : 'user',
 	tagThreshold,
 });
@@ -45,9 +46,9 @@ describe('computeArchetypes', () => {
 		expect(result.games).toBe(6);
 		expect(result.untaggedMatches).toBe(0);
 		expect(result.archetypes.map((row) => row.archetype)).toEqual([
-			{ id: 'sun', name: 'Sun', preset: false, byHand: false },
-			{ id: 'rain', name: 'Rain', preset: true, byHand: false },
-			{ id: 'balance', name: 'Balance', preset: false, byHand: true },
+			{ id: 'sun', name: 'Sun', color: 'AMBER', preset: false, byHand: false },
+			{ id: 'rain', name: 'Rain', color: null, preset: true, byHand: false },
+			{ id: 'balance', name: 'Balance', color: null, preset: false, byHand: true },
 		]);
 		const [sun, , balance] = result.archetypes;
 		expect(sun).toMatchObject({

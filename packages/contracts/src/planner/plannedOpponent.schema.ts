@@ -5,6 +5,7 @@ import { createPageSchema } from '../common/pagination.schema';
 import { MATCH_RESULT } from '../matches/MatchResult.enum';
 import { MATCH_CONFIDENCE } from './MatchConfidence.enum';
 import { PLANNED_OPPONENT_SOURCE } from './PlannedOpponentSource.enum';
+import { PALETTE_COLOR } from '../common/PaletteColor.enum';
 
 /** A match of the team's played against a planned opponent, as far as its opponent team tells. */
 export const PlannedMatchSchema = z.object({
@@ -26,6 +27,8 @@ export const PlannedOpponentSchema = z.object({
 	teamId: z.uuid(),
 	name: z.string(),
 	notes: z.string(),
+	/** Tints its card; none by default. */
+	color: z.enum(PALETTE_COLOR).nullable(),
 	source: z.enum(PLANNED_OPPONENT_SOURCE),
 	sourceMatchId: z.uuid().nullable(),
 	/** The pokepast.es link its six was imported from. */
@@ -52,7 +55,9 @@ export const PlannedOpponentSchema = z.object({
 		})
 	),
 	/** The archetypes its six fits (business rule 7). */
-	archetypes: z.array(z.object({ id: z.uuid(), name: z.string() })),
+	archetypes: z.array(
+		z.object({ id: z.uuid(), name: z.string(), color: z.enum(PALETTE_COLOR).nullable() })
+	),
 	/** The record of the games of the confirmed and of the possible matches. */
 	games: z.object({ confirmed: WinRecordSchema, possible: WinRecordSchema }),
 	/** Confirmed and possible matches, latest first. */

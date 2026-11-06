@@ -5,6 +5,7 @@ import { createColumnHelper, type ColumnDef } from '@tanstack/react-table';
 import { useMemo } from 'react';
 import { MonSprites } from './MonSprites';
 import { WinRate } from './WinRate';
+import { ColorDot } from '../Palette/ColorDot';
 
 type ArchetypeRow = TeamArchetypes['archetypes'][number];
 
@@ -36,10 +37,13 @@ export const useArchetypeStatsColumns = () =>
 					id: 'archetype',
 					header: 'Archetype',
 					cell: ({ row }) => {
-						const { name, preset, byHand } = row.original.archetype;
+						const { name, color, preset, byHand } = row.original.archetype;
 						return (
 							<span className='flex flex-wrap items-center gap-2'>
-								<span>{name}</span>
+								<span className='flex items-center gap-2'>
+									<ColorDot color={color} />
+									{name}
+								</span>
 								{(preset || byHand) && (
 									<span className='rounded bg-surface-raised px-1.5 py-0.5 font-mono text-[0.6rem] tracking-wider text-muted uppercase'>
 										{preset ? 'preset' : 'by hand'}

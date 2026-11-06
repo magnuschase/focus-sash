@@ -6,6 +6,7 @@ import { toOpponentTeamInput } from '@/lib/toOpponentTeamInput';
 export const toSavePlannedOpponent = (values: PlannedOpponentFormValues): SavePlannedOpponent => ({
 	name: values.name.trim(),
 	notes: values.notes,
+	color: values.color,
 	opponentTeam: toOpponentTeamInput(values.opponentTeam),
 	plans: values.plans.map(({ slots, notes }) => ({
 		leads: slots.slice(0, 2),

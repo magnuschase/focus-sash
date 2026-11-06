@@ -7,6 +7,7 @@ import { MATCH_SOURCE } from '../matches/MatchSource.enum';
 import { OpponentMemberInputSchema } from '../matches/opponentMemberInput.schema';
 import { MatchupPlanInputSchema } from '../planner/matchupPlanInput.schema';
 import { PLANNED_OPPONENT_SOURCE } from '../planner/PlannedOpponentSource.enum';
+import { PALETTE_COLOR } from '../common/PaletteColor.enum';
 
 /** Identifies the format of the file, so an import can tell it from another app's. */
 export const TEAM_FILE_KIND = 'focus-sash.team';
@@ -40,6 +41,8 @@ export const TeamFileSchema = z.object({
 			z.object({
 				name: z.string().trim().min(1).max(40),
 				description: z.string().max(500),
+				/** Missing in files written before archetypes had colours. */
+				color: z.enum(PALETTE_COLOR).nullable().default(null),
 				tagThreshold: z.number().int().min(1).max(120).nullable(),
 				groups: z
 					.array(
@@ -136,6 +139,8 @@ export const TeamFileSchema = z.object({
 			z.object({
 				name: z.string().trim().min(1).max(60),
 				notes: z.string().max(20_000),
+				/** Missing in files written before planned teams had colours. */
+				color: z.enum(PALETTE_COLOR).nullable().default(null),
 				source: z.enum(PLANNED_OPPONENT_SOURCE),
 				pasteUrl: z.string().max(200).nullable(),
 				/** The `ref` of the match its six was taken from. */

@@ -31,6 +31,7 @@ import {
 	type ArchetypeFormValues,
 } from '@/lib/schemas/archetypes/archetypeForm.schema';
 import { SpeciesMultiCombobox } from '../Notebook/SpeciesMultiCombobox';
+import { PaletteColorField } from '../Palette/PaletteColorField';
 
 /** What a new or edited archetype starts from: its own values, a suggestion's, or a blank one. */
 const toValues = (
@@ -40,6 +41,7 @@ const toValues = (
 	name: archetype?.name ?? '',
 	formatId: archetype && 'formatId' in archetype ? archetype.formatId : formatId,
 	description: archetype && 'description' in archetype ? archetype.description : '',
+	color: archetype && 'color' in archetype ? archetype.color : null,
 	tagThreshold: archetype?.tagThreshold ?? 3,
 	preset: false,
 	groups: archetype
@@ -142,6 +144,7 @@ export const ArchetypeForm = ({
 					placeholder='What the team does, what to watch for'
 					rows={2}
 				/>
+				<PaletteColorField<ArchetypeFormValues> name='color' />
 				<section className='flex flex-col gap-2'>
 					<MonoLabel>Pokémon and weights</MonoLabel>
 					<p className='text-xs text-muted'>

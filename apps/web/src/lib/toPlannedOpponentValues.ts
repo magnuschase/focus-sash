@@ -8,6 +8,7 @@ export const toPlannedOpponentValues = (
 ): PlannedOpponentFormValues => ({
 	name: planned?.name ?? '',
 	notes: planned?.notes ?? '',
+	color: planned?.color ?? null,
 	opponentTeam: toOpponentTeamValues(planned?.opponentTeam),
 	plans: (planned?.plans ?? []).map((plan) => ({
 		slots: [

@@ -1,19 +1,24 @@
 import { Inject, Injectable } from '@nestjs/common';
 import {
+	scoreArchetypes,
 	USER_ROLE,
 	VALIDATION_LOCATION,
 	type Archetype,
 	type ArchetypePage,
 	type ArchetypesQuery,
+	type ArchetypeSuggestionPage,
+	type ArchetypeSuggestionsQuery,
 	type SaveArchetype,
 } from '@focus-sash/contracts';
 import { isUniqueViolation } from '@focus-sash/db';
+import { toId } from '@focus-sash/integrations';
 import type { ISessionUser } from '../../auth/SessionUser.interface';
 import { BadRequestError } from '../../common/errors/BadRequestError';
 import { ConflictError } from '../../common/errors/ConflictError';
 import { ForbiddenError } from '../../common/errors/ForbiddenError';
 import { NotFoundError } from '../../common/errors/NotFoundError';
 import { toArchetypeResponse } from './archetypes.mapper';
+import { suggestArchetypes } from './suggestArchetypes';
 import { ARCHETYPES_REPOSITORY } from './archetypes.tokens';
 import type { IArchetypeRecord, IArchetypesRepository } from './ArchetypesRepository.interface';
 
@@ -38,6 +43,55 @@ export class ArchetypesService {
 			pageSize: query.pageSize,
 			total,
 		};
+	}
+
+	/**
+	 * Archetypes worth adding in a format: pairs of Pokémon the user's opponents often brought
+	 * together (and mostly only together) that the presets and their archetypes do not tag yet, each
+	 * as rows to start an archetype from, with the partners that usually came along.
+	 */
+	async suggest(
+		user: ISessionUser,
+		{ formatId }: ArchetypeSuggestionsQuery
+	): Promise<ArchetypeSuggestionPage> {
+		const [sixes, rules] = await Promise.all([
+			this.archetypesRepository.findOpponentSixes(user.id, formatId),
+			this.archetypesRepository.findRules(user.id, formatId),
+		]);
+		const records = await this.archetypesRepository.findSpeciesRecords([
+			...sixes.flat(),
+			...rules.flatMap((rule) => rule.groups.flatMap((group) => group.speciesIds)),
+		]);
+		const bases = new Map(records.map((record) => [record.id, toId(record.baseSpecies)]));
+		const baseOf = (speciesId: string) => bases.get(speciesId) ?? speciesId;
+		const dex = await this.archetypesRepository.findMegaDex(baseOf);
+		const cores = suggestArchetypes(
+			sixes.map((six) => six.map(baseOf)),
+			(team) => scoreArchetypes({ six: team, megas: [] }, rules, dex).length > 0
+		);
+		const shown = new Map(
+			(
+				await this.archetypesRepository.findSpeciesRecords(
+					cores.flatMap(({ core, partners }) => [...core, ...partners])
+				)
+			).map(({ id, name, spriteId }) => [id, { speciesId: id, name, spriteId }])
+		);
+		const mon = (speciesId: string) =>
+			shown.get(speciesId) ?? { speciesId, name: speciesId, spriteId: null };
+		const items = cores.map(({ core, partners, teams }) => ({
+			name: core
+				.map((speciesId) => mon(speciesId).name)
+				.join(' + ')
+				.slice(0, 40),
+			// The pair tags a team; its partners add to the score.
+			tagThreshold: 4,
+			groups: [
+				...core.map((speciesId) => ({ pokemon: [mon(speciesId)], weight: 2, required: false })),
+				...partners.map((speciesId) => ({ pokemon: [mon(speciesId)], weight: 1, required: false })),
+			],
+			matches: teams,
+		}));
+		return { items, page: 1, pageSize: items.length, total: items.length };
 	}
 
 	async create(user: ISessionUser, { preset, ...input }: SaveArchetype): Promise<Archetype> {

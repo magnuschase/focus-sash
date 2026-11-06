@@ -1,6 +1,7 @@
 import type { Server } from 'node:http';
 import type {
 	Archetype,
+	ArchetypeSuggestionPage,
 	ArchetypeMatrix,
 	ArchetypePage,
 	Match,
@@ -385,5 +386,25 @@ describe('archetypes and match tags (integration)', () => {
 				]
 			)
 		).toEqual(['Perish trap']);
+	});
+
+	it('suggests a pair the opponents bring together that no archetype tags yet', async () => {
+		for (const opponent of ['Kris', 'Ethan', 'Lyra']) {
+			// eslint-disable-next-line no-await-in-loop -- matches noted one after another
+			await noteMatch(opponent, ['amoonguss', 'gholdengo', 'kingambit']);
+		}
+		const response = await request(server)
+			.get(`/api/v1/archetypes/suggestions?formatId=${FORMAT}`)
+			.set('Cookie', red);
+		expect(response.status).toBe(200);
+		const [first] = (response.body as ArchetypeSuggestionPage).items;
+		expect(first).toMatchObject({ name: 'Amoonguss + Gholdengo', tagThreshold: 4, matches: 3 });
+		expect(
+			first?.groups.map((group) => [group.pokemon.map((mon) => mon.speciesId), group.weight])
+		).toEqual([
+			[['amoonguss'], 2],
+			[['gholdengo'], 2],
+			[['kingambit'], 1],
+		]);
 	});
 });

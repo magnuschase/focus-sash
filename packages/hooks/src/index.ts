@@ -43,6 +43,7 @@ export * from './queries/useGames';
 export * from './queries/useImportJobReplays';
 export * from './queries/useVsRecorderExport';
 export * from './queries/useTeamFile';
+export * from './queries/useArchetypeSuggestions';
 export * from './mutations/useSignIn';
 export * from './mutations/useSignUp';
 export * from './mutations/useSignOut';

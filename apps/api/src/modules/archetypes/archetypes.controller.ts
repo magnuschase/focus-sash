@@ -12,6 +12,8 @@ import {
 	ArchetypeDto,
 	ArchetypeIdParamDto,
 	ArchetypePageDto,
+	ArchetypeSuggestionPageDto,
+	ArchetypeSuggestionsQueryDto,
 	ArchetypesQueryDto,
 	SaveArchetypeDto,
 } from './archetypes.dto';
@@ -28,6 +30,16 @@ export class ArchetypesController {
 	@ApiOkResponse({ type: ArchetypePageDto })
 	list(@CurrentUser() user: ISessionUser, @Query() query: ArchetypesQueryDto) {
 		return this.archetypesService.list(user, query);
+	}
+
+	/**
+	 * Archetypes worth adding in a format: pairs of Pokémon the user's opponents often brought
+	 * together that no archetype tags yet, with their usual partners.
+	 */
+	@Get('suggestions')
+	@ApiOkResponse({ type: ArchetypeSuggestionPageDto })
+	suggest(@CurrentUser() user: ISessionUser, @Query() query: ArchetypeSuggestionsQueryDto) {
+		return this.archetypesService.suggest(user, query);
 	}
 
 	/**

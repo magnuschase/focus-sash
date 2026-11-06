@@ -1,6 +1,11 @@
 'use client';
 
-import { ARCHETYPE_MAX_GROUPS, ARCHETYPE_MAX_SPECIES, type Archetype } from '@focus-sash/contracts';
+import {
+	ARCHETYPE_MAX_GROUPS,
+	ARCHETYPE_MAX_SPECIES,
+	type Archetype,
+	type ArchetypeSuggestion,
+} from '@focus-sash/contracts';
 import { useFormats, useSaveArchetype } from '@focus-sash/hooks';
 import {
 	Button,
@@ -27,10 +32,14 @@ import {
 } from '@/lib/schemas/archetypes/archetypeForm.schema';
 import { SpeciesMultiCombobox } from '../Notebook/SpeciesMultiCombobox';
 
-const toValues = (archetype: Archetype | null, formatId: string): ArchetypeFormValues => ({
+/** What a new or edited archetype starts from: its own values, a suggestion's, or a blank one. */
+const toValues = (
+	archetype: Archetype | ArchetypeSuggestion | null,
+	formatId: string
+): ArchetypeFormValues => ({
 	name: archetype?.name ?? '',
-	formatId: archetype?.formatId ?? formatId,
-	description: archetype?.description ?? '',
+	formatId: archetype && 'formatId' in archetype ? archetype.formatId : formatId,
+	description: archetype && 'description' in archetype ? archetype.description : '',
 	tagThreshold: archetype?.tagThreshold ?? 3,
 	preset: false,
 	groups: archetype
@@ -45,11 +54,14 @@ const toValues = (archetype: Archetype | null, formatId: string): ArchetypeFormV
  */
 export const ArchetypeForm = ({
 	archetype,
+	suggested,
 	canAddPreset,
 	onDone,
 }: {
 	/** None for a new one. */
 	archetype: Archetype | null;
+	/** A new one started from a suggestion, in its format. */
+	suggested?: { suggestion: ArchetypeSuggestion; formatId: string };
 	/** Admins may add presets every user has. */
 	canAddPreset: boolean;
 	onDone: () => void;
@@ -58,7 +70,9 @@ export const ArchetypeForm = ({
 	const saveArchetype = useSaveArchetype();
 	const form = useForm<ArchetypeFormValues>({
 		resolver: zodResolver(ArchetypeFormSchema),
-		defaultValues: toValues(archetype, pickDefaultFormatId(formats)),
+		defaultValues: suggested
+			? toValues(suggested.suggestion, suggested.formatId)
+			: toValues(archetype, pickDefaultFormatId(formats)),
 	});
 	// The formats may load after the form: a new archetype then takes the newest one.
 	useEffect(() => {

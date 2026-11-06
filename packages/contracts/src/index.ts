@@ -80,6 +80,8 @@ export * from './archetypes/scoreArchetypes';
 export * from './archetypes/archetype.schema';
 export * from './archetypes/saveArchetype.schema';
 export * from './archetypes/archetypesQuery.schema';
+export * from './archetypes/archetypeSuggestionsQuery.schema';
+export * from './archetypes/archetypeSuggestion.schema';
 export * from './analytics/statsMon.schema';
 export * from './analytics/winRecord.schema';
 export * from './analytics/analyticsQuery.schema';

@@ -1,4 +1,9 @@
-import type { ArchetypesQuery, SaveArchetype } from '@focus-sash/contracts';
+import type {
+	ArchetypesQuery,
+	IArchetypeRule,
+	IMegaDex,
+	SaveArchetype,
+} from '@focus-sash/contracts';
 
 /** An archetype with its Pokémon and how many of the user's matches it tags. */
 export interface IArchetypeRecord {
@@ -29,6 +34,14 @@ export interface IArchetypesRepository {
 	formatExists(formatId: string): Promise<boolean>;
 	/** Of the species, those the dex has. */
 	findKnownSpecies(speciesIds: string[]): Promise<string[]>;
+	/** The opponent's six of each of the user's matches in the format. */
+	findOpponentSixes(userId: string, formatId: string): Promise<string[][]>;
+	findSpeciesRecords(
+		speciesIds: string[]
+	): Promise<Array<{ id: string; name: string; spriteId: string; baseSpecies: string }>>;
+	/** The presets and the user's own archetypes of the format that tag automatically. */
+	findRules(userId: string, formatId: string): Promise<IArchetypeRule[]>;
+	findMegaDex(baseOf: (speciesId: string) => string): Promise<IMegaDex>;
 	/**
 	 * Stores a new archetype (a preset without an owner) and tags its owner's matches (every
 	 * user's, for a preset) of its format again, in one transaction. Returns its id.

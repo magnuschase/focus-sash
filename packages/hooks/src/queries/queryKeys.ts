@@ -82,6 +82,7 @@ export const gameKeys = {
 export const archetypeKeys = {
 	all: ['archetypes'] as const,
 	list: (query: Partial<ArchetypesQuery>) => [...archetypeKeys.all, 'list', query] as const,
+	suggestions: (formatId: string) => [...archetypeKeys.all, 'suggestions', formatId] as const,
 };
 
 export const plannerKeys = {

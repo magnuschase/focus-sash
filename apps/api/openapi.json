@@ -2280,6 +2280,40 @@
 				"tags": ["archetypes"]
 			}
 		},
+		"/api/v1/archetypes/suggestions": {
+			"get": {
+				"operationId": "ArchetypesController_suggest",
+				"parameters": [
+					{
+						"name": "formatId",
+						"required": true,
+						"in": "query",
+						"schema": {
+							"minLength": 1,
+							"type": "string"
+						}
+					}
+				],
+				"responses": {
+					"200": {
+						"description": "",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/ArchetypeSuggestionPageDto"
+								}
+							}
+						}
+					}
+				},
+				"security": [
+					{
+						"cookie": []
+					}
+				],
+				"tags": ["archetypes"]
+			}
+		},
 		"/api/v1/archetypes/{id}": {
 			"put": {
 				"operationId": "ArchetypesController_update",
@@ -8133,6 +8167,84 @@
 								"matches",
 								"updatedAt"
 							]
+						}
+					},
+					"page": {
+						"type": "integer",
+						"minimum": -9007199254740991,
+						"maximum": 9007199254740991
+					},
+					"pageSize": {
+						"type": "integer",
+						"minimum": -9007199254740991,
+						"maximum": 9007199254740991
+					},
+					"total": {
+						"type": "integer",
+						"minimum": -9007199254740991,
+						"maximum": 9007199254740991
+					}
+				},
+				"required": ["items", "page", "pageSize", "total"]
+			},
+			"ArchetypeSuggestionPageDto": {
+				"type": "object",
+				"properties": {
+					"items": {
+						"type": "array",
+						"items": {
+							"type": "object",
+							"properties": {
+								"name": {
+									"type": "string"
+								},
+								"tagThreshold": {
+									"type": "integer",
+									"minimum": -9007199254740991,
+									"maximum": 9007199254740991
+								},
+								"groups": {
+									"type": "array",
+									"items": {
+										"type": "object",
+										"properties": {
+											"pokemon": {
+												"type": "array",
+												"items": {
+													"type": "object",
+													"properties": {
+														"speciesId": {
+															"type": "string"
+														},
+														"name": {
+															"type": "string"
+														},
+														"spriteId": {
+															"type": ["string", "null"]
+														}
+													},
+													"required": ["speciesId", "name", "spriteId"]
+												}
+											},
+											"weight": {
+												"type": "integer",
+												"minimum": -9007199254740991,
+												"maximum": 9007199254740991
+											},
+											"required": {
+												"type": "boolean"
+											}
+										},
+										"required": ["pokemon", "weight", "required"]
+									}
+								},
+								"matches": {
+									"type": "integer",
+									"minimum": -9007199254740991,
+									"maximum": 9007199254740991
+								}
+							},
+							"required": ["name", "tagThreshold", "groups", "matches"]
 						}
 					},
 					"page": {

@@ -1,6 +1,6 @@
 'use client';
 
-import { USER_ROLE, type Archetype } from '@focus-sash/contracts';
+import { USER_ROLE, type Archetype, type ArchetypeSuggestion } from '@focus-sash/contracts';
 import { useArchetypes, useDeleteArchetype, useFormats, useMe } from '@focus-sash/hooks';
 import {
 	Button,
@@ -17,6 +17,7 @@ import { useState } from 'react';
 import { InlineDeleteButton } from '../Team/InlineDeleteButton';
 import { MonSprites } from '../Team/MonSprites';
 import { ArchetypeForm } from './ArchetypeForm';
+import { ArchetypeSuggestions } from './ArchetypeSuggestions';
 
 const ALL = { page: 1, pageSize: 100 } as const;
 const NEW = 'new';
@@ -111,6 +112,11 @@ export const ArchetypesPage = () => {
 	const deleteArchetype = useDeleteArchetype();
 	/** The archetype being edited, or `new` for one being added. */
 	const [editing, setEditing] = useState<string | null>(null);
+	/** A suggestion a new archetype starts from. */
+	const [suggested, setSuggested] = useState<{
+		suggestion: ArchetypeSuggestion;
+		formatId: string;
+	} | null>(null);
 	const isAdmin = me?.role === USER_ROLE.Admin;
 	const formatName = (formatId: string) => {
 		const format = formats.find((candidate) => candidate.id === formatId);
@@ -139,8 +145,24 @@ export const ArchetypesPage = () => {
 				</Button>
 			</CardHeader>
 			<div className='flex flex-col gap-3'>
+				<ArchetypeSuggestions
+					onPick={(picked) => {
+						setSuggested(picked);
+						setEditing(NEW);
+					}}
+				/>
 				{editing === NEW && (
-					<ArchetypeForm archetype={null} canAddPreset={isAdmin} onDone={() => setEditing(null)} />
+					<ArchetypeForm
+						// A new suggestion starts the form over.
+						key={suggested?.suggestion.name ?? NEW}
+						archetype={null}
+						suggested={suggested ?? undefined}
+						canAddPreset={isAdmin}
+						onDone={() => {
+							setEditing(null);
+							setSuggested(null);
+						}}
+					/>
 				)}
 				{isPending && <Spinner className='mx-auto size-6' />}
 				{data?.items.map((archetype) =>

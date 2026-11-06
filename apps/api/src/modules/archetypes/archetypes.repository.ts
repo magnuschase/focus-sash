@@ -1,13 +1,16 @@
 import { Inject, Injectable } from '@nestjs/common';
-import { and, asc, count, eq, inArray, isNull, or, sql, type SQL } from 'drizzle-orm';
+import { and, asc, count, eq, inArray, isNotNull, isNull, or, sql, type SQL } from 'drizzle-orm';
 import type { ArchetypesQuery, SaveArchetype } from '@focus-sash/contracts';
 import {
 	archetypeGroups,
 	archetypeSpecies,
 	archetypes,
+	findArchetypeGroups,
+	findMegaDex,
 	formats,
 	matchArchetypes,
 	matches,
+	opponentTeamMembers,
 	retagMatches,
 	species,
 	type Database,
@@ -95,6 +98,60 @@ export class ArchetypesRepository implements IArchetypesRepository {
 			.from(species)
 			.where(inArray(species.id, speciesIds));
 		return rows.map((row) => row.id);
+	}
+
+	async findOpponentSixes(userId: string, formatId: string) {
+		const rows = await this.db
+			.select({ matchId: opponentTeamMembers.matchId, speciesId: opponentTeamMembers.speciesId })
+			.from(opponentTeamMembers)
+			.innerJoin(matches, eq(matches.id, opponentTeamMembers.matchId))
+			.where(and(eq(matches.userId, userId), eq(matches.formatId, formatId)));
+		const sixes = new Map<string, string[]>();
+		rows.forEach(({ matchId, speciesId }) =>
+			sixes.set(matchId, [...(sixes.get(matchId) ?? []), speciesId])
+		);
+		return [...sixes.values()];
+	}
+
+	async findSpeciesRecords(speciesIds: string[]) {
+		if (!speciesIds.length) {
+			return [];
+		}
+		return this.db
+			.select({
+				id: species.id,
+				name: species.name,
+				spriteId: species.spriteId,
+				baseSpecies: species.baseSpecies,
+			})
+			.from(species)
+			.where(inArray(species.id, [...new Set(speciesIds)]));
+	}
+
+	async findRules(userId: string, formatId: string) {
+		const rows = await this.db
+			.select({ id: archetypes.id, tagThreshold: archetypes.tagThreshold })
+			.from(archetypes)
+			.where(
+				and(
+					visibleTo(userId),
+					eq(archetypes.formatId, formatId),
+					isNotNull(archetypes.tagThreshold)
+				)
+			);
+		const groups = await findArchetypeGroups(
+			this.db,
+			rows.map((row) => row.id)
+		);
+		return rows.map(({ id, tagThreshold }) => ({
+			id,
+			tagThreshold: tagThreshold ?? 0,
+			groups: groups.get(id) ?? [],
+		}));
+	}
+
+	findMegaDex(baseOf: (speciesId: string) => string) {
+		return findMegaDex(this.db, baseOf);
 	}
 
 	async create(input: Omit<SaveArchetype, 'preset'>, ownerId: string | null) {

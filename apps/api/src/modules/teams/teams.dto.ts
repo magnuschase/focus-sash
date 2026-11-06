@@ -1,4 +1,5 @@
 import {
+	DeleteTeamQuerySchema,
 	ImportTeamSchema,
 	ParsedPasteSchema,
 	ParsePasteSchema,
@@ -18,3 +19,4 @@ export class ParsePasteDto extends createZodDto(ParsePasteSchema) {}
 export class ParsedPasteDto extends createZodDto(ParsedPasteSchema) {}
 export class UpdateTeamDto extends createZodDto(UpdateTeamSchema) {}
 export class TeamIdParamDto extends createZodDto(z.object({ id: z.uuid() })) {}
+export class DeleteTeamQueryDto extends createZodDto(DeleteTeamQuerySchema) {}

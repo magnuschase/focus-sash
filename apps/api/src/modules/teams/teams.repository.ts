@@ -1,7 +1,15 @@
 import { Inject, Injectable } from '@nestjs/common';
 import { and, asc, count, desc, eq, ilike, inArray, isNull, sql, type SQL } from 'drizzle-orm';
 import type { TeamsQuery } from '@focus-sash/contracts';
-import { formats, items, species, teamMembers, teams, type Database } from '@focus-sash/db';
+import {
+	formats,
+	items,
+	matches,
+	species,
+	teamMembers,
+	teams,
+	type Database,
+} from '@focus-sash/db';
 import { escapeLike } from '../../common/database/escapeLike';
 import { DATABASE } from '../../database/database.tokens';
 import type {
@@ -151,11 +159,27 @@ export class TeamsRepository implements ITeamsRepository {
 			.where(this.ownedBy(userId, teamId));
 	}
 
-	async delete(userId: string, teamId: string) {
-		const deleted = await this.db
-			.delete(teams)
-			.where(this.ownedBy(userId, teamId))
-			.returning({ id: teams.id });
-		return deleted.length > 0;
+	async countMatches(teamId: string) {
+		const [row] = await this.db
+			.select({ total: count() })
+			.from(matches)
+			.where(eq(matches.teamId, teamId));
+		return row?.total ?? 0;
+	}
+
+	delete(userId: string, teamId: string) {
+		return this.db.transaction(async (tx) => {
+			const [own] = await tx
+				.select({ id: teams.id })
+				.from(teams)
+				.where(this.ownedBy(userId, teamId));
+			if (!own) {
+				return false;
+			}
+			// Their games, picks, notes, tags and history go with them.
+			await tx.delete(matches).where(eq(matches.teamId, teamId));
+			await tx.delete(teams).where(eq(teams.id, teamId));
+			return true;
+		});
 	}
 }

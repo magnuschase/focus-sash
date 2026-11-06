@@ -33,8 +33,8 @@ const DEX = [
 	speciesRecord('ogerponhearthflame', 'Ogerpon-Hearthflame', 1017),
 ];
 
-/** In-memory repository holding one user's teams. */
-const createRepository = (dex: SpeciesRecord[] = DEX) => {
+/** In-memory repository holding one user's teams; `matchCounts` by team id. */
+const createRepository = (dex: SpeciesRecord[] = DEX, matchCounts = new Map<string, number>()) => {
 	const stored: ITeamWithMembers[] = [];
 	const repository: ITeamsRepository = {
 		findPage: () => Promise.resolve({ items: stored, total: stored.length }),
@@ -81,7 +81,12 @@ const createRepository = (dex: SpeciesRecord[] = DEX) => {
 			}
 			return Promise.resolve();
 		},
-		delete: () => Promise.resolve(true),
+		countMatches: (teamId) => Promise.resolve(matchCounts.get(teamId) ?? 0),
+		delete: (_userId, teamId) => {
+			const index = stored.findIndex(({ team }) => team.id === teamId);
+			stored.splice(index, 1);
+			return Promise.resolve(index >= 0);
+		},
 	};
 	return repository;
 };
@@ -191,6 +196,37 @@ describe('TeamsService.activate', () => {
 		await expect(service.activate('u1', first.id)).rejects.toMatchObject({
 			code: 'TEAM_ARCHIVED',
 			statusCode: 409,
+		});
+	});
+});
+
+describe('TeamsService.delete', () => {
+	it('deletes a team with matches only with them, when asked for (rule 6)', async () => {
+		const matchCounts = new Map<string, number>();
+		const service = createService(undefined, createRepository(DEX, matchCounts));
+		const team = await service.import('u1', {
+			name: 'Sand',
+			formatId: FORMAT,
+			pasteText: paste('Incineroar'),
+		});
+		matchCounts.set(team.id, 12);
+
+		await expect(service.delete('u1', team.id, { withMatches: false })).rejects.toMatchObject({
+			code: 'TEAM_HAS_MATCHES',
+			statusCode: 409,
+			message: 'Sand has 12 matches: archive it to keep them, or delete it with them.',
+		});
+		await service.delete('u1', team.id, { withMatches: true });
+		await expect(service.get('u1', team.id)).rejects.toMatchObject({ code: 'TEAM_NOT_FOUND' });
+	});
+
+	it('deletes a team without matches at once', async () => {
+		const service = createService();
+		const team = await service.import('u1', { formatId: FORMAT, pasteText: paste('Rillaboom') });
+
+		await service.delete('u1', team.id, { withMatches: false });
+		await expect(service.delete('u1', team.id, { withMatches: true })).rejects.toMatchObject({
+			code: 'TEAM_NOT_FOUND',
 		});
 	});
 });

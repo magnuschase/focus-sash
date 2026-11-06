@@ -216,8 +216,26 @@ describe('teams (integration)', () => {
 			.send({ name: 'Sun' });
 		expect((renamed.body as Team).name).toBe('Sun');
 
-		const deleted = await request(server).delete(`/api/v1/teams/${sun.id}`).set('Cookie', ash);
+		// A match filed under it keeps it, until it is deleted with its matches (rule 6).
+		await request(server)
+			.post('/api/v1/matches')
+			.set('Cookie', ash)
+			.send({
+				teamId: sun.id,
+				opponentName: 'Blue',
+				bestOf: 1,
+				playedAt: '2026-11-01T10:00:00.000Z',
+				games: [{ result: 'WIN' }],
+			});
+		const kept = await request(server).delete(`/api/v1/teams/${sun.id}`).set('Cookie', ash);
+		expect(kept.status).toBe(409);
+		expect(errorOf(kept).code).toBe('TEAM_HAS_MATCHES');
+		const deleted = await request(server)
+			.delete(`/api/v1/teams/${sun.id}?withMatches=true`)
+			.set('Cookie', ash);
 		expect(deleted.status).toBe(204);
+		const matchesLeft = await request(server).get('/api/v1/matches').set('Cookie', ash);
+		expect((matchesLeft.body as { total: number }).total).toBe(0);
 		const gone = await request(server).get(`/api/v1/teams/${sun.id}`).set('Cookie', ash);
 		expect(gone.status).toBe(404);
 	});

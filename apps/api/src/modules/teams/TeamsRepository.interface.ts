@@ -39,5 +39,8 @@ export interface ITeamsRepository {
 	/** Makes `teamId` the only active team of the user (one transaction). */
 	activate(userId: string, teamId: string): Promise<void>;
 	setArchivedAt(userId: string, teamId: string, archivedAt: Date | null): Promise<void>;
+	/** How many matches are filed under the team. */
+	countMatches(teamId: string): Promise<number>;
+	/** Deletes the team with every match filed under it, in one transaction. */
 	delete(userId: string, teamId: string): Promise<boolean>;
 }

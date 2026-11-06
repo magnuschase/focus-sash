@@ -1,5 +1,6 @@
 import { Inject, Injectable } from '@nestjs/common';
 import type {
+	DeleteTeamQuery,
 	ImportTeam,
 	ParsedPaste,
 	ParsePaste,
@@ -140,7 +141,20 @@ export class TeamsService {
 		return this.get(userId, teamId);
 	}
 
-	async delete(userId: string, teamId: string): Promise<void> {
+	/**
+	 * Business rule 6: a team with matches does not disappear with its history by mistake. It is
+	 * deleted with its matches only when asked for (`withMatches`), else `TEAM_HAS_MATCHES` and
+	 * archiving keeps them.
+	 */
+	async delete(userId: string, teamId: string, { withMatches }: DeleteTeamQuery): Promise<void> {
+		const team = await this.get(userId, teamId);
+		const matches = await this.teamsRepository.countMatches(teamId);
+		if (matches && !withMatches) {
+			throw new ConflictError(
+				`${team.name} has ${matches} match${matches === 1 ? '' : 'es'}: archive it to keep them, or delete it with them.`,
+				'TEAM_HAS_MATCHES'
+			);
+		}
 		if (!(await this.teamsRepository.delete(userId, teamId))) {
 			throw new NotFoundError('Team not found', 'TEAM_NOT_FOUND');
 		}

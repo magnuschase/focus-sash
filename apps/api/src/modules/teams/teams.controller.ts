@@ -21,6 +21,7 @@ import type { Response } from 'express';
 import type { ISessionUser } from '../../auth/SessionUser.interface';
 import { CurrentUser } from '../../common/decorators/CurrentUser.decorator';
 import {
+	DeleteTeamQueryDto,
 	ImportTeamDto,
 	ParsedPasteDto,
 	ParsePasteDto,
@@ -108,7 +109,11 @@ export class TeamsController {
 	@Delete(':id')
 	@HttpCode(204)
 	@ApiNoContentResponse()
-	delete(@CurrentUser() user: ISessionUser, @Param() { id }: TeamIdParamDto) {
-		return this.teamsService.delete(user.id, id);
+	delete(
+		@CurrentUser() user: ISessionUser,
+		@Param() { id }: TeamIdParamDto,
+		@Query() query: DeleteTeamQueryDto
+	) {
+		return this.teamsService.delete(user.id, id, query);
 	}
 }

@@ -26,6 +26,7 @@ export * from './common/arrayQuery.schema';
 export * from './teams/statSpread.schema';
 export * from './teams/team.schema';
 export * from './teams/teamsQuery.schema';
+export * from './teams/deleteTeamQuery.schema';
 export * from './teams/importTeam.schema';
 export * from './teams/parsePaste.schema';
 export * from './teams/updateTeam.schema';

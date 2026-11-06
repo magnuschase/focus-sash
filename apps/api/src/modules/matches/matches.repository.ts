@@ -27,10 +27,12 @@ import {
 	type UpdateMatch,
 } from '@focus-sash/contracts';
 import {
+	applySourceState,
 	archetypes,
 	findOrCreateTags,
 	findSheetNames as loadSheetNames,
 	isUniqueViolation,
+	loadSourceState,
 	gamePicks,
 	games,
 	matchArchetypes,
@@ -48,6 +50,7 @@ import {
 	type Database,
 	type DatabaseExecutor,
 	type IMatchSnapshot,
+	type ISourceState,
 } from '@focus-sash/db';
 import { toId, type ITeamCandidate } from '@focus-sash/integrations';
 import type { RawGame } from '@focus-sash/pasrs';
@@ -275,6 +278,21 @@ export class MatchesRepository implements IMatchesRepository {
 			.where(and(eq(games.id, gameId), eq(games.userId, userId)))
 			.returning({ id: games.id });
 		return updated.length > 0;
+	}
+
+	findSourceState(matchId: string) {
+		return loadSourceState(this.db, matchId);
+	}
+
+	async takeSourceProposal(matchId: string, proposal: ISourceState, authorId: string) {
+		await this.db.transaction((tx) => applySourceState(tx, matchId, proposal, authorId));
+	}
+
+	async keepOwnVersion(matchId: string, proposal: ISourceState) {
+		await this.db
+			.update(matches)
+			.set({ sourceState: proposal, sourceProposal: null })
+			.where(eq(matches.id, matchId));
 	}
 
 	async hasMatch(

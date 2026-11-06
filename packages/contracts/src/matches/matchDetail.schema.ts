@@ -16,6 +16,11 @@ export const MatchDetailSchema = MatchSchema.extend({
 	 * one of the match's replays; saving the notes keeps them.
 	 */
 	opponentSheetFromReplay: z.boolean(),
+	/**
+	 * For a Limitless round the user changed: what Limitless says now differs from their version,
+	 * in words, for them to take Limitless's or keep theirs (business rule 3); null otherwise.
+	 */
+	sourceProposal: z.object({ changes: z.array(z.string()) }).nullable(),
 	/** The opponent's six in team preview order, with what is known of each set. */
 	opponentTeam: z.array(
 		z.object({

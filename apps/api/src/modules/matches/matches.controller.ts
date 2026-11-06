@@ -34,6 +34,7 @@ import {
 	MatchesQueryDto,
 	MoveMatchesDto,
 	MoveMatchesResultDto,
+	ResolveSourceProposalDto,
 	RestoreRevisionDto,
 	RevisionParamDto,
 	SetMatchTagsDto,
@@ -145,6 +146,21 @@ export class MatchesController {
 	@ApiOkResponse({ type: [MatchRevisionDto] })
 	revisions(@CurrentUser() user: ISessionUser, @Param() { id }: MatchIdParamDto) {
 		return this.matchesService.revisions(user.id, id);
+	}
+
+	/**
+	 * Takes what Limitless says now of a round the user changed (`take: true`, a SYNC revision) or
+	 * keeps their version (business rule 3).
+	 */
+	@Post(':id/source-proposal')
+	@HttpCode(200)
+	@ApiOkResponse({ type: MatchDetailDto })
+	resolveSourceProposal(
+		@CurrentUser() user: ISessionUser,
+		@Param() { id }: MatchIdParamDto,
+		@Body() body: ResolveSourceProposalDto
+	) {
+		return this.matchesService.resolveSourceProposal(user.id, id, body);
 	}
 
 	/**

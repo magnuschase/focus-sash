@@ -12,6 +12,7 @@ import {
 	type MatchesQuery,
 	type GameReview,
 	type MatchNotes,
+	type ResolveSourceProposal,
 	type ReviewGame,
 	type MatchPage,
 	type MatchRevision,
@@ -39,6 +40,7 @@ import { createBattleNameLookup } from '../../common/showdown/createBattleNameLo
 import { pickPlayerName } from '../../common/showdown/pickPlayerName';
 import { playerMovesOf } from '../../common/showdown/playerMovesOf';
 import { describeRevisionChanges } from './describeRevisionChanges';
+import { describeSourceChanges } from './describeSourceChanges';
 import { findGameOrderProblem } from './findGameOrderProblem';
 import { findOffPasteMoves, type IOffPasteMoveRecord } from './findOffPasteMoves';
 import { findPickProblems } from './findPickProblems';
@@ -193,7 +195,57 @@ export class MatchesService {
 			...opponentTeam.map((member) => member.speciesId),
 		]);
 		const { members, filled } = await this.withOpenTeamSheet(userId, opponentTeam, matchGames);
-		return toMatchDetailResponse(record, matchGames, members, lookups, filled);
+		const sourceProposal = await this.describeProposal(record);
+		return toMatchDetailResponse(record, matchGames, members, lookups, filled, sourceProposal);
+	}
+
+	/**
+	 * Business rule 3: a Limitless round the user changed keeps their version when Limitless says
+	 * something else later. They take Limitless's version (a SYNC revision) or keep theirs, after
+	 * which the same proposal is not made again.
+	 */
+	async resolveSourceProposal(
+		userId: string,
+		matchId: string,
+		{ take }: ResolveSourceProposal
+	): Promise<MatchDetail> {
+		const [own] = await this.matchesRepository.findOwnMatches(userId, [matchId]);
+		const [record] = own ? await this.matchesRepository.findMatches([matchId]) : [];
+		if (!record) {
+			throw new NotFoundError('Match not found', 'MATCH_NOT_FOUND');
+		}
+		if (!record.sourceProposal) {
+			throw new ConflictError('Limitless says nothing new about this match.', 'NO_SOURCE_PROPOSAL');
+		}
+		await (take
+			? this.matchesRepository.takeSourceProposal(matchId, record.sourceProposal, userId)
+			: this.matchesRepository.keepOwnVersion(matchId, record.sourceProposal));
+		return this.get(userId, matchId);
+	}
+
+	/** What taking the source's proposal would change, in words; null without one. */
+	private async describeProposal(record: MatchRecord) {
+		if (!record.sourceProposal) {
+			return null;
+		}
+		const current = await this.matchesRepository.findSourceState(record.id);
+		if (!current) {
+			return null;
+		}
+		const names = new Map(
+			(
+				await this.matchesRepository.findSpecies([
+					...current.opponentTeam.map((member) => member.speciesId),
+					...record.sourceProposal.opponentTeam.map((member) => member.speciesId),
+				])
+			).map((species) => [species.id, species.name])
+		);
+		const changes = describeSourceChanges(
+			current,
+			record.sourceProposal,
+			(speciesId) => names.get(speciesId) ?? speciesId
+		);
+		return changes.length ? { changes } : null;
 	}
 
 	/**

@@ -10,6 +10,7 @@ import type { ILimitlessSource } from './LimitlessSource.interface';
 import { toRoundMatch } from './toRoundMatch';
 import { LIMITLESS_SOURCE } from './tournaments.tokens';
 import { TournamentsRepository } from './tournaments.repository';
+import type { RoundSync } from './RoundSync.type';
 
 /** What a sync did with a round. */
 export type RoundOutcome = 'IMPORTED' | 'SKIPPED' | 'FAILED';
@@ -25,9 +26,10 @@ export class EntryNotFound extends Error {}
 
 /**
  * Brings a user's entry of a Limitless tournament up to date: the tournament (phases, players,
- * whether it is over), the user's record and placing, and every finished round they played that is
- * not a match yet. Rounds already imported stay as they are, with the user's edits. A finished
- * tournament is not followed any more.
+ * whether it is over), the user's record and placing, and every finished round they played: new
+ * ones become matches, imported ones follow what Limitless says now unless the user changed what
+ * Limitless gives (then Limitless's version waits for them, business rule 3). A finished tournament
+ * is not followed any more.
  */
 @Injectable()
 export class TournamentSyncService {
@@ -87,26 +89,31 @@ export class TournamentSyncService {
 		// Rounds are labelled and timed by the tournament as Limitless has it now.
 		const current = { ...entry, name: details.name, startsAt: new Date(details.date) };
 		const counts = { IMPORTED: 0, SKIPPED: 0, FAILED: 0 };
+		/** What became of the rounds imported before. */
+		const changes: Record<RoundSync, number> = { UNCHANGED: 0, UPDATED: 0, TO_REVIEW: 0 };
 		for (const [order, round] of rounds.entries()) {
-			let outcome: RoundOutcome = 'SKIPPED';
-			if (!imported.has(round.key)) {
-				const match = toRoundMatch(
-					current,
-					round,
-					order,
-					sheets.get(round.opponent.toLowerCase()),
-					known
-				);
-				// eslint-disable-next-line no-await-in-loop -- rounds are stored in order, one at a time
-				outcome = await this.tournamentsRepository
-					.saveRound(match)
-					.then((saved): RoundOutcome => (saved ? 'IMPORTED' : 'SKIPPED'))
-					.catch((): RoundOutcome => 'FAILED');
-			}
+			const match = toRoundMatch(
+				current,
+				round,
+				order,
+				sheets.get(round.opponent.toLowerCase()),
+				known
+			);
+			// eslint-disable-next-line no-await-in-loop -- rounds are stored in order, one at a time
+			const outcome = await (
+				imported.has(round.key)
+					? this.tournamentsRepository.syncRound(match).then((synced): RoundOutcome => {
+							changes[synced] += 1;
+							return synced === 'UPDATED' ? 'IMPORTED' : 'SKIPPED';
+						})
+					: this.tournamentsRepository
+							.saveRound(match)
+							.then((saved): RoundOutcome => (saved ? 'IMPORTED' : 'SKIPPED'))
+			).catch((): RoundOutcome => 'FAILED');
 			counts[outcome] += 1;
 			// eslint-disable-next-line no-await-in-loop -- progress follows the rounds in order
 			await progress.onRound?.(outcome);
 		}
-		return { total: rounds.length, finished, ...counts };
+		return { total: rounds.length, finished, ...counts, changes };
 	}
 }

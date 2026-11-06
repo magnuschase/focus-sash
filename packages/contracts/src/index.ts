@@ -64,6 +64,7 @@ export * from './matches/gameInput.schema';
 export * from './matches/matchNotes.schema';
 export * from './matches/createMatch.schema';
 export * from './matches/matchDetail.schema';
+export * from './matches/resolveSourceProposal.schema';
 export * from './matches/updateMatch.schema';
 export * from './matches/RevisionSource.enum';
 export * from './matches/matchRevision.schema';

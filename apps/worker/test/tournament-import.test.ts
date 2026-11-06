@@ -280,4 +280,63 @@ describe('tournament import (integration)', () => {
 		expect((await entryOf())?.followed).toBe(false);
 		expect(fetchDetails).not.toHaveBeenCalled();
 	});
+
+	it('follows Limitless in rounds the user left alone, and keeps their changes otherwise', async () => {
+		const [, second, third] = await roundsOf();
+		// The user corrects the third round's opponent by hand.
+		await db
+			.update(matches)
+			.set({ opponentName: 'Player 8 (alt)', version: (third?.version ?? 0) + 1 })
+			.where(eq(matches.id, third?.id ?? ''));
+		// Limitless now has player1 losing rounds 2 and 3.
+		const lost =
+			(round: number) =>
+			(pairing: LimitlessPairing): LimitlessPairing => {
+				if (pairing.round !== round || ![pairing.player1, pairing.player2].includes('player1')) {
+					return pairing;
+				}
+				const opponent = pairing.player1 === 'player1' ? pairing.player2 : pairing.player1;
+				return {
+					...pairing,
+					winner: opponent,
+					games: { '1': { winner: opponent ?? '' }, '2': { winner: opponent ?? '' } },
+				};
+			};
+		pairings = [...recorded, FINAL].map(lost(2)).map(lost(3));
+
+		const result = await sync.sync(RED, tournamentId);
+		expect(result.changes).toEqual({ UNCHANGED: 6, UPDATED: 1, TO_REVIEW: 1 });
+		const [secondNow] = await db
+			.select()
+			.from(matches)
+			.where(eq(matches.id, second?.id ?? ''));
+		expect(secondNow).toMatchObject({
+			result: 'LOSS',
+			version: (second?.version ?? 0) + 1,
+			sourceProposal: null,
+		});
+		const [synced] = await db
+			.select({ source: matchRevisions.source })
+			.from(matchRevisions)
+			.where(
+				and(
+					eq(matchRevisions.matchId, second?.id ?? ''),
+					eq(matchRevisions.revision, secondNow?.version ?? 0)
+				)
+			);
+		expect(synced?.source).toBe('SYNC');
+		const [thirdNow] = await db
+			.select()
+			.from(matches)
+			.where(eq(matches.id, third?.id ?? ''));
+		expect(thirdNow).toMatchObject({ opponentName: 'Player 8 (alt)', result: 'WIN' });
+		expect(thirdNow?.sourceProposal).toMatchObject({ result: 'LOSS', opponentName: 'Player 8' });
+
+		// Synced again, nothing changes: the proposal waits as it is.
+		expect((await sync.sync(RED, tournamentId)).changes).toEqual({
+			UNCHANGED: 7,
+			UPDATED: 0,
+			TO_REVIEW: 1,
+		});
+	});
 });

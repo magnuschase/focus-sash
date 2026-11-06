@@ -1,11 +1,14 @@
 import { Inject, Injectable } from '@nestjs/common';
 import { and, eq, inArray, isNull } from 'drizzle-orm';
 import {
+	applySourceState,
 	games,
+	loadSourceState,
 	matches,
 	opponentTeamMembers,
 	recordMatchRevision,
 	retagMatches,
+	sameSourceState,
 	species,
 	tournamentEntries,
 	tournaments,
@@ -14,6 +17,8 @@ import {
 } from '@focus-sash/db';
 import { DATABASE } from '../database/database.tokens';
 import type { IRoundMatch } from './RoundMatch.interface';
+import type { RoundSync } from './RoundSync.type';
+import { toSourceState } from './toSourceState';
 import type { ITournamentEntryRecord } from './TournamentEntryRecord.interface';
 
 const entryColumns = {
@@ -125,6 +130,7 @@ export class TournamentsRepository {
 					playedAt: round.playedAt,
 					tournamentId: round.tournamentId,
 					tournamentRoundKey: round.roundKey,
+					sourceState: toSourceState(round),
 				})
 				.onConflictDoNothing()
 				.returning({ id: matches.id });
@@ -151,6 +157,52 @@ export class TournamentsRepository {
 			await retagMatches(tx, { matchIds: [match.id] });
 			await recordMatchRevision(tx, { matchId: match.id, source: 'IMPORT' });
 			return true;
+		});
+	}
+
+	/**
+	 * Brings a round imported before up to what Limitless says now. A match whose Limitless fields
+	 * the user left alone follows it (a SYNC revision); one they changed keeps their version, and
+	 * Limitless's waits as a proposal for them to take or keep.
+	 */
+	syncRound(round: IRoundMatch): Promise<RoundSync> {
+		return this.db.transaction(async (tx) => {
+			const [match] = await tx
+				.select({
+					id: matches.id,
+					sourceState: matches.sourceState,
+					sourceProposal: matches.sourceProposal,
+				})
+				.from(matches)
+				.where(
+					and(
+						eq(matches.userId, round.userId),
+						eq(matches.tournamentId, round.tournamentId),
+						eq(matches.tournamentRoundKey, round.roundKey)
+					)
+				)
+				.for('update');
+			if (!match) {
+				return 'UNCHANGED';
+			}
+			const fresh = toSourceState(round);
+			if (!match.sourceState || sameSourceState(fresh, match.sourceState)) {
+				// Limitless says what it said: a proposal it no longer makes goes.
+				await tx
+					.update(matches)
+					.set({ sourceState: match.sourceState ?? fresh, sourceProposal: null })
+					.where(eq(matches.id, match.id));
+				return 'UNCHANGED';
+			}
+			const current = await loadSourceState(tx, match.id);
+			if (current && sameSourceState(current, match.sourceState)) {
+				await applySourceState(tx, match.id, fresh);
+				return 'UPDATED';
+			}
+			if (!match.sourceProposal || !sameSourceState(fresh, match.sourceProposal)) {
+				await tx.update(matches).set({ sourceProposal: fresh }).where(eq(matches.id, match.id));
+			}
+			return 'TO_REVIEW';
 		});
 	}
 }

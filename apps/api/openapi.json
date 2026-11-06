@@ -1910,6 +1910,51 @@
 				"tags": ["matches"]
 			}
 		},
+		"/api/v1/matches/{id}/source-proposal": {
+			"post": {
+				"operationId": "MatchesController_resolveSourceProposal",
+				"parameters": [
+					{
+						"name": "id",
+						"required": true,
+						"in": "path",
+						"schema": {
+							"format": "uuid",
+							"pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+							"type": "string"
+						}
+					}
+				],
+				"requestBody": {
+					"required": true,
+					"content": {
+						"application/json": {
+							"schema": {
+								"$ref": "#/components/schemas/ResolveSourceProposalDto"
+							}
+						}
+					}
+				},
+				"responses": {
+					"200": {
+						"description": "",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/MatchDetailDto"
+								}
+							}
+						}
+					}
+				},
+				"security": [
+					{
+						"cookie": []
+					}
+				],
+				"tags": ["matches"]
+			}
+		},
 		"/api/v1/matches/{id}/revisions/{revision}/restore": {
 			"post": {
 				"operationId": "MatchesController_restore",
@@ -7468,6 +7513,19 @@
 					"opponentSheetFromReplay": {
 						"type": "boolean"
 					},
+					"sourceProposal": {
+						"type": "object",
+						"properties": {
+							"changes": {
+								"type": "array",
+								"items": {
+									"type": "string"
+								}
+							}
+						},
+						"required": ["changes"],
+						"nullable": true
+					},
 					"opponentTeam": {
 						"type": "array",
 						"items": {
@@ -7528,6 +7586,7 @@
 					"tags",
 					"games",
 					"opponentSheetFromReplay",
+					"sourceProposal",
 					"opponentTeam"
 				]
 			},
@@ -7778,6 +7837,16 @@
 					}
 				},
 				"required": ["revision", "source", "createdAt", "changes"]
+			},
+			"ResolveSourceProposalDto": {
+				"type": "object",
+				"properties": {
+					"take": {
+						"type": "boolean"
+					}
+				},
+				"required": ["take"],
+				"additionalProperties": false
 			},
 			"RestoreRevisionDto": {
 				"type": "object",

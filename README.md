@@ -89,8 +89,10 @@ Tournament imports:
    players by their Limitless names and the team by the six on their team sheet (or the team they pick), stores the
    tournament and the user's entry of it, and queues an import job published on `import.limitless`.
 2. The worker runs it in the same per-user queue: each finished round the user played becomes a `LIMITLESS` match
-   with its games and the opponent's team sheet (an `IMPORT` revision, archetype tags). Rounds imported before are
-   skipped, so the user's edits stay.
+   with its games and the opponent's team sheet (an `IMPORT` revision, archetype tags). A round imported before is
+   checked against what Limitless said of it last (`source_state`, business rule 3): one the user left alone follows
+   Limitless (a `SYNC` revision); in one the user changed, Limitless's new version waits for them
+   (`source_proposal`), and the match's page says what it would change, to take it or keep theirs.
 3. Live sync: every 3 minutes the worker does the same for every followed tournament (at most 3 per user). A
    tournament stops being followed once its final (or last Swiss round) is decided, or 3 days after it started.
 
@@ -291,6 +293,8 @@ erDiagram
     uuid tournament_id FK "the round it was imported from"
     text tournament_round_key "unique per user and tournament"
     int version "optimistic locking"
+    jsonb source_state "what Limitless said of the round last"
+    jsonb source_proposal "what it says now, for the user to take or not"
   }
   opponent_team_members {
     uuid match_id PK,FK
@@ -484,6 +488,7 @@ Full documentation: Scalar at `/api/docs`, plus a copy of the document in [`apps
 | `PATCH`                    | `/api/v1/matches/:id`                                    | owner     | replace a match's notes (imported ones too) from `version`; `409 STALE_VERSION` when it changed since, revision per edit        |
 | `GET`                      | `/api/v1/matches/:id/revisions`                          | owner     | a match's history, newest first, each version with what it changed                                                              |
 | `POST`                     | `/api/v1/matches/:id/revisions/:revision/restore`        | owner     | bring back an older version as a new revision, from the current `version`                                                       |
+| `POST`                     | `/api/v1/matches/:id/source-proposal`                    | owner     | take what Limitless says now of a round the user changed (a `SYNC` revision) or keep theirs (rule 3)                            |
 | `PUT`                      | `/api/v1/matches/:id/archetypes`                         | owner     | tag a match by hand, by archetype or by name (new tags by hand); one taken off stays off                                        |
 | `GET`                      | `/api/v1/archetypes?formatId&page&pageSize`              | signed in | the presets and the user's own archetypes, with their Pokémon and tagged matches                                                |
 | `GET`                      | `/api/v1/archetypes/suggestions?formatId`                | signed in | pairs the user's opponents brought together that no archetype tags yet, as archetypes to add                                    |

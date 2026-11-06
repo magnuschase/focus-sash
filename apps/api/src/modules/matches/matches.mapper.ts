@@ -129,7 +129,8 @@ export const toMatchDetailResponse = (
 	matchGames: IGameRecord[],
 	opponentTeam: IOpponentMemberRecord[],
 	lookups: IMatchesLookups,
-	opponentSheetFromReplay: boolean
+	opponentSheetFromReplay: boolean,
+	sourceProposal: MatchDetail['sourceProposal'] = null
 ): MatchDetail => {
 	const detailPicks = (picks: IPickRecord[]) =>
 		picks.map((pick) => ({
@@ -140,6 +141,7 @@ export const toMatchDetailResponse = (
 	return {
 		...toMatchResponse(match, matchGames, lookups),
 		opponentSheetFromReplay,
+		sourceProposal,
 		opponentTeam: opponentTeam.map(({ speciesId, item, ability, nature, moves }) => ({
 			mon: lookups.mon(speciesId),
 			item,

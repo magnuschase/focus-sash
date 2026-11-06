@@ -22,7 +22,7 @@ import {
 } from '@focus-sash/db';
 import { parseReplay } from '@focus-sash/pasrs';
 import type { NestExpressApplication } from '@nestjs/platform-express';
-import { eq } from 'drizzle-orm';
+import { desc, eq } from 'drizzle-orm';
 import request from 'supertest';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { DATABASE } from '../src/database/database.tokens';
@@ -435,6 +435,58 @@ describe('match notebook (integration)', () => {
 		// Saved with the notes, so the sheet has nothing more to add.
 		expect(edited.opponentSheetFromReplay).toBe(false);
 		expect(edited.opponentTeam[0]?.ability).toBe('Unburden');
+	});
+
+	it("shows what Limitless says now of a changed round, and takes it or keeps the user's", async () => {
+		const match = (await create({ ...notes(teamId), opponentName: 'Proposal Blue' })).body as Match;
+		const db = app.get<Database>(DATABASE);
+		const baseline = {
+			opponentName: 'Proposal Blue',
+			roundLabel: 'Swiss R3',
+			bestOf: 3,
+			result: 'WIN',
+			games: ['LOSS', 'WIN', 'WIN'],
+			opponentTeam: notes(teamId).opponentTeam,
+		};
+		const proposal = { ...baseline, result: 'LOSS', games: ['LOSS', 'WIN', 'LOSS'] };
+		const propose = () =>
+			db
+				.update(matches)
+				.set({ sourceState: baseline, sourceProposal: proposal })
+				.where(eq(matches.id, match.id));
+		const resolve = (take: boolean) =>
+			request(server)
+				.post(`/api/v1/matches/${match.id}/source-proposal`)
+				.set('Cookie', red)
+				.send({ take });
+
+		await propose();
+		expect((await detail(match.id)).sourceProposal?.changes).toEqual([
+			'Result: win → loss',
+			'Games: L W W → L W L',
+		]);
+		// Keeping theirs leaves the match as it is and the proposal is not made again.
+		const kept = (await resolve(false)).body as MatchDetail;
+		expect(kept).toMatchObject({ result: 'WIN', version: 1, sourceProposal: null });
+
+		await propose();
+		const taken = (await resolve(true)).body as MatchDetail;
+		expect(taken).toMatchObject({ result: 'LOSS', version: 2, sourceProposal: null });
+		// The user's notes and picks stay; the version is a SYNC revision by them.
+		expect(taken.games.map((game) => [game.result, game.picks.length])).toEqual([
+			['LOSS', 4],
+			['WIN', 4],
+			['LOSS', 0],
+		]);
+		const [revision] = await db
+			.select({ source: matchRevisions.source, authorId: matchRevisions.authorId })
+			.from(matchRevisions)
+			.where(eq(matchRevisions.matchId, match.id))
+			.orderBy(desc(matchRevisions.revision))
+			.limit(1);
+		expect(revision?.source).toBe('SYNC');
+		expect(revision?.authorId).toEqual(expect.any(String));
+		expect(errorOf(await resolve(true)).code).toBe('NO_SOURCE_PROPOSAL');
 	});
 
 	it("keeps users to their own teams and checks the body's shape", async () => {

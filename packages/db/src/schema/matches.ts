@@ -23,6 +23,7 @@ import { replays } from './imports';
 import { teams } from './teams';
 import { tournaments } from './tournaments';
 import type { IMatchSnapshot } from '../matches/MatchSnapshot.interface';
+import type { ISourceState } from '../matches/SourceState.interface';
 
 export const matchSourceEnum = pgEnum('match_source', [
 	'SHOWDOWN',
@@ -72,6 +73,10 @@ export const matches = pgTable(
 		tournamentId: uuid().references(() => tournaments.id, { onDelete: 'restrict' }),
 		/** The round in its tournament, e.g. "3" or "7:T8-3" for a top cut match. */
 		tournamentRoundKey: text(),
+		/** What its source (a Limitless round) said last of the fields it owns: the sync's baseline. */
+		sourceState: jsonb().$type<ISourceState>(),
+		/** What the source says now where the user changed those fields, for them to take or keep. */
+		sourceProposal: jsonb().$type<ISourceState>(),
 		/** Optimistic locking: every change bumps it and stores a revision. */
 		version: integer().notNull().default(1),
 		createdAt: timestamp({ withTimezone: true }).notNull().defaultNow(),

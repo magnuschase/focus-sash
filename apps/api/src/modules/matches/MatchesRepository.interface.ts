@@ -5,7 +5,7 @@ import type {
 	MatchSource,
 	UpdateMatch,
 } from '@focus-sash/contracts';
-import type { games, IMatchSnapshot, matches } from '@focus-sash/db';
+import type { games, IMatchSnapshot, ISourceState, matches } from '@focus-sash/db';
 import type { ISheetNames, ITeamCandidate } from '@focus-sash/integrations';
 import type { RawGame } from '@focus-sash/pasrs';
 import type { IBattleNamedMember } from '../../common/showdown/createBattleNameLookup';
@@ -202,6 +202,12 @@ export interface IMatchesRepository {
 	createMatch(match: INewMatchRecord, authorId: string | null): Promise<string | null>;
 	/** Marks one of the user's games as reviewed at a moment, or takes the mark off; false if not theirs. */
 	setReviewedAt(userId: string, gameId: string, reviewedAt: Date | null): Promise<boolean>;
+	/** What the match says now of the fields its source owns. */
+	findSourceState(matchId: string): Promise<ISourceState | null>;
+	/** Makes the match say what its source proposes (a SYNC revision by the user). */
+	takeSourceProposal(matchId: string, proposal: ISourceState, authorId: string): Promise<void>;
+	/** Keeps the user's version: the source's proposal becomes the baseline, so it is not made again. */
+	keepOwnVersion(matchId: string, proposal: ISourceState): Promise<void>;
 	/** Whether the user has a match of the source against the opponent at that moment. */
 	hasMatch(
 		userId: string,

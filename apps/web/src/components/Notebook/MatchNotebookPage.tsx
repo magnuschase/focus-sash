@@ -8,6 +8,7 @@ import { useRouter } from 'next/navigation';
 import { useState } from 'react';
 import { MatchHistory } from './MatchHistory';
 import { MatchNotebookForm } from './MatchNotebookForm';
+import { SourceProposalBanner } from './SourceProposalBanner';
 
 /** The form for an existing match, once it is loaded; it says when the match changes meanwhile. */
 const EditMatch = ({
@@ -46,6 +47,7 @@ const EditMatch = ({
 					</Button>
 				</p>
 			)}
+			<SourceProposalBanner match={match} onTaken={setEditing} />
 			<MatchNotebookForm
 				// A new version starts the form over from it.
 				key={version}

@@ -66,6 +66,7 @@ export * from './mutations/useReviewGame';
 export * from './mutations/useCreateMatch';
 export * from './mutations/useUpdateMatch';
 export * from './mutations/useRestoreRevision';
+export * from './mutations/useResolveSourceProposal';
 export * from './mutations/useSaveArchetype';
 export * from './mutations/useDeleteArchetype';
 export * from './mutations/useCreatePlannedOpponent';

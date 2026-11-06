@@ -1,4 +1,5 @@
 import {
+	ResolveSourceProposalSchema,
 	GameReviewSchema,
 	ReviewGameSchema,
 	CreateMatchSchema,
@@ -50,3 +51,4 @@ export class MatchTagDto extends createZodDto(MatchTagSchema) {}
 export class SetMatchTagsDto extends createZodDto(SetMatchTagsSchema) {}
 export class ReviewGameDto extends createZodDto(ReviewGameSchema) {}
 export class GameReviewDto extends createZodDto(GameReviewSchema) {}
+export class ResolveSourceProposalDto extends createZodDto(ResolveSourceProposalSchema) {}

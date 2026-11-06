@@ -5,6 +5,7 @@ import { ScheduleModule } from '@nestjs/schedule';
 import { LoggerModule } from 'nestjs-pino';
 import { validateWorkerEnv, type WorkerEnv } from './config/env.schema';
 import { DatabaseModule } from './database/database.module';
+import { DexModule } from './dex/dex.module';
 import { ImportsModule } from './imports/imports.module';
 import { MessagingModule } from './messaging/messaging.module';
 import { SystemPingConsumer } from './system/system-ping.consumer';
@@ -32,6 +33,7 @@ import { SystemPingConsumer } from './system/system-ping.consumer';
 		MessagingModule,
 		DatabaseModule,
 		ImportsModule,
+		DexModule,
 		ScheduleModule.forRoot(),
 	],
 	providers: [SystemPingConsumer],

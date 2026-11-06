@@ -1,4 +1,6 @@
 import {
+	GameReviewSchema,
+	ReviewGameSchema,
 	CreateMatchSchema,
 	DeleteMatchesResultSchema,
 	DeleteMatchesSchema,
@@ -46,3 +48,5 @@ export class RevisionParamDto extends createZodDto(
 ) {}
 export class MatchTagDto extends createZodDto(MatchTagSchema) {}
 export class SetMatchTagsDto extends createZodDto(SetMatchTagsSchema) {}
+export class ReviewGameDto extends createZodDto(ReviewGameSchema) {}
+export class GameReviewDto extends createZodDto(GameReviewSchema) {}

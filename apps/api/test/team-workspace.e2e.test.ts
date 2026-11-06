@@ -407,6 +407,31 @@ describe('team workspace over every source (integration)', () => {
 		expect(tooMany.status).toBe(400);
 	});
 
+	it('marks a game as reviewed, filters by the mark and takes it off', async () => {
+		const { items } = await list<PlayedGamePage>('games');
+		const [first] = items;
+		const review = (cookie: string, reviewed: boolean) =>
+			request(server)
+				.post(`/api/v1/games/${first?.id}/review`)
+				.set('Cookie', cookie)
+				.send({ reviewed });
+
+		const marked = await review(red, true);
+		expect(marked.status).toBe(200);
+		expect((marked.body as { reviewedAt: string | null }).reviewedAt).toEqual(expect.any(String));
+		const reviewed = await list<PlayedGamePage>('games', '&reviewed=true');
+		expect(reviewed.items.map((game) => [game.id, game.reviewedAt !== null])).toEqual([
+			[first?.id, true],
+		]);
+		const toReview = await list<PlayedGamePage>('games', '&reviewed=false');
+		expect(toReview.total).toBe(items.length - 1);
+
+		const gary = await signUp(server, 'gary-review@example.com');
+		expect(errorOf(await review(gary, true)).code).toBe('GAME_NOT_FOUND');
+		expect((await review(red, false)).body).toEqual({ reviewedAt: null });
+		expect((await list<PlayedGamePage>('games', '&reviewed=true')).total).toBe(0);
+	});
+
 	it("exports the team in VS Recorder's format: its replays and Bo3 sets", async () => {
 		const exported = await request(server)
 			.get(`/api/v1/vs-recorder/exports/${teamId}`)

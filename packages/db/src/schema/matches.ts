@@ -144,6 +144,8 @@ export const games = pgTable(
 		replayId: text().references(() => replays.id, { onDelete: 'set null' }),
 		playedAt: timestamp({ withTimezone: true }),
 		notes: text().notNull().default(''),
+		/** When the user marked the game as gone through (e.g. its replay watched again). */
+		reviewedAt: timestamp({ withTimezone: true }),
 		createdAt: timestamp({ withTimezone: true }).notNull().defaultNow(),
 	},
 	(table) => [

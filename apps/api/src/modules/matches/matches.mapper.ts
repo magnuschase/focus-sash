@@ -83,6 +83,7 @@ export const toPlayedGameResponse = (game: IGameRecord, lookups: IMatchesLookups
 		})),
 		elo: toElo(game, lookups.showdownNames),
 		notes: game.notes,
+		reviewedAt: game.reviewedAt?.toISOString() ?? null,
 	};
 };
 

@@ -61,6 +61,7 @@ export * from './mutations/useSortMatches';
 export * from './mutations/useDeleteMatches';
 export * from './mutations/useDeleteMatch';
 export * from './mutations/useDeleteGame';
+export * from './mutations/useReviewGame';
 export * from './mutations/useCreateMatch';
 export * from './mutations/useUpdateMatch';
 export * from './mutations/useRestoreRevision';

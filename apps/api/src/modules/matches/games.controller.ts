@@ -1,8 +1,14 @@
-import { Controller, Delete, Get, HttpCode, Param, Query } from '@nestjs/common';
+import { Body, Controller, Delete, Get, HttpCode, Param, Post, Query } from '@nestjs/common';
 import { ApiCookieAuth, ApiNoContentResponse, ApiOkResponse, ApiTags } from '@nestjs/swagger';
 import type { ISessionUser } from '../../auth/SessionUser.interface';
 import { CurrentUser } from '../../common/decorators/CurrentUser.decorator';
-import { GameIdParamDto, GamesQueryDto, PlayedGamePageDto } from './matches.dto';
+import {
+	GameIdParamDto,
+	GameReviewDto,
+	GamesQueryDto,
+	PlayedGamePageDto,
+	ReviewGameDto,
+} from './matches.dto';
 import { MatchesService } from './matches.service';
 
 @ApiTags('matches')
@@ -16,6 +22,18 @@ export class GamesController {
 	@ApiOkResponse({ type: PlayedGamePageDto })
 	list(@CurrentUser() user: ISessionUser, @Query() query: GamesQueryDto) {
 		return this.matchesService.listGames(user.id, query);
+	}
+
+	/** Marks the game as gone through (e.g. its replay watched again), or takes the mark off. */
+	@Post(':id/review')
+	@HttpCode(200)
+	@ApiOkResponse({ type: GameReviewDto })
+	review(
+		@CurrentUser() user: ISessionUser,
+		@Param() { id }: GameIdParamDto,
+		@Body() body: ReviewGameDto
+	) {
+		return this.matchesService.reviewGame(user.id, id, body);
 	}
 
 	/**

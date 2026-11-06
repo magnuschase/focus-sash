@@ -10,7 +10,9 @@ import {
 	type Match,
 	type MatchDetail,
 	type MatchesQuery,
+	type GameReview,
 	type MatchNotes,
+	type ReviewGame,
 	type MatchPage,
 	type MatchRevision,
 	type MatchTag,
@@ -28,6 +30,8 @@ import {
 	teamPreviewSpeciesId,
 	toId,
 } from '@focus-sash/integrations';
+import { CLOCK } from '../../common/clock/clock.provider';
+import type { IClock } from '../../common/clock/Clock.interface';
 import { BadRequestError } from '../../common/errors/BadRequestError';
 import { ConflictError } from '../../common/errors/ConflictError';
 import { NotFoundError } from '../../common/errors/NotFoundError';
@@ -80,8 +84,18 @@ const staleVersion = () =>
 export class MatchesService {
 	constructor(
 		@Inject(MATCHES_REPOSITORY) private readonly matchesRepository: IMatchesRepository,
-		private readonly teamFits: TeamFitsService
+		private readonly teamFits: TeamFitsService,
+		@Inject(CLOCK) private readonly clock: IClock
 	) {}
+
+	/** Marks one of the user's games as gone through now, or takes the mark off. */
+	async reviewGame(userId: string, gameId: string, { reviewed }: ReviewGame): Promise<GameReview> {
+		const reviewedAt = reviewed ? this.clock.now() : null;
+		if (!(await this.matchesRepository.setReviewedAt(userId, gameId, reviewedAt))) {
+			throw new NotFoundError('Game not found', 'GAME_NOT_FOUND');
+		}
+		return { reviewedAt: reviewedAt?.toISOString() ?? null };
+	}
 
 	/**
 	 * The matches of a team (of every team without one) from every source, newest first, with their

@@ -20,6 +20,8 @@ export interface IGameRecord {
 	/** The game's own time, or else its match's. */
 	playedAt: Date;
 	notes: string;
+	/** When the user marked it as reviewed. */
+	reviewedAt: Date | null;
 	source: MatchRecord['source'];
 	opponentName: string;
 	bestOf: number;
@@ -198,6 +200,8 @@ export interface IMatchesRepository {
 	 * author; IMPORT for one brought from a file). Null when the user has that Limitless round.
 	 */
 	createMatch(match: INewMatchRecord, authorId: string | null): Promise<string | null>;
+	/** Marks one of the user's games as reviewed at a moment, or takes the mark off; false if not theirs. */
+	setReviewedAt(userId: string, gameId: string, reviewedAt: Date | null): Promise<boolean>;
 	/** Whether the user has a match of the source against the opponent at that moment. */
 	hasMatch(
 		userId: string,

@@ -309,6 +309,7 @@ erDiagram
     match_result result
     text replay_id FK
     text notes
+    timestamptz reviewed_at "marked as gone through"
   }
   game_picks {
     uuid game_id PK,FK
@@ -503,6 +504,7 @@ Full documentation: Scalar at `/api/docs`, plus a copy of the document in [`apps
 | `GET`                      | `/api/v1/vs-recorder/exports/:teamId`                    | owner     | a team as VS Recorder's export (JSON): its replays with battle logs, Bo3 sets and pasted planned teams                          |
 | `POST`                     | `/api/v1/vs-recorder/imports`                            | signed in | import a VS Recorder team by share code or export: team, names, plans, replays with notes                                       |
 | `DELETE`                   | `/api/v1/matches/:id`                                    | owner     | delete a match with its games, picks, opponent six and revisions, `204`                                                         |
+| `POST`                     | `/api/v1/games/:id/review`                               | owner     | mark a game as reviewed (`{ reviewed }`) or take the mark off; the games list filters by it (`reviewed`)                        |
 | `DELETE`                   | `/api/v1/games/:id`                                      | owner     | delete one game: the rest are numbered again and the result recomputed (revision); the last one takes its match, `204`          |
 | `GET`                      | `/api/v1/analytics/overview?teamId&source`               | owner     | the team's record over games, matches, Bo3 sets (with unfinished ones) and Bo1 games, and games per source                      |
 | `GET`                      | `/api/v1/analytics/archetypes?teamId&source`             | owner     | record, lead pairs and brings against each archetype its opponents were tagged with                                             |

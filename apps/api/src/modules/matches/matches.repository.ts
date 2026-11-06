@@ -81,6 +81,7 @@ const toGameRecord = ({
 	result: IGameRecord['result'];
 	playedAt: string;
 	notes: string;
+	reviewedAt: Date | null;
 	source: IGameRecord['source'];
 	opponentName: string;
 	bestOf: number;
@@ -92,6 +93,10 @@ const toGameRecord = ({
 	playedAt: new Date(playedAt),
 	replay: replayId && replayRaw ? { id: replayId, password: replayPassword, raw: replayRaw } : null,
 });
+
+/** Games the user marked as reviewed, or those they have not. */
+const reviewedFilter = (reviewed: boolean) =>
+	reviewed ? isNotNull(games.reviewedAt) : isNull(games.reviewedAt);
 
 /** The rows of a game's picks, both sides in pick order. */
 const pickRows = (
@@ -261,6 +266,15 @@ export class MatchesRepository implements IMatchesRepository {
 			}
 			throw error;
 		}
+	}
+
+	async setReviewedAt(userId: string, gameId: string, reviewedAt: Date | null) {
+		const updated = await this.db
+			.update(games)
+			.set({ reviewedAt })
+			.where(and(eq(games.id, gameId), eq(games.userId, userId)))
+			.returning({ id: games.id });
+		return updated.length > 0;
 	}
 
 	async hasMatch(
@@ -609,6 +623,7 @@ export class MatchesRepository implements IMatchesRepository {
 			only.gameIds ? inArray(games.id, only.gameIds) : undefined,
 			only.excludeMatchIds?.length ? notInArray(games.matchId, only.excludeMatchIds) : undefined,
 			query.result ? eq(games.result, query.result) : undefined,
+			query.reviewed === undefined ? undefined : reviewedFilter(query.reviewed),
 			...this.sharedFilters(query)
 		);
 		const [items, totals] = await Promise.all([
@@ -1000,6 +1015,7 @@ export class MatchesRepository implements IMatchesRepository {
 				result: games.result,
 				playedAt: sql<string>`coalesce(${games.playedAt}, ${matches.playedAt})`,
 				notes: games.notes,
+				reviewedAt: games.reviewedAt,
 				source: matches.source,
 				opponentName: matches.opponentName,
 				bestOf: matches.bestOf,

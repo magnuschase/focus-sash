@@ -176,6 +176,13 @@
 			"when": 1793897437703,
 			"tag": "0024_planned_opponent_paste_url",
 			"breakpoints": true
+		},
+		{
+			"idx": 25,
+			"version": "7",
+			"when": 1793986597851,
+			"tag": "0025_game_reviewed_at",
+			"breakpoints": true
 		}
 	]
 }

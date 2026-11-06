@@ -49,6 +49,8 @@ export const PlayedGameSchema = z.object({
 	/** Rated ladder games only. */
 	elo: z.object({ self: EloChangeSchema, opponent: EloChangeSchema }).nullable(),
 	notes: z.string(),
+	/** When the user marked it as gone through; null until then. */
+	reviewedAt: z.iso.datetime().nullable(),
 });
 
 export const PlayedGamePageSchema = createPageSchema(PlayedGameSchema);

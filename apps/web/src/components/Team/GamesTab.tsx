@@ -1,6 +1,6 @@
 'use client';
 
-import { useDeleteGame, useGames, useTeam } from '@focus-sash/hooks';
+import { useDeleteGame, useGames, useReviewGame, useTeam } from '@focus-sash/hooks';
 import {
 	Card,
 	CardDescription,
@@ -9,6 +9,8 @@ import {
 	Pager,
 	Spinner,
 	toast,
+	ToggleGroup,
+	ToggleGroupItem,
 } from '@focus-sash/ui';
 import { usePathname, useRouter, useSearchParams } from 'next/navigation';
 import { useState } from 'react';
@@ -22,6 +24,10 @@ import { useGameFilterQuery } from './useGameFilterQuery';
 
 const PAGE_SIZE = 20;
 
+/** Every game, those still to go through, or those gone through. */
+const REVIEW = { All: 'all', ToReview: 'toReview', Reviewed: 'reviewed' } as const;
+type Review = (typeof REVIEW)[keyof typeof REVIEW];
+
 /** Game by game: every game of the team from every source, newest first. */
 export const GamesTab = ({ teamId }: { teamId: string }) => {
 	const router = useRouter();
@@ -31,11 +37,16 @@ export const GamesTab = ({ teamId }: { teamId: string }) => {
 	const move = searchParams.get('move')?.trim() || undefined;
 	const offPaste = searchParams.get('offPaste') === 'true' || undefined;
 	const [filters, setFilters] = useState(NO_GAME_FILTERS);
+	const [review, setReview] = useState<Review>(REVIEW.All);
+	const reviewed = review === REVIEW.All ? undefined : review === REVIEW.Reviewed;
+	const reviewGame = useReviewGame();
 	const [page, setPage] = useState(1);
 	const { data: team } = useTeam(teamId);
 	const filterQuery = useGameFilterQuery(filters);
 	const filtered =
-		Boolean(move || offPaste) || Object.values(filterQuery).some((value) => value !== undefined);
+		Boolean(move || offPaste) ||
+		reviewed !== undefined ||
+		Object.values(filterQuery).some((value) => value !== undefined);
 	const removeLinkFilter = (param: 'move' | 'offPaste') => {
 		const params = new URLSearchParams(searchParams);
 		params.delete(param);
@@ -69,6 +80,7 @@ export const GamesTab = ({ teamId }: { teamId: string }) => {
 		...filterQuery,
 		move,
 		offPaste,
+		reviewed,
 		page,
 		pageSize: PAGE_SIZE,
 	});
@@ -82,7 +94,26 @@ export const GamesTab = ({ teamId }: { teamId: string }) => {
 						{data ? `${data.total} games, newest first` : 'Every game, newest first'}
 					</CardDescription>
 				</span>
-				{isFetching && <Spinner />}
+				<span className='flex items-center gap-3'>
+					{isFetching && <Spinner />}
+					<ToggleGroup
+						type='single'
+						variant='outline'
+						size='sm'
+						aria-label='Games to show'
+						value={review}
+						onValueChange={(value) => {
+							if (value) {
+								setReview(value as Review);
+								setPage(1);
+							}
+						}}
+					>
+						<ToggleGroupItem value={REVIEW.All}>all</ToggleGroupItem>
+						<ToggleGroupItem value={REVIEW.ToReview}>to review</ToggleGroupItem>
+						<ToggleGroupItem value={REVIEW.Reviewed}>reviewed</ToggleGroupItem>
+					</ToggleGroup>
+				</span>
 			</CardHeader>
 			<GameFilters
 				formatId={team?.formatId}
@@ -139,6 +170,7 @@ export const GamesTab = ({ teamId }: { teamId: string }) => {
 						selected={selected.has(game.id)}
 						onToggle={() => toggle(game.id, game.matchId)}
 						onDelete={() => remove(game.id)}
+						onReview={(mark) => reviewGame.mutate({ gameId: game.id, reviewed: mark })}
 					/>
 				))}
 				{data && !data.items.length && (

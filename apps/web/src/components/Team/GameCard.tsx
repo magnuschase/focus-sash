@@ -1,6 +1,6 @@
 import type { EloChange, PlayedGame } from '@focus-sash/contracts';
-import { MonoLabel } from '@focus-sash/ui';
-import { ExternalLink } from 'lucide-react';
+import { MonoLabel, Toggle } from '@focus-sash/ui';
+import { Check, ExternalLink } from 'lucide-react';
 import { formatPlayedAt } from '@/lib/formatPlayedAt';
 import { FitBadge } from './FitBadge';
 import { InlineDeleteButton } from './InlineDeleteButton';
@@ -25,17 +25,22 @@ const Section = ({ label, children }: { label: string; children: React.ReactNode
 	</div>
 );
 
-/** One game: who, the result, both sides' six and picks, megas and the rating change. */
+/**
+ * One game: who, the result, both sides' six and picks, megas and the rating change, and whether
+ * the user has gone through it.
+ */
 export const GameCard = ({
 	game,
 	selected,
 	onToggle,
 	onDelete,
+	onReview,
 }: {
 	game: PlayedGame;
 	selected: boolean;
 	onToggle: () => void;
 	onDelete: () => Promise<unknown>;
+	onReview: (reviewed: boolean) => void;
 }) => {
 	const mega = game.picks.find((pick) => pick.megaEvolved);
 	const opponentMega = game.opponentPicks.find((pick) => pick.megaEvolved);
@@ -66,6 +71,19 @@ export const GameCard = ({
 					{game.bestOf === 3 && ` · game ${game.gameNumber}`}
 				</span>
 				<FitBadge fit={game.fit} fitTeamId={game.fitTeamId} />
+				<Toggle
+					size='sm'
+					variant='outline'
+					pressed={game.reviewedAt !== null}
+					onPressedChange={onReview}
+					aria-label={`Game against ${game.opponentName} reviewed`}
+					title={
+						game.reviewedAt ? `Reviewed ${formatPlayedAt(game.reviewedAt)}` : 'Mark as reviewed'
+					}
+				>
+					<Check aria-hidden />
+					{game.reviewedAt ? 'reviewed' : 'to review'}
+				</Toggle>
 				<span className='flex items-center gap-2'>
 					<SourceBadge source={game.source} />
 					{game.replayUrl && (

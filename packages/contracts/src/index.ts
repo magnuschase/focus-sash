@@ -55,6 +55,7 @@ export * from './matches/pickMon.schema';
 export * from './matches/teamGamesFilter.schema';
 export * from './matches/playedGame.schema';
 export * from './matches/gamesQuery.schema';
+export * from './matches/reviewGame.schema';
 export * from './matches/match.schema';
 export * from './matches/matchesQuery.schema';
 export * from './matches/gamePickInput.schema';

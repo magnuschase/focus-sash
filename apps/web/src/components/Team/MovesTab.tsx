@@ -3,14 +3,15 @@
 import { useTeamMoves } from '@focus-sash/hooks';
 import { Card, CardDescription, CardHeader, CardTitle, Spinner, cn } from '@focus-sash/ui';
 import Link from 'next/link';
+import { LoadError } from '../AppShell/LoadError';
 import { MonLabel } from './MonLabel';
 
 /** Every move each team member used in the team's replays, as bars, marked when off the paste. */
 export const MovesTab = ({ teamId }: { teamId: string }) => {
-	const { data: moves, isPending } = useTeamMoves({ teamId });
+	const { data: moves, isError } = useTeamMoves({ teamId });
 
-	if (isPending || !moves) {
-		return <Spinner className='mx-auto size-6' />;
+	if (!moves) {
+		return isError ? <LoadError what='the move usage' /> : <Spinner className='mx-auto size-6' />;
 	}
 
 	return (

@@ -14,11 +14,12 @@ import {
 import { LogOut, ShieldCheck, Swords, Tags } from 'lucide-react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
+import { LoadError } from '../AppShell/LoadError';
 import { AliasesCard } from './AliasesCard';
 
 export const UserProfile = () => {
 	const router = useRouter();
-	const { data: me, isPending } = useMe();
+	const { data: me, isError } = useMe();
 	const signOut = useSignOut();
 
 	const handleSignOut = async () => {
@@ -32,8 +33,8 @@ export const UserProfile = () => {
 		router.refresh();
 	};
 
-	if (isPending || !me) {
-		return <Spinner className='mx-auto size-6' />;
+	if (!me) {
+		return isError ? <LoadError what='your account' /> : <Spinner className='mx-auto size-6' />;
 	}
 
 	return (

@@ -5,15 +5,18 @@ import { useImportJob } from '@focus-sash/hooks';
 import { Card, CardDescription, CardHeader, CardTitle, Progress, Spinner } from '@focus-sash/ui';
 import { describeImportJob } from './describeImportJob';
 import { FailedReplaysTable } from './FailedReplaysTable';
+import { LoadError } from '../AppShell/LoadError';
 import { IMPORT_JOB_TITLE } from './importJobTitle';
 import { ImportStatus } from './ImportStatus';
 
 /** One import: a progress bar while it runs, the outcome and the failed replays. */
 export const ImportProgressCard = ({ jobId }: { jobId: string }) => {
-	const { data: job, isPending } = useImportJob(jobId);
+	const { data: job, isError } = useImportJob(jobId);
 
-	if (isPending || !job) {
-		return (
+	if (!job) {
+		return isError ? (
+			<LoadError what='this import' />
+		) : (
 			<Card>
 				<Spinner className='mx-auto size-6' />
 			</Card>

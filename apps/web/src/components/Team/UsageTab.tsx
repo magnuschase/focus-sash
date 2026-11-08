@@ -2,16 +2,17 @@
 
 import { useTeamUsage } from '@focus-sash/hooks';
 import { Card, CardDescription, CardHeader, CardTitle, DataTable, Spinner } from '@focus-sash/ui';
+import { LoadError } from '../AppShell/LoadError';
 import { LeadPairList } from './LeadPairList';
 import { useMemberUsageColumns } from './useMemberUsageColumns';
 
 /** Usage of the six and the lead pairs, over every game with picks. */
 export const UsageTab = ({ teamId }: { teamId: string }) => {
-	const { data: usage, isPending } = useTeamUsage({ teamId });
+	const { data: usage, isError } = useTeamUsage({ teamId });
 	const columns = useMemberUsageColumns();
 
-	if (isPending || !usage) {
-		return <Spinner className='mx-auto size-6' />;
+	if (!usage) {
+		return isError ? <LoadError what='the usage' /> : <Spinner className='mx-auto size-6' />;
 	}
 
 	return (

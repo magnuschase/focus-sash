@@ -50,7 +50,7 @@ export const AdminUsersTable = () => {
 				data={data?.items ?? []}
 				getRowId={(row) => row.id}
 				isLoading={isFetching}
-				emptyMessage='No users match'
+				emptyMessage={error && !data ? 'The users could not be loaded' : 'No users match'}
 				pagination={
 					data
 						? { page: data.page, pageSize: data.pageSize, total: data.total, onPageChange: setPage }

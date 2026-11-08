@@ -8,7 +8,7 @@ import { useArchetypeStatsColumns } from './useArchetypeStatsColumns';
 
 /** How the team does against each archetype its opponents were tagged with. */
 export const ArchetypeStats = ({ teamId }: { teamId: string }) => {
-	const { data, isPending } = useTeamArchetypes({ teamId });
+	const { data, isPending, isError } = useTeamArchetypes({ teamId });
 	const columns = useArchetypeStatsColumns();
 
 	return (
@@ -25,6 +25,7 @@ export const ArchetypeStats = ({ teamId }: { teamId: string }) => {
 				</CardDescription>
 			</CardHeader>
 			{isPending && <Spinner className='mx-auto size-6' />}
+			{isError && !data && <p className='text-sm text-muted'>The record could not be loaded.</p>}
 			{data && (
 				<ClientPagedTable
 					columns={columns}

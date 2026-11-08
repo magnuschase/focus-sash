@@ -13,6 +13,7 @@ import {
 } from '@focus-sash/ui';
 import { useState } from 'react';
 import { formatPercent } from '@/lib/formatPercent';
+import { LoadError } from '../AppShell/LoadError';
 import { ArchetypeStats } from './ArchetypeStats';
 import { ClientPagedTable } from './ClientPagedTable';
 import { CustomTeamAnalysis } from './CustomTeamAnalysis';
@@ -22,12 +23,12 @@ import { WinRate } from './WinRate';
 
 /** How the team does against the Pokémon its opponents had, over every source. */
 export const MatchupsTab = ({ teamId }: { teamId: string }) => {
-	const { data: matchups, isPending } = useTeamMatchups({ teamId });
+	const { data: matchups, isError } = useTeamMatchups({ teamId });
 	const columns = useTeamMatchupColumns();
 	const [search, setSearch] = useState('');
 
-	if (isPending || !matchups) {
-		return <Spinner className='mx-auto size-6' />;
+	if (!matchups) {
+		return isError ? <LoadError what='the matchups' /> : <Spinner className='mx-auto size-6' />;
 	}
 	const record = ({ vs }: Matchup) => `${vs.wins}W–${vs.losses}L`;
 	const attendance = ({ brought, vs }: Matchup) => `${brought.games}/${vs.games}`;

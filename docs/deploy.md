@@ -98,7 +98,8 @@ import's progress updates live. Anyone who finds the site can sign up.
 
 ## Updating
 
-Every push to `main` publishes new images. To run them:
+Every push to `main` publishes new images, and [automatic deployment](#automatic-deployment) puts them on the server.
+Without it, run these on the server:
 
 ```bash
 docker compose pull
@@ -108,8 +109,38 @@ docker compose pull
 docker compose up -d --no-build
 ```
 
-To go back, set `IMAGE_TAG` to an older `main-<short-sha>` tag and run the same two commands. The API migrates the
-database on start, so going back past a migration means restoring a backup taken before it.
+To go back, run the Deploy workflow by hand (Actions, Deploy, Run workflow) with an older `main-<short-sha>` tag. Without
+automatic deployment, set `IMAGE_TAG` to that tag and run the two commands above. The API migrates the database on
+start, so going back past a migration means restoring a backup taken before it.
+
+## Automatic deployment
+
+[deploy.yml](../.github/workflows/deploy.yml) runs after CD has pushed the images and CI has passed on the same commit.
+It copies the Compose files to the server, saves a dump to `~/backups/focus-sash-pre-deploy.sql.gz`, switches
+`IMAGE_TAG` to that commit's images, waits until they are healthy and removes the older ones. It is skipped until
+`DEPLOY_HOST` is set, and it needs a server that has already been deployed by hand.
+
+**1. Create a key used only for this,** outside the repository:
+
+```bash
+ssh-keygen -t ed25519 -N '' -C focus-sash-deploy -f /tmp/focus-sash-deploy
+```
+
+**2. Allow it on the server** by adding a line to `~/.ssh/authorized_keys`: the word `restrict`, a space, and the
+contents of `/tmp/focus-sash-deploy.pub`.
+
+**3. Add these in the repository's settings,** under Secrets and variables, Actions:
+
+| Kind     | Name                 | Value                                                                 |
+| -------- | -------------------- | --------------------------------------------------------------------- |
+| Secret   | `DEPLOY_SSH_KEY`     | the contents of `/tmp/focus-sash-deploy`                              |
+| Variable | `DEPLOY_HOST`        | the server's address                                                  |
+| Variable | `DEPLOY_PORT`        | its SSH port                                                          |
+| Variable | `DEPLOY_KNOWN_HOSTS` | `[<address>]:<port> ` followed by `/etc/ssh/ssh_host_ed25519_key.pub` |
+
+**4. Delete both key files.** The key can log in to the server as root, so GitHub should hold the only copy.
+
+The server pulls images with the token from `docker login`, so deployments stop working when that token expires.
 
 ## Backups
 

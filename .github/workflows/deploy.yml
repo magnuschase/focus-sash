@@ -1,0 +1,86 @@
+name: 🚀 Deploy
+
+# CD calls this after pushing the images; run it by hand with a tag to roll back. It is skipped until
+# the DEPLOY_HOST variable is set (see docs/deploy.md).
+on:
+  workflow_call:
+    secrets:
+      DEPLOY_SSH_KEY:
+        required: false
+  workflow_dispatch:
+    inputs:
+      image_tag:
+        description: 'Image tag, e.g. main-abc1234 (empty: this commit, once CI has passed)'
+        type: string
+        required: false
+
+jobs:
+  deploy:
+    name: 🚀 Deploy to the server
+    if: vars.DEPLOY_HOST != ''
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    permissions:
+      actions: read
+      contents: read
+    concurrency:
+      group: deploy-production
+      cancel-in-progress: false
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v7
+
+      # The tag ends up in a command line on the server, so it has to be checked first.
+      - name: Determine image tag
+        id: image
+        env:
+          REQUESTED_TAG: ${{ inputs.image_tag }}
+        run: |
+          tag="${REQUESTED_TAG:-main-${GITHUB_SHA::7}}"
+          if [[ ! "$tag" =~ ^[A-Za-z0-9._-]+$ ]]; then
+            echo "::error::Invalid image tag: $tag"
+            exit 1
+          fi
+          echo "tag=$tag" >> "$GITHUB_OUTPUT"
+
+      # CD does not wait for CI, so without this a commit with failing tests would go live.
+      - name: Wait for CI
+        if: inputs.image_tag == ''
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          run_id="$(gh run list --workflow ci.yml --commit "$GITHUB_SHA" --limit 1 --json databaseId --jq '.[0].databaseId')"
+          gh run watch "$run_id" --exit-status --interval 20 > /dev/null
+
+      - name: Set up SSH
+        env:
+          SSH_KEY: ${{ secrets.DEPLOY_SSH_KEY }}
+          KNOWN_HOSTS: ${{ vars.DEPLOY_KNOWN_HOSTS }}
+          HOST: ${{ vars.DEPLOY_HOST }}
+          PORT: ${{ vars.DEPLOY_PORT }}
+        run: |
+          install -d -m 700 ~/.ssh
+          install -m 600 /dev/null ~/.ssh/deploy_key
+          printf '%s\n' "$SSH_KEY" > ~/.ssh/deploy_key
+          printf '%s\n' "$KNOWN_HOSTS" > ~/.ssh/known_hosts
+          cat > ~/.ssh/config <<EOF
+          Host server
+            HostName $HOST
+            Port $PORT
+            User root
+            IdentityFile ~/.ssh/deploy_key
+            IdentitiesOnly yes
+            BatchMode yes
+            StrictHostKeyChecking yes
+            ConnectTimeout 20
+            ServerAliveInterval 30
+          EOF
+
+      - name: Copy the Compose files
+        run: scp docker-compose.yml docker-compose.prod.yml server:focus-sash/
+
+      - name: Deploy
+        env:
+          TAG: ${{ steps.image.outputs.tag }}
+        run: ssh server bash -s -- "$TAG" < .github/scripts/deploy.sh

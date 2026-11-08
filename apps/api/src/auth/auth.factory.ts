@@ -37,7 +37,11 @@ export const createAuth = (db: Database, env: AuthEnv) =>
 		},
 		socialProviders: discordProvider(env),
 		plugins: [
-			admin({ defaultRole: USER_ROLE.User, adminRoles: [USER_ROLE.Admin] }),
+			admin({
+				defaultRole: USER_ROLE.User,
+				adminRoles: [USER_ROLE.Admin],
+				bannedUserMessage: 'This account has been deactivated.',
+			}),
 			// Exposes /api/auth/open-api/generate-schema, rendered next to our API in Scalar.
 			openAPI(),
 		],

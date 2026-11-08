@@ -12,6 +12,7 @@ import {
 	species,
 	tournamentEntries,
 	tournaments,
+	user,
 	type Database,
 	type ITournamentPhase,
 } from '@focus-sash/db';
@@ -56,7 +57,15 @@ export class TournamentsRepository {
 			.select(entryColumns)
 			.from(tournamentEntries)
 			.innerJoin(tournaments, eq(tournaments.id, tournamentEntries.tournamentId))
-			.where(and(eq(tournamentEntries.followed, true), isNull(tournaments.finishedAt)));
+			.innerJoin(user, eq(user.id, tournamentEntries.userId))
+			.where(
+				and(
+					eq(tournamentEntries.followed, true),
+					isNull(tournaments.finishedAt),
+					// A deactivated account is not worked on; its follows pick up if it comes back.
+					eq(user.banned, false)
+				)
+			);
 	}
 
 	async updateTournament(

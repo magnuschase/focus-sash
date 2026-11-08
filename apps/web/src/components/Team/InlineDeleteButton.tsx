@@ -2,9 +2,7 @@
 
 import { Button, Spinner, cn } from '@focus-sash/ui';
 import { Trash2 } from 'lucide-react';
-import { useEffect, useState } from 'react';
-
-const CONFIRM_FOR_MS = 4000;
+import { useConfirmClick } from '@/lib/useConfirmClick';
 
 /**
  * A bin on a card: the first click asks to confirm (for a few seconds), the second one deletes.
@@ -22,32 +20,7 @@ export const InlineDeleteButton = ({
 	onConfirm: () => Promise<unknown>;
 	className?: string;
 }) => {
-	const [confirming, setConfirming] = useState(false);
-	const [pending, setPending] = useState(false);
-
-	useEffect(() => {
-		if (!confirming) {
-			return undefined;
-		}
-		const timeout = setTimeout(() => setConfirming(false), CONFIRM_FOR_MS);
-		return () => clearTimeout(timeout);
-	}, [confirming]);
-
-	const click = async () => {
-		if (!confirming) {
-			setConfirming(true);
-			return;
-		}
-		setPending(true);
-		try {
-			await onConfirm();
-		} catch {
-			// The mutation behind it shows the error.
-		} finally {
-			setPending(false);
-			setConfirming(false);
-		}
-	};
+	const { confirming, pending, click } = useConfirmClick(onConfirm);
 
 	return (
 		<Button
@@ -58,9 +31,7 @@ export const InlineDeleteButton = ({
 			title={confirming ? undefined : label}
 			disabled={pending}
 			className={cn(!confirming && 'w-8 px-0', className)}
-			onClick={() => {
-				click().catch(() => undefined);
-			}}
+			onClick={click}
 		>
 			{pending ? <Spinner /> : <Trash2 aria-hidden />}
 			{confirming && confirmLabel}

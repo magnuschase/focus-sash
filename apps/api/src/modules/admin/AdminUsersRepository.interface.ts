@@ -9,4 +9,7 @@ export interface IAdminUsersRepository {
 	findById(id: string): Promise<UserRecord | null>;
 	countByRole(role: UserRole): Promise<number>;
 	updateRole(id: string, role: UserRole): Promise<UserRecord>;
+	/** Marks the user as banned and deletes their sessions, in one transaction. */
+	deactivate(id: string): Promise<UserRecord>;
+	reactivate(id: string): Promise<UserRecord>;
 }

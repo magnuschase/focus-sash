@@ -48,6 +48,7 @@ export * from './mutations/useSignIn';
 export * from './mutations/useSignUp';
 export * from './mutations/useSignOut';
 export * from './mutations/useChangeUserRole';
+export * from './mutations/useSetUserActive';
 export * from './mutations/useImportTeam';
 export * from './mutations/useParsePaste';
 export * from './mutations/useUpdateTeam';

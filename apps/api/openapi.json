@@ -155,6 +155,76 @@
 				"tags": ["admin"]
 			}
 		},
+		"/api/v1/admin/users/{id}/deactivate": {
+			"post": {
+				"operationId": "AdminUsersController_deactivate",
+				"parameters": [
+					{
+						"name": "id",
+						"required": true,
+						"in": "path",
+						"schema": {
+							"minLength": 1,
+							"maxLength": 64,
+							"type": "string"
+						}
+					}
+				],
+				"responses": {
+					"200": {
+						"description": "",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/AdminUserDto"
+								}
+							}
+						}
+					}
+				},
+				"security": [
+					{
+						"cookie": []
+					}
+				],
+				"tags": ["admin"]
+			}
+		},
+		"/api/v1/admin/users/{id}/reactivate": {
+			"post": {
+				"operationId": "AdminUsersController_reactivate",
+				"parameters": [
+					{
+						"name": "id",
+						"required": true,
+						"in": "path",
+						"schema": {
+							"minLength": 1,
+							"maxLength": 64,
+							"type": "string"
+						}
+					}
+				],
+				"responses": {
+					"200": {
+						"description": "",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/AdminUserDto"
+								}
+							}
+						}
+					}
+				},
+				"security": [
+					{
+						"cookie": []
+					}
+				],
+				"tags": ["admin"]
+			}
+		},
 		"/api/v1/species": {
 			"get": {
 				"operationId": "DexController_listSpecies",

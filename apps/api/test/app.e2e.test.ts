@@ -4,7 +4,7 @@ import type { NestExpressApplication } from '@nestjs/platform-express';
 import request from 'supertest';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { errorOf } from './apiError';
-import { promoteToAdmin, signUp as signUpAs } from './auth';
+import { ORIGIN, promoteToAdmin, signUp as signUpAs } from './auth';
 import { createTestApp } from './createTestApp';
 
 describe('REST API (integration)', () => {
@@ -97,5 +97,52 @@ describe('REST API (integration)', () => {
 			.send({ role: 'user' });
 		expect(selfDemotion.status).toBe(409);
 		expect(errorOf(selfDemotion).code).toBe('CANNOT_DEMOTE_SELF');
+	});
+
+	it('keeps a deactivated account out until an admin reactivates it', async () => {
+		const adminCookie = await signUp('lance@example.com');
+		const admin = await promoteToAdmin(app, 'lance@example.com');
+		const userCookie = await signUp('koga@example.com');
+		const { id } = (await request(server).get('/api/v1/me').set('Cookie', userCookie)).body as {
+			id: string;
+		};
+		const post = (path: string, cookie = adminCookie) =>
+			request(server).post(`/api/v1/admin/users/${path}`).set('Cookie', cookie);
+		const signIn = () =>
+			request(server)
+				.post('/api/auth/sign-in/email')
+				.set('Origin', ORIGIN)
+				.send({ email: 'koga@example.com', password: 'pikachu123' });
+
+		expect((await post(`${id}/deactivate`, userCookie)).status).toBe(403);
+
+		const deactivated = await post(`${id}/deactivate`);
+		expect(deactivated.status).toBe(200);
+		expect(deactivated.body).toMatchObject({ id, banned: true });
+
+		// Signed out of the session they had, and refused a new one.
+		expect((await request(server).get('/api/v1/me').set('Cookie', userCookie)).status).toBe(401);
+		const refused = await signIn();
+		expect(refused.status).toBe(403);
+		expect(refused.body).toMatchObject({
+			code: 'BANNED_USER',
+			message: 'This account has been deactivated.',
+		});
+
+		const promoted = await request(server)
+			.patch(`/api/v1/admin/users/${id}/role`)
+			.set('Cookie', adminCookie)
+			.send({ role: 'admin' });
+		expect(promoted.status).toBe(409);
+		expect(errorOf(promoted).code).toBe('USER_DEACTIVATED');
+
+		const reactivated = await post(`${id}/reactivate`);
+		expect(reactivated.status).toBe(200);
+		expect(reactivated.body).toMatchObject({ id, banned: false });
+		expect((await signIn()).status).toBe(200);
+
+		const adminTarget = await post(`${admin?.id}/deactivate`);
+		expect(adminTarget.status).toBe(409);
+		expect(errorOf(adminTarget).code).toBe('CANNOT_DEACTIVATE_ADMIN');
 	});
 });

@@ -33,12 +33,15 @@ export class AdminUsersService {
 	 * so the app can never end up without an administrator.
 	 */
 	async changeRole(actorId: string, targetId: string, role: UserRole): Promise<AdminUser> {
-		const target = await this.usersRepository.findById(targetId);
-		if (!target) {
-			throw new NotFoundError('User not found', 'USER_NOT_FOUND');
-		}
+		const target = await this.findTarget(targetId);
 		if (target.role === role) {
 			return toAdminUserResponse(target);
+		}
+		if (role === USER_ROLE.Admin && target.banned) {
+			throw new ConflictError(
+				'Reactivate the account before making it an admin',
+				'USER_DEACTIVATED'
+			);
 		}
 
 		const isDemotion = target.role === USER_ROLE.Admin && role !== USER_ROLE.Admin;
@@ -50,5 +53,38 @@ export class AdminUsersService {
 		}
 
 		return toAdminUserResponse(await this.usersRepository.updateRole(targetId, role));
+	}
+
+	/**
+	 * Signs the user out everywhere and refuses their sign-ins; everything they noted stays. Business
+	 * rule: an admin has to be made a user first, so admins cannot lock themselves out and the rules
+	 * of `changeRole` keep the app from ending up without an administrator.
+	 */
+	async deactivate(targetId: string): Promise<AdminUser> {
+		const target = await this.findTarget(targetId);
+		if (target.role === USER_ROLE.Admin) {
+			throw new ConflictError(
+				'Make this admin a user before deactivating the account',
+				'CANNOT_DEACTIVATE_ADMIN'
+			);
+		}
+		return toAdminUserResponse(
+			target.banned ? target : await this.usersRepository.deactivate(targetId)
+		);
+	}
+
+	async reactivate(targetId: string): Promise<AdminUser> {
+		const target = await this.findTarget(targetId);
+		return toAdminUserResponse(
+			target.banned ? await this.usersRepository.reactivate(targetId) : target
+		);
+	}
+
+	private async findTarget(id: string) {
+		const target = await this.usersRepository.findById(id);
+		if (!target) {
+			throw new NotFoundError('User not found', 'USER_NOT_FOUND');
+		}
+		return target;
 	}
 }

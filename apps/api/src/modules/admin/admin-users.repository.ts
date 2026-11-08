@@ -1,7 +1,7 @@
 import { Inject, Injectable } from '@nestjs/common';
 import { and, count, desc, eq, ilike, or } from 'drizzle-orm';
 import type { AdminUsersQuery, UserRole } from '@focus-sash/contracts';
-import { user, type Database } from '@focus-sash/db';
+import { session, user, type Database } from '@focus-sash/db';
 import { DATABASE } from '../../database/database.tokens';
 import type { IAdminUsersRepository, UserRecord } from './AdminUsersRepository.interface';
 import { escapeLike } from '../../common/database/escapeLike';
@@ -45,6 +45,34 @@ export class AdminUsersRepository implements IAdminUsersRepository {
 		const [updated] = await this.db.update(user).set({ role }).where(eq(user.id, id)).returning();
 		if (!updated) {
 			throw new Error(`User ${id} disappeared during role update`);
+		}
+		return updated;
+	}
+
+	deactivate(id: string) {
+		return this.db.transaction(async (tx) => {
+			const [updated] = await tx
+				.update(user)
+				.set({ banned: true })
+				.where(eq(user.id, id))
+				.returning();
+			if (!updated) {
+				throw new Error(`User ${id} disappeared during deactivation`);
+			}
+			// Better Auth refuses new sessions of a banned user; the open ones have to go.
+			await tx.delete(session).where(eq(session.userId, id));
+			return updated;
+		});
+	}
+
+	async reactivate(id: string) {
+		const [updated] = await this.db
+			.update(user)
+			.set({ banned: false, banReason: null, banExpires: null })
+			.where(eq(user.id, id))
+			.returning();
+		if (!updated) {
+			throw new Error(`User ${id} disappeared during reactivation`);
 		}
 		return updated;
 	}

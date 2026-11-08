@@ -19,6 +19,15 @@ const makeUser = (id: string, role: UserRole): UserRecord => ({
 	updatedAt: new Date('2026-11-01T10:00:00Z'),
 });
 
+const setBanned = (users: UserRecord[], id: string, banned: boolean) => {
+	const found = users.find((u) => u.id === id);
+	if (!found) {
+		return Promise.reject(new Error('missing'));
+	}
+	found.banned = banned;
+	return Promise.resolve(found);
+};
+
 /** In-memory repository: enough to exercise the service's business rules without a database. */
 const createRepository = (users: UserRecord[]): IAdminUsersRepository => ({
 	findPage: (query: AdminUsersQuery) =>
@@ -36,6 +45,8 @@ const createRepository = (users: UserRecord[]): IAdminUsersRepository => ({
 		found.role = role;
 		return Promise.resolve(found);
 	},
+	deactivate: (id) => setBanned(users, id, true),
+	reactivate: (id) => setBanned(users, id, false),
 });
 
 describe('AdminUsersService', () => {
@@ -99,5 +110,41 @@ describe('AdminUsersService', () => {
 		const updated = await service.changeRole('boss', 'second', USER_ROLE.User);
 
 		expect(updated.role).toBe(USER_ROLE.User);
+	});
+
+	it('deactivates a user and brings them back', async () => {
+		const service = new AdminUsersService(createRepository([makeUser('ash', 'user')]));
+
+		expect((await service.deactivate('ash')).banned).toBe(true);
+		expect((await service.reactivate('ash')).banned).toBe(false);
+	});
+
+	it('does not deactivate an admin', async () => {
+		const service = new AdminUsersService(
+			createRepository([makeUser('boss', 'admin'), makeUser('second', 'admin')])
+		);
+
+		await expect(service.deactivate('second')).rejects.toMatchObject({
+			constructor: ConflictError,
+			code: 'CANNOT_DEACTIVATE_ADMIN',
+		});
+	});
+
+	it('throws USER_NOT_FOUND when deactivating or reactivating an unknown user', async () => {
+		const service = new AdminUsersService(createRepository([]));
+
+		await expect(service.deactivate('ghost')).rejects.toMatchObject({ code: 'USER_NOT_FOUND' });
+		await expect(service.reactivate('ghost')).rejects.toMatchObject({ code: 'USER_NOT_FOUND' });
+	});
+
+	it('does not make a deactivated user an admin', async () => {
+		const service = new AdminUsersService(
+			createRepository([makeUser('boss', 'admin'), { ...makeUser('ash', 'user'), banned: true }])
+		);
+
+		await expect(service.changeRole('boss', 'ash', USER_ROLE.Admin)).rejects.toMatchObject({
+			constructor: ConflictError,
+			code: 'USER_DEACTIVATED',
+		});
 	});
 });

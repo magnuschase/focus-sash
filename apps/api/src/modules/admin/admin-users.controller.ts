@@ -1,4 +1,4 @@
-import { Body, Controller, Get, Param, Patch, Query } from '@nestjs/common';
+import { Body, Controller, Get, HttpCode, Param, Patch, Post, Query } from '@nestjs/common';
 import { ApiCookieAuth, ApiOkResponse, ApiTags } from '@nestjs/swagger';
 import { USER_ROLE } from '@focus-sash/contracts';
 import type { ISessionUser } from '../../auth/SessionUser.interface';
@@ -34,5 +34,20 @@ export class AdminUsersController {
 		@Body() { role }: UpdateUserRoleDto
 	) {
 		return this.adminUsersService.changeRole(actor.id, id, role);
+	}
+
+	/** Signs the user out and refuses their sign-ins until they are reactivated; their data stays. */
+	@Post(':id/deactivate')
+	@HttpCode(200)
+	@ApiOkResponse({ type: AdminUserDto })
+	deactivate(@Param() { id }: UserIdParamDto) {
+		return this.adminUsersService.deactivate(id);
+	}
+
+	@Post(':id/reactivate')
+	@HttpCode(200)
+	@ApiOkResponse({ type: AdminUserDto })
+	reactivate(@Param() { id }: UserIdParamDto) {
+		return this.adminUsersService.reactivate(id);
 	}
 }

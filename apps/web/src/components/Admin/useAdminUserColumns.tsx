@@ -5,6 +5,7 @@ import { useChangeUserRole } from '@focus-sash/hooks';
 import { Button, StatusPill } from '@focus-sash/ui';
 import { createColumnHelper, type ColumnDef } from '@tanstack/react-table';
 import { useMemo } from 'react';
+import { AccountStatusButton } from './AccountStatusButton';
 
 const columnHelper = createColumnHelper<AdminUser>();
 
@@ -24,6 +25,14 @@ export const useAdminUserColumns = () => {
 						</StatusPill>
 					),
 				}),
+				columnHelper.accessor('banned', {
+					header: 'Status',
+					cell: ({ getValue }) => (
+						<StatusPill tone={getValue() ? 'danger' : 'success'}>
+							{getValue() ? 'deactivated' : 'active'}
+						</StatusPill>
+					),
+				}),
 				columnHelper.accessor('createdAt', {
 					header: 'Joined',
 					cell: ({ getValue }) => new Date(getValue()).toLocaleDateString(),
@@ -34,19 +43,24 @@ export const useAdminUserColumns = () => {
 					cell: ({ row }) => {
 						const isAdmin = row.original.role === USER_ROLE.Admin;
 						return (
-							<Button
-								size='sm'
-								variant={isAdmin ? 'ghost' : 'secondary'}
-								disabled={changeRole.isPending}
-								onClick={() =>
-									changeRole.mutate({
-										userId: row.original.id,
-										role: isAdmin ? USER_ROLE.User : USER_ROLE.Admin,
-									})
-								}
-							>
-								{isAdmin ? 'Make user' : 'Make admin'}
-							</Button>
+							<div className='flex justify-end gap-2'>
+								{(isAdmin || !row.original.banned) && (
+									<Button
+										size='sm'
+										variant={isAdmin ? 'ghost' : 'secondary'}
+										disabled={changeRole.isPending}
+										onClick={() =>
+											changeRole.mutate({
+												userId: row.original.id,
+												role: isAdmin ? USER_ROLE.User : USER_ROLE.Admin,
+											})
+										}
+									>
+										{isAdmin ? 'Make user' : 'Make admin'}
+									</Button>
+								)}
+								<AccountStatusButton user={row.original} />
+							</div>
 						);
 					},
 				}),

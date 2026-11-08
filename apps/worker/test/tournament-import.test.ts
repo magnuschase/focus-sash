@@ -281,6 +281,21 @@ describe('tournament import (integration)', () => {
 		expect(fetchDetails).not.toHaveBeenCalled();
 	});
 
+	it('leaves a deactivated account out of the live sync until it comes back', async () => {
+		const repository = new TournamentsRepository(db);
+		const setBanned = (banned: boolean) => db.update(user).set({ banned }).where(eq(user.id, RED));
+		const setFollowed = (followed: boolean) =>
+			db.update(tournamentEntries).set({ followed }).where(eq(tournamentEntries.userId, RED));
+
+		await setFollowed(true);
+		await setBanned(true);
+		expect(await repository.findFollowedEntries()).toEqual([]);
+
+		await setBanned(false);
+		expect(await repository.findFollowedEntries()).toHaveLength(1);
+		await setFollowed(false);
+	});
+
 	it('follows Limitless in rounds the user left alone, and keeps their changes otherwise', async () => {
 		const [, second, third] = await roundsOf();
 		// The user corrects the third round's opponent by hand.

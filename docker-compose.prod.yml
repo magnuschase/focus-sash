@@ -1,0 +1,41 @@
+# Production override for one server: runs the images CD publishes, reachable only through a
+# Cloudflare Tunnel, so no port is published on the host. See docs/deploy.md.
+
+x-logging: &logging
+  driver: json-file
+  options:
+    max-size: 10m
+    max-file: '3'
+
+services:
+  postgres:
+    ports: !reset []
+    logging: *logging
+
+  rabbitmq:
+    ports: !reset []
+    logging: *logging
+
+  api:
+    image: ${IMAGE_REPOSITORY:?IMAGE_REPOSITORY is not set}-api:${IMAGE_TAG:-latest}
+    ports: !reset []
+    logging: *logging
+
+  worker:
+    image: ${IMAGE_REPOSITORY:?IMAGE_REPOSITORY is not set}-worker:${IMAGE_TAG:-latest}
+    logging: *logging
+
+  web:
+    image: ${IMAGE_REPOSITORY:?IMAGE_REPOSITORY is not set}-web:${IMAGE_TAG:-latest}
+    ports: !reset []
+    logging: *logging
+
+  cloudflared:
+    image: cloudflare/cloudflared:latest
+    restart: unless-stopped
+    command: tunnel --no-autoupdate run
+    environment:
+      TUNNEL_TOKEN: ${TUNNEL_TOKEN:?TUNNEL_TOKEN is not set}
+    depends_on:
+      - web
+    logging: *logging

@@ -178,6 +178,11 @@ pnpm --filter @focus-sash/api admin:promote you@example.com
 pnpm storybook                    # the UI package's components and tokens, :6006
 ```
 
+### Deploying to a server
+
+[docs/deploy.md](docs/deploy.md) runs the published images on one server behind a Cloudflare Tunnel, with no ports
+published on the host.
+
 ### Sign-in with Discord (optional)
 
 Create an application in the Discord developer portal, add the redirect

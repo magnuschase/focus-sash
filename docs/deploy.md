@@ -1,0 +1,144 @@
+# Deployment
+
+One server running Docker Compose. It pulls the images that [CD](../.github/workflows/cd.yml) publishes to GHCR, and
+a Cloudflare Tunnel is the only way in: `docker-compose.prod.yml` publishes no ports on the host and caps every
+container's logs at 30 MB.
+
+## What you need
+
+- An x86-64 server with Docker and Compose 2.24 or newer. CD only builds `linux/amd64` images.
+- At least 2 GB of RAM and 10 GB of disk. The whole stack used about 0.7 GB after light use, and its images take about
+  2.5 GB. Do not build the images on a small server; CD does that.
+- A domain on Cloudflare (the free plan is enough).
+
+## First deployment
+
+**1. Install Docker on the server** and check that it can run containers:
+
+```bash
+docker compose version
+```
+
+```bash
+docker run --rm hello-world
+```
+
+**2. Create the tunnel.** In the Cloudflare Zero Trust dashboard, create a tunnel of type Cloudflared and copy the
+token from its install command. Give it a public hostname such as `focus.example.com`, with service type `HTTP` and
+URL `web:3000`.
+
+**3. Copy the files to the server** (from a checkout of this repository):
+
+```bash
+ssh -p <ssh-port> root@<server> 'mkdir -p ~/focus-sash ~/backups'
+```
+
+```bash
+scp -P <ssh-port> docker-compose.yml docker-compose.prod.yml root@<server>:~/focus-sash/
+```
+
+```bash
+scp -P <ssh-port> .env.example root@<server>:~/focus-sash/.env
+```
+
+Everything below runs on the server, in `~/focus-sash`.
+
+**4. Fill in `.env`** before the first start, because Postgres keeps the password it first started with:
+
+```bash
+chmod 600 .env
+```
+
+| Variable                                     | Value                                                                            |
+| -------------------------------------------- | -------------------------------------------------------------------------------- |
+| `COMPOSE_FILE`                               | `docker-compose.yml:docker-compose.prod.yml` (uncomment it)                      |
+| `IMAGE_REPOSITORY`                           | `ghcr.io/<owner>/<repo>`, in lowercase                                           |
+| `IMAGE_TAG`                                  | `latest`, or a tag from the rollback section                                     |
+| `TUNNEL_TOKEN`                               | the token from step 2                                                            |
+| `POSTGRES_PASSWORD`, `RABBITMQ_PASSWORD`     | `openssl rand -hex 24` (hex, because they go into connection URLs)               |
+| `BETTER_AUTH_SECRET`                         | `openssl rand -base64 32`                                                        |
+| `BETTER_AUTH_URL`, `WEB_ORIGIN`              | `https://focus.example.com`                                                      |
+| `DISCORD_CLIENT_ID`, `DISCORD_CLIENT_SECRET` | optional; add the redirect `https://focus.example.com/api/auth/callback/discord` |
+
+The API and worker get their `DATABASE_URL` and `RABBITMQ_URL` from Compose, so those two lines can stay as they are.
+
+**5. Log in to GHCR** if the images are private, with a personal access token that has only `read:packages`:
+
+```bash
+docker login ghcr.io -u <github-user>
+```
+
+**6. Start it.** The API applies the migrations and loads the dex on its first start:
+
+```bash
+docker compose pull
+```
+
+```bash
+docker compose up -d --no-build
+```
+
+```bash
+docker compose ps
+```
+
+**7. Create the first admin:** sign up on the site, then run:
+
+```bash
+docker compose exec api node dist/scripts/promoteAdmin.js you@example.com
+```
+
+Then check that you can sign in, that signing out and opening `/teams` lands on `/login` on your domain, and that an
+import's progress updates live. Anyone who finds the site can sign up.
+
+## Updating
+
+Every push to `main` publishes new images. To run them:
+
+```bash
+docker compose pull
+```
+
+```bash
+docker compose up -d --no-build
+```
+
+To go back, set `IMAGE_TAG` to an older `main-<short-sha>` tag and run the same two commands. The API migrates the
+database on start, so going back past a migration means restoring a backup taken before it.
+
+## Backups
+
+Add this line with `crontab -e`. It keeps one dump for each day of the week:
+
+```cron
+0 4 * * * cd ~/focus-sash && docker compose exec -T postgres sh -c 'pg_dump -U "$POSTGRES_USER" "$POSTGRES_DB"' | gzip > ~/backups/focus-sash-$(date +\%a).sql.gz
+```
+
+A dump on the same machine does not survive losing that machine, so copy `~/backups` somewhere else too.
+
+To restore one:
+
+```bash
+docker compose stop api worker web
+```
+
+```bash
+docker compose exec -T postgres sh -c 'dropdb -U "$POSTGRES_USER" "$POSTGRES_DB" && createdb -U "$POSTGRES_USER" "$POSTGRES_DB"'
+```
+
+```bash
+gunzip -c ~/backups/focus-sash-Mon.sql.gz | docker compose exec -T postgres sh -c 'psql -q -U "$POSTGRES_USER" "$POSTGRES_DB"'
+```
+
+```bash
+docker compose up -d --no-build
+```
+
+## Notes for Mikrus
+
+- Pick Ubuntu 22.04 or newer. The `chce_dockera.sh` script from Mikrus's NOOBS scripts installs Docker and Compose.
+- The SSH port is 10000 plus the machine's ID.
+- The shared IPv4 address and the missing ports 80 and 443 do not matter, because the tunnel connects outwards.
+- Without a domain, remove `cloudflared`, publish `web` on one of the plan's ports, point Mikrus's free HTTPS subdomain
+  at it and use that subdomain for `BETTER_AUTH_URL` and `WEB_ORIGIN`.
+- The backup space (Strych, 200 MB over rsync) is enough for the dumps while the database is small.

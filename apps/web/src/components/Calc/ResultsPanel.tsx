@@ -1,8 +1,9 @@
 'use client';
 
 import type { ICalcResult } from '@focus-sash/calc';
-import { Button, Card, MonoLabel, cn, toast } from '@focus-sash/ui';
-import { NotebookPen } from 'lucide-react';
+import { Button, Card, MonoLabel, Spinner, cn, toast } from '@focus-sash/ui';
+import { Copy, NotebookPen } from 'lucide-react';
+import { useState } from 'react';
 
 export interface ISelectedMove {
 	side: 0 | 1;
@@ -16,6 +17,7 @@ export const ResultsPanel = ({
 	shown,
 	locked,
 	onSelect,
+	saveLabel,
 	onSaveResult,
 }: {
 	result: ICalcResult;
@@ -23,10 +25,20 @@ export const ResultsPanel = ({
 	shown: ISelectedMove;
 	locked: ISelectedMove | null;
 	onSelect: (move: ISelectedMove) => void;
+	saveLabel?: string | undefined;
 	/** Offers to keep the result shown, e.g. in a game's notes. */
-	onSaveResult?: (summary: string) => void;
+	onSaveResult?: ((summary: string) => unknown) | undefined;
 }) => {
 	const detail = result.moves[shown.side][shown.index];
+	const [isSaving, setIsSaving] = useState(false);
+	const save = async (summary: string) => {
+		setIsSaving(true);
+		try {
+			await Promise.resolve(onSaveResult?.(summary));
+		} finally {
+			setIsSaving(false);
+		}
+	};
 	const copy = () => {
 		if (detail) {
 			navigator.clipboard
@@ -77,18 +89,26 @@ export const ResultsPanel = ({
 						{detail.summary}
 					</button>
 					<p className='font-mono text-xs break-words text-muted'>{detail.rollsText}</p>
-					{onSaveResult && (
-						<Button
-							type='button'
-							size='sm'
-							variant='outline'
-							className='mt-1'
-							onClick={() => onSaveResult(detail.summary)}
-						>
-							<NotebookPen aria-hidden />
-							Save to game notes
+					<span className='mt-1 flex flex-wrap justify-center gap-2'>
+						<Button type='button' size='sm' variant='outline' onClick={copy}>
+							<Copy aria-hidden />
+							Copy
 						</Button>
-					)}
+						{onSaveResult && (
+							<Button
+								type='button'
+								size='sm'
+								variant='outline'
+								disabled={isSaving}
+								onClick={() => {
+									save(detail.summary).catch(() => undefined);
+								}}
+							>
+								{isSaving ? <Spinner /> : <NotebookPen aria-hidden />}
+								{saveLabel ?? 'Save'}
+							</Button>
+						)}
+					</span>
 				</div>
 			)}
 		</Card>

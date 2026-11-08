@@ -20,6 +20,8 @@ import { zodResolver } from '@hookform/resolvers/zod';
 import { ExternalLink, Plus } from 'lucide-react';
 import Link from 'next/link';
 import { FormProvider, useFieldArray, useForm, useWatch, type Path } from 'react-hook-form';
+import { appendNoteLine } from '@/lib/appendNoteLine';
+import { toCalcMember } from '@/lib/calc/toCalcMember';
 import { opponentTeamFromPaste } from '@/lib/opponentTeamFromPaste';
 import {
 	MAX_PLANS,
@@ -28,6 +30,7 @@ import {
 } from '@/lib/schemas/planner/plannedOpponentForm.schema';
 import { toPlannerErrorPath } from '@/lib/toPlannerErrorPath';
 import { toSavePlannedOpponent } from '@/lib/toSavePlannedOpponent';
+import { CalcDialog } from '../Calc/CalcDialog';
 import { PaletteColorField } from '../Palette/PaletteColorField';
 import type { INotebookMon } from '../Notebook/NotebookMon.interface';
 import { OpponentTeamGrid } from '../Notebook/OpponentTeamGrid';
@@ -148,7 +151,28 @@ export const PlannedOpponentForm = ({
 				<PaletteColorField<PlannedOpponentFormValues> name='color' />
 
 				<section className='flex flex-col gap-3'>
-					<MonoLabel>Opponent Team</MonoLabel>
+					<div className='flex items-center justify-between gap-3'>
+						<MonoLabel>Opponent Team</MonoLabel>
+						<CalcDialog
+							teamId={teamId}
+							buttonLabel='Damage calc against this team'
+							title='calc against this team'
+							description='Your team against the six above. Results you add go to the notes below; save the form to keep them.'
+							saveLabel='Add to team notes'
+							getStart={() => ({
+								opponentMembers: form
+									.getValues('opponentTeam')
+									.flatMap((slot) => (slot.mon ? [toCalcMember({ ...slot, mon: slot.mon })] : [])),
+								firstRight: 0,
+							})}
+							onSaveResult={(summary) => {
+								form.setValue('notes', appendNoteLine(form.getValues('notes'), summary), {
+									shouldDirty: true,
+								});
+								toast.success('Added to the notes on this team');
+							}}
+						/>
+					</div>
 					<OpponentTeamGrid withStatPoints />
 				</section>
 

@@ -1,14 +1,27 @@
-import type { OpponentTeamFormValues } from '@/lib/schemas/matches/opponentTeamForm.schema';
+import type { StatSpreadValues } from '@focus-sash/contracts';
 import type { CalcMember } from './CalcMember.type';
 
-type FilledSlot = OpponentTeamFormValues[number] & {
-	mon: NonNullable<OpponentTeamFormValues[number]['mon']>;
-};
+/** A Pokémon of an opposing team, from a note or the planner; a form leaves unknowns empty. */
+interface IOpponentSet {
+	mon: { speciesId: string; name: string; spriteId: string | null };
+	item: string | null;
+	ability: string | null;
+	nature: string | null;
+	evs?: StatSpreadValues | null | undefined;
+	moves: string[];
+}
 
-/** A slot of the notebook's opponent team on the calculator; a team sheet has no Stat Points. */
-export const toCalcMember = ({ mon, item, ability, nature, moves }: FilledSlot): CalcMember => ({
+/** A Pokémon of an opposing team on the calculator. */
+export const toCalcMember = ({
+	mon,
+	item,
+	ability,
+	nature,
+	evs,
+	moves,
+}: IOpponentSet): CalcMember => ({
 	species: { name: mon.name, spriteId: mon.spriteId ?? mon.speciesId },
-	evs: null,
+	evs: evs ?? null,
 	item: item || null,
 	ability: ability || null,
 	nature: nature || null,

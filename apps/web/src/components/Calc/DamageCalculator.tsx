@@ -11,11 +11,13 @@ import { useCalculator } from './useCalculator';
 /** The results on top; below them the first Pokémon, the field and the second Pokémon. */
 export const DamageCalculator = ({
 	match,
+	saveLabel,
 	onSaveResult,
 }: {
 	/** Runs calcs for a match; the active team and the saved opponent slots otherwise. */
 	match?: ICalculatorMatch;
-	onSaveResult?: (summary: string) => void;
+	saveLabel?: string;
+	onSaveResult?: (summary: string) => unknown;
 }) => {
 	const { team, opponent, opponentMembers, state, setPokemon, pickSet, setField, toggleLocked } =
 		useCalculator(match);
@@ -33,7 +35,8 @@ export const DamageCalculator = ({
 				shown={state.locked ?? result.best}
 				locked={state.locked}
 				onSelect={toggleLocked}
-				{...(onSaveResult ? { onSaveResult } : {})}
+				saveLabel={saveLabel}
+				onSaveResult={onSaveResult}
 			/>
 			<div className='grid items-start gap-4 lg:grid-cols-[minmax(0,1fr)_minmax(0,0.9fr)_minmax(0,1fr)]'>
 				<PokemonPanel

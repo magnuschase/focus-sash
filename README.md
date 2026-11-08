@@ -28,7 +28,7 @@ currently juggle separately:
   Limitless changes a round you edited.
 - **Damage calculator** for Pokémon Champions: Stat Points, mega evolutions, sample sets and the field, started from
   your active team, with six slots for the opponent's team (import a paste, save and delete Pokémon). Each game of the
-  notebook opens it on the match, and a result can be saved to the game's notes.
+  notebook and each planned team open it on that match-up, and a result can be saved to its notes.
 - **Team files**: export and import a team with everything noted about it; VS Recorder's format both ways.
 - **For developers**: a REST API with Zod validation, one error format, `X-Request-Id` and OpenAPI docs (Scalar), and
   Storybook for the UI components.

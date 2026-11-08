@@ -9,6 +9,7 @@ import { InlineDeleteButton } from '../Team/InlineDeleteButton';
 import { MonSprites } from '../Team/MonSprites';
 import { OpponentSets } from './OpponentSets';
 import { PlanList } from './PlanList';
+import { PlannedCalcButton } from './PlannedCalcButton';
 import { PlannedMatches } from './PlannedMatches';
 import { PlannedRecord } from './PlannedRecord';
 
@@ -106,6 +107,7 @@ export const PlannedOpponentCard = ({
 							</Button>
 						</>
 					)}
+					<PlannedCalcButton planned={planned} />
 					<Button asChild size='sm' variant='ghost'>
 						<Link
 							href={`/teams/${planned.teamId}/planner/${planned.id}`}

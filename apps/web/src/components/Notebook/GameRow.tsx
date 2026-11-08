@@ -1,6 +1,5 @@
 'use client';
 
-import type { Team } from '@focus-sash/contracts';
 import { FieldError, TextareaFormFieldRHF, ToggleGroup, ToggleGroupItem } from '@focus-sash/ui';
 import { Controller, useFormContext } from 'react-hook-form';
 import type { MatchNotebookFormValues } from '@/lib/schemas/matches/matchNotebookForm.schema';
@@ -11,13 +10,13 @@ import { SideFields } from './SideFields';
 /** One game: its result, what both sides brought (with their megas) and the notes on it. */
 export const GameRow = ({
 	index,
-	team,
+	teamId,
 	teamSix,
 	theirSix,
 	canMegaEvolve,
 }: {
 	index: number;
-	team: Team | undefined;
+	teamId: string;
 	teamSix: INotebookMon[];
 	theirSix: INotebookMon[];
 	/** Whether a Pokémon of that side holds its mega stone. */
@@ -56,7 +55,7 @@ export const GameRow = ({
 						</>
 					)}
 				/>
-				<GameCalcDialog index={index} team={team} />
+				<GameCalcDialog index={index} teamId={teamId} />
 			</div>
 			<div className='flex min-w-0 flex-col gap-3'>
 				<SideFields

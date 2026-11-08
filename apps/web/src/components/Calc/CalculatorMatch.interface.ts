@@ -1,11 +1,12 @@
 import type { Team } from '@focus-sash/contracts';
 import type { CalcMember } from '@/lib/calc/CalcMember.type';
 
-/** A match to run calcs for, instead of the active team and the saved opponent slots. */
+/** A team and an opposing team to run calcs for, instead of the active team and the saved slots. */
 export interface ICalculatorMatch {
 	team: Team | null | undefined;
 	opponentMembers: CalcMember[];
-	/** Who starts on each side, by position in those lists. */
-	firstLeft: number;
+	/** The species of the team to start from; its first Pokémon without one. */
+	firstLeftId?: string | undefined;
+	/** Where in `opponentMembers` to start. */
 	firstRight: number;
 }

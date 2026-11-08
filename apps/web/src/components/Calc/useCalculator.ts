@@ -9,7 +9,7 @@ import {
 	type ICalcField,
 	type ICalcPokemon,
 } from '@focus-sash/calc';
-import type { ParsedPaste } from '@focus-sash/contracts';
+import type { ParsedPaste, Team } from '@focus-sash/contracts';
 import { useActiveTeam } from '@focus-sash/hooks';
 import { toast } from '@focus-sash/ui';
 import { useEffect, useState } from 'react';
@@ -103,13 +103,21 @@ const startingSide = (members: CalcMember[], source: 'team' | 'opponent', first:
 	);
 };
 
+const positionOf = (team: Team, speciesId: string | undefined) =>
+	Math.max(
+		0,
+		team.members.findIndex((member) => member.species.id === speciesId)
+	);
+
 const initialState = (match: ICalculatorMatch | undefined): ICalculatorState => {
 	const blank: ICalculatorState = {
 		sides: [firstSide(), firstSide()],
 		field: createField(),
 		locked: null,
 	};
-	const left = match?.team ? startingSide(match.team.members, 'team', match.firstLeft) : null;
+	const left = match?.team
+		? startingSide(match.team.members, 'team', positionOf(match.team, match.firstLeftId))
+		: null;
 	const right = match ? startingSide(match.opponentMembers, 'opponent', match.firstRight) : null;
 	const withLeft = left ? withSide(blank, 0, left, true) : blank;
 	return right ? withSide(withLeft, 1, right, true) : withLeft;
@@ -138,7 +146,7 @@ export const useCalculator = (match?: ICalculatorMatch) => {
 
 	if (team && !prefilled) {
 		setPrefilled(true);
-		const first = startingSide(team.members, 'team', match?.firstLeft ?? 0);
+		const first = startingSide(team.members, 'team', positionOf(team, match?.firstLeftId));
 		if (first) {
 			setState((current) => withSide(current, 0, first, true));
 		}

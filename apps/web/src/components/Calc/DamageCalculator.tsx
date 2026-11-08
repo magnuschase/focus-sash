@@ -9,7 +9,7 @@ import { useCalculator } from './useCalculator';
 
 /** The results on top; below them the first Pokémon, the field and the second Pokémon. */
 export const DamageCalculator = () => {
-	const { team, state, setPokemon, pickSet, pickMember, setField, toggleLocked } = useCalculator();
+	const { team, opponent, state, setPokemon, pickSet, setField, toggleLocked } = useCalculator();
 	const [left, right] = state.sides;
 	const result = useMemo(
 		() => calculateDamage(left.pokemon, right.pokemon, state.field),
@@ -35,7 +35,6 @@ export const DamageCalculator = () => {
 					finalSpeed={result.speeds[0]}
 					onChange={(pokemon) => setPokemon(0, pokemon)}
 					onPickSet={(value) => pickSet(0, value)}
-					onPickMember={(member) => pickMember(0, member)}
 				/>
 				<FieldPanel field={state.field} onChange={setField} />
 				<PokemonPanel
@@ -43,11 +42,11 @@ export const DamageCalculator = () => {
 					pokemon={right.pokemon}
 					selection={right.selection}
 					team={team}
+					opponent={opponent}
 					opponentMoves={left.pokemon.moves}
 					finalSpeed={result.speeds[1]}
 					onChange={(pokemon) => setPokemon(1, pokemon)}
 					onPickSet={(value) => pickSet(1, value)}
-					onPickMember={(member) => pickMember(1, member)}
 				/>
 			</div>
 		</div>

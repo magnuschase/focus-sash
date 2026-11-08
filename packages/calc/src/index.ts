@@ -31,6 +31,7 @@ export * from './pokemon/getSetOptions';
 export * from './pokemon/lockedItemOf';
 export * from './pokemon/maxHpOf';
 export * from './pokemon/pokemonFromSet';
+export * from './pokemon/spriteIdOf';
 export * from './pokemon/withAbility';
 export * from './pokemon/withForme';
 export * from './pokemon/withItem';

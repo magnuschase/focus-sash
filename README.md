@@ -27,7 +27,7 @@ currently juggle separately:
 - **Limitless tournaments**: import your rounds, follow a running tournament with live sync, and decide what to do when
   Limitless changes a round you edited.
 - **Damage calculator** for Pokémon Champions: Stat Points, mega evolutions, sample sets and the field, started from
-  your active team.
+  your active team, with six slots for the opponent's team (import a paste, save and delete Pokémon).
 - **Team files**: export and import a team with everything noted about it; VS Recorder's format both ways.
 - **For developers**: a REST API with Zod validation, one error format, `X-Request-Id` and OpenAPI docs (Scalar), and
   Storybook for the UI components.

@@ -9,6 +9,7 @@ const paste: ParsedPaste = {
 		item: id === 'charizard' ? 'Charizardite Y' : null,
 		ability: null,
 		nature: null,
+		evs: null,
 		moves: [],
 	})),
 };

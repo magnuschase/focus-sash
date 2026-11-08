@@ -1,8 +1,8 @@
 import { findSpecies, pokemonFromSet } from '@focus-sash/calc';
-import type { TeamMember } from '@focus-sash/contracts';
+import type { CalcMember } from './CalcMember.type';
 
-/** A member of the user's team on the calculator, or null when Champions does not have it. */
-export const teamMemberToPokemon = ({ species, evs, nature, ability, item, moves }: TeamMember) => {
+/** A member of a team on the calculator, or null when Champions does not have it. */
+export const teamMemberToPokemon = ({ species, evs, nature, ability, item, moves }: CalcMember) => {
 	const name = findSpecies(species.name);
 	return name
 		? pokemonFromSet(name, {

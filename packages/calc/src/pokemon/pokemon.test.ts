@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { defaultHits } from './defaultHits';
 import { findSpecies } from './findSpecies';
 import { pokemonFromSet } from './pokemonFromSet';
+import { spriteIdOf } from './spriteIdOf';
 import { withAbility } from './withAbility';
 import { withForme } from './withForme';
 import { withItem } from './withItem';
@@ -57,6 +58,23 @@ describe('findSpecies', () => {
 
 	it('says when the format does not have a species', () => {
 		expect(findSpecies('Amoonguss')).toBeNull();
+	});
+});
+
+describe('spriteIdOf', () => {
+	it.each([
+		['Garchomp', 'garchomp'],
+		['Mega Charizard Y', 'charizard-megay'],
+		['Mega Kangaskhan', 'kangaskhan-mega'],
+		['Tauros-Paldea-Combat', 'tauros-paldeacombat'],
+		['Kommo-o', 'kommoo'],
+		["Farfetch'd", 'farfetchd'],
+		['Mr. Rime', 'mrrime'],
+		['Lycanroc-Midday', 'lycanroc'],
+		['Aegislash-Shield', 'aegislash'],
+		['Mega Meowstic', 'meowstic-mmega'],
+	])('names the sprite of %s', (forme, spriteId) => {
+		expect(spriteIdOf(forme)).toBe(spriteId);
 	});
 });
 

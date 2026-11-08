@@ -21,9 +21,13 @@ const PASTE_LINK = /^https?:\/\/pokepast\.es\/\S+$/;
  */
 export const PasteImportButton = ({
 	id,
+	label = 'Import pokepaste',
+	size,
 	onImport,
 }: {
 	id?: string;
+	label?: string;
+	size?: 'sm';
 	onImport: (paste: ParsedPaste, pasteUrl: string | null) => void;
 }) => {
 	const [open, setOpen] = useState(false);
@@ -42,9 +46,9 @@ export const PasteImportButton = ({
 	return (
 		<Popover open={open} onOpenChange={setOpen}>
 			<PopoverTrigger asChild>
-				<Button id={id} type='button' variant='outline'>
+				<Button id={id} type='button' variant='outline' size={size}>
 					<ClipboardPaste aria-hidden />
-					Import pokepaste
+					{label}
 				</Button>
 			</PopoverTrigger>
 			<PopoverContent align='end' className='flex w-96 flex-col gap-3'>

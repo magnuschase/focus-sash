@@ -15,20 +15,24 @@ import {
 	type ICalcMove,
 	type ICalcPokemon,
 } from '@focus-sash/calc';
-import type { Team, TeamMember } from '@focus-sash/contracts';
-import { Card, CardHeader, CardTitle, Combobox, Label, MonoLabel } from '@focus-sash/ui';
+import type { Team } from '@focus-sash/contracts';
+import { Button, Card, CardHeader, CardTitle, Combobox, Label, MonoLabel } from '@focus-sash/ui';
+import { Save } from 'lucide-react';
 import type { ReactNode } from 'react';
 import { CALC_OPTIONS } from '@/lib/calc/calcOptions';
+import { calcMemberValue } from '@/lib/calc/calcMemberValue';
+import { MAX_OPPONENT_SLOTS } from '@/lib/calc/MAX_OPPONENT_SLOTS';
+import { PasteImportButton } from '../Notebook/PasteImportButton';
 import { CalcNumber } from './CalcNumber';
 import { CalcSelect } from './CalcSelect';
 import { CalcToggle } from './CalcToggle';
 import { MoveRow } from './MoveRow';
+import type { IOpponentSlotsControls } from './OpponentSlotsControls.interface';
+import { OpponentSlots } from './OpponentSlots';
 import { StatTable } from './StatTable';
 import { TeamSlots } from './TeamSlots';
 
 const SET_OPTIONS = getSetOptions().map(({ value, label }) => ({ value, label }));
-
-const teamValue = (slot: number) => `team:${slot}`;
 
 const Row = ({ label, children }: { label: string; children: ReactNode }) => (
 	<div className='grid grid-cols-[4.5rem_minmax(0,1fr)] items-center gap-2'>
@@ -43,35 +47,46 @@ export const PokemonPanel = ({
 	pokemon,
 	selection,
 	team,
+	opponent,
 	opponentMoves,
 	finalSpeed,
 	onChange,
 	onPickSet,
-	onPickMember,
 }: {
 	title: string;
 	pokemon: ICalcPokemon;
 	selection: string;
 	team: Team | null | undefined;
+	/** On the opponent's side: its slots replace the user's team, and can be changed. */
+	opponent?: IOpponentSlotsControls;
 	opponentMoves: ICalcMove[];
 	finalSpeed: number;
 	onChange: (pokemon: ICalcPokemon) => void;
 	onPickSet: (value: string) => void;
-	onPickMember: (member: TeamMember) => void;
 }) => {
 	const maxHp = maxHpOf(pokemon);
 	const formes = POKEDEX[pokemon.species]?.formes;
 	const lockedItem = lockedItemOf(pokemon);
 	const hasToggle = abilityToggleDefault(pokemon.ability) !== null;
-	const currentSlot = selection.startsWith('team:') ? Number(selection.slice(5)) : null;
 	const groups = [
 		...(team
 			? [
 					{
 						heading: team.name,
-						options: team.members.map((member) => ({
-							value: teamValue(member.slot),
+						options: team.members.map((member, index) => ({
+							value: calcMemberValue('team', index),
 							label: `${member.species.name} (your team)`,
+						})),
+					},
+				]
+			: []),
+		...(opponent?.slots.length
+			? [
+					{
+						heading: 'Opponent team',
+						options: opponent.slots.map(({ id, pokemon: slotted }) => ({
+							value: calcMemberValue('opponent', id),
+							label: `${slotted.forme} (opponent)`,
 						})),
 					},
 				]
@@ -89,14 +104,55 @@ export const PokemonPanel = ({
 	return (
 		<Card className='flex min-w-0 flex-col gap-3 p-4 sm:p-4'>
 			<CardHeader className='mb-0 flex-col items-start gap-2'>
-				<CardTitle className='text-lg'>{title}</CardTitle>
-				{team && <TeamSlots team={team} currentSlot={currentSlot} onPick={onPickMember} />}
+				<div className='flex w-full flex-wrap items-center justify-between gap-2'>
+					<CardTitle className='text-lg'>{title}</CardTitle>
+					{opponent && (
+						<span className='flex flex-wrap gap-1'>
+							<PasteImportButton
+								id='calcOpponentPaste'
+								label='Import opponent team'
+								size='sm'
+								onImport={opponent.onImport}
+							/>
+							<Button
+								type='button'
+								variant='outline'
+								size='sm'
+								disabled={opponent.slots.length >= MAX_OPPONENT_SLOTS}
+								title='Save the current Pokémon in a new slot'
+								onClick={opponent.onSave}
+							>
+								<Save aria-hidden />
+								Save to slot
+							</Button>
+						</span>
+					)}
+				</div>
+				{opponent ? (
+					<OpponentSlots
+						slots={opponent.slots}
+						selection={selection}
+						onPick={onPickSet}
+						onOverwrite={opponent.onOverwrite}
+						onDelete={opponent.onDelete}
+					/>
+				) : (
+					team && (
+						<TeamSlots
+							label={`${team.name}: load a member`}
+							members={team.members}
+							selection={selection}
+							onPick={onPickSet}
+						/>
+					)
+				)}
 			</CardHeader>
 			<Combobox
 				aria-label={`${title} set`}
 				size='sm'
 				groups={groups}
 				value={selection}
+				placeholder={pokemon.forme}
 				searchPlaceholder='Search a Pokémon or set…'
 				onChange={(value) => {
 					if (value) {

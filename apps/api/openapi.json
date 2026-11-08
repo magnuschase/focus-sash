@@ -7032,6 +7032,42 @@
 								"nature": {
 									"type": ["string", "null"]
 								},
+								"evs": {
+									"type": "object",
+									"properties": {
+										"hp": {
+											"type": "integer",
+											"minimum": 0,
+											"maximum": 255
+										},
+										"atk": {
+											"type": "integer",
+											"minimum": 0,
+											"maximum": 255
+										},
+										"def": {
+											"type": "integer",
+											"minimum": 0,
+											"maximum": 255
+										},
+										"spa": {
+											"type": "integer",
+											"minimum": 0,
+											"maximum": 255
+										},
+										"spd": {
+											"type": "integer",
+											"minimum": 0,
+											"maximum": 255
+										},
+										"spe": {
+											"type": "integer",
+											"minimum": 0,
+											"maximum": 255
+										}
+									},
+									"nullable": true
+								},
 								"moves": {
 									"maxItems": 4,
 									"type": "array",
@@ -7040,7 +7076,7 @@
 									}
 								}
 							},
-							"required": ["species", "item", "ability", "nature", "moves"]
+							"required": ["species", "item", "ability", "nature", "evs", "moves"]
 						}
 					}
 				},

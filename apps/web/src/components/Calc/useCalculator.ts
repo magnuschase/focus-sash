@@ -9,9 +9,16 @@ import {
 	type ICalcField,
 	type ICalcPokemon,
 } from '@focus-sash/calc';
-import type { Team, TeamMember } from '@focus-sash/contracts';
+import type { ParsedPaste } from '@focus-sash/contracts';
 import { useActiveTeam } from '@focus-sash/hooks';
-import { useState } from 'react';
+import { toast } from '@focus-sash/ui';
+import { useEffect, useState } from 'react';
+import type { CalcMember } from '@/lib/calc/CalcMember.type';
+import { calcMemberValue } from '@/lib/calc/calcMemberValue';
+import { MAX_OPPONENT_SLOTS } from '@/lib/calc/MAX_OPPONENT_SLOTS';
+import type { IOpponentSlot } from '@/lib/calc/OpponentSlot.interface';
+import { opponentSlotsStorage } from '@/lib/calc/opponentSlotsStorage';
+import { toSavedPokemon } from '@/lib/calc/toSavedPokemon';
 import { teamMemberToPokemon } from '@/lib/calc/teamMemberToPokemon';
 import type { ISelectedMove } from './ResultsPanel';
 
@@ -76,15 +83,20 @@ const withSide = (
 	};
 };
 
-const teamValue = (member: TeamMember) => `team:${member.slot}`;
-
-const sideOfMember = (member: TeamMember): ICalcSide | null => {
+const sideOfMember = (member: CalcMember, value: string): ICalcSide | null => {
 	const pokemon = teamMemberToPokemon(member);
-	return pokemon && { pokemon, selection: teamValue(member) };
+	return pokemon && { pokemon, selection: value };
 };
 
-const firstKnownMember = (team: Team) =>
-	team.members.map(sideOfMember).find((side) => side !== null) ?? null;
+const firstKnownSide = (members: CalcMember[]) =>
+	members
+		.map((member, index) => sideOfMember(member, calcMemberValue('team', index)))
+		.find((side) => side !== null) ?? null;
+
+const slotSide = ({ id, pokemon }: IOpponentSlot): ICalcSide => ({
+	pokemon,
+	selection: calcMemberValue('opponent', id),
+});
 
 /** What is on the calculator, starting from the active team. */
 export const useCalculator = () => {
@@ -94,15 +106,50 @@ export const useCalculator = () => {
 		field: createField(),
 		locked: null,
 	}));
+	const [slots, setSlots] = useState<IOpponentSlot[]>([]);
 	const [prefilled, setPrefilled] = useState(false);
+
+	// After mounting: the server has no browser storage to render the same slots from.
+	useEffect(() => {
+		setSlots(opponentSlotsStorage.read());
+	}, []);
 
 	if (team && !prefilled) {
 		setPrefilled(true);
-		const first = firstKnownMember(team);
+		const first = firstKnownSide(team.members);
 		if (first) {
 			setState((current) => withSide(current, 0, first, true));
 		}
 	}
+
+	const changeSlots = (next: IOpponentSlot[]) => {
+		setSlots(next);
+		opponentSlotsStorage.write(next);
+	};
+	const showSlot = (slot: IOpponentSlot) =>
+		setState((current) => withSide(current, 1, slotSide(slot), true));
+	/** Marks a slot as what the second side now is, without touching the Pokémon. */
+	const selectSlot = (id: number) =>
+		setState((current) => ({
+			...current,
+			sides: [
+				current.sides[0],
+				{ ...current.sides[1], selection: calcMemberValue('opponent', id) },
+			],
+		}));
+	const currentOpponent = () => toSavedPokemon(state.sides[1].pokemon);
+
+	const sideOfValue = (value: string): ICalcSide | null => {
+		if (value.startsWith('team:')) {
+			const member = team?.members[Number(value.slice('team:'.length))];
+			return member ? sideOfMember(member, value) : null;
+		}
+		if (value.startsWith('opponent:')) {
+			const slot = slots.find(({ id }) => calcMemberValue('opponent', id) === value);
+			return slot ? slotSide(slot) : null;
+		}
+		return sideFromOption(value);
+	};
 
 	return {
 		team,
@@ -110,16 +157,7 @@ export const useCalculator = () => {
 		setPokemon: (index: SideIndex, pokemon: ICalcPokemon) =>
 			setState((current) => withSide(current, index, { ...current.sides[index], pokemon }, false)),
 		pickSet: (index: SideIndex, value: string) => {
-			const member = value.startsWith('team:')
-				? team?.members.find((candidate) => teamValue(candidate) === value)
-				: undefined;
-			const next = member ? sideOfMember(member) : sideFromOption(value);
-			if (next) {
-				setState((current) => withSide(current, index, next, true));
-			}
-		},
-		pickMember: (index: SideIndex, member: TeamMember) => {
-			const next = sideOfMember(member);
+			const next = sideOfValue(value);
 			if (next) {
 				setState((current) => withSide(current, index, next, true));
 			}
@@ -131,5 +169,42 @@ export const useCalculator = () => {
 				locked:
 					current.locked?.side === move.side && current.locked.index === move.index ? null : move,
 			})),
+		opponent: {
+			slots,
+			/** A pasted team replaces the slots, and its first Pokémon goes up against the user's. */
+			onImport: (paste: ParsedPaste) => {
+				const known = paste.members.flatMap((member) => {
+					const pokemon = teamMemberToPokemon(member);
+					return pokemon ? [pokemon] : [];
+				});
+				const leftOut = paste.members.filter((member) => teamMemberToPokemon(member) === null);
+				if (leftOut.length > 0) {
+					toast.warning(
+						`Not in Champions: ${leftOut.map((member) => member.species.name).join(', ')}`
+					);
+				}
+				const next = known
+					.slice(0, MAX_OPPONENT_SLOTS)
+					.map((pokemon, index) => ({ id: index + 1, pokemon }));
+				changeSlots(next);
+				if (next[0]) {
+					showSlot(next[0]);
+				}
+			},
+			onSave: () => {
+				if (slots.length < MAX_OPPONENT_SLOTS) {
+					const id = Math.max(0, ...slots.map((slot) => slot.id)) + 1;
+					changeSlots([...slots, { id, pokemon: currentOpponent() }]);
+					selectSlot(id);
+				}
+			},
+			onOverwrite: (id: number) => {
+				changeSlots(
+					slots.map((slot) => (slot.id === id ? { id, pokemon: currentOpponent() } : slot))
+				);
+				selectSlot(id);
+			},
+			onDelete: (id: number) => changeSlots(slots.filter((slot) => slot.id !== id)),
+		},
 	};
 };

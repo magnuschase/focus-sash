@@ -142,6 +142,7 @@ describe('teams (integration)', () => {
 				item: 'Sitrus Berry',
 				ability: 'Intimidate',
 				nature: null,
+				evs: { hp: 252 },
 				moves: ['Protect', 'Fake Out'],
 			})),
 		});

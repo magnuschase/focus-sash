@@ -92,7 +92,7 @@ export class TeamsService {
 		const known = new Map((await this.knownSpecies(members)).map((record) => [record.id, record]));
 		return {
 			title: paste?.title ?? null,
-			members: members.flatMap(({ speciesId, item, ability, nature, moves }) => {
+			members: members.flatMap(({ speciesId, item, ability, nature, evs, moves }) => {
 				const record = known.get(speciesId);
 				return record
 					? [
@@ -101,6 +101,7 @@ export class TeamsService {
 								item,
 								ability,
 								nature,
+								evs,
 								moves,
 							},
 						]

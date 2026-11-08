@@ -4,6 +4,7 @@ export * from './common/apiError.schema';
 export * from './common/pagination.schema';
 export * from './common/Page.interface';
 export * from './auth/UserRole.enum';
+export * from './auth/authProviders.schema';
 export * from './me/me.schema';
 export * from './health/health.schema';
 export * from './admin/adminUsersQuery.schema';

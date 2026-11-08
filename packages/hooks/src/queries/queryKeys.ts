@@ -19,6 +19,10 @@ export const healthKeys = {
 	all: ['health'] as const,
 };
 
+export const authProviderKeys = {
+	all: ['auth-providers'] as const,
+};
+
 export const meKeys = {
 	all: ['me'] as const,
 };

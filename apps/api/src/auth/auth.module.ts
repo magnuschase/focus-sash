@@ -5,12 +5,14 @@ import type { Database } from '@focus-sash/db';
 import type { Env } from '../config/env.schema';
 import { DATABASE } from '../database/database.tokens';
 import { AuthGuard } from './Auth.guard';
+import { AuthProvidersController } from './auth-providers.controller';
 import { createAuth } from './auth.factory';
 import { AUTH } from './auth.tokens';
 import { RolesGuard } from './Roles.guard';
 
 @Global()
 @Module({
+	controllers: [AuthProvidersController],
 	providers: [
 		{
 			provide: AUTH,

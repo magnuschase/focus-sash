@@ -144,6 +144,13 @@ pnpm --filter @focus-sash/api admin:promote you@example.com
 pnpm storybook                    # the UI package's components and tokens, :6006
 ```
 
+### Sign-in with Discord (optional)
+
+Create an application in the Discord developer portal, add the redirect
+`<BETTER_AUTH_URL>/api/auth/callback/discord` (locally `http://localhost:3000/api/auth/callback/discord`) and set
+`DISCORD_CLIENT_ID` and `DISCORD_CLIENT_SECRET`; the sign-in page then shows "Continue with Discord". An e-mail that
+already has an account with a password is refused rather than linked, since sign-ups do not verify e-mail addresses.
+
 ## Tests
 
 ```bash
@@ -462,6 +469,7 @@ Full documentation: Scalar at `/api/docs`, plus a copy of the document in [`apps
 | Method                     | Path                                                     | Access    | Description                                                                                                                     |
 | -------------------------- | -------------------------------------------------------- | --------- | ------------------------------------------------------------------------------------------------------------------------------- |
 | `GET`                      | `/api/v1/health`                                         | public    | API and database status                                                                                                         |
+| `GET`                      | `/api/v1/auth/providers`                                 | public    | whether the sign-in page can offer Discord                                                                                      |
 | `GET`                      | `/api/v1/me`                                             | signed in | current user's profile                                                                                                          |
 | `GET`                      | `/api/v1/admin/users?page&pageSize&q&role`               | ADMIN     | users with pagination, search and role filter                                                                                   |
 | `PATCH`                    | `/api/v1/admin/users/:id/role`                           | ADMIN     | change a role (rules: admins cannot demote themselves or the last admin)                                                        |

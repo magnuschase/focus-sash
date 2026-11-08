@@ -43,6 +43,13 @@ describe('REST API (integration)', () => {
 		expect(errorOf(invalidJson)).toMatchObject({ code: 'INVALID_JSON' });
 	});
 
+	it('offers no Discord sign-in without its credentials', async () => {
+		const providers = await request(server).get('/api/v1/auth/providers');
+
+		expect(providers.status).toBe(200);
+		expect(providers.body).toEqual({ discord: false });
+	});
+
 	it('requires a session for /me and returns the signed-up user', async () => {
 		const anonymous = await request(server).get('/api/v1/me');
 		expect(anonymous.status).toBe(401);

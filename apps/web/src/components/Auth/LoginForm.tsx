@@ -12,8 +12,11 @@ import { zodResolver } from '@hookform/resolvers/zod';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { useState } from 'react';
 import { FormProvider, useForm } from 'react-hook-form';
+import { discordSignInError } from '@/lib/discordSignInError';
 import { createAuthFormSchema, type AuthFormValues } from '@/lib/schemas/auth/authForm.schema';
 import { SESSION_EXPIRED_PARAM } from '@/lib/sessionExpiredParam';
+import { toSafeNextPath } from '@/lib/toSafeNextPath';
+import { DiscordSignInButton } from './DiscordSignInButton';
 
 type Mode = 'sign-in' | 'sign-up';
 
@@ -24,6 +27,8 @@ export const LoginForm = () => {
 	const signIn = useSignIn();
 	const signUp = useSignUp();
 	const isSignUp = mode === 'sign-up';
+	const next = toSafeNextPath(searchParams.get('next'));
+	const discordError = discordSignInError(searchParams.get('error'));
 
 	const form = useForm<AuthFormValues>({
 		resolver: zodResolver(createAuthFormSchema(isSignUp)),
@@ -41,8 +46,7 @@ export const LoginForm = () => {
 			// The mutation's hook shows the error.
 			return;
 		}
-		const next = searchParams.get('next');
-		router.replace(next?.startsWith('/') ? next : '/');
+		router.replace(next);
 		router.refresh();
 	};
 
@@ -59,6 +63,14 @@ export const LoginForm = () => {
 					className='mb-6 rounded-lg border border-accent/40 bg-accent-muted px-4 py-3 text-sm'
 				>
 					Your session has expired. Sign in again to continue.
+				</p>
+			)}
+			{discordError && (
+				<p
+					role='alert'
+					className='mb-6 rounded-lg border border-danger/40 bg-danger/10 px-4 py-3 text-sm'
+				>
+					{discordError}
 				</p>
 			)}
 			<p className='mb-8 text-sm text-muted'>
@@ -88,6 +100,7 @@ export const LoginForm = () => {
 						{isPending && <Spinner className='text-white' />}
 						{isSignUp ? 'Create account' : 'Sign in'}
 					</Button>
+					<DiscordSignInButton next={next} />
 				</form>
 			</FormProvider>
 

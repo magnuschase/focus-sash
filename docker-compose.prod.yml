@@ -1,5 +1,5 @@
-# Production override for one server: runs the images CD publishes, reachable only through a
-# Cloudflare Tunnel, so no port is published on the host. See docs/deploy.md.
+# Production override for one server: runs the images CD publishes and keeps everything but the
+# web app off the host's network. See docs/deploy.md.
 
 x-logging: &logging
   driver: json-file
@@ -27,15 +27,18 @@ services:
 
   web:
     image: ${IMAGE_REPOSITORY:?IMAGE_REPOSITORY is not set}-web:${IMAGE_TAG:-latest}
-    ports: !reset []
+    # Loopback only unless the server sets WEB_PUBLISH, e.g. to 80 behind the Cloudflare proxy.
+    ports: !override
+      - '${WEB_PUBLISH:-127.0.0.1:3000}:3000'
     logging: *logging
 
   cloudflared:
     image: cloudflare/cloudflared:latest
+    profiles: [tunnel]
     restart: unless-stopped
     command: tunnel --no-autoupdate run
     environment:
-      TUNNEL_TOKEN: ${TUNNEL_TOKEN:?TUNNEL_TOKEN is not set}
+      TUNNEL_TOKEN: ${TUNNEL_TOKEN:-}
     depends_on:
       - web
     logging: *logging

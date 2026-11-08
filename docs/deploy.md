@@ -1,8 +1,8 @@
 # Deployment
 
-One server running Docker Compose. It pulls the images that [CD](../.github/workflows/cd.yml) publishes to GHCR, and
-a Cloudflare Tunnel is the only way in: `docker-compose.prod.yml` publishes no ports on the host and caps every
-container's logs at 30 MB.
+One server running Docker Compose. It pulls the images that [CD](../.github/workflows/cd.yml) publishes to GHCR, with
+Cloudflare in front of it. `docker-compose.prod.yml` keeps Postgres, RabbitMQ and the API off the host's network and
+caps every container's logs at 30 MB.
 
 ## What you need
 
@@ -23,9 +23,13 @@ docker compose version
 docker run --rm hello-world
 ```
 
-**2. Create the tunnel.** In the Cloudflare Zero Trust dashboard, create a tunnel of type Cloudflared and copy the
-token from its install command. Give it a public hostname such as `focus.example.com`, with service type `HTTP` and
-URL `web:3000`.
+**2. Point the domain at the server,** in one of two ways:
+
+- **Cloudflare proxy.** Add a proxied `AAAA` record with the server's IPv6 address, set SSL/TLS to Flexible and turn on
+  Always Use HTTPS. Cloudflare's connection to the server is not encrypted in this mode.
+- **Cloudflare Tunnel.** Encrypted all the way, and no port is open on the server. In the Cloudflare Zero Trust
+  dashboard, create a tunnel of type Cloudflared and copy the token from its install command. Give it a public hostname
+  such as `focus.example.com`, with service type `HTTP` and URL `web:3000`.
 
 **3. Copy the files to the server** (from a checkout of this repository):
 
@@ -54,7 +58,8 @@ chmod 600 .env
 | `COMPOSE_FILE`                               | `docker-compose.yml:docker-compose.prod.yml` (uncomment it)                      |
 | `IMAGE_REPOSITORY`                           | `ghcr.io/<owner>/<repo>`, in lowercase                                           |
 | `IMAGE_TAG`                                  | `latest`, or a tag from the rollback section                                     |
-| `TUNNEL_TOKEN`                               | the token from step 2                                                            |
+| `WEB_PUBLISH`                                | `80` behind the Cloudflare proxy; leave it out for a tunnel                      |
+| `COMPOSE_PROFILES`, `TUNNEL_TOKEN`           | for a tunnel only: `tunnel`, and the token from step 2                           |
 | `POSTGRES_PASSWORD`, `RABBITMQ_PASSWORD`     | `openssl rand -hex 24` (hex, because they go into connection URLs)               |
 | `BETTER_AUTH_SECRET`                         | `openssl rand -base64 32`                                                        |
 | `BETTER_AUTH_URL`, `WEB_ORIGIN`              | `https://focus.example.com`                                                      |
@@ -138,7 +143,7 @@ docker compose up -d --no-build
 
 - Pick Ubuntu 22.04 or newer. The `chce_dockera.sh` script from Mikrus's NOOBS scripts installs Docker and Compose.
 - The SSH port is 10000 plus the machine's ID.
-- The shared IPv4 address and the missing ports 80 and 443 do not matter, because the tunnel connects outwards.
-- Without a domain, remove `cloudflared`, publish `web` on one of the plan's ports, point Mikrus's free HTTPS subdomain
-  at it and use that subdomain for `BETTER_AUTH_URL` and `WEB_ORIGIN`.
+- Port 80 is reachable only over IPv6, which is how the Cloudflare proxy connects to the server.
+- Without a domain, set `WEB_PUBLISH` to one of the plan's service ports (20000 or 30000 plus the ID) and use
+  `https://<name>-<port>.mikrus.cloud` for `BETTER_AUTH_URL` and `WEB_ORIGIN`. Mikrus handles the HTTPS.
 - The backup space (Strych, 200 MB over rsync) is enough for the dumps while the database is small.

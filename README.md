@@ -597,10 +597,6 @@ packages/
   eslint-config/, tsconfig/
 ```
 
-## Demo
-
-[`docs/demo.md`](docs/demo.md) is a walkthrough of the whole app in about four and a half minutes.
-
 ## Conventions
 
 - Commits follow [Conventional Commits](https://www.conventionalcommits.org/) (`feat:`, `fix:`, `refactor:`,

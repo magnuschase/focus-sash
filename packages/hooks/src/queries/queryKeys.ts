@@ -25,6 +25,7 @@ export const authProviderKeys = {
 
 export const meKeys = {
 	all: ['me'] as const,
+	signInMethods: ['me', 'sign-in-methods'] as const,
 };
 
 export const adminUserKeys = {

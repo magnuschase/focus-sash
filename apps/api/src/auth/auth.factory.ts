@@ -1,7 +1,8 @@
 import { authSchema, type Database } from '@focus-sash/db';
 import { USER_ROLE } from '@focus-sash/contracts';
-import { betterAuth } from 'better-auth';
+import { betterAuth, type User } from 'better-auth';
 import { drizzleAdapter } from 'better-auth/adapters/drizzle';
+import { APIError } from 'better-auth/api';
 import { admin, openAPI } from 'better-auth/plugins';
 import type { Env } from '../config/env.schema';
 
@@ -36,6 +37,22 @@ export const createAuth = (db: Database, env: AuthEnv) =>
 			minPasswordLength: 8,
 		},
 		socialProviders: discordProvider(env),
+		user: {
+			deleteUser: {
+				enabled: true,
+				// Like deactivating: an admin is made a user first, so the app keeps an administrator.
+				beforeDelete: ({ role }: User & { role?: string }) =>
+					role === USER_ROLE.Admin
+						? Promise.reject(
+								new APIError('CONFLICT', {
+									code: 'CANNOT_DELETE_ADMIN',
+									message:
+										'Another admin has to make you a user before you can delete your account',
+								})
+							)
+						: Promise.resolve(),
+			},
+		},
 		plugins: [
 			admin({
 				defaultRole: USER_ROLE.User,

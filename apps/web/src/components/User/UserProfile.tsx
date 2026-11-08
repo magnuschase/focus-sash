@@ -16,6 +16,7 @@ import Link from 'next/link';
 import { signOutAndLeave } from '@/lib/signOutAndLeave';
 import { LoadError } from '../AppShell/LoadError';
 import { AliasesCard } from './AliasesCard';
+import { DeleteAccountCard } from './DeleteAccountCard';
 
 export const UserProfile = () => {
 	const { data: me, isError } = useMe();
@@ -74,6 +75,7 @@ export const UserProfile = () => {
 				</div>
 			</Card>
 			<AliasesCard />
+			<DeleteAccountCard me={me} />
 		</div>
 	);
 };

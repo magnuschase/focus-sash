@@ -13,7 +13,7 @@ currently juggle separately:
 ## Features
 
 - **Accounts**: e-mail and password or Discord, `USER` and `ADMIN` roles, and an admin panel to search users, change
-  their roles and deactivate accounts.
+  their roles and deactivate accounts. Anyone can delete their own account.
 - **Teams**: import from a pokepast.es link or Showdown export text, your player names on each platform, and a
   database of species, items and moves synced from Pokémon Showdown.
 - **Showdown replays**: import any number of links or every public replay of a name through the queue, with live
@@ -140,7 +140,7 @@ They live in the services, each with unit tests; the REST table below refers to 
    of them twice (`INVALID_PLAN`).
 
 Besides those: admins cannot demote themselves or the last admin, an admin has to be made a user before being
-deactivated, and a user can follow at most 3 tournaments at once (`409 FOLLOW_LIMIT`).
+deactivated or deleting their account, and a user can follow at most 3 tournaments at once (`409 FOLLOW_LIMIT`).
 
 ## Getting started
 

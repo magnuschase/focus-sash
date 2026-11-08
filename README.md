@@ -194,9 +194,9 @@ pnpm test:e2e                        # Playwright: the web app's flows in Chromi
 ```
 
 Integration tests start their own PostgreSQL container, so Docker has to be running. The end-to-end tests
-(`apps/e2e`) run against the stack `pnpm dev` or `docker compose up` serves (`E2E_BASE_URL`, default
-`http://localhost:3000`), with the dex synced; each test signs up users of its own, and a page error left
-uncaught fails it. Install the browser once with `pnpm --filter @focus-sash/e2e exec playwright install chromium`.
+(`apps/e2e`) run against the stack `pnpm dev` serves (`E2E_BASE_URL`, default `http://localhost:3000`), with the
+dex synced; each test signs up users of its own, and a page error left uncaught fails it. In production the API
+limits sign-ups to a few every 10 seconds, so the suite does not run against `docker compose up` as a whole. Install the browser once with `pnpm --filter @focus-sash/e2e exec playwright install chromium`.
 
 ## Data model (ERD)
 

@@ -39,6 +39,8 @@ tests UI flows themselves. Say what to check in the UI instead.
 - `packages/contracts` — Zod schemas, enums, interfaces shared by web/api/worker (built with tsup).
 - `packages/db` — Drizzle schema, SQL migrations (`drizzle/`), client, `runMigrations`.
 - `packages/pasrs` — verbatim port of the PASRS sheet. **Do not change `src/lib`** (QUIRKs are intentional).
+- `packages/calc` — damage calculator for Champions. **Do not change `src/engine/engine.js` below its marker**: it
+  stays comparable with its source, and `LICENSE` has to stay with it.
 - `packages/integrations` — clients for Pokémon Showdown, Pokepaste and Limitless (fetch + Zod + retries).
 - `packages/ui` — design tokens (`globals.css`), components, React Bits wrappers (vendored in `src/react-bits`),
   Storybook stories next to the components (`*.stories.tsx`; config in `.storybook`).

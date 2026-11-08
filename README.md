@@ -592,6 +592,7 @@ packages/
   contracts/  Zod schemas and types shared by web, api and worker
   db/         Drizzle schema, migrations, database client
   pasrs/      PASRS spreadsheet port (calculation logic unchanged)
+  calc/       damage calculator for Pokémon Champions: engine, data, typed API
   integrations/ clients for Pokémon Showdown, Pokepaste and Limitless
   ui/         design tokens, components, React Bits backgrounds, Storybook (`*.stories.tsx`)
   hooks/      API client, Better Auth client, TanStack Query hooks

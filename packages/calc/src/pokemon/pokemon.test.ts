@@ -1,0 +1,80 @@
+import { describe, expect, it } from 'vitest';
+import { defaultHits } from './defaultHits';
+import { pokemonFromSet } from './pokemonFromSet';
+import { withAbility } from './withAbility';
+import { withForme } from './withForme';
+import { withItem } from './withItem';
+import { withMove } from './withMove';
+
+describe('pokemonFromSet', () => {
+	it('starts a set holding its mega stone as the mega', () => {
+		const pokemon = pokemonFromSet('Charizard', { item: 'Charizardite Y', ability: 'Blaze' });
+
+		expect(pokemon).toMatchObject({
+			forme: 'Mega Charizard Y',
+			ability: 'Drought',
+			baseAbility: 'Blaze',
+			item: 'Charizardite Y',
+		});
+		expect(pokemon.base.sa).toBe(159);
+	});
+
+	it('leaves out what the format does not have', () => {
+		const pokemon = pokemonFromSet('Garchomp', {
+			item: 'Not An Item',
+			moves: ['Not A Move', 'Earthquake'],
+		});
+
+		expect(pokemon.item).toBe('');
+		expect(pokemon.moves.map((move) => move.name)).toEqual([
+			'(No Move)',
+			'Earthquake',
+			'(No Move)',
+			'(No Move)',
+		]);
+	});
+
+	it('starts at full HP with the Stat Points given', () => {
+		const pokemon = pokemonFromSet('Garchomp', { sps: { hp: 32 } });
+
+		expect(pokemon.currentHp).toBe(215);
+	});
+});
+
+describe('withForme', () => {
+	it('goes back to the ability the base forme had', () => {
+		const mega = pokemonFromSet('Charizard', { item: 'Charizardite Y', ability: 'Blaze' });
+
+		expect(withForme(mega, 'Charizard')).toMatchObject({ forme: 'Charizard', ability: 'Blaze' });
+	});
+});
+
+describe('withItem', () => {
+	it('sets the status of an orb, and takes it away with the orb', () => {
+		const pokemon = withItem(pokemonFromSet('Garchomp', null), 'Flame Orb');
+
+		expect(pokemon.status).toBe('Burned');
+		expect(withItem(pokemon, 'Leftovers').status).toBe('Healthy');
+	});
+
+	it('keeps a status the user set', () => {
+		const pokemon = { ...pokemonFromSet('Garchomp', null), status: 'Paralyzed' };
+
+		expect(withItem(pokemon, 'Leftovers').status).toBe('Paralyzed');
+	});
+});
+
+describe('hits', () => {
+	it('assumes three of two to five, or as many as Skill Link and Loaded Dice give', () => {
+		expect(defaultHits([2, 5], '', '')).toBe(3);
+		expect(defaultHits([2, 5], '', 'Loaded Dice')).toBe(4);
+		expect(defaultHits([2, 5], 'Skill Link', '')).toBe(5);
+	});
+
+	it('follows the ability once the move is there', () => {
+		const pokemon = withMove(pokemonFromSet('Garchomp', null), 0, 'Bullet Seed');
+
+		expect(pokemon.moves[0].hits).toBe(3);
+		expect(withAbility(pokemon, 'Skill Link').moves[0].hits).toBe(5);
+	});
+});

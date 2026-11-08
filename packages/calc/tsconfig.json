@@ -1,0 +1,7 @@
+{
+	"extends": "@focus-sash/tsconfig/library.json",
+	"compilerOptions": {
+		"resolveJsonModule": true
+	},
+	"include": ["src", "tsup.config.ts", "vitest.config.ts"]
+}

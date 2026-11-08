@@ -1,0 +1,3554 @@
+[
+	{
+		"left": {
+			"species": "Kangaskhan",
+			"setName": "Fast Mega",
+			"boosts": { "at": -6, "df": 0, "sa": 0, "sd": 0, "sp": 0 },
+			"status": "Paralyzed",
+			"crit": false,
+			"currentHp": 182
+		},
+		"right": {
+			"species": "Camerupt",
+			"setName": "TR Offense Mega",
+			"boosts": { "at": 2, "df": 0, "sa": 0, "sd": 3, "sp": 0 },
+			"status": "Burned",
+			"crit": false,
+			"currentHp": 177
+		},
+		"field": {
+			"format": "Doubles",
+			"weather": "Sun",
+			"terrain": "Electric",
+			"gravity": false,
+			"sides": [
+				{
+					"protect": false,
+					"helpingHand": false,
+					"auroraVeil": false,
+					"reflect": false,
+					"lightScreen": false,
+					"tailwind": false,
+					"leechSeed": false,
+					"friendGuard": false,
+					"stealthRock": false,
+					"steelySpirit": true,
+					"saltCure": false,
+					"ingrain": false,
+					"curse": false,
+					"binding": false,
+					"charge": false,
+					"aquaRing": false,
+					"spikes": 0
+				},
+				{
+					"protect": false,
+					"helpingHand": false,
+					"auroraVeil": false,
+					"reflect": false,
+					"lightScreen": false,
+					"tailwind": false,
+					"leechSeed": true,
+					"friendGuard": false,
+					"stealthRock": false,
+					"steelySpirit": false,
+					"saltCure": false,
+					"ingrain": false,
+					"curse": false,
+					"binding": true,
+					"charge": true,
+					"aquaRing": false,
+					"spikes": 0
+				}
+			]
+		},
+		"expected": {
+			"speeds": [83, 36],
+			"left": [
+				{
+					"percentText": "5.6 - 8.4% (12.1% healed)",
+					"summary": "-6 32 Atk Parental Bond Mega Kangaskhan Fake Out (2 hits) vs. 32 HP  / 2 Def Mega Camerupt: 10-15 (5.6 - 8.4%) -- guaranteed 3HKO after Leech Seed damage, burn damage, and binding damage",
+					"rollsText": "(1st hit: 9, 9, 9, 10, 10, 10, 10, 10, 10, 10, 10, 10, 10, 10, 10, 12; 2nd hit: 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 3)"
+				},
+				{
+					"percentText": "17.5 - 21.4% (6.6 - 4.9% healed)",
+					"summary": "-6 32 Atk Parental Bond Mega Kangaskhan Double-Edge (2 hits) vs. 32 HP  / 2 Def Mega Camerupt: 31-38 (17.5 - 21.4%) -- 83.23% chance to 2HKO after Leech Seed damage, burn damage, and binding damage",
+					"rollsText": "(1st hit: 25, 27, 27, 27, 27, 27, 28, 28, 28, 28, 28, 30, 30, 30, 30, 31; 2nd hit: 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 7)"
+				},
+				{
+					"percentText": "7.3 - 9% (12.1% healed)",
+					"summary": "-6 32 Atk Parental Bond Mega Kangaskhan Sucker Punch (2 hits) vs. 32 HP  / 2 Def Mega Camerupt: 13-16 (7.3 - 9%) -- guaranteed 3HKO after Leech Seed damage, burn damage, and binding damage",
+					"rollsText": "(1st hit: 11, 11, 11, 11, 11, 11, 11, 11, 12, 12, 12, 12, 12, 12, 12, 13; 2nd hit: 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 3)"
+				},
+				{
+					"percentText": "7.3 - 9% (15.4 - 16.5% healed)",
+					"summary": "-6 32 Atk Parental Bond Mega Kangaskhan Drain Punch (2 hits) vs. 32 HP  / 2 Def Mega Camerupt: 13-16 (7.3 - 9%) -- guaranteed 3HKO after Leech Seed damage, burn damage, and binding damage",
+					"rollsText": "(1st hit: 11, 11, 11, 11, 11, 11, 11, 11, 12, 12, 12, 12, 12, 12, 12, 13; 2nd hit: 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 3)"
+				}
+			],
+			"right": [
+				{
+					"percentText": "64.8 - 77.4%",
+					"summary": "32+ SpA Sheer Force Mega Camerupt Earth Power vs. 2 HP  / 0 SpD Mega Kangaskhan: 118-141 (64.8 - 77.4%) -- guaranteed 2HKO",
+					"rollsText": "(118, 120, 121, 123, 124, 126, 127, 129, 130, 132, 133, 135, 136, 138, 139, 141)"
+				},
+				{
+					"percentText": "78 - 92.3%",
+					"summary": "32+ SpA Sheer Force Mega Camerupt Heat Wave vs. 2 HP  / 0 SpD Mega Kangaskhan in Sun: 142-168 (78 - 92.3%) -- guaranteed 2HKO",
+					"rollsText": "(142, 144, 145, 147, 148, 150, 151, 154, 156, 157, 159, 160, 162, 163, 165, 168)"
+				},
+				{
+					"percentText": "93.9 - 110.9%",
+					"summary": "32+ SpA Mega Camerupt Eruption (150 BP) vs. 2 HP  / 0 SpD Mega Kangaskhan in Sun: 171-202 (93.9 - 110.9%) -- 62.5% chance to OHKO",
+					"rollsText": "(171, 174, 175, 177, 180, 181, 183, 186, 187, 189, 192, 193, 195, 198, 199, 202)"
+				},
+				{
+					"percentText": "29.1 - 34.6%",
+					"summary": "32+ SpA Sheer Force Mega Camerupt Ancient Power vs. 2 HP  / 0 SpD Mega Kangaskhan: 53-63 (29.1 - 34.6%) -- 6.1% chance to 3HKO",
+					"rollsText": "(53, 54, 54, 55, 56, 56, 57, 57, 58, 59, 59, 60, 61, 61, 62, 63)"
+				}
+			]
+		}
+	},
+	{
+		"left": {
+			"species": "Indeedee",
+			"setName": "Sash Imprison Trick Room",
+			"boosts": { "at": -3, "df": 0, "sa": 0, "sd": 0, "sp": 0 },
+			"status": "Badly Poisoned",
+			"crit": false,
+			"currentHp": 135
+		},
+		"right": {
+			"species": "Indeedee-F",
+			"setName": "Psychic Seed Support",
+			"boosts": { "at": 0, "df": 0, "sa": 0, "sd": 0, "sp": 0 },
+			"status": "Poisoned",
+			"crit": true,
+			"currentHp": 67
+		},
+		"field": {
+			"format": "Doubles",
+			"weather": "Sun",
+			"terrain": "",
+			"gravity": false,
+			"sides": [
+				{
+					"protect": false,
+					"helpingHand": false,
+					"auroraVeil": false,
+					"reflect": false,
+					"lightScreen": false,
+					"tailwind": false,
+					"leechSeed": false,
+					"friendGuard": false,
+					"stealthRock": false,
+					"steelySpirit": false,
+					"saltCure": false,
+					"ingrain": false,
+					"curse": false,
+					"binding": false,
+					"charge": false,
+					"aquaRing": false,
+					"spikes": 0
+				},
+				{
+					"protect": false,
+					"helpingHand": false,
+					"auroraVeil": true,
+					"reflect": false,
+					"lightScreen": false,
+					"tailwind": false,
+					"leechSeed": true,
+					"friendGuard": false,
+					"stealthRock": false,
+					"steelySpirit": false,
+					"saltCure": false,
+					"ingrain": false,
+					"curse": false,
+					"binding": false,
+					"charge": false,
+					"aquaRing": false,
+					"spikes": 0
+				}
+			]
+		},
+		"expected": {
+			"speeds": [147, 94],
+			"left": [
+				{
+					"percentText": "11.2 - 13.5% (16.3% healed)",
+					"summary": "32+ SpA Indeedee Expanding Force vs. 32 HP  / 2 SpD Indeedee-F through Aurora Veil: 20-24 (11.2 - 13.5%) -- 43.75% chance to OHKO after Leech Seed damage and poison damage",
+					"rollsText": "(20, 21, 21, 21, 21, 22, 22, 22, 22, 23, 23, 23, 23, 24, 24, 24)"
+				},
+				{
+					"percentText": "19.2 - 23.1% (16.3% healed)",
+					"summary": "32+ SpA Indeedee Hyper Voice vs. 32 HP  / 2 SpD Indeedee-F through Aurora Veil: 34-41 (19.2 - 23.1%) -- guaranteed OHKO after Leech Seed damage and poison damage",
+					"rollsText": "(34, 35, 35, 36, 36, 36, 37, 37, 38, 38, 38, 39, 39, 40, 40, 41)"
+				},
+				{
+					"percentText": "0 - 0% (16.3% healed)",
+					"summary": "Indeedee Imprison vs. Indeedee-F: 0 (0%) -- It's a status move, it won't deal damage.",
+					"rollsText": "(0)"
+				},
+				{
+					"percentText": "0 - 0% (16.3% healed)",
+					"summary": "Indeedee Trick Room vs. Indeedee-F: 0 (0%) -- It's a status move, it won't deal damage.",
+					"rollsText": "(0)"
+				}
+			],
+			"right": [
+				{
+					"percentText": "28.1 - 33.3%",
+					"summary": "0 SpA Indeedee-F Psychic vs. 0 HP  / 0 SpD Indeedee on a critical hit: 38-45 (28.1 - 33.3%) -- guaranteed 3HKO after toxic damage",
+					"rollsText": "(38, 39, 39, 39, 40, 40, 41, 42, 42, 42, 42, 43, 44, 44, 45, 45)"
+				},
+				{
+					"percentText": "33.3 - 40%",
+					"summary": "0 SpA Indeedee-F Terrain Pulse vs. 0 HP  / 0 SpD Indeedee on a critical hit: 45-54 (33.3 - 40%) -- guaranteed 3HKO after toxic damage",
+					"rollsText": "(45, 45, 46, 46, 48, 48, 48, 49, 49, 49, 51, 51, 51, 52, 52, 54)"
+				},
+				{
+					"percentText": "48.8 - 57.7%",
+					"summary": "0 SpA Indeedee-F Mystical Fire vs. 0 HP  / 0 SpD Indeedee in Sun on a critical hit: 66-78 (48.8 - 57.7%) -- guaranteed 2HKO after toxic damage",
+					"rollsText": "(66, 67, 67, 68, 69, 70, 70, 71, 72, 73, 74, 74, 75, 76, 77, 78)"
+				},
+				{
+					"percentText": "0 - 0%",
+					"summary": "Indeedee-F Follow Me vs. Indeedee: 0 (0%) -- It's a status move, it won't deal damage.",
+					"rollsText": "(0)"
+				}
+			]
+		}
+	},
+	{
+		"left": {
+			"species": "Gardevoir",
+			"setName": "Bulky TR Mega",
+			"boosts": { "at": 0, "df": 0, "sa": 0, "sd": 0, "sp": 0 },
+			"status": "Badly Poisoned",
+			"crit": false,
+			"currentHp": 175
+		},
+		"right": {
+			"species": "Basculegion",
+			"setName": "Life Orb Swift Swim",
+			"boosts": { "at": 0, "df": 0, "sa": 0, "sd": 0, "sp": 0 },
+			"status": "Healthy",
+			"crit": false,
+			"currentHp": 149
+		},
+		"field": {
+			"format": "Doubles",
+			"weather": "",
+			"terrain": "",
+			"gravity": false,
+			"sides": [
+				{
+					"protect": false,
+					"helpingHand": false,
+					"auroraVeil": false,
+					"reflect": false,
+					"lightScreen": false,
+					"tailwind": false,
+					"leechSeed": true,
+					"friendGuard": false,
+					"stealthRock": false,
+					"steelySpirit": false,
+					"saltCure": false,
+					"ingrain": false,
+					"curse": true,
+					"binding": false,
+					"charge": false,
+					"aquaRing": false,
+					"spikes": 0
+				},
+				{
+					"protect": false,
+					"helpingHand": false,
+					"auroraVeil": false,
+					"reflect": true,
+					"lightScreen": true,
+					"tailwind": false,
+					"leechSeed": false,
+					"friendGuard": false,
+					"stealthRock": false,
+					"steelySpirit": false,
+					"saltCure": false,
+					"ingrain": false,
+					"curse": true,
+					"binding": false,
+					"charge": false,
+					"aquaRing": false,
+					"spikes": 0
+				}
+			]
+		},
+		"expected": {
+			"speeds": [120, 130],
+			"left": [
+				{
+					"percentText": "39 - 46.1%",
+					"summary": "32+ SpA Pixilate Mega Gardevoir Hyper Voice vs. 2 HP  / 0 SpD Basculegion through Light Screen: 77-91 (39 - 46.1%) -- guaranteed 2HKO after ghost Curse",
+					"rollsText": "(77, 78, 79, 80, 80, 81, 82, 83, 84, 85, 86, 87, 88, 89, 90, 91)"
+				},
+				{
+					"percentText": "43.1 - 50.7%",
+					"summary": "32+ SpA Mega Gardevoir Psyshock vs. 2 HP  / 0 Def Basculegion through Light Screen: 85-100 (43.1 - 50.7%) -- 6.25% chance to OHKO after ghost Curse",
+					"rollsText": "(85, 86, 87, 88, 89, 90, 91, 92, 93, 94, 95, 96, 97, 98, 99, 100)"
+				},
+				{
+					"percentText": "38.5 - 45.6%",
+					"summary": "32+ SpA Mega Gardevoir Expanding Force vs. 2 HP  / 0 SpD Basculegion through Light Screen: 76-90 (38.5 - 45.6%) -- guaranteed 2HKO after ghost Curse",
+					"rollsText": "(76, 77, 78, 79, 80, 81, 81, 82, 83, 84, 85, 86, 87, 88, 89, 90)"
+				},
+				{
+					"percentText": "0 - 0%",
+					"summary": "Mega Gardevoir Trick Room vs. Basculegion: 0 (0%) -- It's a status move, it won't deal damage.",
+					"rollsText": "(0)"
+				}
+			],
+			"right": [
+				{
+					"percentText": "86.2 - 104% (1% healed)",
+					"summary": "32+ Atk Life Orb Basculegion Last Respects vs. 32 HP  / 2 Def Mega Gardevoir: 151-182 (86.2 - 104%) -- guaranteed OHKO after Leech Seed damage, toxic damage, and ghost Curse",
+					"rollsText": "(151, 156, 156, 159, 159, 164, 164, 166, 166, 172, 172, 174, 174, 179, 179, 182)"
+				},
+				{
+					"percentText": "104.5 - 123.4% (28.4% recoil)",
+					"summary": "32+ Atk Life Orb Basculegion Wave Crash vs. 32 HP  / 2 Def Mega Gardevoir: 183-216 (104.5 - 123.4%) -- guaranteed OHKO",
+					"rollsText": "(183, 185, 187, 188, 191, 192, 196, 199, 200, 203, 204, 207, 208, 211, 212, 216)"
+				},
+				{
+					"percentText": "52 - 62.2% (1% healed)",
+					"summary": "32+ Atk Life Orb Basculegion Flip Turn vs. 32 HP  / 2 Def Mega Gardevoir: 91-109 (52 - 62.2%) -- 50% chance to OHKO after Leech Seed damage, toxic damage, and ghost Curse",
+					"rollsText": "(91, 94, 94, 95, 95, 97, 97, 99, 101, 101, 103, 103, 105, 105, 107, 109)"
+				},
+				{
+					"percentText": "35.4 - 42.2% (1% healed)",
+					"summary": "32+ Atk Life Orb Basculegion Aqua Jet vs. 32 HP  / 2 Def Mega Gardevoir: 62-74 (35.4 - 42.2%) -- guaranteed 2HKO after Leech Seed damage, toxic damage, and ghost Curse",
+					"rollsText": "(62, 62, 64, 64, 64, 66, 66, 66, 68, 68, 70, 70, 70, 71, 71, 74)"
+				}
+			]
+		}
+	},
+	{
+		"left": {
+			"species": "Floette-Eternal",
+			"setName": "Max Speed Mega Attacker",
+			"boosts": { "at": 1, "df": 0, "sa": 0, "sd": 0, "sp": -5 },
+			"status": "Frozen",
+			"crit": false,
+			"currentHp": 151
+		},
+		"right": {
+			"species": "Aegislash",
+			"setName": "Spell Tag Physical",
+			"boosts": { "at": 0, "df": 0, "sa": 0, "sd": 0, "sp": 0 },
+			"status": "Frozen",
+			"crit": false,
+			"currentHp": 167
+		},
+		"field": {
+			"format": "Doubles",
+			"weather": "",
+			"terrain": "Misty",
+			"gravity": false,
+			"sides": [
+				{
+					"protect": false,
+					"helpingHand": false,
+					"auroraVeil": false,
+					"reflect": false,
+					"lightScreen": true,
+					"tailwind": false,
+					"leechSeed": true,
+					"friendGuard": false,
+					"stealthRock": false,
+					"steelySpirit": false,
+					"saltCure": true,
+					"ingrain": false,
+					"curse": false,
+					"binding": false,
+					"charge": false,
+					"aquaRing": false,
+					"spikes": 3
+				},
+				{
+					"protect": false,
+					"helpingHand": false,
+					"auroraVeil": false,
+					"reflect": false,
+					"lightScreen": false,
+					"tailwind": false,
+					"leechSeed": false,
+					"friendGuard": false,
+					"stealthRock": false,
+					"steelySpirit": false,
+					"saltCure": false,
+					"ingrain": true,
+					"curse": false,
+					"binding": false,
+					"charge": false,
+					"aquaRing": true,
+					"spikes": 0
+				}
+			]
+		},
+		"expected": {
+			"speeds": [48, 72],
+			"left": [
+				{
+					"percentText": "26.9 - 32.3%",
+					"summary": "32 SpA Fairy Aura Mega Floette Moonblast vs. 32 HP  / 2 SpD Aegislash-Shield: 45-54 (26.9 - 32.3%) -- possible 5HKO after Aqua Ring recovery and Ingrain recovery",
+					"rollsText": "(45, 45, 46, 47, 48, 48, 48, 49, 49, 50, 51, 51, 51, 52, 53, 54)"
+				},
+				{
+					"percentText": "17.3 - 20.3%",
+					"summary": "32 SpA Fairy Aura Mega Floette Dazzling Gleam vs. 32 HP  / 2 SpD Aegislash-Shield: 29-34 (17.3 - 20.3%) -- possibly the worst move ever",
+					"rollsText": "(29, 29, 30, 30, 30, 30, 30, 31, 31, 32, 32, 33, 33, 33, 33, 34)"
+				},
+				{
+					"percentText": "40.1 - 47.3% (21.9 - 25.8% recoil)",
+					"summary": "32 SpA Fairy Aura Mega Floette Light of Ruin vs. 32 HP  / 2 SpD Aegislash-Shield: 67-79 (40.1 - 47.3%) -- 97.68% chance to 3HKO after Aqua Ring recovery and Ingrain recovery",
+					"rollsText": "(67, 68, 69, 69, 70, 71, 72, 72, 73, 74, 75, 75, 76, 77, 78, 79)"
+				},
+				{
+					"percentText": "0 - 0%",
+					"summary": "Mega Floette Protect vs. Aegislash-Shield: 0 (0%) -- It's a status move, it won't deal damage.",
+					"rollsText": "(0)"
+				}
+			],
+			"right": [
+				{
+					"percentText": "51.6 - 61.5% (10.8% healed)",
+					"summary": "32+ Atk Spell Tag Aegislash-Shield Poltergeist vs. 2 HP  / 0 Def Mega Floette: 78-93 (51.6 - 61.5%) -- 43.75% chance to OHKO after 3 layers of Spikes, Leech Seed damage, and Salt Cure damage",
+					"rollsText": "(78, 79, 79, 81, 82, 82, 84, 85, 85, 87, 87, 88, 90, 90, 91, 93)"
+				},
+				{
+					"percentText": "19.8 - 23.8% (10.8% healed)",
+					"summary": "32+ Atk Spell Tag Aegislash-Shield Shadow Sneak vs. 2 HP  / 0 Def Mega Floette: 30-36 (19.8 - 23.8%) -- guaranteed 2HKO after 3 layers of Spikes, Leech Seed damage, and Salt Cure damage",
+					"rollsText": "(30, 30, 30, 31, 31, 31, 31, 33, 33, 33, 33, 34, 34, 34, 34, 36)"
+				},
+				{
+					"percentText": "63.5 - 75.4% (10.8% healed)",
+					"summary": "32+ Atk Aegislash-Shield Iron Head vs. 2 HP  / 0 Def Mega Floette: 96-114 (63.5 - 75.4%) -- guaranteed OHKO after 3 layers of Spikes, Leech Seed damage, and Salt Cure damage",
+					"rollsText": "(96, 96, 98, 98, 98, 102, 102, 102, 104, 104, 108, 108, 108, 110, 110, 114)"
+				},
+				{
+					"percentText": "11.9 - 13.9% (10.8% healed)",
+					"summary": "32+ Atk Aegislash-Shield Sacred Sword vs. 2 HP  / 0 Def Mega Floette: 18-21 (11.9 - 13.9%) -- guaranteed 3HKO after 3 layers of Spikes, Leech Seed damage, and Salt Cure damage",
+					"rollsText": "(18, 18, 18, 18, 19, 19, 19, 19, 19, 20, 20, 20, 20, 21, 21, 21)"
+				}
+			]
+		}
+	},
+	{
+		"left": {
+			"species": "Annihilape",
+			"setName": "Scarf Offense",
+			"boosts": { "at": 0, "df": 0, "sa": 0, "sd": 0, "sp": 0 },
+			"status": "Healthy",
+			"crit": false,
+			"currentHp": 187
+		},
+		"right": {
+			"species": "Floette-Eternal",
+			"setName": "Max Speed Mega Attacker",
+			"boosts": { "at": -5, "df": 6, "sa": 0, "sd": 1, "sp": 0 },
+			"status": "Frozen",
+			"crit": false,
+			"currentHp": 151
+		},
+		"field": {
+			"format": "Doubles",
+			"weather": "Rain",
+			"terrain": "Psychic",
+			"gravity": false,
+			"sides": [
+				{
+					"protect": false,
+					"helpingHand": false,
+					"auroraVeil": false,
+					"reflect": true,
+					"lightScreen": false,
+					"tailwind": false,
+					"leechSeed": false,
+					"friendGuard": true,
+					"stealthRock": false,
+					"steelySpirit": false,
+					"saltCure": false,
+					"ingrain": true,
+					"curse": false,
+					"binding": false,
+					"charge": false,
+					"aquaRing": false,
+					"spikes": 0
+				},
+				{
+					"protect": false,
+					"helpingHand": false,
+					"auroraVeil": false,
+					"reflect": true,
+					"lightScreen": false,
+					"tailwind": false,
+					"leechSeed": false,
+					"friendGuard": false,
+					"stealthRock": false,
+					"steelySpirit": true,
+					"saltCure": false,
+					"ingrain": true,
+					"curse": false,
+					"binding": true,
+					"charge": false,
+					"aquaRing": false,
+					"spikes": 0
+				}
+			]
+		},
+		"expected": {
+			"speeds": [234, 169],
+			"left": [
+				{
+					"percentText": "7.2 - 9.2%",
+					"summary": "32 Atk Annihilape Shadow Claw vs. +6 2 HP  / 0 Def Mega Floette through Reflect: 11-14 (7.2 - 9.2%) -- possible 7HKO after Ingrain recovery and binding damage",
+					"rollsText": "(11, 12, 12, 12, 12, 12, 12, 12, 13, 13, 13, 13, 13, 13, 13, 14)"
+				},
+				{
+					"percentText": "5.9 - 7.2%",
+					"summary": "32 Atk Annihilape Close Combat vs. +6 2 HP  / 0 Def Mega Floette through Reflect: 9-11 (5.9 - 7.2%) -- possible 8HKO after Ingrain recovery and binding damage",
+					"rollsText": "(9, 9, 9, 9, 9, 9, 10, 10, 10, 10, 10, 10, 10, 10, 10, 11)"
+				},
+				{
+					"percentText": "1.9 - 3.3%",
+					"summary": "32 Atk Annihilape U-turn vs. +6 2 HP  / 0 Def Mega Floette through Reflect: 3-5 (1.9 - 3.3%) -- possibly the worst move ever",
+					"rollsText": "(3, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 5)"
+				},
+				{
+					"percentText": "3.3 - 4.6%",
+					"summary": "32 Atk Annihilape Rock Slide vs. +6 2 HP  / 0 Def Mega Floette through Reflect: 5-7 (3.3 - 4.6%) -- possibly the worst move ever",
+					"rollsText": "(5, 5, 5, 5, 5, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 7)"
+				}
+			],
+			"right": [
+				{
+					"percentText": "108 - 127.2%",
+					"summary": "32 SpA Fairy Aura Mega Floette Moonblast vs. 2 HP  / 0 SpD Annihilape with Friend Guard: 202-238 (108 - 127.2%) -- guaranteed OHKO",
+					"rollsText": "(202, 204, 207, 208, 211, 213, 216, 217, 220, 222, 225, 226, 229, 231, 234, 238)"
+				},
+				{
+					"percentText": "67.3 - 80.2%",
+					"summary": "32 SpA Fairy Aura Mega Floette Dazzling Gleam vs. 2 HP  / 0 SpD Annihilape with Friend Guard: 126-150 (67.3 - 80.2%) -- guaranteed 2HKO after Ingrain recovery",
+					"rollsText": "(126, 127, 130, 130, 132, 135, 135, 136, 139, 139, 141, 144, 144, 145, 148, 150)"
+				},
+				{
+					"percentText": "158.8 - 187.7% (61.6% recoil)",
+					"summary": "32 SpA Fairy Aura Mega Floette Light of Ruin vs. 2 HP  / 0 SpD Annihilape with Friend Guard: 297-351 (158.8 - 187.7%) -- guaranteed OHKO",
+					"rollsText": "(297, 301, 303, 307, 310, 315, 316, 321, 325, 328, 333, 334, 339, 342, 346, 351)"
+				},
+				{
+					"percentText": "0 - 0%",
+					"summary": "Mega Floette Protect vs. Annihilape: 0 (0%) -- It's a status move, it won't deal damage.",
+					"rollsText": "(0)"
+				}
+			]
+		}
+	},
+	{
+		"left": {
+			"species": "Sceptile",
+			"setName": "Offense Mega",
+			"boosts": { "at": 1, "df": 0, "sa": 0, "sd": 0, "sp": 0 },
+			"status": "Poisoned",
+			"crit": false,
+			"currentHp": 147
+		},
+		"right": {
+			"species": "Armarouge",
+			"setName": "Psyspam Trick Room",
+			"boosts": { "at": 0, "df": 0, "sa": 0, "sd": 0, "sp": 0 },
+			"status": "Paralyzed",
+			"crit": true,
+			"currentHp": 189
+		},
+		"field": {
+			"format": "Singles",
+			"weather": "Sand",
+			"terrain": "",
+			"gravity": false,
+			"sides": [
+				{
+					"protect": false,
+					"helpingHand": false,
+					"auroraVeil": false,
+					"reflect": false,
+					"lightScreen": false,
+					"tailwind": false,
+					"leechSeed": false,
+					"friendGuard": false,
+					"stealthRock": false,
+					"steelySpirit": true,
+					"saltCure": false,
+					"ingrain": false,
+					"curse": true,
+					"binding": false,
+					"charge": false,
+					"aquaRing": false,
+					"spikes": 0
+				},
+				{
+					"protect": false,
+					"helpingHand": true,
+					"auroraVeil": false,
+					"reflect": false,
+					"lightScreen": true,
+					"tailwind": false,
+					"leechSeed": false,
+					"friendGuard": false,
+					"stealthRock": false,
+					"steelySpirit": false,
+					"saltCure": true,
+					"ingrain": false,
+					"curse": false,
+					"binding": false,
+					"charge": false,
+					"aquaRing": false,
+					"spikes": 0
+				}
+			]
+		},
+		"expected": {
+			"speeds": [216, 42],
+			"left": [
+				{
+					"percentText": "17.9 - 21.1%",
+					"summary": "32 SpA Mega Sceptile Leaf Storm vs. 29 HP  / 5 SpD Armarouge through Light Screen: 34-40 (17.9 - 21.1%) -- guaranteed 4HKO after sandstorm damage and Salt Cure damage",
+					"rollsText": "(34, 34, 35, 35, 36, 36, 37, 37, 37, 38, 38, 39, 39, 39, 40, 40)"
+				},
+				{
+					"percentText": "23.8 - 28.5%",
+					"summary": "32 SpA Mega Sceptile Dragon Pulse vs. 29 HP  / 5 SpD Armarouge through Light Screen: 45-54 (23.8 - 28.5%) -- guaranteed 3HKO after sandstorm damage and Salt Cure damage",
+					"rollsText": "(45, 45, 46, 47, 48, 48, 48, 49, 49, 50, 51, 51, 51, 52, 53, 54)"
+				},
+				{
+					"percentText": "33.8 - 40.2%",
+					"summary": "32 SpA Mega Sceptile Earth Power vs. 29 HP  / 5 SpD Armarouge through Light Screen: 64-76 (33.8 - 40.2%) -- 17.97% chance to 2HKO after sandstorm damage and Salt Cure damage",
+					"rollsText": "(64, 65, 66, 66, 67, 68, 69, 69, 70, 71, 72, 72, 73, 74, 75, 76)"
+				},
+				{
+					"percentText": "12.6 - 14.8%",
+					"summary": "32 SpA Mega Sceptile Energy Ball vs. 29 HP  / 5 SpD Armarouge through Light Screen: 24-28 (12.6 - 14.8%) -- 80.66% chance to 4HKO after sandstorm damage and Salt Cure damage",
+					"rollsText": "(24, 24, 24, 24, 25, 25, 25, 25, 26, 26, 27, 27, 27, 27, 28, 28)"
+				}
+			],
+			"right": [
+				{
+					"percentText": "249.6 - 294.5% (9.5% recoil)",
+					"summary": "32+ SpA Life Orb Armarouge Helping Hand Armor Cannon vs. 2 HP  / 0 SpD Mega Sceptile on a critical hit: 367-433 (249.6 - 294.5%) -- guaranteed OHKO",
+					"rollsText": "(367, 370, 376, 380, 383, 387, 394, 398, 402, 406, 409, 415, 419, 422, 426, 433)"
+				},
+				{
+					"percentText": "165.3 - 196.5% (9.5% recoil)",
+					"summary": "32+ SpA Life Orb Armarouge Helping Hand Expanding Force vs. 2 HP  / 0 SpD Mega Sceptile on a critical hit: 243-289 (165.3 - 196.5%) -- guaranteed OHKO",
+					"rollsText": "(243, 247, 250, 253, 255, 259, 261, 265, 266, 270, 273, 277, 278, 282, 285, 289)"
+				},
+				{
+					"percentText": "196.5 - 231.9% (9.5% recoil)",
+					"summary": "32+ SpA Life Orb Armarouge Helping Hand Heat Wave vs. 2 HP  / 0 SpD Mega Sceptile on a critical hit: 289-341 (196.5 - 231.9%) -- guaranteed OHKO",
+					"rollsText": "(289, 292, 296, 300, 302, 305, 309, 313, 316, 320, 324, 328, 329, 333, 337, 341)"
+				},
+				{
+					"percentText": "0 - 0%",
+					"summary": "Armarouge Trick Room vs. Mega Sceptile: 0 (0%) -- It's a status move, it won't deal damage.",
+					"rollsText": "(0)"
+				}
+			]
+		}
+	},
+	{
+		"left": {
+			"species": "Tyranitar",
+			"setName": "DD Max Speed Mega",
+			"boosts": { "at": 0, "df": 0, "sa": -4, "sd": 0, "sp": 4 },
+			"status": "Badly Poisoned",
+			"crit": false,
+			"currentHp": 177
+		},
+		"right": {
+			"species": "Samurott-Hisui",
+			"setName": "Jolly Scarf",
+			"boosts": { "at": 0, "df": 0, "sa": 0, "sd": 0, "sp": 0 },
+			"status": "Healthy",
+			"crit": false,
+			"currentHp": 30
+		},
+		"field": {
+			"format": "Doubles",
+			"weather": "",
+			"terrain": "Misty",
+			"gravity": false,
+			"sides": [
+				{
+					"protect": false,
+					"helpingHand": false,
+					"auroraVeil": false,
+					"reflect": false,
+					"lightScreen": true,
+					"tailwind": false,
+					"leechSeed": false,
+					"friendGuard": false,
+					"stealthRock": false,
+					"steelySpirit": false,
+					"saltCure": false,
+					"ingrain": false,
+					"curse": false,
+					"binding": true,
+					"charge": false,
+					"aquaRing": false,
+					"spikes": 0
+				},
+				{
+					"protect": true,
+					"helpingHand": false,
+					"auroraVeil": false,
+					"reflect": false,
+					"lightScreen": false,
+					"tailwind": false,
+					"leechSeed": false,
+					"friendGuard": false,
+					"stealthRock": false,
+					"steelySpirit": false,
+					"saltCure": false,
+					"ingrain": true,
+					"curse": true,
+					"binding": false,
+					"charge": false,
+					"aquaRing": false,
+					"spikes": 2
+				}
+			]
+		},
+		"expected": {
+			"speeds": [405, 225],
+			"left": [
+				{
+					"percentText": "41.3 - 49.1%",
+					"summary": "32 Atk Mega Tyranitar Rock Slide vs. 2 HP  / 0 Def Samurott-Hisui: 69-82 (41.3 - 49.1%) -- guaranteed OHKO after 2 layers of Spikes",
+					"rollsText": "(69, 70, 70, 72, 72, 73, 75, 75, 76, 76, 78, 78, 79, 79, 81, 82)"
+				},
+				{
+					"percentText": "35.3 - 41.9%",
+					"summary": "32 Atk Mega Tyranitar Knock Off (97.5 BP) vs. 2 HP  / 0 Def Samurott-Hisui: 59-70 (35.3 - 41.9%) -- guaranteed OHKO after 2 layers of Spikes",
+					"rollsText": "(59, 60, 60, 61, 62, 63, 63, 64, 65, 66, 66, 67, 68, 69, 69, 70)"
+				},
+				{
+					"percentText": "0 - 0%",
+					"summary": "Mega Tyranitar Dragon Dance vs. Samurott-Hisui: 0 (0%) -- It's a status move, it won't deal damage.",
+					"rollsText": "(0)"
+				},
+				{
+					"percentText": "0 - 0%",
+					"summary": "Mega Tyranitar Protect vs. Samurott-Hisui: 0 (0%) -- It's a status move, it won't deal damage.",
+					"rollsText": "(0)"
+				}
+			],
+			"right": [
+				{
+					"percentText": "108.4 - 128.8%",
+					"summary": "32 Atk Sharpness Samurott-Hisui Sacred Sword vs. 2 HP  / 0 Def Mega Tyranitar: 192-228 (108.4 - 128.8%) -- guaranteed OHKO",
+					"rollsText": "(192, 196, 196, 200, 200, 204, 204, 208, 212, 212, 216, 216, 220, 220, 224, 228)"
+				},
+				{
+					"percentText": "64.4 - 75.7%",
+					"summary": "32 Atk Sharpness Samurott-Hisui Aqua Cutter vs. 2 HP  / 0 Def Mega Tyranitar: 114-134 (64.4 - 75.7%) -- guaranteed 2HKO after toxic damage and binding damage",
+					"rollsText": "(114, 114, 116, 116, 120, 120, 120, 122, 122, 126, 126, 128, 128, 132, 132, 134)"
+				},
+				{
+					"percentText": "15.8 - 18.6%",
+					"summary": "32 Atk Sharpness Samurott-Hisui Night Slash vs. 2 HP  / 0 Def Mega Tyranitar: 28-33 (15.8 - 18.6%) -- guaranteed 3HKO after toxic damage and binding damage",
+					"rollsText": "(28, 28, 29, 29, 30, 30, 30, 30, 30, 31, 31, 32, 32, 33, 33, 33)"
+				},
+				{
+					"percentText": "37.2 - 44%",
+					"summary": "32 Atk Samurott-Hisui Flip Turn vs. 2 HP  / 0 Def Mega Tyranitar: 66-78 (37.2 - 44%) -- guaranteed 2HKO after toxic damage and binding damage",
+					"rollsText": "(66, 66, 66, 66, 68, 68, 68, 68, 72, 72, 72, 72, 74, 74, 74, 78)"
+				}
+			]
+		}
+	},
+	{
+		"left": {
+			"species": "Arcanine-Hisui",
+			"setName": "Jolly Sash Rock Head",
+			"boosts": { "at": 0, "df": 0, "sa": 0, "sd": 0, "sp": 0 },
+			"status": "Frozen",
+			"crit": false,
+			"currentHp": 54
+		},
+		"right": {
+			"species": "Absol",
+			"setName": "Mega Z Offense",
+			"boosts": { "at": 0, "df": 0, "sa": 0, "sd": 0, "sp": 0 },
+			"status": "Frozen",
+			"crit": false,
+			"currentHp": 92
+		},
+		"field": {
+			"format": "Doubles",
+			"weather": "Rain",
+			"terrain": "Psychic",
+			"gravity": false,
+			"sides": [
+				{
+					"protect": false,
+					"helpingHand": false,
+					"auroraVeil": false,
+					"reflect": true,
+					"lightScreen": false,
+					"tailwind": false,
+					"leechSeed": false,
+					"friendGuard": false,
+					"stealthRock": false,
+					"steelySpirit": false,
+					"saltCure": false,
+					"ingrain": false,
+					"curse": false,
+					"binding": false,
+					"charge": false,
+					"aquaRing": false,
+					"spikes": 0
+				},
+				{
+					"protect": false,
+					"helpingHand": false,
+					"auroraVeil": false,
+					"reflect": false,
+					"lightScreen": false,
+					"tailwind": false,
+					"leechSeed": false,
+					"friendGuard": false,
+					"stealthRock": true,
+					"steelySpirit": false,
+					"saltCure": false,
+					"ingrain": false,
+					"curse": false,
+					"binding": false,
+					"charge": true,
+					"aquaRing": true,
+					"spikes": 0
+				}
+			]
+		},
+		"expected": {
+			"speeds": [156, 223],
+			"left": [
+				{
+					"percentText": "49.2 - 59.1%",
+					"summary": "32 Atk Arcanine-Hisui Flare Blitz vs. 2 HP  / 0 Def Mega Absol Z in Rain: 70-84 (49.2 - 59.1%) -- 68.75% chance to OHKO after Stealth Rock",
+					"rollsText": "(70, 72, 72, 73, 73, 75, 75, 76, 78, 78, 79, 79, 81, 81, 82, 84)"
+				},
+				{
+					"percentText": "46.4 - 54.9%",
+					"summary": "32 Atk Arcanine-Hisui Rock Slide vs. 2 HP  / 0 Def Mega Absol Z: 66-78 (46.4 - 54.9%) -- 25% chance to OHKO after Stealth Rock",
+					"rollsText": "(66, 66, 67, 67, 69, 69, 70, 70, 72, 72, 73, 73, 75, 75, 76, 78)"
+				},
+				{
+					"percentText": "0 - 0%",
+					"summary": "Arcanine-Hisui Extreme Speed vs. Mega Absol Z: 0 (0%) -- No damage for you",
+					"rollsText": "(0)"
+				},
+				{
+					"percentText": "124.6 - 146.4%",
+					"summary": "32 Atk Arcanine-Hisui Head Smash vs. 2 HP  / 0 Def Mega Absol Z: 177-208 (124.6 - 146.4%) -- guaranteed OHKO after Stealth Rock",
+					"rollsText": "(177, 178, 180, 183, 184, 187, 189, 190, 193, 195, 198, 199, 201, 204, 205, 208)"
+				}
+			],
+			"right": [
+				{
+					"percentText": "47.9 - 56.7%",
+					"summary": "32 Atk Sharpness Mega Absol Z Night Slash vs. 1 HP  / 0 Def Arcanine-Hisui through Reflect: 82-97 (47.9 - 56.7%) -- guaranteed OHKO",
+					"rollsText": "(82, 83, 84, 85, 86, 87, 88, 89, 90, 91, 92, 93, 94, 95, 96, 97)"
+				},
+				{
+					"percentText": "47.9 - 56.7%",
+					"summary": "32 Atk Sharpness Mega Absol Z Shadow Claw vs. 1 HP  / 0 Def Arcanine-Hisui through Reflect: 82-97 (47.9 - 56.7%) -- guaranteed OHKO",
+					"rollsText": "(82, 83, 84, 85, 86, 87, 88, 89, 90, 91, 92, 93, 94, 95, 96, 97)"
+				},
+				{
+					"percentText": "72.5 - 85.9%",
+					"summary": "32 Atk Mega Absol Z Close Combat vs. 1 HP  / 0 Def Arcanine-Hisui through Reflect: 124-147 (72.5 - 85.9%) -- guaranteed OHKO",
+					"rollsText": "(124, 125, 127, 128, 129, 132, 133, 135, 136, 137, 139, 140, 141, 143, 144, 147)"
+				},
+				{
+					"percentText": "41.5 - 48.5%",
+					"summary": "32 Atk Sharpness Mega Absol Z Psycho Cut vs. 1 HP  / 0 Def Arcanine-Hisui in Psychic Terrain through Reflect: 71-83 (41.5 - 48.5%) -- guaranteed OHKO",
+					"rollsText": "(71, 71, 72, 73, 74, 75, 75, 77, 77, 78, 79, 80, 81, 81, 82, 83)"
+				}
+			]
+		}
+	},
+	{
+		"left": {
+			"species": "Tyranitar",
+			"setName": "DD Max Speed Mega",
+			"boosts": { "at": 0, "df": 0, "sa": 0, "sd": 0, "sp": 6 },
+			"status": "Poisoned",
+			"crit": false,
+			"currentHp": 33
+		},
+		"right": {
+			"species": "Meganium",
+			"setName": "Bulky Offense Mega",
+			"boosts": { "at": 0, "df": 0, "sa": 0, "sd": 0, "sp": 0 },
+			"status": "Badly Poisoned",
+			"crit": false,
+			"currentHp": 187
+		},
+		"field": {
+			"format": "Doubles",
+			"weather": "Sun",
+			"terrain": "Grassy",
+			"gravity": false,
+			"sides": [
+				{
+					"protect": false,
+					"helpingHand": false,
+					"auroraVeil": false,
+					"reflect": false,
+					"lightScreen": false,
+					"tailwind": false,
+					"leechSeed": true,
+					"friendGuard": false,
+					"stealthRock": false,
+					"steelySpirit": false,
+					"saltCure": false,
+					"ingrain": false,
+					"curse": false,
+					"binding": true,
+					"charge": false,
+					"aquaRing": false,
+					"spikes": 0
+				},
+				{
+					"protect": false,
+					"helpingHand": false,
+					"auroraVeil": false,
+					"reflect": false,
+					"lightScreen": false,
+					"tailwind": false,
+					"leechSeed": false,
+					"friendGuard": false,
+					"stealthRock": false,
+					"steelySpirit": false,
+					"saltCure": false,
+					"ingrain": false,
+					"curse": false,
+					"binding": false,
+					"charge": false,
+					"aquaRing": false,
+					"spikes": 0
+				}
+			]
+		},
+		"expected": {
+			"speeds": [540, 102],
+			"left": [
+				{
+					"percentText": "27.2 - 32%",
+					"summary": "32 Atk Mega Tyranitar Rock Slide vs. 32 HP  / 0 Def Mega Meganium: 51-60 (27.2 - 32%) -- guaranteed 4HKO after Grassy Terrain recovery and toxic damage",
+					"rollsText": "(51, 51, 51, 52, 52, 54, 54, 54, 55, 55, 57, 57, 57, 58, 58, 60)"
+				},
+				{
+					"percentText": "15.5 - 18.7%",
+					"summary": "32 Atk Mega Tyranitar Knock Off vs. 32 HP  / 0 Def Mega Meganium: 29-35 (15.5 - 18.7%) -- guaranteed 5HKO after Grassy Terrain recovery and toxic damage",
+					"rollsText": "(29, 30, 30, 30, 30, 31, 31, 32, 32, 33, 33, 33, 33, 34, 34, 35)"
+				},
+				{
+					"percentText": "0 - 0%",
+					"summary": "Mega Tyranitar Dragon Dance vs. Mega Meganium: 0 (0%) -- It's a status move, it won't deal damage.",
+					"rollsText": "(0)"
+				},
+				{
+					"percentText": "0 - 0%",
+					"summary": "Mega Tyranitar Protect vs. Mega Meganium: 0 (0%) -- It's a status move, it won't deal damage.",
+					"rollsText": "(0)"
+				}
+			],
+			"right": [
+				{
+					"percentText": "152.5 - 179.6% (11.8% healed)",
+					"summary": "32+ SpA Mega Meganium Solar Beam vs. 2 HP  / 0 SpD Mega Tyranitar in Grassy Terrain: 270-318 (152.5 - 179.6%) -- guaranteed OHKO",
+					"rollsText": "(270, 272, 276, 278, 282, 284, 288, 290, 294, 296, 300, 302, 306, 308, 312, 318)"
+				},
+				{
+					"percentText": "57.6 - 68.9% (11.8% healed)",
+					"summary": "32+ SpA Mega Meganium Dazzling Gleam vs. 2 HP  / 0 SpD Mega Tyranitar: 102-122 (57.6 - 68.9%) -- guaranteed OHKO",
+					"rollsText": "(102, 104, 104, 108, 108, 108, 110, 110, 114, 114, 114, 116, 116, 120, 120, 122)"
+				},
+				{
+					"percentText": "24.2 - 28.8% (11.8% healed)",
+					"summary": "32+ SpA Mega Sol Mega Meganium Weather Ball (100 BP Fire) vs. 2 HP  / 0 SpD Mega Tyranitar in Sun: 43-51 (24.2 - 28.8%) -- guaranteed OHKO",
+					"rollsText": "(43, 44, 44, 45, 45, 46, 46, 47, 47, 48, 48, 49, 49, 50, 50, 51)"
+				},
+				{
+					"percentText": "58.7 - 70% (11.8% healed)",
+					"summary": "32+ SpA Mega Meganium Earth Power vs. 2 HP  / 0 SpD Mega Tyranitar: 104-124 (58.7 - 70%) -- guaranteed OHKO",
+					"rollsText": "(104, 106, 106, 108, 110, 110, 112, 114, 114, 116, 116, 118, 120, 120, 122, 124)"
+				}
+			]
+		}
+	},
+	{
+		"left": {
+			"species": "Sneasler",
+			"setName": "Poison Touch Sash",
+			"boosts": { "at": 0, "df": 0, "sa": 0, "sd": 0, "sp": 0 },
+			"status": "Burned",
+			"crit": false,
+			"currentHp": 157
+		},
+		"right": {
+			"species": "Aerodactyl",
+			"setName": "Sash Tailwind Support",
+			"boosts": { "at": 0, "df": 0, "sa": 4, "sd": 0, "sp": 0 },
+			"status": "Healthy",
+			"crit": false,
+			"currentHp": 157
+		},
+		"field": {
+			"format": "Singles",
+			"weather": "",
+			"terrain": "",
+			"gravity": false,
+			"sides": [
+				{
+					"protect": false,
+					"helpingHand": false,
+					"auroraVeil": false,
+					"reflect": false,
+					"lightScreen": false,
+					"tailwind": false,
+					"leechSeed": false,
+					"friendGuard": false,
+					"stealthRock": false,
+					"steelySpirit": false,
+					"saltCure": true,
+					"ingrain": false,
+					"curse": false,
+					"binding": false,
+					"charge": false,
+					"aquaRing": false,
+					"spikes": 0
+				},
+				{
+					"protect": false,
+					"helpingHand": false,
+					"auroraVeil": false,
+					"reflect": false,
+					"lightScreen": false,
+					"tailwind": false,
+					"leechSeed": false,
+					"friendGuard": false,
+					"stealthRock": true,
+					"steelySpirit": true,
+					"saltCure": false,
+					"ingrain": false,
+					"curse": false,
+					"binding": false,
+					"charge": false,
+					"aquaRing": false,
+					"spikes": 0
+				}
+			]
+		},
+		"expected": {
+			"speeds": [189, 200],
+			"left": [
+				{
+					"percentText": "45.8 - 54.7%",
+					"summary": "32 Atk burned Sneasler Close Combat vs. 2 HP  / 0 Def Aerodactyl: 72-86 (45.8 - 54.7%) -- guaranteed 2HKO after Stealth Rock",
+					"rollsText": "(72, 73, 75, 75, 76, 77, 78, 78, 79, 81, 81, 82, 83, 84, 84, 86)"
+				},
+				{
+					"percentText": "15.2 - 17.8%",
+					"summary": "32 Atk burned Sneasler Poison Jab vs. 2 HP  / 0 Def Aerodactyl: 24-28 (15.2 - 17.8%) -- guaranteed 5HKO after Stealth Rock",
+					"rollsText": "(24, 24, 24, 25, 25, 25, 26, 26, 26, 27, 27, 27, 27, 28, 28, 28)"
+				},
+				{
+					"percentText": "5 - 5.7%",
+					"summary": "32 Atk burned Sneasler Fake Out vs. 2 HP  / 0 Def Aerodactyl: 8-9 (5 - 5.7%) -- possibly the worst move ever",
+					"rollsText": "(8, 8, 8, 8, 8, 8, 8, 8, 9, 9, 9, 9, 9, 9, 9, 9)"
+				},
+				{
+					"percentText": "3.8 - 4.4%",
+					"summary": "32 Atk burned Sneasler Feint vs. 2 HP  / 0 Def Aerodactyl: 6-7 (3.8 - 4.4%) -- possibly the worst move ever",
+					"rollsText": "(6, 6, 6, 6, 6, 6, 6, 6, 6, 7, 7, 7, 7, 7, 7, 7)"
+				}
+			],
+			"right": [
+				{
+					"percentText": "26.7 - 31.2%",
+					"summary": "32 Atk Aerodactyl Rock Slide vs. 2 HP  / 0 Def Sneasler: 42-49 (26.7 - 31.2%) -- guaranteed 3HKO after burn damage and Salt Cure damage",
+					"rollsText": "(42, 42, 42, 43, 43, 44, 45, 45, 45, 46, 46, 47, 48, 48, 48, 49)"
+				},
+				{
+					"percentText": "114.6 - 137.5%",
+					"summary": "32 Atk Aerodactyl Dual Wingbeat (2 hits) vs. 2 HP  / 0 Def Sneasler: 180-216 (114.6 - 137.5%) -- guaranteed OHKO",
+					"rollsText": "(90, 90, 92, 92, 96, 96, 96, 98, 98, 98, 102, 102, 102, 104, 104, 108)"
+				},
+				{
+					"percentText": "0 - 0%",
+					"summary": "Aerodactyl Tailwind vs. Sneasler: 0 (0%) -- It's a status move, it won't deal damage.",
+					"rollsText": "(0)"
+				},
+				{
+					"percentText": "0 - 0%",
+					"summary": "Aerodactyl Taunt vs. Sneasler: 0 (0%) -- It's a status move, it won't deal damage.",
+					"rollsText": "(0)"
+				}
+			]
+		}
+	},
+	{
+		"left": {
+			"species": "Grimmsnarl",
+			"setName": "Screens Clay Support",
+			"boosts": { "at": 0, "df": 0, "sa": 0, "sd": 0, "sp": 0 },
+			"status": "Healthy",
+			"crit": false,
+			"currentHp": 133
+		},
+		"right": {
+			"species": "Basculegion",
+			"setName": "shinde_klefki's PJCS Top 8 Sitrus",
+			"boosts": { "at": 0, "df": 0, "sa": 0, "sd": 0, "sp": 2 },
+			"status": "Burned",
+			"crit": false,
+			"currentHp": 201
+		},
+		"field": {
+			"format": "Doubles",
+			"weather": "",
+			"terrain": "Grassy",
+			"gravity": false,
+			"sides": [
+				{
+					"protect": false,
+					"helpingHand": false,
+					"auroraVeil": false,
+					"reflect": false,
+					"lightScreen": false,
+					"tailwind": false,
+					"leechSeed": true,
+					"friendGuard": false,
+					"stealthRock": false,
+					"steelySpirit": false,
+					"saltCure": false,
+					"ingrain": false,
+					"curse": true,
+					"binding": false,
+					"charge": true,
+					"aquaRing": false,
+					"spikes": 0
+				},
+				{
+					"protect": false,
+					"helpingHand": false,
+					"auroraVeil": false,
+					"reflect": false,
+					"lightScreen": false,
+					"tailwind": false,
+					"leechSeed": false,
+					"friendGuard": false,
+					"stealthRock": false,
+					"steelySpirit": true,
+					"saltCure": false,
+					"ingrain": false,
+					"curse": false,
+					"binding": false,
+					"charge": false,
+					"aquaRing": false,
+					"spikes": 0
+				}
+			]
+		},
+		"expected": {
+			"speeds": [80, 232],
+			"left": [
+				{
+					"percentText": "0 - 0%",
+					"summary": "Grimmsnarl Reflect vs. Basculegion: 0 (0%) -- It's a status move, it won't deal damage.",
+					"rollsText": "(0)"
+				},
+				{
+					"percentText": "0 - 0%",
+					"summary": "Grimmsnarl Light Screen vs. Basculegion: 0 (0%) -- It's a status move, it won't deal damage.",
+					"rollsText": "(0)"
+				},
+				{
+					"percentText": "31.3 - 37.3%",
+					"summary": "0 Atk Grimmsnarl Spirit Break vs. 6 HP  / 11 Def Basculegion: 63-75 (31.3 - 37.3%) -- guaranteed 4HKO after Grassy Terrain recovery, burn damage, and Sitrus Berry recovery",
+					"rollsText": "(63, 64, 64, 66, 66, 67, 67, 69, 69, 70, 70, 72, 72, 73, 73, 75)"
+				},
+				{
+					"percentText": "86.5 - 102.4%",
+					"summary": "Grimmsnarl Foul Play vs. 6 HP  / 8+ Atk / 11 Def Basculegion: 174-206 (86.5 - 102.4%) -- 12.5% chance to OHKO",
+					"rollsText": "(174, 176, 180, 180, 182, 186, 186, 188, 192, 192, 194, 198, 198, 200, 204, 206)"
+				}
+			],
+			"right": [
+				{
+					"percentText": "35.1 - 41.5% (-0.5 - 1.5% recoil)",
+					"summary": "8+ Atk Adaptability burned Basculegion Wave Crash vs. 32 HP  / 13 Def Grimmsnarl: 71-84 (35.1 - 41.5%) -- guaranteed OHKO after Grassy Terrain recovery, Leech Seed damage, and ghost Curse",
+					"rollsText": "(71, 72, 73, 73, 74, 75, 76, 77, 78, 78, 79, 80, 81, 82, 83, 84)"
+				},
+				{
+					"percentText": "7.4 - 8.9% (12.4% healed)",
+					"summary": "8+ Atk Adaptability burned Basculegion Last Respects vs. 32 HP  / 13 Def Grimmsnarl: 15-18 (7.4 - 8.9%) -- guaranteed 2HKO after Grassy Terrain recovery, Leech Seed damage, and ghost Curse",
+					"rollsText": "(15, 15, 15, 15, 16, 16, 16, 16, 16, 16, 17, 17, 17, 17, 17, 18)"
+				},
+				{
+					"percentText": "11.8 - 14.3% (12.4% healed)",
+					"summary": "8+ Atk Adaptability burned Basculegion Aqua Jet vs. 32 HP  / 13 Def Grimmsnarl: 24-29 (11.8 - 14.3%) -- guaranteed 2HKO after Grassy Terrain recovery, Leech Seed damage, and ghost Curse",
+					"rollsText": "(24, 24, 25, 25, 25, 26, 26, 26, 26, 27, 27, 27, 28, 28, 28, 29)"
+				},
+				{
+					"percentText": "0 - 0% (12.4% healed)",
+					"summary": "Basculegion Protect vs. Grimmsnarl: 0 (0%) -- It's a status move, it won't deal damage.",
+					"rollsText": "(0)"
+				}
+			]
+		}
+	},
+	{
+		"left": {
+			"species": "Aerodactyl",
+			"setName": "Sash Tailwind Support",
+			"boosts": { "at": 0, "df": 0, "sa": 0, "sd": 0, "sp": 3 },
+			"status": "Poisoned",
+			"crit": false,
+			"currentHp": 51
+		},
+		"right": {
+			"species": "Palafin",
+			"setName": "Mystic Water Offense",
+			"boosts": { "at": 0, "df": -6, "sa": 0, "sd": 6, "sp": -5 },
+			"status": "Poisoned",
+			"crit": true,
+			"currentHp": 207
+		},
+		"field": {
+			"format": "Singles",
+			"weather": "Rain",
+			"terrain": "Misty",
+			"gravity": false,
+			"sides": [
+				{
+					"protect": false,
+					"helpingHand": false,
+					"auroraVeil": false,
+					"reflect": true,
+					"lightScreen": false,
+					"tailwind": false,
+					"leechSeed": false,
+					"friendGuard": true,
+					"stealthRock": false,
+					"steelySpirit": false,
+					"saltCure": false,
+					"ingrain": true,
+					"curse": false,
+					"binding": true,
+					"charge": false,
+					"aquaRing": false,
+					"spikes": 0
+				},
+				{
+					"protect": false,
+					"helpingHand": false,
+					"auroraVeil": false,
+					"reflect": false,
+					"lightScreen": false,
+					"tailwind": false,
+					"leechSeed": true,
+					"friendGuard": false,
+					"stealthRock": false,
+					"steelySpirit": false,
+					"saltCure": false,
+					"ingrain": true,
+					"curse": false,
+					"binding": false,
+					"charge": false,
+					"aquaRing": false,
+					"spikes": 2
+				}
+			]
+		},
+		"expected": {
+			"speeds": [500, 34],
+			"left": [
+				{
+					"percentText": "110.6 - 130.4% (15.9% healed)",
+					"summary": "32 Atk Aerodactyl Rock Slide vs. -6 32 HP  / 0 Def Palafin-Hero: 229-270 (110.6 - 130.4%) -- guaranteed OHKO after 2 layers of Spikes",
+					"rollsText": "(229, 231, 234, 237, 240, 243, 244, 247, 250, 253, 256, 258, 261, 264, 267, 270)"
+				},
+				{
+					"percentText": "118.8 - 140% (15.9% healed)",
+					"summary": "32 Atk Aerodactyl Dual Wingbeat (2 hits) vs. -6 32 HP  / 0 Def Palafin-Hero: 246-290 (118.8 - 140%) -- guaranteed OHKO after 2 layers of Spikes",
+					"rollsText": "(123, 124, 126, 127, 129, 130, 132, 133, 135, 136, 138, 139, 141, 142, 144, 145)"
+				},
+				{
+					"percentText": "0 - 0% (15.9% healed)",
+					"summary": "Aerodactyl Tailwind vs. Palafin-Hero: 0 (0%) -- It's a status move, it won't deal damage.",
+					"rollsText": "(0)"
+				},
+				{
+					"percentText": "0 - 0% (15.9% healed)",
+					"summary": "Aerodactyl Taunt vs. Palafin-Hero: 0 (0%) -- It's a status move, it won't deal damage.",
+					"rollsText": "(0)"
+				}
+			],
+			"right": [
+				{
+					"percentText": "478.3 - 562.4% (8.2% recoil)",
+					"summary": "32+ Atk Mystic Water Palafin-Hero Wave Crash vs. 2 HP  / 0 Def Aerodactyl in Rain on a critical hit with Friend Guard: 751-883 (478.3 - 562.4%) -- guaranteed OHKO",
+					"rollsText": "(751, 757, 766, 775, 784, 793, 802, 811, 820, 829, 838, 847, 856, 865, 874, 883)"
+				},
+				{
+					"percentText": "240.7 - 283.4%",
+					"summary": "32+ Atk Mystic Water Palafin-Hero Jet Punch vs. 2 HP  / 0 Def Aerodactyl in Rain on a critical hit with Friend Guard: 378-445 (240.7 - 283.4%) -- guaranteed OHKO",
+					"rollsText": "(378, 382, 387, 391, 396, 400, 405, 409, 414, 418, 423, 427, 432, 436, 441, 445)"
+				},
+				{
+					"percentText": "240.7 - 283.4%",
+					"summary": "32+ Atk Mystic Water Palafin-Hero Flip Turn vs. 2 HP  / 0 Def Aerodactyl in Rain on a critical hit with Friend Guard: 378-445 (240.7 - 283.4%) -- guaranteed OHKO",
+					"rollsText": "(378, 382, 387, 391, 396, 400, 405, 409, 414, 418, 423, 427, 432, 436, 441, 445)"
+				},
+				{
+					"percentText": "88.5 - 104.4%",
+					"summary": "32+ Atk Palafin-Hero Close Combat vs. 2 HP  / 0 Def Aerodactyl on a critical hit with Friend Guard: 139-164 (88.5 - 104.4%) -- guaranteed OHKO",
+					"rollsText": "(139, 141, 142, 144, 145, 148, 149, 151, 152, 154, 156, 157, 159, 160, 162, 164)"
+				}
+			]
+		}
+	},
+	{
+		"left": {
+			"species": "Gyarados",
+			"setName": "Max Speed DD Mega",
+			"boosts": { "at": 0, "df": -5, "sa": 5, "sd": 6, "sp": -3 },
+			"status": "Healthy",
+			"crit": false,
+			"currentHp": 172
+		},
+		"right": {
+			"species": "Blastoise",
+			"setName": "Fast Mega Attacker",
+			"boosts": { "at": 0, "df": 0, "sa": 0, "sd": 1, "sp": 6 },
+			"status": "Asleep",
+			"crit": false,
+			"currentHp": 156
+		},
+		"field": {
+			"format": "Singles",
+			"weather": "Rain",
+			"terrain": "Electric",
+			"gravity": false,
+			"sides": [
+				{
+					"protect": false,
+					"helpingHand": true,
+					"auroraVeil": false,
+					"reflect": false,
+					"lightScreen": false,
+					"tailwind": false,
+					"leechSeed": false,
+					"friendGuard": false,
+					"stealthRock": false,
+					"steelySpirit": false,
+					"saltCure": false,
+					"ingrain": false,
+					"curse": false,
+					"binding": false,
+					"charge": false,
+					"aquaRing": false,
+					"spikes": 0
+				},
+				{
+					"protect": false,
+					"helpingHand": false,
+					"auroraVeil": false,
+					"reflect": false,
+					"lightScreen": false,
+					"tailwind": false,
+					"leechSeed": true,
+					"friendGuard": false,
+					"stealthRock": false,
+					"steelySpirit": false,
+					"saltCure": false,
+					"ingrain": false,
+					"curse": false,
+					"binding": false,
+					"charge": true,
+					"aquaRing": false,
+					"spikes": 1
+				}
+			]
+		},
+		"expected": {
+			"speeds": [58, 520],
+			"left": [
+				{
+					"percentText": "48.7 - 57.6% (11% healed)",
+					"summary": "32 Atk Mold Breaker Mega Gyarados Helping Hand Waterfall vs. 2 HP  / 0 Def Mega Blastoise in Rain: 76-90 (48.7 - 57.6%) -- guaranteed 2HKO after 1 layer of Spikes and Leech Seed damage",
+					"rollsText": "(76, 77, 78, 78, 79, 81, 81, 82, 83, 84, 85, 86, 87, 87, 88, 90)"
+				},
+				{
+					"percentText": "59.6 - 71.1% (11% healed)",
+					"summary": "32 Atk Mold Breaker Mega Gyarados Helping Hand Lash Out vs. 2 HP  / 0 Def Mega Blastoise: 93-111 (59.6 - 71.1%) -- guaranteed 2HKO after 1 layer of Spikes and Leech Seed damage",
+					"rollsText": "(93, 94, 96, 97, 97, 99, 100, 102, 102, 103, 105, 106, 106, 108, 109, 111)"
+				},
+				{
+					"percentText": "53.8 - 63.4% (11% healed)",
+					"summary": "32 Atk Mold Breaker Mega Gyarados Helping Hand Earthquake vs. 2 HP  / 0 Def Mega Blastoise: 84-99 (53.8 - 63.4%) -- guaranteed 2HKO after 1 layer of Spikes and Leech Seed damage",
+					"rollsText": "(84, 85, 86, 87, 88, 89, 90, 91, 92, 93, 94, 95, 96, 97, 98, 99)"
+				},
+				{
+					"percentText": "0 - 0% (11% healed)",
+					"summary": "Mega Gyarados Dragon Dance vs. Mega Blastoise: 0 (0%) -- It's a status move, it won't deal damage.",
+					"rollsText": "(0)"
+				}
+			],
+			"right": [
+				{
+					"percentText": "12.7 - 15.6%",
+					"summary": "32+ SpA Mega Blastoise Water Spout (150 BP) vs. +6 2 HP  / 0 SpD Mega Gyarados in Rain: 22-27 (12.7 - 15.6%) -- possible 7HKO",
+					"rollsText": "(22, 22, 23, 23, 24, 24, 24, 24, 24, 24, 25, 25, 25, 26, 26, 27)"
+				},
+				{
+					"percentText": "4.6 - 5.8%",
+					"summary": "32+ SpA Mega Launcher Mega Blastoise Dark Pulse vs. +6 2 HP  / 0 SpD Mega Gyarados: 8-10 (4.6 - 5.8%) -- possibly the worst move ever",
+					"rollsText": "(8, 8, 8, 8, 8, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 10)"
+				},
+				{
+					"percentText": "19.7 - 23.2%",
+					"summary": "32+ SpA Mega Launcher Mega Blastoise Aura Sphere vs. +6 2 HP  / 0 SpD Mega Gyarados: 34-40 (19.7 - 23.2%) -- possible 5HKO",
+					"rollsText": "(34, 34, 34, 34, 34, 36, 36, 36, 36, 36, 38, 38, 38, 38, 38, 40)"
+				},
+				{
+					"percentText": "3.4 - 4%",
+					"summary": "32+ SpA Mega Blastoise Ice Beam vs. +6 2 HP  / 0 SpD Mega Gyarados: 6-7 (3.4 - 4%) -- possibly the worst move ever",
+					"rollsText": "(6, 6, 6, 6, 6, 6, 6, 6, 6, 7, 7, 7, 7, 7, 7, 7)"
+				}
+			]
+		}
+	},
+	{
+		"left": {
+			"species": "Swampert",
+			"setName": "Rain Offense Mega",
+			"boosts": { "at": 0, "df": 0, "sa": 0, "sd": 0, "sp": 0 },
+			"status": "Frozen",
+			"crit": false,
+			"currentHp": 177
+		},
+		"right": {
+			"species": "Staraptor",
+			"setName": "Jolly STABs Roost Mega",
+			"boosts": { "at": 3, "df": 0, "sa": 0, "sd": 0, "sp": -5 },
+			"status": "Asleep",
+			"crit": false,
+			"currentHp": 160
+		},
+		"field": {
+			"format": "Singles",
+			"weather": "",
+			"terrain": "Electric",
+			"gravity": false,
+			"sides": [
+				{
+					"protect": false,
+					"helpingHand": true,
+					"auroraVeil": false,
+					"reflect": false,
+					"lightScreen": true,
+					"tailwind": false,
+					"leechSeed": false,
+					"friendGuard": true,
+					"stealthRock": false,
+					"steelySpirit": false,
+					"saltCure": false,
+					"ingrain": false,
+					"curse": true,
+					"binding": false,
+					"charge": false,
+					"aquaRing": false,
+					"spikes": 0
+				},
+				{
+					"protect": false,
+					"helpingHand": false,
+					"auroraVeil": false,
+					"reflect": false,
+					"lightScreen": true,
+					"tailwind": false,
+					"leechSeed": true,
+					"friendGuard": true,
+					"stealthRock": false,
+					"steelySpirit": false,
+					"saltCure": false,
+					"ingrain": false,
+					"curse": false,
+					"binding": false,
+					"charge": false,
+					"aquaRing": false,
+					"spikes": 0
+				}
+			]
+		},
+		"expected": {
+			"speeds": [122, 50],
+			"left": [
+				{
+					"percentText": "87.5 - 103.7% (15.3 - 18.6% recoil)",
+					"summary": "32+ Atk Mega Swampert Helping Hand Wave Crash vs. 0 HP  / 0 Def Mega Staraptor with Friend Guard: 140-166 (87.5 - 103.7%) -- guaranteed OHKO after Leech Seed damage",
+					"rollsText": "(140, 142, 144, 146, 147, 149, 151, 153, 154, 156, 157, 160, 160, 163, 164, 166)"
+				},
+				{
+					"percentText": "0 - 0% (11.3% healed)",
+					"summary": "Mega Swampert High Horsepower vs. Mega Staraptor: 0 (0%) -- No damage for you",
+					"rollsText": "(0)"
+				},
+				{
+					"percentText": "73.7 - 86.8% (11.3% healed)",
+					"summary": "32+ Atk Mega Swampert Helping Hand Ice Punch vs. 0 HP  / 0 Def Mega Staraptor with Friend Guard: 118-139 (73.7 - 86.8%) -- guaranteed 2HKO after Leech Seed damage",
+					"rollsText": "(118, 118, 120, 121, 123, 124, 126, 127, 129, 130, 132, 133, 135, 136, 138, 139)"
+				},
+				{
+					"percentText": "0 - 0% (11.3% healed)",
+					"summary": "Mega Swampert Earthquake vs. Mega Staraptor: 0 (0%) -- No damage for you",
+					"rollsText": "(0)"
+				}
+			],
+			"right": [
+				{
+					"percentText": "105.6 - 124.2%",
+					"summary": "+3 32 Atk Mega Staraptor Close Combat vs. 2 HP  / 0 Def Mega Swampert with Friend Guard: 187-220 (105.6 - 124.2%) -- guaranteed OHKO",
+					"rollsText": "(187, 189, 191, 193, 196, 198, 200, 202, 205, 207, 209, 211, 214, 216, 218, 220)"
+				},
+				{
+					"percentText": "105.6 - 124.2% (36.9% recoil)",
+					"summary": "+3 32 Atk Mega Staraptor Brave Bird vs. 2 HP  / 0 Def Mega Swampert with Friend Guard: 187-220 (105.6 - 124.2%) -- guaranteed OHKO",
+					"rollsText": "(187, 189, 191, 193, 196, 198, 200, 202, 205, 207, 209, 211, 214, 216, 218, 220)"
+				},
+				{
+					"percentText": "71.1 - 83.6%",
+					"summary": "+3 32 Atk Mega Staraptor Dual Wingbeat (2 hits) vs. 2 HP  / 0 Def Mega Swampert with Friend Guard: 126-148 (71.1 - 83.6%) -- 75.78% chance to OHKO after ghost Curse",
+					"rollsText": "(63, 63, 64, 65, 65, 66, 67, 67, 68, 70, 70, 70, 72, 72, 73, 74)"
+				},
+				{
+					"percentText": "0 - 0%",
+					"summary": "Mega Staraptor Roost vs. Mega Swampert: 0 (0%) -- It's a status move, it won't deal damage.",
+					"rollsText": "(0)"
+				}
+			]
+		}
+	},
+	{
+		"left": {
+			"species": "Tyranitar",
+			"setName": "Scarf Offense",
+			"boosts": { "at": 0, "df": 0, "sa": 0, "sd": 3, "sp": 0 },
+			"status": "Healthy",
+			"crit": false,
+			"currentHp": 177
+		},
+		"right": {
+			"species": "Mawile",
+			"setName": "Tailwind Offense Mega",
+			"boosts": { "at": 0, "df": 0, "sa": 0, "sd": -4, "sp": 0 },
+			"status": "Frozen",
+			"crit": false,
+			"currentHp": 48
+		},
+		"field": {
+			"format": "Doubles",
+			"weather": "Snow",
+			"terrain": "Psychic",
+			"gravity": false,
+			"sides": [
+				{
+					"protect": false,
+					"helpingHand": false,
+					"auroraVeil": false,
+					"reflect": false,
+					"lightScreen": false,
+					"tailwind": false,
+					"leechSeed": false,
+					"friendGuard": false,
+					"stealthRock": false,
+					"steelySpirit": false,
+					"saltCure": false,
+					"ingrain": false,
+					"curse": true,
+					"binding": false,
+					"charge": true,
+					"aquaRing": false,
+					"spikes": 3
+				},
+				{
+					"protect": false,
+					"helpingHand": true,
+					"auroraVeil": false,
+					"reflect": false,
+					"lightScreen": false,
+					"tailwind": false,
+					"leechSeed": false,
+					"friendGuard": false,
+					"stealthRock": false,
+					"steelySpirit": false,
+					"saltCure": false,
+					"ingrain": false,
+					"curse": false,
+					"binding": false,
+					"charge": true,
+					"aquaRing": false,
+					"spikes": 0
+				}
+			]
+		},
+		"expected": {
+			"speeds": [186, 85],
+			"left": [
+				{
+					"percentText": "14.5 - 16.6%",
+					"summary": "32 Atk Tyranitar Rock Slide vs. 19 HP  / 0 Def Mega Mawile: 21-24 (14.5 - 16.6%) -- 6.25% chance to 2HKO",
+					"rollsText": "(21, 21, 21, 21, 21, 21, 22, 22, 22, 23, 23, 23, 24, 24, 24, 24)"
+				},
+				{
+					"percentText": "16.6 - 19.4%",
+					"summary": "32 Atk Tyranitar Knock Off vs. 19 HP  / 0 Def Mega Mawile: 24-28 (16.6 - 19.4%) -- guaranteed 2HKO",
+					"rollsText": "(24, 24, 24, 24, 24, 25, 25, 25, 26, 26, 27, 27, 27, 27, 27, 28)"
+				},
+				{
+					"percentText": "12.5 - 15.2%",
+					"summary": "32 Atk Tyranitar Ice Punch vs. 19 HP  / 0 Def Mega Mawile: 18-22 (12.5 - 15.2%) -- guaranteed 3HKO",
+					"rollsText": "(18, 18, 19, 19, 19, 19, 20, 20, 20, 20, 20, 21, 21, 21, 21, 22)"
+				},
+				{
+					"percentText": "13.8 - 16.6%",
+					"summary": "32 Atk Tyranitar Low Kick (40 BP) vs. 19 HP  / 0 Def Mega Mawile: 20-24 (13.8 - 16.6%) -- 0.39% chance to 2HKO",
+					"rollsText": "(20, 20, 20, 21, 21, 21, 21, 22, 22, 22, 22, 23, 23, 23, 23, 24)"
+				}
+			],
+			"right": [
+				{
+					"percentText": "228.2 - 268.9%",
+					"summary": "32+ Atk Huge Power Mega Mawile Helping Hand Play Rough vs. 2 HP  / 0 Def Tyranitar: 404-476 (228.2 - 268.9%) -- guaranteed OHKO after 3 layers of Spikes",
+					"rollsText": "(404, 408, 414, 416, 422, 428, 432, 438, 440, 446, 452, 456, 462, 464, 470, 476)"
+				},
+				{
+					"percentText": "0 - 0%",
+					"summary": "Mega Mawile Sucker Punch vs. Tyranitar in Psychic Terrain: 0 (0%) -- No damage for you",
+					"rollsText": "(0)"
+				},
+				{
+					"percentText": "201.1 - 238.4%",
+					"summary": "32+ Atk Huge Power Mega Mawile Helping Hand Iron Head vs. 2 HP  / 0 Def Tyranitar: 356-422 (201.1 - 238.4%) -- guaranteed OHKO after 3 layers of Spikes",
+					"rollsText": "(356, 362, 366, 372, 374, 378, 384, 386, 392, 396, 398, 404, 408, 414, 416, 422)"
+				},
+				{
+					"percentText": "253.1 - 298.3%",
+					"summary": "32+ Atk Huge Power Mega Mawile Helping Hand Brick Break vs. 2 HP  / 0 Def Tyranitar: 448-528 (253.1 - 298.3%) -- guaranteed OHKO after 3 layers of Spikes",
+					"rollsText": "(448, 452, 456, 464, 468, 472, 480, 484, 488, 496, 500, 504, 512, 516, 520, 528)"
+				}
+			]
+		}
+	},
+	{
+		"left": {
+			"species": "Kingambit",
+			"setName": "natsumewato's Worlds 1st Chople",
+			"boosts": { "at": 1, "df": 0, "sa": 0, "sd": 0, "sp": 0 },
+			"status": "Burned",
+			"crit": false,
+			"currentHp": 207
+		},
+		"right": {
+			"species": "Gallade",
+			"setName": "Sash TR Offense",
+			"boosts": { "at": 2, "df": 0, "sa": 0, "sd": 0, "sp": 0 },
+			"status": "Badly Poisoned",
+			"crit": false,
+			"currentHp": 175
+		},
+		"field": {
+			"format": "Singles",
+			"weather": "",
+			"terrain": "Electric",
+			"gravity": false,
+			"sides": [
+				{
+					"protect": false,
+					"helpingHand": false,
+					"auroraVeil": false,
+					"reflect": false,
+					"lightScreen": false,
+					"tailwind": false,
+					"leechSeed": false,
+					"friendGuard": false,
+					"stealthRock": false,
+					"steelySpirit": false,
+					"saltCure": true,
+					"ingrain": false,
+					"curse": false,
+					"binding": true,
+					"charge": false,
+					"aquaRing": false,
+					"spikes": 0
+				},
+				{
+					"protect": false,
+					"helpingHand": false,
+					"auroraVeil": false,
+					"reflect": false,
+					"lightScreen": false,
+					"tailwind": false,
+					"leechSeed": false,
+					"friendGuard": false,
+					"stealthRock": false,
+					"steelySpirit": false,
+					"saltCure": false,
+					"ingrain": false,
+					"curse": false,
+					"binding": false,
+					"charge": false,
+					"aquaRing": false,
+					"spikes": 0
+				}
+			]
+		},
+		"expected": {
+			"speeds": [70, 90],
+			"left": [
+				{
+					"percentText": "44 - 52%",
+					"summary": "+1 15+ Atk burned Kingambit Kowtow Cleave vs. 32 HP  / 2 Def Gallade: 77-91 (44 - 52%) -- guaranteed 2HKO after toxic damage",
+					"rollsText": "(77, 78, 79, 80, 81, 81, 83, 84, 84, 85, 86, 87, 88, 89, 90, 91)"
+				},
+				{
+					"percentText": "41.1 - 49.1%",
+					"summary": "+1 15+ Atk burned Kingambit Iron Head vs. 32 HP  / 2 Def Gallade: 72-86 (41.1 - 49.1%) -- guaranteed 2HKO after toxic damage",
+					"rollsText": "(72, 73, 75, 75, 76, 77, 78, 78, 79, 81, 81, 82, 83, 84, 84, 86)"
+				},
+				{
+					"percentText": "36 - 42.8%",
+					"summary": "+1 15+ Atk burned Kingambit Sucker Punch vs. 32 HP  / 2 Def Gallade: 63-75 (36 - 42.8%) -- 15.23% chance to 2HKO after toxic damage",
+					"rollsText": "(63, 64, 65, 66, 66, 67, 68, 69, 69, 70, 71, 72, 72, 73, 74, 75)"
+				},
+				{
+					"percentText": "13.7 - 16%",
+					"summary": "+1 15+ Atk burned Kingambit Low Kick (80 BP) vs. 32 HP  / 2 Def Gallade: 24-28 (13.7 - 16%) -- 86.8% chance to 4HKO after toxic damage",
+					"rollsText": "(24, 24, 25, 25, 25, 25, 26, 26, 26, 27, 27, 27, 27, 28, 28, 28)"
+				}
+			],
+			"right": [
+				{
+					"percentText": "203.8 - 240.5%",
+					"summary": "+2 32+ Atk Sharpness Gallade Sacred Sword vs. 32 HP  / 0 Def Chople Berry Kingambit: 422-498 (203.8 - 240.5%) -- guaranteed OHKO",
+					"rollsText": "(422, 426, 432, 438, 440, 446, 452, 456, 462, 468, 470, 476, 482, 486, 492, 498)"
+				},
+				{
+					"percentText": "0 - 0%",
+					"summary": "Gallade Psycho Cut vs. Kingambit: 0 (0%) -- No damage for you",
+					"rollsText": "(0)"
+				},
+				{
+					"percentText": "0 - 0%",
+					"summary": "Gallade Wide Guard vs. Kingambit: 0 (0%) -- It's a status move, it won't deal damage.",
+					"rollsText": "(0)"
+				},
+				{
+					"percentText": "0 - 0%",
+					"summary": "Gallade Trick Room vs. Kingambit: 0 (0%) -- It's a status move, it won't deal damage.",
+					"rollsText": "(0)"
+				}
+			]
+		}
+	},
+	{
+		"left": {
+			"species": "Pawmot",
+			"setName": "Life Orb Offense",
+			"boosts": { "at": 0, "df": 0, "sa": 0, "sd": -1, "sp": 0 },
+			"status": "Paralyzed",
+			"crit": false,
+			"currentHp": 147
+		},
+		"right": {
+			"species": "Tyranitar",
+			"setName": "Bulky Max Attack Mega",
+			"boosts": { "at": 0, "df": 0, "sa": 6, "sd": -5, "sp": 0 },
+			"status": "Healthy",
+			"crit": false,
+			"currentHp": 207
+		},
+		"field": {
+			"format": "Doubles",
+			"weather": "",
+			"terrain": "Psychic",
+			"gravity": false,
+			"sides": [
+				{
+					"protect": false,
+					"helpingHand": true,
+					"auroraVeil": false,
+					"reflect": false,
+					"lightScreen": false,
+					"tailwind": false,
+					"leechSeed": false,
+					"friendGuard": false,
+					"stealthRock": false,
+					"steelySpirit": false,
+					"saltCure": false,
+					"ingrain": false,
+					"curse": false,
+					"binding": false,
+					"charge": false,
+					"aquaRing": false,
+					"spikes": 0
+				},
+				{
+					"protect": false,
+					"helpingHand": false,
+					"auroraVeil": false,
+					"reflect": true,
+					"lightScreen": true,
+					"tailwind": false,
+					"leechSeed": false,
+					"friendGuard": false,
+					"stealthRock": false,
+					"steelySpirit": false,
+					"saltCure": false,
+					"ingrain": false,
+					"curse": false,
+					"binding": false,
+					"charge": true,
+					"aquaRing": true,
+					"spikes": 0
+				}
+			]
+		},
+		"expected": {
+			"speeds": [86, 91],
+			"left": [
+				{
+					"percentText": "50.2 - 59.4% (9.5% recoil)",
+					"summary": "32 Atk Life Orb Iron Fist Pawmot Helping Hand Double Shock vs. 32 HP  / 0 Def Mega Tyranitar through Reflect: 104-123 (50.2 - 59.4%) -- 83.2% chance to 2HKO after Aqua Ring recovery",
+					"rollsText": "(104, 105, 107, 108, 109, 110, 112, 113, 114, 115, 117, 118, 120, 121, 122, 123)"
+				},
+				{
+					"percentText": "167.6 - 197.5% (9.5% recoil)",
+					"summary": "32 Atk Life Orb Pawmot Helping Hand Close Combat vs. 32 HP  / 0 Def Mega Tyranitar through Reflect: 347-409 (167.6 - 197.5%) -- guaranteed OHKO",
+					"rollsText": "(347, 347, 354, 357, 364, 368, 368, 375, 378, 385, 388, 388, 395, 399, 406, 409)"
+				},
+				{
+					"percentText": "21.2 - 25.1% (9.5% recoil)",
+					"summary": "32 Atk Life Orb Iron Fist Pawmot Helping Hand Ice Punch vs. 32 HP  / 0 Def Mega Tyranitar through Reflect: 44-52 (21.2 - 25.1%) -- possible 5HKO after Aqua Ring recovery",
+					"rollsText": "(44, 44, 45, 45, 46, 47, 47, 48, 48, 49, 49, 49, 50, 50, 51, 52)"
+				},
+				{
+					"percentText": "0 - 0%",
+					"summary": "Pawmot Fake Out vs. Mega Tyranitar in Psychic Terrain: 0 (0%) -- No damage for you",
+					"rollsText": "(0)"
+				}
+			],
+			"right": [
+				{
+					"percentText": "28.5 - 33.3%",
+					"summary": "32+ Atk Mega Tyranitar Rock Slide vs. 2 HP  / 0 Def Pawmot: 42-49 (28.5 - 33.3%) -- 0.02% chance to 3HKO",
+					"rollsText": "(42, 42, 42, 43, 43, 44, 45, 45, 45, 46, 46, 47, 48, 48, 48, 49)"
+				},
+				{
+					"percentText": "48.9 - 57.8%",
+					"summary": "32+ Atk Mega Tyranitar Knock Off (97.5 BP) vs. 2 HP  / 0 Def Pawmot: 72-85 (48.9 - 57.8%) -- 97.66% chance to 2HKO",
+					"rollsText": "(72, 73, 74, 75, 75, 76, 77, 78, 79, 80, 81, 81, 82, 83, 84, 85)"
+				},
+				{
+					"percentText": "129.2 - 152.3%",
+					"summary": "32+ Atk Mega Tyranitar High Horsepower vs. 2 HP  / 0 Def Pawmot: 190-224 (129.2 - 152.3%) -- guaranteed OHKO",
+					"rollsText": "(190, 192, 194, 196, 198, 200, 202, 206, 208, 210, 212, 214, 216, 218, 220, 224)"
+				},
+				{
+					"percentText": "40.8 - 48.2%",
+					"summary": "32+ Atk Mega Tyranitar Low Kick (60 BP) vs. 2 HP  / 0 Def Pawmot: 60-71 (40.8 - 48.2%) -- guaranteed 3HKO",
+					"rollsText": "(60, 61, 61, 62, 63, 63, 64, 65, 66, 66, 67, 68, 68, 69, 70, 71)"
+				}
+			]
+		}
+	},
+	{
+		"left": {
+			"species": "Corviknight",
+			"setName": "Full Bulk TW Support",
+			"boosts": { "at": 0, "df": 0, "sa": 0, "sd": 0, "sp": 5 },
+			"status": "Frozen",
+			"crit": true,
+			"currentHp": 205
+		},
+		"right": {
+			"species": "Sneasler",
+			"setName": "Psychic Seed Offense",
+			"boosts": { "at": 0, "df": 4, "sa": 0, "sd": 0, "sp": 0 },
+			"status": "Healthy",
+			"crit": true,
+			"currentHp": 82
+		},
+		"field": {
+			"format": "Doubles",
+			"weather": "Snow",
+			"terrain": "Misty",
+			"gravity": false,
+			"sides": [
+				{
+					"protect": false,
+					"helpingHand": false,
+					"auroraVeil": true,
+					"reflect": false,
+					"lightScreen": false,
+					"tailwind": false,
+					"leechSeed": false,
+					"friendGuard": false,
+					"stealthRock": false,
+					"steelySpirit": false,
+					"saltCure": false,
+					"ingrain": false,
+					"curse": false,
+					"binding": true,
+					"charge": false,
+					"aquaRing": false,
+					"spikes": 1
+				},
+				{
+					"protect": false,
+					"helpingHand": true,
+					"auroraVeil": false,
+					"reflect": false,
+					"lightScreen": false,
+					"tailwind": true,
+					"leechSeed": false,
+					"friendGuard": false,
+					"stealthRock": false,
+					"steelySpirit": false,
+					"saltCure": false,
+					"ingrain": false,
+					"curse": false,
+					"binding": false,
+					"charge": false,
+					"aquaRing": false,
+					"spikes": 0
+				}
+			]
+		},
+		"expected": {
+			"speeds": [304, 378],
+			"left": [
+				{
+					"percentText": "175.4 - 209% (13.2% recoil)",
+					"summary": "0 Atk Corviknight Brave Bird vs. 0 HP  / 0 Def Sneasler on a critical hit: 272-324 (175.4 - 209%) -- guaranteed OHKO",
+					"rollsText": "(272, 276, 278, 284, 288, 290, 294, 296, 300, 302, 306, 308, 312, 314, 318, 324)"
+				},
+				{
+					"percentText": "30.9 - 36.7%",
+					"summary": "32+ Def Corviknight Body Press vs. 0 HP  / 0 Def Sneasler on a critical hit: 48-57 (30.9 - 36.7%) -- guaranteed 2HKO",
+					"rollsText": "(48, 49, 50, 50, 51, 51, 52, 52, 53, 54, 54, 55, 55, 56, 56, 57)"
+				},
+				{
+					"percentText": "0 - 0%",
+					"summary": "Corviknight Roost vs. Sneasler: 0 (0%) -- It's a status move, it won't deal damage.",
+					"rollsText": "(0)"
+				},
+				{
+					"percentText": "0 - 0%",
+					"summary": "Corviknight Tailwind vs. Sneasler: 0 (0%) -- It's a status move, it won't deal damage.",
+					"rollsText": "(0)"
+				}
+			],
+			"right": [
+				{
+					"percentText": "0 - 0%",
+					"summary": "Sneasler Dire Claw vs. Corviknight: 0 (0%) -- No damage for you",
+					"rollsText": "(0)"
+				},
+				{
+					"percentText": "76.5 - 90.7%",
+					"summary": "27 Atk Sneasler Helping Hand Close Combat vs. 32 HP  / 32+ Def Corviknight on a critical hit: 157-186 (76.5 - 90.7%) -- guaranteed 2HKO after Leftovers recovery and binding damage",
+					"rollsText": "(157, 159, 160, 163, 165, 166, 168, 171, 172, 174, 175, 178, 180, 181, 183, 186)"
+				},
+				{
+					"percentText": "34.6 - 40.9%",
+					"summary": "27 Atk Sneasler Helping Hand Throat Chop vs. 32 HP  / 32+ Def Corviknight on a critical hit: 71-84 (34.6 - 40.9%) -- guaranteed 3HKO after Leftovers recovery and binding damage",
+					"rollsText": "(71, 72, 73, 73, 74, 75, 76, 77, 78, 78, 79, 80, 81, 82, 83, 84)"
+				},
+				{
+					"percentText": "23.9 - 28.2%",
+					"summary": "27 Atk Sneasler Helping Hand Rock Slide vs. 32 HP  / 32+ Def Corviknight on a critical hit: 49-58 (23.9 - 28.2%) -- 10.94% chance to 3HKO after Leftovers recovery and binding damage",
+					"rollsText": "(49, 49, 50, 51, 51, 52, 52, 53, 53, 54, 55, 55, 56, 56, 57, 58)"
+				}
+			]
+		}
+	},
+	{
+		"left": {
+			"species": "Typhlosion-Hisui",
+			"setName": "Scarf Eruption",
+			"boosts": { "at": 0, "df": 0, "sa": 0, "sd": 0, "sp": 0 },
+			"status": "Healthy",
+			"crit": false,
+			"currentHp": 46
+		},
+		"right": {
+			"species": "Corviknight",
+			"setName": "Bulk Up Sitrus",
+			"boosts": { "at": 0, "df": 0, "sa": 0, "sd": 0, "sp": 3 },
+			"status": "Badly Poisoned",
+			"crit": false,
+			"currentHp": 193
+		},
+		"field": {
+			"format": "Singles",
+			"weather": "",
+			"terrain": "Electric",
+			"gravity": false,
+			"sides": [
+				{
+					"protect": false,
+					"helpingHand": true,
+					"auroraVeil": false,
+					"reflect": false,
+					"lightScreen": false,
+					"tailwind": false,
+					"leechSeed": false,
+					"friendGuard": false,
+					"stealthRock": false,
+					"steelySpirit": false,
+					"saltCure": false,
+					"ingrain": false,
+					"curse": false,
+					"binding": false,
+					"charge": false,
+					"aquaRing": false,
+					"spikes": 0
+				},
+				{
+					"protect": false,
+					"helpingHand": false,
+					"auroraVeil": true,
+					"reflect": false,
+					"lightScreen": false,
+					"tailwind": false,
+					"leechSeed": false,
+					"friendGuard": false,
+					"stealthRock": false,
+					"steelySpirit": true,
+					"saltCure": false,
+					"ingrain": false,
+					"curse": false,
+					"binding": true,
+					"charge": false,
+					"aquaRing": false,
+					"spikes": 0
+				}
+			]
+		},
+		"expected": {
+			"speeds": [220, 262],
+			"left": [
+				{
+					"percentText": "35.7 - 42.4%",
+					"summary": "32+ SpA Typhlosion-Hisui Helping Hand Eruption (46 BP) vs. 20 HP  / 1 SpD Corviknight through Aurora Veil: 69-82 (35.7 - 42.4%) -- 17.19% chance to 2HKO after toxic damage, binding damage, and Sitrus Berry recovery",
+					"rollsText": "(69, 70, 70, 72, 72, 73, 75, 75, 76, 76, 78, 78, 79, 79, 81, 82)"
+				},
+				{
+					"percentText": "31 - 36.7%",
+					"summary": "32+ SpA Typhlosion-Hisui Helping Hand Shadow Ball vs. 20 HP  / 1 SpD Corviknight through Aurora Veil: 60-71 (31 - 36.7%) -- guaranteed 3HKO after toxic damage, binding damage, and Sitrus Berry recovery",
+					"rollsText": "(60, 60, 61, 62, 63, 63, 64, 65, 66, 66, 67, 68, 69, 69, 70, 71)"
+				},
+				{
+					"percentText": "73.5 - 87%",
+					"summary": "32+ SpA Typhlosion-Hisui Helping Hand Heat Wave vs. 20 HP  / 1 SpD Corviknight through Aurora Veil: 142-168 (73.5 - 87%) -- guaranteed 2HKO after toxic damage, binding damage, and Sitrus Berry recovery",
+					"rollsText": "(142, 144, 145, 147, 148, 150, 151, 154, 156, 157, 159, 160, 162, 163, 165, 168)"
+				},
+				{
+					"percentText": "101 - 119.6%",
+					"summary": "32+ SpA Typhlosion-Hisui Helping Hand Overheat vs. 20 HP  / 1 SpD Corviknight through Aurora Veil: 195-231 (101 - 119.6%) -- guaranteed OHKO",
+					"rollsText": "(195, 198, 199, 202, 205, 207, 210, 211, 214, 216, 219, 220, 223, 225, 228, 231)"
+				}
+			],
+			"right": [
+				{
+					"percentText": "66.4 - 78.5% (7.8% recoil)",
+					"summary": "24+ Atk Corviknight Brave Bird vs. 1 HP  / 1 Def Typhlosion-Hisui: 99-117 (66.4 - 78.5%) -- guaranteed OHKO",
+					"rollsText": "(99, 100, 100, 102, 103, 105, 105, 106, 108, 109, 111, 111, 112, 114, 115, 117)"
+				},
+				{
+					"percentText": "0 - 0%",
+					"summary": "Corviknight Body Press vs. Typhlosion-Hisui: 0 (0%) -- No damage for you",
+					"rollsText": "(0)"
+				},
+				{
+					"percentText": "32.8 - 38.9%",
+					"summary": "24+ Atk Corviknight Ally Steely Spirit Iron Head vs. 1 HP  / 1 Def Typhlosion-Hisui: 49-58 (32.8 - 38.9%) -- guaranteed OHKO",
+					"rollsText": "(49, 50, 50, 51, 51, 52, 52, 53, 54, 54, 55, 55, 56, 57, 57, 58)"
+				},
+				{
+					"percentText": "0 - 0%",
+					"summary": "Corviknight Bulk Up vs. Typhlosion-Hisui: 0 (0%) -- It's a status move, it won't deal damage.",
+					"rollsText": "(0)"
+				}
+			]
+		}
+	},
+	{
+		"left": {
+			"species": "Excadrill",
+			"setName": "Max Speed Mega Option",
+			"boosts": { "at": 0, "df": 0, "sa": 0, "sd": 0, "sp": 0 },
+			"status": "Burned",
+			"crit": false,
+			"currentHp": 185
+		},
+		"right": {
+			"species": "Ninetales-Alola",
+			"setName": "Sash Veil Encore",
+			"boosts": { "at": 0, "df": 0, "sa": 0, "sd": 0, "sp": 0 },
+			"status": "Healthy",
+			"crit": false,
+			"currentHp": 77
+		},
+		"field": {
+			"format": "Doubles",
+			"weather": "Sand",
+			"terrain": "Grassy",
+			"gravity": false,
+			"sides": [
+				{
+					"protect": false,
+					"helpingHand": false,
+					"auroraVeil": false,
+					"reflect": false,
+					"lightScreen": true,
+					"tailwind": false,
+					"leechSeed": false,
+					"friendGuard": false,
+					"stealthRock": false,
+					"steelySpirit": false,
+					"saltCure": false,
+					"ingrain": false,
+					"curse": false,
+					"binding": false,
+					"charge": false,
+					"aquaRing": false,
+					"spikes": 0
+				},
+				{
+					"protect": false,
+					"helpingHand": false,
+					"auroraVeil": false,
+					"reflect": false,
+					"lightScreen": false,
+					"tailwind": false,
+					"leechSeed": true,
+					"friendGuard": false,
+					"stealthRock": false,
+					"steelySpirit": false,
+					"saltCure": false,
+					"ingrain": false,
+					"curse": false,
+					"binding": false,
+					"charge": false,
+					"aquaRing": false,
+					"spikes": 0
+				}
+			]
+		},
+		"expected": {
+			"speeds": [170, 177],
+			"left": [
+				{
+					"percentText": "40.2 - 48.3% (9.7% healed)",
+					"summary": "32 Atk burned Mega Excadrill High Horsepower vs. 1 HP  / 1 Def Ninetales-Alola: 60-72 (40.2 - 48.3%) -- guaranteed OHKO after sandstorm damage, Grassy Terrain recovery, and Leech Seed damage",
+					"rollsText": "(60, 61, 62, 63, 63, 64, 65, 66, 66, 67, 68, 69, 69, 70, 71, 72)"
+				},
+				{
+					"percentText": "136.9 - 162.4% (9.7% healed)",
+					"summary": "32 Atk burned Mega Excadrill Iron Head vs. 1 HP  / 1 Def Ninetales-Alola: 204-242 (136.9 - 162.4%) -- guaranteed OHKO",
+					"rollsText": "(204, 206, 210, 212, 216, 216, 218, 222, 224, 228, 228, 230, 234, 236, 240, 242)"
+				},
+				{
+					"percentText": "32.2 - 38.2% (9.7% healed)",
+					"summary": "32 Atk burned Mega Excadrill Rock Slide vs. 1 HP  / 1 Def Ninetales-Alola: 48-57 (32.2 - 38.2%) -- guaranteed 2HKO after sandstorm damage, Grassy Terrain recovery, and Leech Seed damage",
+					"rollsText": "(48, 49, 49, 50, 50, 51, 51, 52, 53, 53, 54, 54, 55, 55, 56, 57)"
+				},
+				{
+					"percentText": "16.1 - 18.7% (9.7% healed)",
+					"summary": "32 Atk burned Mega Excadrill Earthquake vs. 1 HP  / 1 Def Ninetales-Alola in Grassy Terrain: 24-28 (16.1 - 18.7%) -- guaranteed 2HKO after sandstorm damage, Grassy Terrain recovery, and Leech Seed damage",
+					"rollsText": "(24, 24, 24, 24, 24, 25, 25, 25, 26, 26, 27, 27, 27, 27, 27, 28)"
+				}
+			],
+			"right": [
+				{
+					"percentText": "26.4 - 31.3%",
+					"summary": "32 SpA Ninetales-Alola Blizzard vs. 0 HP  / 0 SpD Mega Excadrill through Light Screen: 49-58 (26.4 - 31.3%) -- guaranteed 4HKO after Grassy Terrain recovery and burn damage",
+					"rollsText": "(49, 49, 50, 51, 51, 52, 52, 53, 53, 54, 55, 55, 56, 56, 57, 58)"
+				},
+				{
+					"percentText": "12.9 - 15.6%",
+					"summary": "32 SpA Ninetales-Alola Icy Wind vs. 0 HP  / 0 SpD Mega Excadrill through Light Screen: 24-29 (12.9 - 15.6%) -- possible 7HKO after Grassy Terrain recovery and burn damage",
+					"rollsText": "(24, 24, 25, 25, 25, 26, 26, 26, 26, 27, 27, 27, 28, 28, 28, 29)"
+				},
+				{
+					"percentText": "0 - 0%",
+					"summary": "Ninetales-Alola Aurora Veil vs. Mega Excadrill: 0 (0%) -- It's a status move, it won't deal damage.",
+					"rollsText": "(0)"
+				},
+				{
+					"percentText": "0 - 0%",
+					"summary": "Ninetales-Alola Encore vs. Mega Excadrill: 0 (0%) -- It's a status move, it won't deal damage.",
+					"rollsText": "(0)"
+				}
+			]
+		}
+	},
+	{
+		"left": {
+			"species": "Lycanroc-Dusk",
+			"setName": "Adamant Sash",
+			"boosts": { "at": 0, "df": 0, "sa": 0, "sd": 0, "sp": 0 },
+			"status": "Healthy",
+			"crit": false,
+			"currentHp": 114
+		},
+		"right": {
+			"species": "Pidgeot",
+			"setName": "Offense Tailwind Mega",
+			"boosts": { "at": 0, "df": 0, "sa": 0, "sd": 0, "sp": -4 },
+			"status": "Paralyzed",
+			"crit": false,
+			"currentHp": 159
+		},
+		"field": {
+			"format": "Singles",
+			"weather": "",
+			"terrain": "Psychic",
+			"gravity": false,
+			"sides": [
+				{
+					"protect": false,
+					"helpingHand": false,
+					"auroraVeil": false,
+					"reflect": true,
+					"lightScreen": true,
+					"tailwind": false,
+					"leechSeed": false,
+					"friendGuard": false,
+					"stealthRock": false,
+					"steelySpirit": false,
+					"saltCure": true,
+					"ingrain": false,
+					"curse": false,
+					"binding": false,
+					"charge": false,
+					"aquaRing": false,
+					"spikes": 0
+				},
+				{
+					"protect": false,
+					"helpingHand": false,
+					"auroraVeil": true,
+					"reflect": false,
+					"lightScreen": false,
+					"tailwind": true,
+					"leechSeed": false,
+					"friendGuard": false,
+					"stealthRock": false,
+					"steelySpirit": true,
+					"saltCure": false,
+					"ingrain": false,
+					"curse": false,
+					"binding": false,
+					"charge": false,
+					"aquaRing": false,
+					"spikes": 0
+				}
+			]
+		},
+		"expected": {
+			"speeds": [162, 63],
+			"left": [
+				{
+					"percentText": "49.6 - 59.1%",
+					"summary": "32+ Atk Lycanroc-Dusk Rock Slide vs. 1 HP  / 0 Def Mega Pidgeot through Aurora Veil: 79-94 (49.6 - 59.1%) -- 99.61% chance to 2HKO",
+					"rollsText": "(79, 81, 81, 82, 84, 84, 85, 85, 87, 88, 88, 90, 91, 91, 93, 94)"
+				},
+				{
+					"percentText": "33.9 - 40.2%",
+					"summary": "32+ Atk Tough Claws Lycanroc-Dusk Close Combat vs. 1 HP  / 0 Def Mega Pidgeot through Aurora Veil: 54-64 (33.9 - 40.2%) -- guaranteed 3HKO",
+					"rollsText": "(54, 55, 55, 56, 56, 57, 58, 58, 59, 60, 60, 61, 62, 62, 63, 64)"
+				},
+				{
+					"percentText": "34.5 - 41.5%",
+					"summary": "32+ Atk Tough Claws Lycanroc-Dusk Accelerock vs. 1 HP  / 0 Def Mega Pidgeot through Aurora Veil: 55-66 (34.5 - 41.5%) -- guaranteed 3HKO",
+					"rollsText": "(55, 55, 57, 57, 58, 58, 60, 60, 60, 61, 61, 63, 63, 64, 64, 66)"
+				},
+				{
+					"percentText": "63.5 - 74.8%",
+					"summary": "32+ Atk Tough Claws Lycanroc-Dusk Psychic Fangs vs. 1 HP  / 0 Def Mega Pidgeot in Psychic Terrain: 101-119 (63.5 - 74.8%) -- guaranteed 2HKO",
+					"rollsText": "(101, 102, 103, 104, 105, 107, 108, 109, 110, 111, 113, 114, 115, 116, 117, 119)"
+				}
+			],
+			"right": [
+				{
+					"percentText": "22.5 - 26.4%",
+					"summary": "32 SpA Mega Pidgeot Hurricane vs. 1 HP  / 0 SpD Lycanroc-Dusk through Light Screen: 34-40 (22.5 - 26.4%) -- guaranteed 3HKO after Salt Cure damage",
+					"rollsText": "(34, 34, 34, 35, 36, 36, 36, 37, 37, 37, 38, 38, 39, 39, 39, 40)"
+				},
+				{
+					"percentText": "12.5 - 15.2%",
+					"summary": "32 SpA Mega Pidgeot Heat Wave vs. 1 HP  / 0 SpD Lycanroc-Dusk through Light Screen: 19-23 (12.5 - 15.2%) -- 99.78% chance to 4HKO after Salt Cure damage",
+					"rollsText": "(19, 19, 20, 20, 20, 20, 21, 21, 21, 21, 22, 22, 22, 22, 23, 23)"
+				},
+				{
+					"percentText": "30.4 - 36.4%",
+					"summary": "32 SpA Mega Pidgeot Hyper Beam vs. 1 HP  / 0 SpD Lycanroc-Dusk through Light Screen: 46-55 (30.4 - 36.4%) -- 90.23% chance to 2HKO after Salt Cure damage",
+					"rollsText": "(46, 47, 47, 48, 48, 49, 49, 50, 51, 51, 52, 52, 53, 54, 54, 55)"
+				},
+				{
+					"percentText": "0 - 0%",
+					"summary": "Mega Pidgeot Tailwind vs. Lycanroc-Dusk: 0 (0%) -- It's a status move, it won't deal damage.",
+					"rollsText": "(0)"
+				}
+			]
+		}
+	},
+	{
+		"left": {
+			"species": "Basculegion",
+			"setName": "Scarf Adaptability",
+			"boosts": { "at": 0, "df": -6, "sa": 0, "sd": 0, "sp": 0 },
+			"status": "Healthy",
+			"crit": false,
+			"currentHp": 197
+		},
+		"right": {
+			"species": "Farigiraf",
+			"setName": "Bulky Colbur",
+			"boosts": { "at": 0, "df": 0, "sa": 0, "sd": 0, "sp": 0 },
+			"status": "Poisoned",
+			"crit": false,
+			"currentHp": 47
+		},
+		"field": {
+			"format": "Singles",
+			"weather": "Snow",
+			"terrain": "Grassy",
+			"gravity": false,
+			"sides": [
+				{
+					"protect": false,
+					"helpingHand": false,
+					"auroraVeil": false,
+					"reflect": false,
+					"lightScreen": false,
+					"tailwind": false,
+					"leechSeed": true,
+					"friendGuard": false,
+					"stealthRock": false,
+					"steelySpirit": false,
+					"saltCure": true,
+					"ingrain": false,
+					"curse": false,
+					"binding": true,
+					"charge": false,
+					"aquaRing": true,
+					"spikes": 0
+				},
+				{
+					"protect": false,
+					"helpingHand": true,
+					"auroraVeil": false,
+					"reflect": false,
+					"lightScreen": false,
+					"tailwind": false,
+					"leechSeed": false,
+					"friendGuard": false,
+					"stealthRock": false,
+					"steelySpirit": false,
+					"saltCure": false,
+					"ingrain": false,
+					"curse": false,
+					"binding": false,
+					"charge": false,
+					"aquaRing": false,
+					"spikes": 0
+				}
+			]
+		},
+		"expected": {
+			"speeds": [214, 80],
+			"left": [
+				{
+					"percentText": "0 - 0%",
+					"summary": "Basculegion Last Respects vs. Farigiraf: 0 (0%) -- No damage for you",
+					"rollsText": "(0)"
+				},
+				{
+					"percentText": "53.7 - 63.4% (8.1% recoil)",
+					"summary": "32 Atk Adaptability Basculegion Wave Crash vs. 32 HP  / 22+ Def Farigiraf: 122-144 (53.7 - 63.4%) -- guaranteed OHKO",
+					"rollsText": "(122, 122, 124, 126, 128, 128, 130, 132, 132, 134, 136, 138, 138, 140, 142, 144)"
+				},
+				{
+					"percentText": "27.3 - 32.5%",
+					"summary": "32 Atk Adaptability Basculegion Flip Turn vs. 32 HP  / 22+ Def Farigiraf: 62-74 (27.3 - 32.5%) -- guaranteed OHKO",
+					"rollsText": "(62, 62, 64, 64, 64, 66, 66, 68, 68, 68, 70, 70, 70, 72, 72, 74)"
+				},
+				{
+					"percentText": "0 - 0%",
+					"summary": "Basculegion Aqua Jet vs. Armor Tail Farigiraf: 0 (0%) -- No damage for you",
+					"rollsText": "(0)"
+				}
+			],
+			"right": [
+				{
+					"percentText": "53.2 - 62.9% (10.6% healed)",
+					"summary": "0 SpA Farigiraf Helping Hand Psychic vs. 2 HP  / 0 SpD Basculegion: 105-124 (53.2 - 62.9%) -- guaranteed 2HKO after Grassy Terrain recovery, Aqua Ring recovery, Leech Seed damage, extra Salt Cure damage, and binding damage",
+					"rollsText": "(105, 106, 108, 109, 109, 111, 112, 114, 115, 117, 117, 118, 120, 121, 123, 124)"
+				},
+				{
+					"percentText": "71 - 84.2% (10.6% healed)",
+					"summary": "0 SpA Farigiraf Helping Hand Thunderbolt vs. 2 HP  / 0 SpD Basculegion: 140-166 (71 - 84.2%) -- 62.5% chance to OHKO after Grassy Terrain recovery, Aqua Ring recovery, Leech Seed damage, extra Salt Cure damage, and binding damage",
+					"rollsText": "(140, 142, 144, 146, 146, 148, 150, 152, 154, 156, 156, 158, 160, 162, 164, 166)"
+				},
+				{
+					"percentText": "48.7 - 57.8% (10.6% healed)",
+					"summary": "0 SpA Farigiraf Helping Hand Twin Beam (2 hits) vs. 2 HP  / 0 SpD Basculegion: 96-114 (48.7 - 57.8%) -- guaranteed 2HKO after Grassy Terrain recovery, Aqua Ring recovery, Leech Seed damage, extra Salt Cure damage, and binding damage",
+					"rollsText": "(48, 48, 49, 49, 49, 51, 51, 51, 52, 52, 54, 54, 54, 55, 55, 57)"
+				},
+				{
+					"percentText": "0 - 0% (10.6% healed)",
+					"summary": "Farigiraf Trick Room vs. Basculegion: 0 (0%) -- It's a status move, it won't deal damage.",
+					"rollsText": "(0)"
+				}
+			]
+		}
+	},
+	{
+		"left": {
+			"species": "Farigiraf",
+			"setName": "Offensive TR Sitrus",
+			"boosts": { "at": 0, "df": 0, "sa": 0, "sd": 2, "sp": 0 },
+			"status": "Poisoned",
+			"crit": false,
+			"currentHp": 227
+		},
+		"right": {
+			"species": "Kleavor",
+			"setName": "Scarf Offense",
+			"boosts": { "at": 0, "df": 6, "sa": 0, "sd": 0, "sp": 0 },
+			"status": "Healthy",
+			"crit": true,
+			"currentHp": 77
+		},
+		"field": {
+			"format": "Singles",
+			"weather": "Sand",
+			"terrain": "Electric",
+			"gravity": false,
+			"sides": [
+				{
+					"protect": false,
+					"helpingHand": false,
+					"auroraVeil": false,
+					"reflect": false,
+					"lightScreen": false,
+					"tailwind": false,
+					"leechSeed": false,
+					"friendGuard": false,
+					"stealthRock": false,
+					"steelySpirit": false,
+					"saltCure": false,
+					"ingrain": false,
+					"curse": false,
+					"binding": false,
+					"charge": false,
+					"aquaRing": false,
+					"spikes": 0
+				},
+				{
+					"protect": false,
+					"helpingHand": false,
+					"auroraVeil": false,
+					"reflect": false,
+					"lightScreen": false,
+					"tailwind": true,
+					"leechSeed": false,
+					"friendGuard": false,
+					"stealthRock": false,
+					"steelySpirit": false,
+					"saltCure": false,
+					"ingrain": false,
+					"curse": false,
+					"binding": false,
+					"charge": false,
+					"aquaRing": true,
+					"spikes": 0
+				}
+			]
+		},
+		"expected": {
+			"speeds": [72, 450],
+			"left": [
+				{
+					"percentText": "45.5 - 55.1%",
+					"summary": "32+ SpA Farigiraf Psychic vs. 2 HP  / 0 SpD Kleavor in Sand: 67-81 (45.5 - 55.1%) -- 25% chance to OHKO",
+					"rollsText": "(67, 69, 69, 70, 72, 72, 73, 73, 75, 75, 76, 76, 78, 78, 79, 81)"
+				},
+				{
+					"percentText": "42.1 - 50.3%",
+					"summary": "32+ SpA Farigiraf Twin Beam (2 hits) vs. 2 HP  / 0 SpD Kleavor in Sand: 62-74 (42.1 - 50.3%) -- guaranteed 2HKO after Aqua Ring recovery",
+					"rollsText": "(31, 31, 31, 33, 33, 33, 33, 34, 34, 34, 34, 36, 36, 36, 36, 37)"
+				},
+				{
+					"percentText": "39.4 - 46.9%",
+					"summary": "32+ SpA Farigiraf Thunderbolt vs. 2 HP  / 0 SpD Kleavor in Sand and Electric Terrain: 58-69 (39.4 - 46.9%) -- guaranteed 2HKO after Aqua Ring recovery",
+					"rollsText": "(58, 59, 60, 60, 61, 62, 62, 63, 64, 64, 65, 66, 66, 67, 68, 69)"
+				},
+				{
+					"percentText": "0 - 0%",
+					"summary": "Farigiraf Trick Room vs. Kleavor: 0 (0%) -- It's a status move, it won't deal damage.",
+					"rollsText": "(0)"
+				}
+			],
+			"right": [
+				{
+					"percentText": "74.4 - 87.6%",
+					"summary": "32 Atk Sharpness Kleavor Stone Axe vs. 32 HP  / 2 Def Farigiraf on a critical hit: 169-199 (74.4 - 87.6%) -- guaranteed 2HKO after sandstorm damage, poison damage, and Sitrus Berry recovery",
+					"rollsText": "(169, 171, 172, 175, 177, 178, 181, 183, 184, 187, 189, 190, 193, 195, 196, 199)"
+				},
+				{
+					"percentText": "60.7 - 71.8%",
+					"summary": "32 Atk Kleavor Close Combat vs. 32 HP  / 2 Def Farigiraf on a critical hit: 138-163 (60.7 - 71.8%) -- guaranteed 2HKO after sandstorm damage, poison damage, and Sitrus Berry recovery",
+					"rollsText": "(138, 140, 141, 143, 145, 146, 148, 149, 151, 153, 154, 156, 158, 159, 161, 163)"
+				},
+				{
+					"percentText": "57.2 - 67.8%",
+					"summary": "32 Atk Kleavor Rock Slide vs. 32 HP  / 2 Def Farigiraf on a critical hit: 130-154 (57.2 - 67.8%) -- guaranteed 2HKO after sandstorm damage, poison damage, and Sitrus Berry recovery",
+					"rollsText": "(130, 132, 133, 135, 136, 138, 139, 141, 142, 144, 145, 147, 148, 150, 151, 154)"
+				},
+				{
+					"percentText": "106.6 - 126.8%",
+					"summary": "32 Atk Kleavor U-turn vs. 32 HP  / 2 Def Farigiraf on a critical hit: 242-288 (106.6 - 126.8%) -- guaranteed OHKO",
+					"rollsText": "(242, 246, 248, 252, 254, 258, 260, 264, 266, 270, 272, 276, 278, 282, 284, 288)"
+				}
+			]
+		}
+	},
+	{
+		"left": {
+			"species": "Torkoal",
+			"setName": "TR Sun Offense",
+			"boosts": { "at": 0, "df": -1, "sa": -1, "sd": 0, "sp": 0 },
+			"status": "Asleep",
+			"crit": false,
+			"currentHp": 177
+		},
+		"right": {
+			"species": "Baxcalibur",
+			"setName": "Basic Mega Offense",
+			"boosts": { "at": 0, "df": 0, "sa": 0, "sd": 0, "sp": 0 },
+			"status": "Healthy",
+			"crit": false,
+			"currentHp": 130
+		},
+		"field": {
+			"format": "Doubles",
+			"weather": "",
+			"terrain": "Grassy",
+			"gravity": false,
+			"sides": [
+				{
+					"protect": true,
+					"helpingHand": false,
+					"auroraVeil": true,
+					"reflect": false,
+					"lightScreen": false,
+					"tailwind": false,
+					"leechSeed": false,
+					"friendGuard": false,
+					"stealthRock": false,
+					"steelySpirit": false,
+					"saltCure": false,
+					"ingrain": false,
+					"curse": false,
+					"binding": false,
+					"charge": false,
+					"aquaRing": false,
+					"spikes": 0
+				},
+				{
+					"protect": false,
+					"helpingHand": false,
+					"auroraVeil": true,
+					"reflect": false,
+					"lightScreen": false,
+					"tailwind": false,
+					"leechSeed": false,
+					"friendGuard": false,
+					"stealthRock": false,
+					"steelySpirit": true,
+					"saltCure": false,
+					"ingrain": false,
+					"curse": false,
+					"binding": false,
+					"charge": false,
+					"aquaRing": false,
+					"spikes": 0
+				}
+			]
+		},
+		"expected": {
+			"speeds": [36, 107],
+			"left": [
+				{
+					"percentText": "18.4 - 22%",
+					"summary": "-1 32+ SpA Charcoal Torkoal Eruption (150 BP) vs. 32 HP  / 2 SpD Mega Baxcalibur through Aurora Veil: 41-49 (18.4 - 22%) -- 99.51% chance to 4HKO after Grassy Terrain recovery",
+					"rollsText": "(41, 42, 42, 43, 43, 44, 44, 45, 45, 46, 46, 47, 47, 48, 48, 49)"
+				},
+				{
+					"percentText": "11.7 - 13.9%",
+					"summary": "-1 32+ SpA Charcoal Torkoal Heat Wave vs. 32 HP  / 2 SpD Mega Baxcalibur through Aurora Veil: 26-31 (11.7 - 13.9%) -- possible 7HKO after Grassy Terrain recovery",
+					"rollsText": "(26, 26, 26, 27, 27, 27, 28, 28, 28, 29, 29, 29, 30, 30, 30, 31)"
+				},
+				{
+					"percentText": "4.9 - 5.8%",
+					"summary": "-1 32+ SpA Torkoal Weather Ball vs. 32 HP  / 2 SpD Mega Baxcalibur through Aurora Veil: 11-13 (4.9 - 5.8%) -- possibly the worst move ever",
+					"rollsText": "(11, 11, 11, 11, 11, 11, 11, 11, 11, 11, 12, 12, 12, 12, 12, 13)"
+				},
+				{
+					"percentText": "8.5 - 10.3%",
+					"summary": "-1 32+ SpA Torkoal Earth Power vs. 32 HP  / 2 SpD Mega Baxcalibur through Aurora Veil: 19-23 (8.5 - 10.3%) -- possibly the worst move ever",
+					"rollsText": "(19, 19, 19, 19, 20, 20, 20, 21, 21, 21, 21, 21, 21, 22, 22, 23)"
+				}
+			],
+			"right": [
+				{
+					"percentText": "60.4 - 71.1%",
+					"summary": "32+ Atk Mega Baxcalibur Glaive Rush vs. -1 32 HP  / 0 Def Torkoal through Aurora Veil: 107-126 (60.4 - 71.1%) -- guaranteed 2HKO after Grassy Terrain recovery",
+					"rollsText": "(107, 108, 109, 110, 112, 113, 114, 115, 117, 118, 119, 120, 122, 123, 124, 126)"
+				},
+				{
+					"percentText": "20.9 - 24.8%",
+					"summary": "32+ Atk Mega Baxcalibur Icicle Crash vs. -1 32 HP  / 0 Def Torkoal through Aurora Veil: 37-44 (20.9 - 24.8%) -- possible 6HKO after Grassy Terrain recovery",
+					"rollsText": "(37, 38, 38, 39, 39, 40, 40, 40, 41, 41, 42, 42, 43, 43, 44, 44)"
+				},
+				{
+					"percentText": "10.1 - 11.8%",
+					"summary": "32+ Atk Mega Baxcalibur Ice Shard vs. -1 32 HP  / 0 Def Torkoal through Aurora Veil: 18-21 (10.1 - 11.8%) -- possibly the worst move ever",
+					"rollsText": "(18, 18, 18, 18, 19, 19, 19, 19, 19, 20, 20, 20, 20, 21, 21, 21)"
+				},
+				{
+					"percentText": "63.8 - 75.1%",
+					"summary": "32+ Atk Mega Baxcalibur High Horsepower vs. -1 32 HP  / 0 Def Torkoal through Aurora Veil: 113-133 (63.8 - 75.1%) -- guaranteed 2HKO after Grassy Terrain recovery",
+					"rollsText": "(113, 115, 116, 117, 119, 120, 121, 123, 124, 125, 127, 128, 129, 131, 132, 133)"
+				}
+			]
+		}
+	},
+	{
+		"left": {
+			"species": "Lucario",
+			"setName": "Mega Z Calm Mind Bulk",
+			"boosts": { "at": 0, "df": 0, "sa": 0, "sd": 0, "sp": 0 },
+			"status": "Healthy",
+			"crit": false,
+			"currentHp": 176
+		},
+		"right": {
+			"species": "Milotic",
+			"setName": "Lefties Bulk",
+			"boosts": { "at": 0, "df": 0, "sa": 0, "sd": 0, "sp": 0 },
+			"status": "Badly Poisoned",
+			"crit": true,
+			"currentHp": 42
+		},
+		"field": {
+			"format": "Doubles",
+			"weather": "Sand",
+			"terrain": "",
+			"gravity": true,
+			"sides": [
+				{
+					"protect": false,
+					"helpingHand": false,
+					"auroraVeil": false,
+					"reflect": false,
+					"lightScreen": false,
+					"tailwind": false,
+					"leechSeed": false,
+					"friendGuard": false,
+					"stealthRock": false,
+					"steelySpirit": false,
+					"saltCure": false,
+					"ingrain": false,
+					"curse": false,
+					"binding": false,
+					"charge": true,
+					"aquaRing": false,
+					"spikes": 0
+				},
+				{
+					"protect": false,
+					"helpingHand": false,
+					"auroraVeil": false,
+					"reflect": true,
+					"lightScreen": false,
+					"tailwind": false,
+					"leechSeed": false,
+					"friendGuard": true,
+					"stealthRock": false,
+					"steelySpirit": false,
+					"saltCure": true,
+					"ingrain": true,
+					"curse": false,
+					"binding": false,
+					"charge": false,
+					"aquaRing": false,
+					"spikes": 0
+				}
+			]
+		},
+		"expected": {
+			"speeds": [209, 101],
+			"left": [
+				{
+					"percentText": "14.3 - 17.3%",
+					"summary": "8 SpA Mega Lucario Z Dark Pulse vs. 32 HP  / 2 SpD Milotic with Friend Guard: 29-35 (14.3 - 17.3%) -- guaranteed OHKO after sandstorm damage, Leftovers recovery, Ingrain recovery, toxic damage, and extra Salt Cure damage",
+					"rollsText": "(29, 30, 30, 31, 31, 31, 31, 32, 32, 33, 33, 34, 34, 34, 34, 35)"
+				},
+				{
+					"percentText": "21.2 - 25.7%",
+					"summary": "8 SpA Mega Lucario Z Aura Sphere vs. 32 HP  / 2 SpD Milotic with Friend Guard: 43-52 (21.2 - 25.7%) -- guaranteed OHKO",
+					"rollsText": "(43, 45, 45, 46, 46, 47, 47, 48, 48, 49, 49, 50, 50, 52, 52, 52)"
+				},
+				{
+					"percentText": "10.8 - 12.8%",
+					"summary": "8 SpA Mega Lucario Z Flash Cannon vs. 32 HP  / 2 SpD Milotic with Friend Guard: 22-26 (10.8 - 12.8%) -- guaranteed OHKO after sandstorm damage, Leftovers recovery, Ingrain recovery, toxic damage, and extra Salt Cure damage",
+					"rollsText": "(22, 22, 22, 22, 22, 23, 23, 24, 24, 25, 25, 25, 25, 25, 25, 26)"
+				},
+				{
+					"percentText": "0 - 0%",
+					"summary": "Mega Lucario Z Calm Mind vs. Milotic: 0 (0%) -- It's a status move, it won't deal damage.",
+					"rollsText": "(0)"
+				}
+			],
+			"right": [
+				{
+					"percentText": "49.4 - 58.5%",
+					"summary": "0 SpA Milotic Scald vs. 31 HP  / 6 SpD Mega Lucario Z on a critical hit: 87-103 (49.4 - 58.5%) -- 98.83% chance to 2HKO",
+					"rollsText": "(87, 88, 90, 90, 91, 93, 93, 94, 96, 96, 97, 99, 99, 100, 102, 103)"
+				},
+				{
+					"percentText": "8.5 - 10.2%",
+					"summary": "0 SpA Milotic Icy Wind vs. 31 HP  / 6 SpD Mega Lucario Z on a critical hit: 15-18 (8.5 - 10.2%) -- possibly the worst move ever",
+					"rollsText": "(15, 15, 15, 15, 16, 16, 16, 16, 16, 16, 17, 17, 17, 17, 17, 18)"
+				},
+				{
+					"percentText": "18.1 - 21.5%",
+					"summary": "0 SpA Milotic Ice Beam vs. 31 HP  / 6 SpD Mega Lucario Z on a critical hit: 32-38 (18.1 - 21.5%) -- possible 5HKO",
+					"rollsText": "(32, 32, 33, 33, 33, 34, 34, 34, 35, 35, 36, 36, 36, 37, 37, 38)"
+				},
+				{
+					"percentText": "0 - 0%",
+					"summary": "Milotic Recover vs. Mega Lucario Z: 0 (0%) -- It's a status move, it won't deal damage.",
+					"rollsText": "(0)"
+				}
+			]
+		}
+	},
+	{
+		"left": {
+			"species": "Blastoise",
+			"setName": "Trick Room Mega Offense",
+			"boosts": { "at": -5, "df": 0, "sa": 0, "sd": 0, "sp": 0 },
+			"status": "Burned",
+			"crit": false,
+			"currentHp": 5
+		},
+		"right": {
+			"species": "Gholdengo",
+			"setName": "Life Orb Modest",
+			"boosts": { "at": 0, "df": 0, "sa": 0, "sd": 0, "sp": 3 },
+			"status": "Asleep",
+			"crit": false,
+			"currentHp": 140
+		},
+		"field": {
+			"format": "Doubles",
+			"weather": "",
+			"terrain": "Grassy",
+			"gravity": false,
+			"sides": [
+				{
+					"protect": false,
+					"helpingHand": false,
+					"auroraVeil": false,
+					"reflect": false,
+					"lightScreen": true,
+					"tailwind": false,
+					"leechSeed": false,
+					"friendGuard": false,
+					"stealthRock": false,
+					"steelySpirit": false,
+					"saltCure": false,
+					"ingrain": false,
+					"curse": false,
+					"binding": false,
+					"charge": false,
+					"aquaRing": false,
+					"spikes": 0
+				},
+				{
+					"protect": false,
+					"helpingHand": false,
+					"auroraVeil": false,
+					"reflect": false,
+					"lightScreen": false,
+					"tailwind": false,
+					"leechSeed": false,
+					"friendGuard": false,
+					"stealthRock": false,
+					"steelySpirit": false,
+					"saltCure": false,
+					"ingrain": false,
+					"curse": false,
+					"binding": false,
+					"charge": true,
+					"aquaRing": false,
+					"spikes": 0
+				}
+			]
+		},
+		"expected": {
+			"speeds": [88, 340],
+			"left": [
+				{
+					"percentText": "2.3 - 3.5%",
+					"summary": "32+ SpA Mega Blastoise Water Spout (4 BP) vs. 7 HP  / 0 SpD Gholdengo: 4-6 (2.3 - 3.5%) -- possibly the worst move ever",
+					"rollsText": "(4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 6)"
+				},
+				{
+					"percentText": "99.4 - 117.1%",
+					"summary": "32+ SpA Mega Launcher Mega Blastoise Dark Pulse vs. 7 HP  / 0 SpD Gholdengo: 168-198 (99.4 - 117.1%) -- guaranteed OHKO",
+					"rollsText": "(168, 170, 172, 174, 176, 178, 180, 182, 184, 186, 188, 190, 192, 194, 196, 198)"
+				},
+				{
+					"percentText": "18.3 - 21.8%",
+					"summary": "32+ SpA Mega Blastoise Ice Beam vs. 7 HP  / 0 SpD Gholdengo: 31-37 (18.3 - 21.8%) -- possible 5HKO after Grassy Terrain recovery",
+					"rollsText": "(31, 32, 32, 33, 33, 33, 34, 34, 34, 35, 35, 36, 36, 36, 37, 37)"
+				},
+				{
+					"percentText": "0 - 0%",
+					"summary": "Mega Blastoise Fake Out vs. Gholdengo: 0 (0%) -- No damage for you",
+					"rollsText": "(0)"
+				}
+			],
+			"right": [
+				{
+					"percentText": "16.6 - 19.8% (9.5% recoil)",
+					"summary": "27+ SpA Life Orb Gholdengo Make It Rain vs. 32 HP  / 2 SpD Mega Blastoise through Light Screen: 31-37 (16.6 - 19.8%) -- guaranteed OHKO",
+					"rollsText": "(31, 31, 32, 33, 33, 34, 34, 34, 34, 35, 36, 36, 36, 36, 36, 37)"
+				},
+				{
+					"percentText": "30.6 - 36.5% (9.5% recoil)",
+					"summary": "27+ SpA Life Orb Gholdengo Shadow Ball vs. 32 HP  / 2 SpD Mega Blastoise through Light Screen: 57-68 (30.6 - 36.5%) -- guaranteed OHKO",
+					"rollsText": "(57, 57, 58, 58, 60, 60, 61, 61, 62, 62, 63, 63, 65, 65, 66, 68)"
+				},
+				{
+					"percentText": "91.3 - 108% (9.5% recoil)",
+					"summary": "27+ SpA Life Orb Gholdengo Charged Thunderbolt vs. 32 HP  / 2 SpD Mega Blastoise through Light Screen: 170-201 (91.3 - 108%) -- guaranteed OHKO",
+					"rollsText": "(170, 172, 173, 177, 179, 180, 182, 184, 186, 189, 191, 192, 194, 196, 198, 201)"
+				},
+				{
+					"percentText": "0 - 0%",
+					"summary": "Gholdengo Nasty Plot vs. Mega Blastoise: 0 (0%) -- It's a status move, it won't deal damage.",
+					"rollsText": "(0)"
+				}
+			]
+		}
+	},
+	{
+		"left": {
+			"species": "Camerupt",
+			"setName": "TR Offense Mega",
+			"boosts": { "at": 0, "df": -2, "sa": 0, "sd": -3, "sp": 0 },
+			"status": "Asleep",
+			"crit": false,
+			"currentHp": 177
+		},
+		"right": {
+			"species": "Raichu",
+			"setName": "Rising Voltage Mega X",
+			"boosts": { "at": 0, "df": -1, "sa": 0, "sd": 0, "sp": 0 },
+			"status": "Frozen",
+			"crit": false,
+			"currentHp": 165
+		},
+		"field": {
+			"format": "Doubles",
+			"weather": "Sun",
+			"terrain": "",
+			"gravity": false,
+			"sides": [
+				{
+					"protect": false,
+					"helpingHand": false,
+					"auroraVeil": false,
+					"reflect": false,
+					"lightScreen": false,
+					"tailwind": false,
+					"leechSeed": true,
+					"friendGuard": false,
+					"stealthRock": false,
+					"steelySpirit": false,
+					"saltCure": false,
+					"ingrain": false,
+					"curse": false,
+					"binding": false,
+					"charge": false,
+					"aquaRing": false,
+					"spikes": 0
+				},
+				{
+					"protect": false,
+					"helpingHand": false,
+					"auroraVeil": false,
+					"reflect": false,
+					"lightScreen": false,
+					"tailwind": false,
+					"leechSeed": true,
+					"friendGuard": false,
+					"stealthRock": false,
+					"steelySpirit": false,
+					"saltCure": false,
+					"ingrain": false,
+					"curse": false,
+					"binding": false,
+					"charge": false,
+					"aquaRing": false,
+					"spikes": 0
+				}
+			]
+		},
+		"expected": {
+			"speeds": [36, 170],
+			"left": [
+				{
+					"percentText": "150.3 - 178.1% (11.3% healed)",
+					"summary": "32+ SpA Sheer Force Mega Camerupt Earth Power vs. 30 HP  / 0 SpD Mega Raichu X: 248-294 (150.3 - 178.1%) -- guaranteed OHKO",
+					"rollsText": "(248, 252, 254, 258, 260, 264, 266, 270, 272, 276, 278, 282, 284, 288, 290, 294)"
+				},
+				{
+					"percentText": "89.6 - 106% (11.3% healed)",
+					"summary": "32+ SpA Sheer Force Mega Camerupt Heat Wave vs. 30 HP  / 0 SpD Mega Raichu X in Sun: 148-175 (89.6 - 106%) -- guaranteed OHKO after Leech Seed damage",
+					"rollsText": "(148, 150, 151, 153, 156, 157, 159, 160, 162, 163, 166, 168, 169, 171, 172, 175)"
+				},
+				{
+					"percentText": "107.8 - 127.8% (11.3% healed)",
+					"summary": "32+ SpA Mega Camerupt Eruption (150 BP) vs. 30 HP  / 0 SpD Mega Raichu X in Sun: 178-211 (107.8 - 127.8%) -- guaranteed OHKO",
+					"rollsText": "(178, 181, 183, 186, 187, 189, 192, 193, 196, 198, 199, 202, 204, 207, 208, 211)"
+				},
+				{
+					"percentText": "33.9 - 40% (11.3% healed)",
+					"summary": "32+ SpA Sheer Force Mega Camerupt Ancient Power vs. 30 HP  / 0 SpD Mega Raichu X: 56-66 (33.9 - 40%) -- 24.61% chance to 2HKO after Leech Seed damage",
+					"rollsText": "(56, 56, 57, 58, 58, 59, 60, 60, 61, 62, 62, 63, 64, 64, 65, 66)"
+				}
+			],
+			"right": [
+				{
+					"percentText": "0 - 0% (13.3% healed)",
+					"summary": "Mega Raichu X Rising Voltage vs. Mega Camerupt: 0 (0%) -- No damage for you",
+					"rollsText": "(0)"
+				},
+				{
+					"percentText": "0 - 0% (13.3% healed)",
+					"summary": "Mega Raichu X Volt Tackle vs. Mega Camerupt: 0 (0%) -- No damage for you",
+					"rollsText": "(0)"
+				},
+				{
+					"percentText": "19.7 - 23.7% (13.3% healed)",
+					"summary": "0- Atk Mega Raichu X Fake Out vs. -2 32 HP  / 2 Def Mega Camerupt: 35-42 (19.7 - 23.7%) -- 90.31% chance to 3HKO after Leech Seed damage",
+					"rollsText": "(35, 36, 36, 36, 37, 37, 38, 38, 39, 39, 39, 40, 40, 41, 41, 42)"
+				},
+				{
+					"percentText": "0 - 0% (13.3% healed)",
+					"summary": "Mega Raichu X Volt Switch vs. Mega Camerupt: 0 (0%) -- No damage for you",
+					"rollsText": "(0)"
+				}
+			]
+		}
+	},
+	{
+		"left": {
+			"species": "Glimmora",
+			"setName": "Modest Sash",
+			"boosts": { "at": 0, "df": 0, "sa": 0, "sd": -3, "sp": 0 },
+			"status": "Healthy",
+			"crit": false,
+			"currentHp": 159
+		},
+		"right": {
+			"species": "Garchomp",
+			"setName": "Mega for Both Offense and Bulk",
+			"boosts": { "at": 0, "df": 0, "sa": -1, "sd": 0, "sp": -2 },
+			"status": "Burned",
+			"crit": true,
+			"currentHp": 205
+		},
+		"field": {
+			"format": "Doubles",
+			"weather": "Sun",
+			"terrain": "Misty",
+			"gravity": true,
+			"sides": [
+				{
+					"protect": false,
+					"helpingHand": false,
+					"auroraVeil": false,
+					"reflect": false,
+					"lightScreen": false,
+					"tailwind": false,
+					"leechSeed": false,
+					"friendGuard": false,
+					"stealthRock": false,
+					"steelySpirit": false,
+					"saltCure": false,
+					"ingrain": true,
+					"curse": false,
+					"binding": false,
+					"charge": false,
+					"aquaRing": false,
+					"spikes": 0
+				},
+				{
+					"protect": false,
+					"helpingHand": false,
+					"auroraVeil": false,
+					"reflect": false,
+					"lightScreen": false,
+					"tailwind": false,
+					"leechSeed": false,
+					"friendGuard": false,
+					"stealthRock": false,
+					"steelySpirit": false,
+					"saltCure": false,
+					"ingrain": true,
+					"curse": false,
+					"binding": false,
+					"charge": true,
+					"aquaRing": false,
+					"spikes": 0
+				}
+			]
+		},
+		"expected": {
+			"speeds": [138, 65],
+			"left": [
+				{
+					"percentText": "19 - 22.4%",
+					"summary": "32+ SpA Glimmora Power Gem vs. 22 HP  / 1 SpD Mega Garchomp: 39-46 (19 - 22.4%) -- possible 5HKO after Ingrain recovery and burn damage",
+					"rollsText": "(39, 39, 39, 40, 41, 41, 42, 42, 42, 43, 43, 44, 45, 45, 45, 46)"
+				},
+				{
+					"percentText": "21.4 - 25.3%",
+					"summary": "32+ SpA Glimmora Sludge Bomb vs. 22 HP  / 1 SpD Mega Garchomp: 44-52 (21.4 - 25.3%) -- 0.19% chance to 4HKO after Ingrain recovery and burn damage",
+					"rollsText": "(44, 45, 45, 45, 46, 47, 47, 48, 48, 48, 49, 50, 50, 51, 51, 52)"
+				},
+				{
+					"percentText": "28.7 - 34.1%",
+					"summary": "32+ SpA Glimmora Earth Power vs. 22 HP  / 1 SpD Mega Garchomp: 59-70 (28.7 - 34.1%) -- 1.88% chance to 3HKO after Ingrain recovery and burn damage",
+					"rollsText": "(59, 60, 60, 61, 62, 63, 63, 64, 65, 65, 66, 67, 67, 68, 69, 70)"
+				},
+				{
+					"percentText": "28.7 - 34.1%",
+					"summary": "32+ SpA Glimmora Energy Ball vs. 22 HP  / 1 SpD Mega Garchomp: 59-70 (28.7 - 34.1%) -- 1.88% chance to 3HKO after Ingrain recovery and burn damage",
+					"rollsText": "(59, 60, 60, 61, 62, 63, 63, 64, 65, 65, 66, 67, 67, 68, 69, 70)"
+				}
+			],
+			"right": [
+				{
+					"percentText": "167.2 - 197.4%",
+					"summary": "21+ Atk burned Mega Garchomp Earthquake vs. 1 HP  / 0 Def Glimmora on a critical hit: 266-314 (167.2 - 197.4%) -- guaranteed OHKO",
+					"rollsText": "(266, 270, 272, 276, 278, 282, 284, 288, 290, 294, 296, 300, 302, 306, 308, 314)"
+				},
+				{
+					"percentText": "22.6 - 27%",
+					"summary": "21+ Atk burned Mega Garchomp Dragon Claw vs. 1 HP  / 0 Def Glimmora in Misty Terrain on a critical hit: 36-43 (22.6 - 27%) -- possible 5HKO after Ingrain recovery",
+					"rollsText": "(36, 36, 37, 38, 38, 39, 39, 39, 39, 40, 41, 41, 42, 42, 42, 43)"
+				},
+				{
+					"percentText": "20.7 - 24.5%",
+					"summary": "21+ Atk burned Mega Garchomp Rock Slide vs. 1 HP  / 0 Def Glimmora on a critical hit: 33-39 (20.7 - 24.5%) -- possible 5HKO after Ingrain recovery",
+					"rollsText": "(33, 33, 34, 34, 35, 35, 35, 36, 36, 37, 37, 37, 38, 38, 39, 39)"
+				},
+				{
+					"percentText": "169.8 - 200%",
+					"summary": "21+ Atk burned Mega Garchomp Stomping Tantrum vs. 1 HP  / 0 Def Glimmora on a critical hit: 270-318 (169.8 - 200%) -- guaranteed OHKO",
+					"rollsText": "(270, 272, 276, 278, 282, 284, 288, 290, 294, 296, 300, 302, 306, 308, 312, 318)"
+				}
+			]
+		}
+	},
+	{
+		"left": {
+			"species": "Corviknight",
+			"setName": "Bulk Up Sitrus",
+			"boosts": { "at": 0, "df": 0, "sa": 0, "sd": 0, "sp": 0 },
+			"status": "Healthy",
+			"crit": false,
+			"currentHp": 193
+		},
+		"right": {
+			"species": "Pidgeot",
+			"setName": "Offense Tailwind Mega",
+			"boosts": { "at": 0, "df": 0, "sa": 0, "sd": 0, "sp": 0 },
+			"status": "Healthy",
+			"crit": false,
+			"currentHp": 159
+		},
+		"field": {
+			"format": "Singles",
+			"weather": "Sun",
+			"terrain": "",
+			"gravity": false,
+			"sides": [
+				{
+					"protect": false,
+					"helpingHand": false,
+					"auroraVeil": false,
+					"reflect": false,
+					"lightScreen": false,
+					"tailwind": false,
+					"leechSeed": true,
+					"friendGuard": false,
+					"stealthRock": true,
+					"steelySpirit": false,
+					"saltCure": false,
+					"ingrain": false,
+					"curse": false,
+					"binding": true,
+					"charge": false,
+					"aquaRing": false,
+					"spikes": 1
+				},
+				{
+					"protect": false,
+					"helpingHand": true,
+					"auroraVeil": false,
+					"reflect": false,
+					"lightScreen": false,
+					"tailwind": false,
+					"leechSeed": false,
+					"friendGuard": false,
+					"stealthRock": false,
+					"steelySpirit": false,
+					"saltCure": false,
+					"ingrain": false,
+					"curse": false,
+					"binding": false,
+					"charge": false,
+					"aquaRing": false,
+					"spikes": 0
+				}
+			]
+		},
+		"expected": {
+			"speeds": [105, 190],
+			"left": [
+				{
+					"percentText": "62.2 - 73.5% (17.1 - 20.2% recoil)",
+					"summary": "24+ Atk Corviknight Brave Bird vs. 1 HP  / 0 Def Mega Pidgeot: 99-117 (62.2 - 73.5%) -- guaranteed 2HKO",
+					"rollsText": "(99, 100, 100, 102, 103, 105, 105, 106, 108, 109, 111, 111, 112, 114, 115, 117)"
+				},
+				{
+					"percentText": "24.5 - 29.5%",
+					"summary": "3 Def Corviknight Body Press vs. 1 HP  / 0 Def Mega Pidgeot: 39-47 (24.5 - 29.5%) -- 99.94% chance to 4HKO",
+					"rollsText": "(39, 40, 40, 41, 41, 42, 42, 43, 43, 44, 44, 45, 45, 46, 46, 47)"
+				},
+				{
+					"percentText": "41.5 - 49%",
+					"summary": "24+ Atk Corviknight Iron Head vs. 1 HP  / 0 Def Mega Pidgeot: 66-78 (41.5 - 49%) -- guaranteed 3HKO",
+					"rollsText": "(66, 66, 67, 67, 69, 69, 70, 70, 72, 72, 73, 73, 75, 75, 76, 78)"
+				},
+				{
+					"percentText": "0 - 0%",
+					"summary": "Corviknight Bulk Up vs. Mega Pidgeot: 0 (0%) -- It's a status move, it won't deal damage.",
+					"rollsText": "(0)"
+				}
+			],
+			"right": [
+				{
+					"percentText": "42.4 - 50.2% (15.1% healed)",
+					"summary": "32 SpA Mega Pidgeot Helping Hand Hurricane vs. 20 HP  / 1 SpD Corviknight: 82-97 (42.4 - 50.2%) -- guaranteed 2HKO after Stealth Rock, Leech Seed damage, binding damage, and Sitrus Berry recovery",
+					"rollsText": "(82, 83, 84, 85, 86, 87, 88, 89, 90, 91, 92, 93, 94, 95, 96, 97)"
+				},
+				{
+					"percentText": "147.1 - 174% (15.1% healed)",
+					"summary": "32 SpA Mega Pidgeot Helping Hand Heat Wave vs. 20 HP  / 1 SpD Corviknight in Sun: 284-336 (147.1 - 174%) -- guaranteed OHKO after Stealth Rock",
+					"rollsText": "(284, 288, 292, 294, 298, 302, 304, 308, 312, 314, 318, 322, 324, 328, 332, 336)"
+				},
+				{
+					"percentText": "57.5 - 68.3% (15.1% healed)",
+					"summary": "32 SpA Mega Pidgeot Helping Hand Hyper Beam vs. 20 HP  / 1 SpD Corviknight: 111-132 (57.5 - 68.3%) -- guaranteed 2HKO after Stealth Rock, Leech Seed damage, binding damage, and Sitrus Berry recovery",
+					"rollsText": "(111, 113, 114, 115, 117, 118, 120, 120, 122, 123, 125, 126, 127, 129, 130, 132)"
+				},
+				{
+					"percentText": "0 - 0% (15.1% healed)",
+					"summary": "Mega Pidgeot Tailwind vs. Corviknight: 0 (0%) -- It's a status move, it won't deal damage.",
+					"rollsText": "(0)"
+				}
+			]
+		}
+	},
+	{
+		"left": {
+			"species": "Annihilape",
+			"setName": "Scarf Offense",
+			"boosts": { "at": 4, "df": 0, "sa": 0, "sd": 0, "sp": -5 },
+			"status": "Paralyzed",
+			"crit": true,
+			"currentHp": 187
+		},
+		"right": {
+			"species": "Garchomp",
+			"setName": "Mega for Both Offense and Bulk",
+			"boosts": { "at": 0, "df": 0, "sa": 0, "sd": 0, "sp": 0 },
+			"status": "Frozen",
+			"crit": false,
+			"currentHp": 205
+		},
+		"field": {
+			"format": "Doubles",
+			"weather": "",
+			"terrain": "Electric",
+			"gravity": false,
+			"sides": [
+				{
+					"protect": false,
+					"helpingHand": false,
+					"auroraVeil": false,
+					"reflect": false,
+					"lightScreen": false,
+					"tailwind": false,
+					"leechSeed": false,
+					"friendGuard": true,
+					"stealthRock": true,
+					"steelySpirit": false,
+					"saltCure": false,
+					"ingrain": false,
+					"curse": false,
+					"binding": false,
+					"charge": false,
+					"aquaRing": false,
+					"spikes": 0
+				},
+				{
+					"protect": false,
+					"helpingHand": false,
+					"auroraVeil": false,
+					"reflect": true,
+					"lightScreen": false,
+					"tailwind": false,
+					"leechSeed": true,
+					"friendGuard": false,
+					"stealthRock": false,
+					"steelySpirit": false,
+					"saltCure": false,
+					"ingrain": false,
+					"curse": true,
+					"binding": false,
+					"charge": false,
+					"aquaRing": true,
+					"spikes": 0
+				}
+			]
+		},
+		"expected": {
+			"speeds": [33, 131],
+			"left": [
+				{
+					"percentText": "104.3 - 123.4% (13.4% healed)",
+					"summary": "+4 32 Atk Annihilape Shadow Claw vs. 22 HP  / 3 Def Mega Garchomp on a critical hit: 214-253 (104.3 - 123.4%) -- guaranteed OHKO",
+					"rollsText": "(214, 217, 220, 222, 225, 228, 229, 232, 235, 237, 240, 243, 244, 247, 250, 253)"
+				},
+				{
+					"percentText": "179 - 211.2% (13.4% healed)",
+					"summary": "+4 32 Atk Annihilape Close Combat vs. 22 HP  / 3 Def Mega Garchomp on a critical hit: 367-433 (179 - 211.2%) -- guaranteed OHKO",
+					"rollsText": "(367, 372, 376, 381, 385, 390, 393, 397, 402, 406, 411, 415, 420, 424, 429, 433)"
+				},
+				{
+					"percentText": "69.7 - 82.4% (13.4% healed)",
+					"summary": "+4 32 Atk Annihilape U-turn vs. 22 HP  / 3 Def Mega Garchomp on a critical hit: 143-169 (69.7 - 82.4%) -- guaranteed OHKO after Aqua Ring recovery, Leech Seed damage, and ghost Curse",
+					"rollsText": "(143, 145, 147, 148, 150, 152, 153, 155, 157, 158, 160, 162, 163, 165, 167, 169)"
+				},
+				{
+					"percentText": "27.8 - 33.1% (13.4% healed)",
+					"summary": "+4 32 Atk Annihilape Rock Slide vs. 22 HP  / 3 Def Mega Garchomp on a critical hit: 57-68 (27.8 - 33.1%) -- guaranteed 2HKO after Aqua Ring recovery, Leech Seed damage, and ghost Curse",
+					"rollsText": "(57, 58, 59, 59, 60, 61, 61, 62, 63, 63, 64, 65, 65, 66, 67, 68)"
+				}
+			],
+			"right": [
+				{
+					"percentText": "39.5 - 47%",
+					"summary": "21+ Atk Mega Garchomp Earthquake vs. 2 HP  / 0 Def Annihilape with Friend Guard: 74-88 (39.5 - 47%) -- 0.39% chance to 2HKO after Stealth Rock",
+					"rollsText": "(74, 75, 75, 76, 77, 79, 79, 79, 81, 82, 83, 83, 84, 85, 86, 88)"
+				},
+				{
+					"percentText": "42.2 - 49.7%",
+					"summary": "21+ Atk Mega Garchomp Dragon Claw vs. 2 HP  / 0 Def Annihilape with Friend Guard: 79-93 (42.2 - 49.7%) -- 26.95% chance to 2HKO after Stealth Rock",
+					"rollsText": "(79, 79, 81, 82, 82, 83, 84, 85, 86, 88, 88, 88, 90, 91, 92, 93)"
+				},
+				{
+					"percentText": "9.6 - 11.7%",
+					"summary": "21+ Atk Mega Garchomp Rock Slide vs. 2 HP  / 0 Def Annihilape with Friend Guard: 18-22 (9.6 - 11.7%) -- possible 8HKO after Stealth Rock",
+					"rollsText": "(18, 18, 19, 19, 19, 19, 19, 19, 19, 20, 20, 20, 21, 21, 21, 22)"
+				},
+				{
+					"percentText": "39.5 - 47%",
+					"summary": "21+ Atk Mega Garchomp Stomping Tantrum vs. 2 HP  / 0 Def Annihilape with Friend Guard: 74-88 (39.5 - 47%) -- 0.39% chance to 2HKO after Stealth Rock",
+					"rollsText": "(74, 75, 75, 76, 77, 79, 79, 79, 81, 82, 83, 83, 84, 85, 86, 88)"
+				}
+			]
+		}
+	},
+	{
+		"left": {
+			"species": "Sneasler",
+			"setName": "Offensive White Herb Unburden",
+			"boosts": { "at": 0, "df": 0, "sa": 0, "sd": 0, "sp": 0 },
+			"status": "Frozen",
+			"crit": true,
+			"currentHp": 157
+		},
+		"right": {
+			"species": "Garchomp",
+			"setName": "Max Speed LOrb",
+			"boosts": { "at": 6, "df": 0, "sa": 0, "sd": 0, "sp": 0 },
+			"status": "Healthy",
+			"crit": true,
+			"currentHp": 16
+		},
+		"field": {
+			"format": "Doubles",
+			"weather": "Sun",
+			"terrain": "",
+			"gravity": false,
+			"sides": [
+				{
+					"protect": false,
+					"helpingHand": false,
+					"auroraVeil": false,
+					"reflect": false,
+					"lightScreen": false,
+					"tailwind": false,
+					"leechSeed": false,
+					"friendGuard": false,
+					"stealthRock": true,
+					"steelySpirit": false,
+					"saltCure": false,
+					"ingrain": false,
+					"curse": true,
+					"binding": false,
+					"charge": false,
+					"aquaRing": false,
+					"spikes": 0
+				},
+				{
+					"protect": false,
+					"helpingHand": false,
+					"auroraVeil": false,
+					"reflect": false,
+					"lightScreen": false,
+					"tailwind": false,
+					"leechSeed": false,
+					"friendGuard": false,
+					"stealthRock": true,
+					"steelySpirit": false,
+					"saltCure": false,
+					"ingrain": false,
+					"curse": true,
+					"binding": false,
+					"charge": false,
+					"aquaRing": false,
+					"spikes": 0
+				}
+			]
+		},
+		"expected": {
+			"speeds": [189, 169],
+			"left": [
+				{
+					"percentText": "86.4 - 102.7% (12.1% recoil)",
+					"summary": "32 Atk Sneasler Close Combat vs. 2 HP  / 0 Def Garchomp on a critical hit: 160-190 (86.4 - 102.7%) -- guaranteed OHKO after Stealth Rock",
+					"rollsText": "(160, 163, 165, 166, 169, 171, 172, 174, 177, 178, 180, 181, 184, 186, 187, 190)"
+				},
+				{
+					"percentText": "29.1 - 34% (12.1% recoil)",
+					"summary": "32 Atk Sneasler Dire Claw vs. 2 HP  / 0 Def Garchomp on a critical hit: 54-63 (29.1 - 34%) -- guaranteed OHKO after Stealth Rock",
+					"rollsText": "(54, 54, 54, 55, 56, 57, 57, 58, 59, 59, 60, 60, 61, 62, 63, 63)"
+				},
+				{
+					"percentText": "19.4 - 23.2% (12.1% recoil)",
+					"summary": "32 Atk Sneasler Fake Out vs. 2 HP  / 0 Def Garchomp on a critical hit: 36-43 (19.4 - 23.2%) -- guaranteed OHKO after Stealth Rock",
+					"rollsText": "(36, 36, 37, 37, 38, 38, 39, 39, 39, 40, 40, 41, 41, 42, 42, 43)"
+				},
+				{
+					"percentText": "13.5 - 16.2%",
+					"summary": "32 Atk Sneasler Rock Slide vs. 2 HP  / 0 Def Garchomp on a critical hit: 25-30 (13.5 - 16.2%) -- guaranteed OHKO after Stealth Rock",
+					"rollsText": "(25, 25, 26, 26, 26, 27, 27, 27, 27, 28, 28, 28, 29, 29, 29, 30)"
+				}
+			],
+			"right": [
+				{
+					"percentText": "950.3 - 1119.1% (9.7% recoil)",
+					"summary": "+6 32 Atk Life Orb Garchomp Earthquake vs. 2 HP  / 0 Def Sneasler on a critical hit: 1492-1757 (950.3 - 1119.1%) -- guaranteed OHKO after Stealth Rock",
+					"rollsText": "(1492, 1508, 1529, 1544, 1562, 1578, 1599, 1614, 1633, 1648, 1669, 1685, 1703, 1718, 1739, 1757)"
+				},
+				{
+					"percentText": "508.9 - 599.3% (9.7% recoil)",
+					"summary": "+6 32 Atk Life Orb Garchomp Dragon Claw vs. 2 HP  / 0 Def Sneasler on a critical hit: 799-941 (508.9 - 599.3%) -- guaranteed OHKO after Stealth Rock",
+					"rollsText": "(799, 808, 819, 828, 836, 846, 855, 866, 875, 885, 893, 902, 912, 922, 932, 941)"
+				},
+				{
+					"percentText": "119.1 - 140.1% (9.7% recoil)",
+					"summary": "+6 32 Atk Life Orb Garchomp Rock Slide vs. 2 HP  / 0 Def Sneasler on a critical hit: 187-220 (119.1 - 140.1%) -- guaranteed OHKO after Stealth Rock",
+					"rollsText": "(187, 188, 191, 194, 195, 198, 200, 201, 204, 207, 209, 211, 213, 216, 217, 220)"
+				},
+				{
+					"percentText": "955.4 - 1124.2% (9.7% recoil)",
+					"summary": "+6 32 Atk Life Orb Garchomp Stomping Tantrum vs. 2 HP  / 0 Def Sneasler on a critical hit: 1500-1765 (955.4 - 1124.2%) -- guaranteed OHKO after Stealth Rock",
+					"rollsText": "(1500, 1516, 1536, 1552, 1570, 1586, 1607, 1622, 1640, 1656, 1677, 1692, 1711, 1726, 1747, 1765)"
+				}
+			]
+		}
+	},
+	{
+		"left": {
+			"species": "Gyarados",
+			"setName": "Max Speed DD Mega",
+			"boosts": { "at": 0, "df": -4, "sa": 0, "sd": 0, "sp": 0 },
+			"status": "Healthy",
+			"crit": true,
+			"currentHp": 79
+		},
+		"right": {
+			"species": "Sceptile",
+			"setName": "Offense Mega",
+			"boosts": { "at": 0, "df": 0, "sa": 0, "sd": 0, "sp": 0 },
+			"status": "Frozen",
+			"crit": false,
+			"currentHp": 147
+		},
+		"field": {
+			"format": "Doubles",
+			"weather": "",
+			"terrain": "Electric",
+			"gravity": false,
+			"sides": [
+				{
+					"protect": false,
+					"helpingHand": false,
+					"auroraVeil": false,
+					"reflect": false,
+					"lightScreen": false,
+					"tailwind": false,
+					"leechSeed": true,
+					"friendGuard": false,
+					"stealthRock": false,
+					"steelySpirit": false,
+					"saltCure": true,
+					"ingrain": false,
+					"curse": false,
+					"binding": false,
+					"charge": false,
+					"aquaRing": false,
+					"spikes": 0
+				},
+				{
+					"protect": false,
+					"helpingHand": false,
+					"auroraVeil": false,
+					"reflect": false,
+					"lightScreen": true,
+					"tailwind": false,
+					"leechSeed": false,
+					"friendGuard": true,
+					"stealthRock": false,
+					"steelySpirit": false,
+					"saltCure": false,
+					"ingrain": false,
+					"curse": false,
+					"binding": false,
+					"charge": false,
+					"aquaRing": false,
+					"spikes": 0
+				}
+			]
+		},
+		"expected": {
+			"speeds": [146, 216],
+			"left": [
+				{
+					"percentText": "25.1 - 29.2%",
+					"summary": "32 Atk Mold Breaker Mega Gyarados Waterfall vs. 2 HP  / 0 Def Mega Sceptile on a critical hit: 37-43 (25.1 - 29.2%) -- guaranteed 4HKO",
+					"rollsText": "(37, 37, 37, 38, 39, 39, 39, 40, 40, 40, 41, 42, 42, 42, 43, 43)"
+				},
+				{
+					"percentText": "93.8 - 110.8%",
+					"summary": "32 Atk Mold Breaker Mega Gyarados Lash Out vs. 2 HP  / 0 Def Mega Sceptile on a critical hit: 138-163 (93.8 - 110.8%) -- 68.75% chance to OHKO",
+					"rollsText": "(138, 139, 141, 142, 145, 147, 148, 150, 151, 153, 154, 156, 157, 159, 160, 163)"
+				},
+				{
+					"percentText": "31.2 - 36.7%",
+					"summary": "32 Atk Mold Breaker Mega Gyarados Earthquake vs. 2 HP  / 0 Def Mega Sceptile on a critical hit: 46-54 (31.2 - 36.7%) -- 75.56% chance to 3HKO",
+					"rollsText": "(46, 46, 47, 47, 48, 49, 49, 50, 50, 51, 51, 52, 52, 53, 53, 54)"
+				},
+				{
+					"percentText": "0 - 0%",
+					"summary": "Mega Gyarados Dragon Dance vs. Mega Sceptile: 0 (0%) -- It's a status move, it won't deal damage.",
+					"rollsText": "(0)"
+				}
+			],
+			"right": [
+				{
+					"percentText": "112.7 - 133.7% (14.3% healed)",
+					"summary": "32 SpA Mega Sceptile Leaf Storm vs. 2 HP  / 0 SpD Mega Gyarados: 194-230 (112.7 - 133.7%) -- guaranteed OHKO",
+					"rollsText": "(194, 198, 198, 200, 204, 206, 210, 210, 212, 216, 218, 218, 222, 224, 228, 230)"
+				},
+				{
+					"percentText": "37.2 - 44.1% (14.3% healed)",
+					"summary": "32 SpA Mega Sceptile Dragon Pulse vs. 2 HP  / 0 SpD Mega Gyarados: 64-76 (37.2 - 44.1%) -- guaranteed OHKO after Leech Seed damage and extra Salt Cure damage",
+					"rollsText": "(64, 64, 66, 66, 67, 67, 69, 69, 70, 70, 72, 72, 73, 73, 75, 76)"
+				},
+				{
+					"percentText": "26.1 - 31.3% (14.3% healed)",
+					"summary": "32 SpA Mega Sceptile Earth Power vs. 2 HP  / 0 SpD Mega Gyarados: 45-54 (26.1 - 31.3%) -- guaranteed OHKO after Leech Seed damage and extra Salt Cure damage",
+					"rollsText": "(45, 46, 46, 47, 48, 48, 49, 49, 50, 50, 51, 51, 52, 52, 53, 54)"
+				},
+				{
+					"percentText": "77.9 - 94.1% (14.3% healed)",
+					"summary": "32 SpA Mega Sceptile Energy Ball vs. 2 HP  / 0 SpD Mega Gyarados: 134-162 (77.9 - 94.1%) -- guaranteed OHKO",
+					"rollsText": "(134, 138, 138, 140, 144, 144, 146, 146, 150, 150, 152, 152, 156, 156, 158, 162)"
+				}
+			]
+		}
+	}
+]

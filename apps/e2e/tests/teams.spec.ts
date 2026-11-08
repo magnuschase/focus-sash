@@ -20,7 +20,8 @@ test('imports a team from Showdown export text and opens it', async ({ page }) =
 	await page.getByRole('button', { name: 'Import team' }).click();
 
 	await expect(toasts(page).getByText('Imported E2E Rain')).toBeVisible();
-	await expect(page).toHaveURL(/\/teams\/[0-9a-f-]{36}$/);
+	// The team's page goes on to its games.
+	await expect(page).toHaveURL(/\/teams\/[0-9a-f-]{36}\/games$/);
 	await expect(page.getByRole('img', { name: 'Archaludon' }).first()).toBeVisible();
 });
 

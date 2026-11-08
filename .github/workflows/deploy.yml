@@ -88,10 +88,11 @@ jobs:
             ServerAliveInterval 30
           EOF
 
-      - name: Copy the Compose files
-        run: scp docker-compose.yml docker-compose.prod.yml server:focus-sash/
+      - name: Copy the deployment files
+        run: scp docker-compose.yml docker-compose.prod.yml .github/scripts/deploy.sh server:focus-sash/
 
+      # Run from a file: piped over stdin, docker compose exec would read the rest of the script.
       - name: Deploy
         env:
           TAG: ${{ steps.image.outputs.tag }}
-        run: ssh server bash -s -- "$TAG" < .github/scripts/deploy.sh
+        run: ssh server bash focus-sash/deploy.sh "$TAG"

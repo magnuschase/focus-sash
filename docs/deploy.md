@@ -116,7 +116,7 @@ start, so going back past a migration means restoring a backup taken before it.
 ## Automatic deployment
 
 [deploy.yml](../.github/workflows/deploy.yml) runs after CD has pushed the images and CI has passed on the same commit.
-It copies the Compose files to the server, saves a dump to `~/backups/focus-sash-pre-deploy.sql.gz`, switches
+It copies the Compose files and the deploy script to the server, saves a dump to `~/backups/focus-sash-pre-deploy.sql.gz`, switches
 `IMAGE_TAG` to that commit's images, waits until they are healthy and removes the older ones. It is skipped until
 `DEPLOY_HOST` is set, and it needs a server that has already been deployed by hand.
 

@@ -18,3 +18,5 @@ next-env.d.ts
 
 # Local Claude Code config (preview servers, skills)
 .claude/
+
+docs/demo.md

@@ -19,7 +19,7 @@ export interface ICreateTestAppOptions {
 /**
  * Boots the real AppModule against the Testcontainers Postgres started in globalSetup, with RabbitMQ
  * replaced by an in-memory publisher (`app.get(JOB_PUBLISHER)`) unless `rabbitmq` is set. Every test
- * file starts without users, teams, species, items and cached replays, so files do not depend on
+ * file starts without users, teams, species, items, tournaments and cached replays, so files do not depend on
  * each other's data.
  */
 export const createTestApp = async ({ override, rabbitmq = false }: ICreateTestAppOptions = {}) => {
@@ -38,6 +38,6 @@ export const createTestApp = async ({ override, rabbitmq = false }: ICreateTestA
 
 	await app
 		.get<Database>(DATABASE)
-		.execute(sql`truncate table users, species, items, replays cascade`);
+		.execute(sql`truncate table users, species, items, replays, tournaments cascade`);
 	return app;
 };

@@ -32,7 +32,6 @@ export const CALC_OPTIONS = {
 	natures: sorted(Object.keys(NATURES)).map((value) => ({ value, label: natureLabel(value) })),
 	types: TYPES.map(toOption),
 	secondTypes: [toOption(NONE), ...TYPES.map(toOption)],
-	categories: ['Physical', 'Special', 'Status'].map(toOption),
 	statuses: [
 		'Healthy',
 		'Poisoned',
@@ -61,6 +60,6 @@ export const CALC_OPTIONS = {
 	],
 	effectTimes: Array.from({ length: 7 }, (_, index) => ({
 		value: String(index),
-		label: `${index}x effect`,
+		label: `${index}x`,
 	})),
 };

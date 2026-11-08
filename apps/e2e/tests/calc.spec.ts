@@ -36,3 +36,35 @@ test('offers a blank calculator without a team', async ({ page }) => {
 	await expect(page.getByRole('combobox', { name: 'Pokémon 1 set' })).toContainText('Aegislash');
 	await expect(page.getByRole('button', { name: /^Load / })).toHaveCount(0);
 });
+
+[1280, 1024, 390].forEach((width) => {
+	test(`keeps every move on one row at ${width}px`, async ({ page }) => {
+		await page.setViewportSize({ width, height: 800 });
+		await signUp(page, `calc-row-${width}`);
+		await page.goto('/calc');
+
+		const row = page.getByRole('group', { name: 'Move 1', exact: true }).first();
+
+		expect((await row.boundingBox())?.height).toBeLessThanOrEqual(40);
+		expect(
+			await row.evaluate(
+				(element: { scrollWidth: number; clientWidth: number }) =>
+					element.scrollWidth <= element.clientWidth
+			)
+		).toBe(true);
+	});
+});
+
+test('changes the category of a move from its icon', async ({ page }) => {
+	await signUp(page, 'calc-category');
+	await page.goto('/calc');
+
+	const category = page
+		.getByRole('group', { name: 'Move 1', exact: true })
+		.first()
+		.getByRole('button', { name: /category/ });
+	const before = await category.getAttribute('aria-label');
+	await category.click();
+
+	await expect(category).not.toHaveAttribute('aria-label', before ?? '');
+});

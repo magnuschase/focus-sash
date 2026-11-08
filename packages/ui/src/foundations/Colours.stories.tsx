@@ -16,6 +16,9 @@ const TOKENS = [
 	['link', 'bg-link'],
 	['success', 'bg-success'],
 	['danger', 'bg-danger'],
+	['category-physical', 'bg-category-physical'],
+	['category-special', 'bg-category-special'],
+	['category-status', 'bg-category-status'],
 ];
 
 /** Archetypes and planned teams are marked with these, always as tints. */

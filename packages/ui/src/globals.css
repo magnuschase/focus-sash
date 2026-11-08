@@ -20,6 +20,9 @@
 	--color-danger: #f87171;
 
 	/* Marks for archetypes and planned teams; only ever used as tints (sprites keep full colour). */
+	--color-category-physical: #f97316;
+	--color-category-special: #60a5fa;
+	--color-category-status: #a1a1aa;
 	--color-palette-rose: #fb7185;
 	--color-palette-orange: #fb923c;
 	--color-palette-amber: #fbbf24;

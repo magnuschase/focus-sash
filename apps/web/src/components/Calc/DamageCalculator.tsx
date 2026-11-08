@@ -2,14 +2,23 @@
 
 import { calculateDamage } from '@focus-sash/calc';
 import { useMemo } from 'react';
+import type { ICalculatorMatch } from './CalculatorMatch.interface';
 import { FieldPanel } from './FieldPanel';
 import { PokemonPanel } from './PokemonPanel';
 import { ResultsPanel } from './ResultsPanel';
 import { useCalculator } from './useCalculator';
 
 /** The results on top; below them the first Pokémon, the field and the second Pokémon. */
-export const DamageCalculator = () => {
-	const { team, opponent, state, setPokemon, pickSet, setField, toggleLocked } = useCalculator();
+export const DamageCalculator = ({
+	match,
+	onSaveResult,
+}: {
+	/** Runs calcs for a match; the active team and the saved opponent slots otherwise. */
+	match?: ICalculatorMatch;
+	onSaveResult?: (summary: string) => void;
+}) => {
+	const { team, opponent, opponentMembers, state, setPokemon, pickSet, setField, toggleLocked } =
+		useCalculator(match);
 	const [left, right] = state.sides;
 	const result = useMemo(
 		() => calculateDamage(left.pokemon, right.pokemon, state.field),
@@ -24,6 +33,7 @@ export const DamageCalculator = () => {
 				shown={state.locked ?? result.best}
 				locked={state.locked}
 				onSelect={toggleLocked}
+				{...(onSaveResult ? { onSaveResult } : {})}
 			/>
 			<div className='grid items-start gap-4 lg:grid-cols-[minmax(0,1fr)_minmax(0,0.9fr)_minmax(0,1fr)]'>
 				<PokemonPanel
@@ -43,6 +53,7 @@ export const DamageCalculator = () => {
 					selection={right.selection}
 					team={team}
 					opponent={opponent}
+					opponentMembers={opponentMembers}
 					opponentMoves={left.pokemon.moves}
 					finalSpeed={result.speeds[1]}
 					onChange={(pokemon) => setPokemon(1, pokemon)}

@@ -229,6 +229,7 @@ export const MatchNotebookForm = ({
 						<GameRow
 							key={index}
 							index={index}
+							team={team}
 							teamSix={teamSix}
 							theirSix={theirSix}
 							canMegaEvolve={canMegaEvolve}

@@ -55,6 +55,8 @@ export interface IComboboxCommonProps {
 	size?: 'sm' | 'default';
 	/** Long values wrap onto more lines instead of being cut off, e.g. in a narrow table cell. */
 	multiline?: boolean;
+	/** Needed inside a dialog, whose scroll lock would keep the list from scrolling otherwise. */
+	modal?: boolean;
 	onBlur?: () => void;
 	'data-testid'?: string;
 }
@@ -138,6 +140,7 @@ export const Combobox = ({
 	renderValue,
 	size = 'default',
 	multiline = false,
+	modal = false,
 	onBlur,
 	'data-testid': dataTestId,
 }: ComboboxProps) => {
@@ -155,6 +158,7 @@ export const Combobox = ({
 
 	return (
 		<Popover
+			modal={modal}
 			open={open}
 			onOpenChange={(next) => {
 				setOpen(next);

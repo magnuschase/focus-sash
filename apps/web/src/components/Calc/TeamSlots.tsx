@@ -7,21 +7,23 @@ import { teamMemberToPokemon } from '@/lib/calc/teamMemberToPokemon';
 
 const SPRITE_SIZE = 36;
 
-/** The active team's six beside a Pokémon, to load any of them with one click. */
+/** A team's sprites beside a Pokémon, to load any of them with one click. */
 export const TeamSlots = ({
 	label,
+	source = 'team',
 	members,
 	selection,
 	onPick,
 }: {
 	label: string;
+	source?: 'team' | 'opponent';
 	members: CalcMember[];
 	selection: string;
 	onPick: (value: string) => void;
 }) => (
 	<div className='flex flex-wrap gap-1' role='group' aria-label={label}>
 		{members.map((member, index) => {
-			const value = calcMemberValue('team', index);
+			const value = calcMemberValue(source, index);
 			const isKnown = teamMemberToPokemon(member) !== null;
 			const description = isKnown
 				? `Load ${member.species.name}`

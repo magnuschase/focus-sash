@@ -46,6 +46,7 @@ export const MoveRow = ({
 			<Combobox
 				aria-label={name}
 				size='sm'
+				modal
 				className='min-w-0 flex-1 text-xs data-[size=sm]:px-2'
 				options={CALC_OPTIONS.moves}
 				value={move.name}

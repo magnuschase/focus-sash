@@ -20,6 +20,7 @@ import { Button, Card, CardHeader, CardTitle, Combobox, Label, MonoLabel } from 
 import { Save } from 'lucide-react';
 import type { ReactNode } from 'react';
 import { CALC_OPTIONS } from '@/lib/calc/calcOptions';
+import type { CalcMember } from '@/lib/calc/CalcMember.type';
 import { calcMemberValue } from '@/lib/calc/calcMemberValue';
 import { MAX_OPPONENT_SLOTS } from '@/lib/calc/MAX_OPPONENT_SLOTS';
 import { PasteImportButton } from '../Notebook/PasteImportButton';
@@ -48,6 +49,7 @@ export const PokemonPanel = ({
 	selection,
 	team,
 	opponent,
+	opponentMembers,
 	opponentMoves,
 	finalSpeed,
 	onChange,
@@ -58,7 +60,9 @@ export const PokemonPanel = ({
 	selection: string;
 	team: Team | null | undefined;
 	/** On the opponent's side: its slots replace the user's team, and can be changed. */
-	opponent?: IOpponentSlotsControls;
+	opponent?: IOpponentSlotsControls | undefined;
+	/** On the opponent's side of a match: its six, which are the note's to change. */
+	opponentMembers?: CalcMember[] | undefined;
 	opponentMoves: ICalcMove[];
 	finalSpeed: number;
 	onChange: (pokemon: ICalcPokemon) => void;
@@ -87,6 +91,17 @@ export const PokemonPanel = ({
 						options: opponent.slots.map(({ id, pokemon: slotted }) => ({
 							value: calcMemberValue('opponent', id),
 							label: `${slotted.forme} (opponent)`,
+						})),
+					},
+				]
+			: []),
+		...(opponentMembers?.length
+			? [
+					{
+						heading: 'Opponent team',
+						options: opponentMembers.map((member, index) => ({
+							value: calcMemberValue('opponent', index),
+							label: `${member.species.name} (opponent)`,
 						})),
 					},
 				]
@@ -128,7 +143,7 @@ export const PokemonPanel = ({
 						</span>
 					)}
 				</div>
-				{opponent ? (
+				{opponent && (
 					<OpponentSlots
 						slots={opponent.slots}
 						selection={selection}
@@ -136,20 +151,29 @@ export const PokemonPanel = ({
 						onOverwrite={opponent.onOverwrite}
 						onDelete={opponent.onDelete}
 					/>
-				) : (
-					team && (
-						<TeamSlots
-							label={`${team.name}: load a member`}
-							members={team.members}
-							selection={selection}
-							onPick={onPickSet}
-						/>
-					)
+				)}
+				{opponentMembers && (
+					<TeamSlots
+						label='Opponent team: load a member'
+						source='opponent'
+						members={opponentMembers}
+						selection={selection}
+						onPick={onPickSet}
+					/>
+				)}
+				{!opponent && !opponentMembers && team && (
+					<TeamSlots
+						label={`${team.name}: load a member`}
+						members={team.members}
+						selection={selection}
+						onPick={onPickSet}
+					/>
 				)}
 			</CardHeader>
 			<Combobox
 				aria-label={`${title} set`}
 				size='sm'
+				modal
 				groups={groups}
 				value={selection}
 				placeholder={pokemon.forme}
@@ -209,6 +233,7 @@ export const PokemonPanel = ({
 					<Combobox
 						aria-label={`${title} ability`}
 						size='sm'
+						modal
 						className='min-w-0 flex-1'
 						options={CALC_OPTIONS.abilities}
 						value={pokemon.ability || CALC_OPTIONS.none}
@@ -250,6 +275,7 @@ export const PokemonPanel = ({
 					<Combobox
 						aria-label={`${title} item`}
 						size='sm'
+						modal
 						className='min-w-0 flex-1'
 						disabled={lockedItem !== undefined}
 						options={CALC_OPTIONS.items}

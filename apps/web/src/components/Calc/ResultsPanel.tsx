@@ -1,7 +1,8 @@
 'use client';
 
 import type { ICalcResult } from '@focus-sash/calc';
-import { Card, MonoLabel, cn, toast } from '@focus-sash/ui';
+import { Button, Card, MonoLabel, cn, toast } from '@focus-sash/ui';
+import { NotebookPen } from 'lucide-react';
 
 export interface ISelectedMove {
 	side: 0 | 1;
@@ -15,12 +16,15 @@ export const ResultsPanel = ({
 	shown,
 	locked,
 	onSelect,
+	onSaveResult,
 }: {
 	result: ICalcResult;
 	names: [string, string];
 	shown: ISelectedMove;
 	locked: ISelectedMove | null;
 	onSelect: (move: ISelectedMove) => void;
+	/** Offers to keep the result shown, e.g. in a game's notes. */
+	onSaveResult?: (summary: string) => void;
 }) => {
 	const detail = result.moves[shown.side][shown.index];
 	const copy = () => {
@@ -73,6 +77,18 @@ export const ResultsPanel = ({
 						{detail.summary}
 					</button>
 					<p className='font-mono text-xs break-words text-muted'>{detail.rollsText}</p>
+					{onSaveResult && (
+						<Button
+							type='button'
+							size='sm'
+							variant='outline'
+							className='mt-1'
+							onClick={() => onSaveResult(detail.summary)}
+						>
+							<NotebookPen aria-hidden />
+							Save to game notes
+						</Button>
+					)}
 				</div>
 			)}
 		</Card>

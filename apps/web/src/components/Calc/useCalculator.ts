@@ -20,6 +20,7 @@ import type { IOpponentSlot } from '@/lib/calc/OpponentSlot.interface';
 import { opponentSlotsStorage } from '@/lib/calc/opponentSlotsStorage';
 import { toSavedPokemon } from '@/lib/calc/toSavedPokemon';
 import { teamMemberToPokemon } from '@/lib/calc/teamMemberToPokemon';
+import type { ICalculatorMatch } from './CalculatorMatch.interface';
 import type { ISelectedMove } from './ResultsPanel';
 
 type SideIndex = 0 | 1;
@@ -88,35 +89,56 @@ const sideOfMember = (member: CalcMember, value: string): ICalcSide | null => {
 	return pokemon && { pokemon, selection: value };
 };
 
-const firstKnownSide = (members: CalcMember[]) =>
+const firstKnownSide = (members: CalcMember[], source: 'team' | 'opponent') =>
 	members
-		.map((member, index) => sideOfMember(member, calcMemberValue('team', index)))
+		.map((member, index) => sideOfMember(member, calcMemberValue(source, index)))
 		.find((side) => side !== null) ?? null;
+
+/** The member asked for, or the first the calculator knows. */
+const startingSide = (members: CalcMember[], source: 'team' | 'opponent', first: number) => {
+	const member = members[first];
+	return (
+		(member && sideOfMember(member, calcMemberValue(source, first))) ??
+		firstKnownSide(members, source)
+	);
+};
+
+const initialState = (match: ICalculatorMatch | undefined): ICalculatorState => {
+	const blank: ICalculatorState = {
+		sides: [firstSide(), firstSide()],
+		field: createField(),
+		locked: null,
+	};
+	const left = match?.team ? startingSide(match.team.members, 'team', match.firstLeft) : null;
+	const right = match ? startingSide(match.opponentMembers, 'opponent', match.firstRight) : null;
+	const withLeft = left ? withSide(blank, 0, left, true) : blank;
+	return right ? withSide(withLeft, 1, right, true) : withLeft;
+};
 
 const slotSide = ({ id, pokemon }: IOpponentSlot): ICalcSide => ({
 	pokemon,
 	selection: calcMemberValue('opponent', id),
 });
 
-/** What is on the calculator, starting from the active team. */
-export const useCalculator = () => {
-	const { data: team } = useActiveTeam();
-	const [state, setState] = useState<ICalculatorState>(() => ({
-		sides: [firstSide(), firstSide()],
-		field: createField(),
-		locked: null,
-	}));
+/** What is on the calculator, starting from a match or else from the active team. */
+export const useCalculator = (match?: ICalculatorMatch) => {
+	const { data: activeTeam } = useActiveTeam();
+	const team = match ? match.team : activeTeam;
+	const usesSlots = !match;
+	const [state, setState] = useState(() => initialState(match));
 	const [slots, setSlots] = useState<IOpponentSlot[]>([]);
-	const [prefilled, setPrefilled] = useState(false);
+	const [prefilled, setPrefilled] = useState(Boolean(match?.team));
 
 	// After mounting: the server has no browser storage to render the same slots from.
 	useEffect(() => {
-		setSlots(opponentSlotsStorage.read());
-	}, []);
+		if (usesSlots) {
+			setSlots(opponentSlotsStorage.read());
+		}
+	}, [usesSlots]);
 
 	if (team && !prefilled) {
 		setPrefilled(true);
-		const first = firstKnownSide(team.members);
+		const first = startingSide(team.members, 'team', match?.firstLeft ?? 0);
 		if (first) {
 			setState((current) => withSide(current, 0, first, true));
 		}
@@ -145,6 +167,10 @@ export const useCalculator = () => {
 			return member ? sideOfMember(member, value) : null;
 		}
 		if (value.startsWith('opponent:')) {
+			const member = match?.opponentMembers[Number(value.slice('opponent:'.length))];
+			if (member) {
+				return sideOfMember(member, value);
+			}
 			const slot = slots.find(({ id }) => calcMemberValue('opponent', id) === value);
 			return slot ? slotSide(slot) : null;
 		}
@@ -169,42 +195,45 @@ export const useCalculator = () => {
 				locked:
 					current.locked?.side === move.side && current.locked.index === move.index ? null : move,
 			})),
-		opponent: {
-			slots,
-			/** A pasted team replaces the slots, and its first Pokémon goes up against the user's. */
-			onImport: (paste: ParsedPaste) => {
-				const known = paste.members.flatMap((member) => {
-					const pokemon = teamMemberToPokemon(member);
-					return pokemon ? [pokemon] : [];
-				});
-				const leftOut = paste.members.filter((member) => teamMemberToPokemon(member) === null);
-				if (leftOut.length > 0) {
-					toast.warning(
-						`Not in Champions: ${leftOut.map((member) => member.species.name).join(', ')}`
-					);
+		opponentMembers: match?.opponentMembers,
+		opponent: usesSlots
+			? {
+					slots,
+					/** A pasted team replaces the slots, and its first Pokémon goes up against the user's. */
+					onImport: (paste: ParsedPaste) => {
+						const known = paste.members.flatMap((member) => {
+							const pokemon = teamMemberToPokemon(member);
+							return pokemon ? [pokemon] : [];
+						});
+						const leftOut = paste.members.filter((member) => teamMemberToPokemon(member) === null);
+						if (leftOut.length > 0) {
+							toast.warning(
+								`Not in Champions: ${leftOut.map((member) => member.species.name).join(', ')}`
+							);
+						}
+						const next = known
+							.slice(0, MAX_OPPONENT_SLOTS)
+							.map((pokemon, index) => ({ id: index + 1, pokemon }));
+						changeSlots(next);
+						if (next[0]) {
+							showSlot(next[0]);
+						}
+					},
+					onSave: () => {
+						if (slots.length < MAX_OPPONENT_SLOTS) {
+							const id = Math.max(0, ...slots.map((slot) => slot.id)) + 1;
+							changeSlots([...slots, { id, pokemon: currentOpponent() }]);
+							selectSlot(id);
+						}
+					},
+					onOverwrite: (id: number) => {
+						changeSlots(
+							slots.map((slot) => (slot.id === id ? { id, pokemon: currentOpponent() } : slot))
+						);
+						selectSlot(id);
+					},
+					onDelete: (id: number) => changeSlots(slots.filter((slot) => slot.id !== id)),
 				}
-				const next = known
-					.slice(0, MAX_OPPONENT_SLOTS)
-					.map((pokemon, index) => ({ id: index + 1, pokemon }));
-				changeSlots(next);
-				if (next[0]) {
-					showSlot(next[0]);
-				}
-			},
-			onSave: () => {
-				if (slots.length < MAX_OPPONENT_SLOTS) {
-					const id = Math.max(0, ...slots.map((slot) => slot.id)) + 1;
-					changeSlots([...slots, { id, pokemon: currentOpponent() }]);
-					selectSlot(id);
-				}
-			},
-			onOverwrite: (id: number) => {
-				changeSlots(
-					slots.map((slot) => (slot.id === id ? { id, pokemon: currentOpponent() } : slot))
-				);
-				selectSlot(id);
-			},
-			onDelete: (id: number) => changeSlots(slots.filter((slot) => slot.id !== id)),
-		},
+			: undefined,
 	};
 };

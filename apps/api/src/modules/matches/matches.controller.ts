@@ -18,6 +18,7 @@ import {
 	ApiTags,
 } from '@nestjs/swagger';
 import type { ISessionUser } from '../../auth/SessionUser.interface';
+import { ApiConflict } from '../../common/decorators/ApiConflict.decorator';
 import { CurrentUser } from '../../common/decorators/CurrentUser.decorator';
 import {
 	CreateMatchDto,
@@ -61,6 +62,7 @@ export class MatchesController {
 
 	/** Notes a match by hand, e.g. from a Pokémon Champions tournament, with its games and picks. */
 	@Post()
+	@ApiConflict('TEAM_ARCHIVED', 'SET_ALREADY_DECIDED')
 	@HttpCode(201)
 	@ApiCreatedResponse({ type: MatchDto })
 	create(@CurrentUser() user: ISessionUser, @Body() body: CreateMatchDto) {
@@ -84,6 +86,7 @@ export class MatchesController {
 	 * count for that team whatever their six.
 	 */
 	@Post('move')
+	@ApiConflict('TEAM_ARCHIVED', 'FORMAT_MISMATCH')
 	@HttpCode(200)
 	@ApiOkResponse({ type: MoveMatchesResultDto })
 	move(@CurrentUser() user: ISessionUser, @Body() body: MoveMatchesDto) {
@@ -118,6 +121,7 @@ export class MatchesController {
 	 * `409 STALE_VERSION`. Every edit is stored as a revision.
 	 */
 	@Patch(':id')
+	@ApiConflict('STALE_VERSION', 'SET_ALREADY_DECIDED')
 	@ApiOkResponse({ type: MatchDetailDto })
 	update(
 		@CurrentUser() user: ISessionUser,
@@ -153,6 +157,7 @@ export class MatchesController {
 	 * keeps their version (business rule 3).
 	 */
 	@Post(':id/source-proposal')
+	@ApiConflict('NO_SOURCE_PROPOSAL')
 	@HttpCode(200)
 	@ApiOkResponse({ type: MatchDetailDto })
 	resolveSourceProposal(
@@ -168,6 +173,7 @@ export class MatchesController {
 	 * (`409 STALE_VERSION` otherwise).
 	 */
 	@Post(':id/revisions/:revision/restore')
+	@ApiConflict('STALE_VERSION', 'ALREADY_CURRENT', 'REPLAY_IN_ANOTHER_MATCH')
 	@HttpCode(200)
 	@ApiOkResponse({ type: MatchDetailDto })
 	restore(

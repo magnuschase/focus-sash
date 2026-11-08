@@ -15,6 +15,16 @@
 								}
 							}
 						}
+					},
+					"default": {
+						"description": "Any other error, in the same format, e.g. `502` from an outside service",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/ApiErrorDto"
+								}
+							}
+						}
 					}
 				},
 				"tags": ["auth"]
@@ -34,6 +44,16 @@
 								}
 							}
 						}
+					},
+					"default": {
+						"description": "Any other error, in the same format, e.g. `502` from an outside service",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/ApiErrorDto"
+								}
+							}
+						}
 					}
 				},
 				"tags": ["health"]
@@ -50,6 +70,26 @@
 							"application/json": {
 								"schema": {
 									"$ref": "#/components/schemas/MeDto"
+								}
+							}
+						}
+					},
+					"401": {
+						"description": "No valid session: `UNAUTHORIZED`",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/ApiErrorDto"
+								}
+							}
+						}
+					},
+					"default": {
+						"description": "Any other error, in the same format, e.g. `502` from an outside service",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/ApiErrorDto"
 								}
 							}
 						}
@@ -119,6 +159,46 @@
 								}
 							}
 						}
+					},
+					"400": {
+						"description": "The input is invalid; `details` lists the problems",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/ApiErrorDto"
+								}
+							}
+						}
+					},
+					"401": {
+						"description": "No valid session: `UNAUTHORIZED`",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/ApiErrorDto"
+								}
+							}
+						}
+					},
+					"403": {
+						"description": "Only for this role: admin; `FORBIDDEN` otherwise",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/ApiErrorDto"
+								}
+							}
+						}
+					},
+					"default": {
+						"description": "Any other error, in the same format, e.g. `502` from an outside service",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/ApiErrorDto"
+								}
+							}
+						}
 					}
 				},
 				"security": [
@@ -164,6 +244,66 @@
 								}
 							}
 						}
+					},
+					"400": {
+						"description": "The input is invalid; `details` lists the problems",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/ApiErrorDto"
+								}
+							}
+						}
+					},
+					"401": {
+						"description": "No valid session: `UNAUTHORIZED`",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/ApiErrorDto"
+								}
+							}
+						}
+					},
+					"403": {
+						"description": "Only for this role: admin; `FORBIDDEN` otherwise",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/ApiErrorDto"
+								}
+							}
+						}
+					},
+					"404": {
+						"description": "Not found; what belongs to another user counts as not found",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/ApiErrorDto"
+								}
+							}
+						}
+					},
+					"409": {
+						"description": "Breaks a business rule: `USER_DEACTIVATED`, `CANNOT_DEMOTE_SELF`, `LAST_ADMIN`",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/ApiErrorDto"
+								}
+							}
+						}
+					},
+					"default": {
+						"description": "Any other error, in the same format, e.g. `502` from an outside service",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/ApiErrorDto"
+								}
+							}
+						}
 					}
 				},
 				"security": [
@@ -199,6 +339,66 @@
 								}
 							}
 						}
+					},
+					"400": {
+						"description": "The input is invalid; `details` lists the problems",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/ApiErrorDto"
+								}
+							}
+						}
+					},
+					"401": {
+						"description": "No valid session: `UNAUTHORIZED`",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/ApiErrorDto"
+								}
+							}
+						}
+					},
+					"403": {
+						"description": "Only for this role: admin; `FORBIDDEN` otherwise",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/ApiErrorDto"
+								}
+							}
+						}
+					},
+					"404": {
+						"description": "Not found; what belongs to another user counts as not found",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/ApiErrorDto"
+								}
+							}
+						}
+					},
+					"409": {
+						"description": "Breaks a business rule: `CANNOT_DEACTIVATE_ADMIN`",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/ApiErrorDto"
+								}
+							}
+						}
+					},
+					"default": {
+						"description": "Any other error, in the same format, e.g. `502` from an outside service",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/ApiErrorDto"
+								}
+							}
+						}
 					}
 				},
 				"security": [
@@ -231,6 +431,56 @@
 							"application/json": {
 								"schema": {
 									"$ref": "#/components/schemas/AdminUserDto"
+								}
+							}
+						}
+					},
+					"400": {
+						"description": "The input is invalid; `details` lists the problems",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/ApiErrorDto"
+								}
+							}
+						}
+					},
+					"401": {
+						"description": "No valid session: `UNAUTHORIZED`",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/ApiErrorDto"
+								}
+							}
+						}
+					},
+					"403": {
+						"description": "Only for this role: admin; `FORBIDDEN` otherwise",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/ApiErrorDto"
+								}
+							}
+						}
+					},
+					"404": {
+						"description": "Not found; what belongs to another user counts as not found",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/ApiErrorDto"
+								}
+							}
+						}
+					},
+					"default": {
+						"description": "Any other error, in the same format, e.g. `502` from an outside service",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/ApiErrorDto"
 								}
 							}
 						}
@@ -291,6 +541,36 @@
 								}
 							}
 						}
+					},
+					"400": {
+						"description": "The input is invalid; `details` lists the problems",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/ApiErrorDto"
+								}
+							}
+						}
+					},
+					"401": {
+						"description": "No valid session: `UNAUTHORIZED`",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/ApiErrorDto"
+								}
+							}
+						}
+					},
+					"default": {
+						"description": "Any other error, in the same format, e.g. `502` from an outside service",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/ApiErrorDto"
+								}
+							}
+						}
 					}
 				},
 				"security": [
@@ -323,6 +603,46 @@
 							"application/json": {
 								"schema": {
 									"$ref": "#/components/schemas/SpeciesDto"
+								}
+							}
+						}
+					},
+					"400": {
+						"description": "The input is invalid; `details` lists the problems",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/ApiErrorDto"
+								}
+							}
+						}
+					},
+					"401": {
+						"description": "No valid session: `UNAUTHORIZED`",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/ApiErrorDto"
+								}
+							}
+						}
+					},
+					"404": {
+						"description": "Not found; what belongs to another user counts as not found",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/ApiErrorDto"
+								}
+							}
+						}
+					},
+					"default": {
+						"description": "Any other error, in the same format, e.g. `502` from an outside service",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/ApiErrorDto"
 								}
 							}
 						}
@@ -401,6 +721,36 @@
 								}
 							}
 						}
+					},
+					"400": {
+						"description": "The input is invalid; `details` lists the problems",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/ApiErrorDto"
+								}
+							}
+						}
+					},
+					"401": {
+						"description": "No valid session: `UNAUTHORIZED`",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/ApiErrorDto"
+								}
+							}
+						}
+					},
+					"default": {
+						"description": "Any other error, in the same format, e.g. `502` from an outside service",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/ApiErrorDto"
+								}
+							}
+						}
 					}
 				},
 				"security": [
@@ -458,6 +808,36 @@
 								}
 							}
 						}
+					},
+					"400": {
+						"description": "The input is invalid; `details` lists the problems",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/ApiErrorDto"
+								}
+							}
+						}
+					},
+					"401": {
+						"description": "No valid session: `UNAUTHORIZED`",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/ApiErrorDto"
+								}
+							}
+						}
+					},
+					"default": {
+						"description": "Any other error, in the same format, e.g. `502` from an outside service",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/ApiErrorDto"
+								}
+							}
+						}
 					}
 				},
 				"security": [
@@ -485,6 +865,26 @@
 								}
 							}
 						}
+					},
+					"401": {
+						"description": "No valid session: `UNAUTHORIZED`",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/ApiErrorDto"
+								}
+							}
+						}
+					},
+					"default": {
+						"description": "Any other error, in the same format, e.g. `502` from an outside service",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/ApiErrorDto"
+								}
+							}
+						}
 					}
 				},
 				"security": [
@@ -506,6 +906,36 @@
 							"application/json": {
 								"schema": {
 									"$ref": "#/components/schemas/DexSyncResultDto"
+								}
+							}
+						}
+					},
+					"401": {
+						"description": "No valid session: `UNAUTHORIZED`",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/ApiErrorDto"
+								}
+							}
+						}
+					},
+					"403": {
+						"description": "Only for this role: admin; `FORBIDDEN` otherwise",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/ApiErrorDto"
+								}
+							}
+						}
+					},
+					"default": {
+						"description": "Any other error, in the same format, e.g. `502` from an outside service",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/ApiErrorDto"
 								}
 							}
 						}
@@ -584,6 +1014,36 @@
 								}
 							}
 						}
+					},
+					"400": {
+						"description": "The input is invalid; `details` lists the problems",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/ApiErrorDto"
+								}
+							}
+						}
+					},
+					"401": {
+						"description": "No valid session: `UNAUTHORIZED`",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/ApiErrorDto"
+								}
+							}
+						}
+					},
+					"default": {
+						"description": "Any other error, in the same format, e.g. `502` from an outside service",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/ApiErrorDto"
+								}
+							}
+						}
 					}
 				},
 				"security": [
@@ -613,6 +1073,36 @@
 							"application/json": {
 								"schema": {
 									"$ref": "#/components/schemas/TeamDto"
+								}
+							}
+						}
+					},
+					"400": {
+						"description": "The input is invalid; `details` lists the problems",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/ApiErrorDto"
+								}
+							}
+						}
+					},
+					"401": {
+						"description": "No valid session: `UNAUTHORIZED`",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/ApiErrorDto"
+								}
+							}
+						}
+					},
+					"default": {
+						"description": "Any other error, in the same format, e.g. `502` from an outside service",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/ApiErrorDto"
 								}
 							}
 						}
@@ -648,6 +1138,46 @@
 							"application/json": {
 								"schema": {
 									"$ref": "#/components/schemas/TeamDto"
+								}
+							}
+						}
+					},
+					"400": {
+						"description": "The input is invalid; `details` lists the problems",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/ApiErrorDto"
+								}
+							}
+						}
+					},
+					"401": {
+						"description": "No valid session: `UNAUTHORIZED`",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/ApiErrorDto"
+								}
+							}
+						}
+					},
+					"404": {
+						"description": "Not found; what belongs to another user counts as not found",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/ApiErrorDto"
+								}
+							}
+						}
+					},
+					"default": {
+						"description": "Any other error, in the same format, e.g. `502` from an outside service",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/ApiErrorDto"
 								}
 							}
 						}
@@ -694,6 +1224,46 @@
 								}
 							}
 						}
+					},
+					"400": {
+						"description": "The input is invalid; `details` lists the problems",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/ApiErrorDto"
+								}
+							}
+						}
+					},
+					"401": {
+						"description": "No valid session: `UNAUTHORIZED`",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/ApiErrorDto"
+								}
+							}
+						}
+					},
+					"404": {
+						"description": "Not found; what belongs to another user counts as not found",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/ApiErrorDto"
+								}
+							}
+						}
+					},
+					"default": {
+						"description": "Any other error, in the same format, e.g. `502` from an outside service",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/ApiErrorDto"
+								}
+							}
+						}
 					}
 				},
 				"security": [
@@ -729,6 +1299,56 @@
 				"responses": {
 					"204": {
 						"description": ""
+					},
+					"400": {
+						"description": "The input is invalid; `details` lists the problems",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/ApiErrorDto"
+								}
+							}
+						}
+					},
+					"401": {
+						"description": "No valid session: `UNAUTHORIZED`",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/ApiErrorDto"
+								}
+							}
+						}
+					},
+					"404": {
+						"description": "Not found; what belongs to another user counts as not found",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/ApiErrorDto"
+								}
+							}
+						}
+					},
+					"409": {
+						"description": "Breaks a business rule: `TEAM_HAS_MATCHES`",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/ApiErrorDto"
+								}
+							}
+						}
+					},
+					"default": {
+						"description": "Any other error, in the same format, e.g. `502` from an outside service",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/ApiErrorDto"
+								}
+							}
+						}
 					}
 				},
 				"security": [
@@ -760,6 +1380,36 @@
 							"application/json": {
 								"schema": {
 									"$ref": "#/components/schemas/ParsedPasteDto"
+								}
+							}
+						}
+					},
+					"400": {
+						"description": "The input is invalid; `details` lists the problems",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/ApiErrorDto"
+								}
+							}
+						}
+					},
+					"401": {
+						"description": "No valid session: `UNAUTHORIZED`",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/ApiErrorDto"
+								}
+							}
+						}
+					},
+					"default": {
+						"description": "Any other error, in the same format, e.g. `502` from an outside service",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/ApiErrorDto"
 								}
 							}
 						}
@@ -798,6 +1448,56 @@
 								}
 							}
 						}
+					},
+					"400": {
+						"description": "The input is invalid; `details` lists the problems",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/ApiErrorDto"
+								}
+							}
+						}
+					},
+					"401": {
+						"description": "No valid session: `UNAUTHORIZED`",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/ApiErrorDto"
+								}
+							}
+						}
+					},
+					"404": {
+						"description": "Not found; what belongs to another user counts as not found",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/ApiErrorDto"
+								}
+							}
+						}
+					},
+					"409": {
+						"description": "Breaks a business rule: `TEAM_ARCHIVED`",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/ApiErrorDto"
+								}
+							}
+						}
+					},
+					"default": {
+						"description": "Any other error, in the same format, e.g. `502` from an outside service",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/ApiErrorDto"
+								}
+							}
+						}
 					}
 				},
 				"security": [
@@ -830,6 +1530,46 @@
 							"application/json": {
 								"schema": {
 									"$ref": "#/components/schemas/TeamDto"
+								}
+							}
+						}
+					},
+					"400": {
+						"description": "The input is invalid; `details` lists the problems",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/ApiErrorDto"
+								}
+							}
+						}
+					},
+					"401": {
+						"description": "No valid session: `UNAUTHORIZED`",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/ApiErrorDto"
+								}
+							}
+						}
+					},
+					"404": {
+						"description": "Not found; what belongs to another user counts as not found",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/ApiErrorDto"
+								}
+							}
+						}
+					},
+					"default": {
+						"description": "Any other error, in the same format, e.g. `502` from an outside service",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/ApiErrorDto"
 								}
 							}
 						}
@@ -868,6 +1608,46 @@
 								}
 							}
 						}
+					},
+					"400": {
+						"description": "The input is invalid; `details` lists the problems",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/ApiErrorDto"
+								}
+							}
+						}
+					},
+					"401": {
+						"description": "No valid session: `UNAUTHORIZED`",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/ApiErrorDto"
+								}
+							}
+						}
+					},
+					"404": {
+						"description": "Not found; what belongs to another user counts as not found",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/ApiErrorDto"
+								}
+							}
+						}
+					},
+					"default": {
+						"description": "Any other error, in the same format, e.g. `502` from an outside service",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/ApiErrorDto"
+								}
+							}
+						}
 					}
 				},
 				"security": [
@@ -892,6 +1672,26 @@
 									"items": {
 										"$ref": "#/components/schemas/PlayerAliasDto"
 									}
+								}
+							}
+						}
+					},
+					"401": {
+						"description": "No valid session: `UNAUTHORIZED`",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/ApiErrorDto"
+								}
+							}
+						}
+					},
+					"default": {
+						"description": "Any other error, in the same format, e.g. `502` from an outside service",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/ApiErrorDto"
 								}
 							}
 						}
@@ -927,6 +1727,46 @@
 								}
 							}
 						}
+					},
+					"400": {
+						"description": "The input is invalid; `details` lists the problems",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/ApiErrorDto"
+								}
+							}
+						}
+					},
+					"401": {
+						"description": "No valid session: `UNAUTHORIZED`",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/ApiErrorDto"
+								}
+							}
+						}
+					},
+					"409": {
+						"description": "Breaks a business rule: `ALIAS_LIMIT`, `ALIAS_EXISTS`",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/ApiErrorDto"
+								}
+							}
+						}
+					},
+					"default": {
+						"description": "Any other error, in the same format, e.g. `502` from an outside service",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/ApiErrorDto"
+								}
+							}
+						}
 					}
 				},
 				"security": [
@@ -955,6 +1795,46 @@
 				"responses": {
 					"204": {
 						"description": ""
+					},
+					"400": {
+						"description": "The input is invalid; `details` lists the problems",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/ApiErrorDto"
+								}
+							}
+						}
+					},
+					"401": {
+						"description": "No valid session: `UNAUTHORIZED`",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/ApiErrorDto"
+								}
+							}
+						}
+					},
+					"404": {
+						"description": "Not found; what belongs to another user counts as not found",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/ApiErrorDto"
+								}
+							}
+						}
+					},
+					"default": {
+						"description": "Any other error, in the same format, e.g. `502` from an outside service",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/ApiErrorDto"
+								}
+							}
+						}
 					}
 				},
 				"security": [
@@ -972,6 +1852,26 @@
 				"responses": {
 					"200": {
 						"description": "text/event-stream of `progress` events carrying an ImportJob"
+					},
+					"401": {
+						"description": "No valid session: `UNAUTHORIZED`",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/ApiErrorDto"
+								}
+							}
+						}
+					},
+					"default": {
+						"description": "Any other error, in the same format, e.g. `502` from an outside service",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/ApiErrorDto"
+								}
+							}
+						}
 					}
 				},
 				"security": [
@@ -1031,6 +1931,36 @@
 								}
 							}
 						}
+					},
+					"400": {
+						"description": "The input is invalid; `details` lists the problems",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/ApiErrorDto"
+								}
+							}
+						}
+					},
+					"401": {
+						"description": "No valid session: `UNAUTHORIZED`",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/ApiErrorDto"
+								}
+							}
+						}
+					},
+					"default": {
+						"description": "Any other error, in the same format, e.g. `502` from an outside service",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/ApiErrorDto"
+								}
+							}
+						}
 					}
 				},
 				"security": [
@@ -1063,6 +1993,46 @@
 							"application/json": {
 								"schema": {
 									"$ref": "#/components/schemas/ImportJobDto"
+								}
+							}
+						}
+					},
+					"400": {
+						"description": "The input is invalid; `details` lists the problems",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/ApiErrorDto"
+								}
+							}
+						}
+					},
+					"401": {
+						"description": "No valid session: `UNAUTHORIZED`",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/ApiErrorDto"
+								}
+							}
+						}
+					},
+					"404": {
+						"description": "Not found; what belongs to another user counts as not found",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/ApiErrorDto"
+								}
+							}
+						}
+					},
+					"default": {
+						"description": "Any other error, in the same format, e.g. `502` from an outside service",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/ApiErrorDto"
 								}
 							}
 						}
@@ -1132,6 +2102,46 @@
 								}
 							}
 						}
+					},
+					"400": {
+						"description": "The input is invalid; `details` lists the problems",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/ApiErrorDto"
+								}
+							}
+						}
+					},
+					"401": {
+						"description": "No valid session: `UNAUTHORIZED`",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/ApiErrorDto"
+								}
+							}
+						}
+					},
+					"404": {
+						"description": "Not found; what belongs to another user counts as not found",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/ApiErrorDto"
+								}
+							}
+						}
+					},
+					"default": {
+						"description": "Any other error, in the same format, e.g. `502` from an outside service",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/ApiErrorDto"
+								}
+							}
+						}
 					}
 				},
 				"security": [
@@ -1163,6 +2173,46 @@
 							"application/json": {
 								"schema": {
 									"$ref": "#/components/schemas/ImportJobDto"
+								}
+							}
+						}
+					},
+					"400": {
+						"description": "The input is invalid; `details` lists the problems",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/ApiErrorDto"
+								}
+							}
+						}
+					},
+					"401": {
+						"description": "No valid session: `UNAUTHORIZED`",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/ApiErrorDto"
+								}
+							}
+						}
+					},
+					"409": {
+						"description": "Breaks a business rule: `NO_TEAMS`, `TEAM_ARCHIVED`, `NO_SHOWDOWN_ALIAS`",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/ApiErrorDto"
+								}
+							}
+						}
+					},
+					"default": {
+						"description": "Any other error, in the same format, e.g. `502` from an outside service",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/ApiErrorDto"
 								}
 							}
 						}
@@ -1200,6 +2250,46 @@
 								}
 							}
 						}
+					},
+					"400": {
+						"description": "The input is invalid; `details` lists the problems",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/ApiErrorDto"
+								}
+							}
+						}
+					},
+					"401": {
+						"description": "No valid session: `UNAUTHORIZED`",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/ApiErrorDto"
+								}
+							}
+						}
+					},
+					"409": {
+						"description": "Breaks a business rule: `NO_TEAMS`, `TEAM_ARCHIVED`",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/ApiErrorDto"
+								}
+							}
+						}
+					},
+					"default": {
+						"description": "Any other error, in the same format, e.g. `502` from an outside service",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/ApiErrorDto"
+								}
+							}
+						}
 					}
 				},
 				"security": [
@@ -1232,6 +2322,36 @@
 							"application/json": {
 								"schema": {
 									"$ref": "#/components/schemas/PasrsReportDto"
+								}
+							}
+						}
+					},
+					"400": {
+						"description": "The input is invalid; `details` lists the problems",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/ApiErrorDto"
+								}
+							}
+						}
+					},
+					"401": {
+						"description": "No valid session: `UNAUTHORIZED`",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/ApiErrorDto"
+								}
+							}
+						}
+					},
+					"default": {
+						"description": "Any other error, in the same format, e.g. `502` from an outside service",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/ApiErrorDto"
 								}
 							}
 						}
@@ -1282,6 +2402,36 @@
 								}
 							}
 						}
+					},
+					"400": {
+						"description": "The input is invalid; `details` lists the problems",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/ApiErrorDto"
+								}
+							}
+						}
+					},
+					"401": {
+						"description": "No valid session: `UNAUTHORIZED`",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/ApiErrorDto"
+								}
+							}
+						}
+					},
+					"default": {
+						"description": "Any other error, in the same format, e.g. `502` from an outside service",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/ApiErrorDto"
+								}
+							}
+						}
 					}
 				},
 				"security": [
@@ -1326,6 +2476,36 @@
 							"application/json": {
 								"schema": {
 									"$ref": "#/components/schemas/TeamUsageDto"
+								}
+							}
+						}
+					},
+					"400": {
+						"description": "The input is invalid; `details` lists the problems",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/ApiErrorDto"
+								}
+							}
+						}
+					},
+					"401": {
+						"description": "No valid session: `UNAUTHORIZED`",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/ApiErrorDto"
+								}
+							}
+						}
+					},
+					"default": {
+						"description": "Any other error, in the same format, e.g. `502` from an outside service",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/ApiErrorDto"
 								}
 							}
 						}
@@ -1376,6 +2556,36 @@
 								}
 							}
 						}
+					},
+					"400": {
+						"description": "The input is invalid; `details` lists the problems",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/ApiErrorDto"
+								}
+							}
+						}
+					},
+					"401": {
+						"description": "No valid session: `UNAUTHORIZED`",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/ApiErrorDto"
+								}
+							}
+						}
+					},
+					"default": {
+						"description": "Any other error, in the same format, e.g. `502` from an outside service",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/ApiErrorDto"
+								}
+							}
+						}
 					}
 				},
 				"security": [
@@ -1420,6 +2630,36 @@
 							"application/json": {
 								"schema": {
 									"$ref": "#/components/schemas/TeamMovesDto"
+								}
+							}
+						}
+					},
+					"400": {
+						"description": "The input is invalid; `details` lists the problems",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/ApiErrorDto"
+								}
+							}
+						}
+					},
+					"401": {
+						"description": "No valid session: `UNAUTHORIZED`",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/ApiErrorDto"
+								}
+							}
+						}
+					},
+					"default": {
+						"description": "Any other error, in the same format, e.g. `502` from an outside service",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/ApiErrorDto"
 								}
 							}
 						}
@@ -1470,6 +2710,36 @@
 								}
 							}
 						}
+					},
+					"400": {
+						"description": "The input is invalid; `details` lists the problems",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/ApiErrorDto"
+								}
+							}
+						}
+					},
+					"401": {
+						"description": "No valid session: `UNAUTHORIZED`",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/ApiErrorDto"
+								}
+							}
+						}
+					},
+					"default": {
+						"description": "Any other error, in the same format, e.g. `502` from an outside service",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/ApiErrorDto"
+								}
+							}
+						}
 					}
 				},
 				"security": [
@@ -1501,6 +2771,36 @@
 							"application/json": {
 								"schema": {
 									"$ref": "#/components/schemas/ArchetypeMatrixDto"
+								}
+							}
+						}
+					},
+					"400": {
+						"description": "The input is invalid; `details` lists the problems",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/ApiErrorDto"
+								}
+							}
+						}
+					},
+					"401": {
+						"description": "No valid session: `UNAUTHORIZED`",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/ApiErrorDto"
+								}
+							}
+						}
+					},
+					"default": {
+						"description": "Any other error, in the same format, e.g. `502` from an outside service",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/ApiErrorDto"
 								}
 							}
 						}
@@ -1641,6 +2941,36 @@
 								}
 							}
 						}
+					},
+					"400": {
+						"description": "The input is invalid; `details` lists the problems",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/ApiErrorDto"
+								}
+							}
+						}
+					},
+					"401": {
+						"description": "No valid session: `UNAUTHORIZED`",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/ApiErrorDto"
+								}
+							}
+						}
+					},
+					"default": {
+						"description": "Any other error, in the same format, e.g. `502` from an outside service",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/ApiErrorDto"
+								}
+							}
+						}
 					}
 				},
 				"security": [
@@ -1673,6 +3003,46 @@
 								}
 							}
 						}
+					},
+					"400": {
+						"description": "The input is invalid; `details` lists the problems",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/ApiErrorDto"
+								}
+							}
+						}
+					},
+					"401": {
+						"description": "No valid session: `UNAUTHORIZED`",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/ApiErrorDto"
+								}
+							}
+						}
+					},
+					"409": {
+						"description": "Breaks a business rule: `TEAM_ARCHIVED`, `SET_ALREADY_DECIDED`",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/ApiErrorDto"
+								}
+							}
+						}
+					},
+					"default": {
+						"description": "Any other error, in the same format, e.g. `502` from an outside service",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/ApiErrorDto"
+								}
+							}
+						}
 					}
 				},
 				"security": [
@@ -1694,6 +3064,26 @@
 							"application/json": {
 								"schema": {
 									"$ref": "#/components/schemas/SortMatchesResultDto"
+								}
+							}
+						}
+					},
+					"401": {
+						"description": "No valid session: `UNAUTHORIZED`",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/ApiErrorDto"
+								}
+							}
+						}
+					},
+					"default": {
+						"description": "Any other error, in the same format, e.g. `502` from an outside service",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/ApiErrorDto"
 								}
 							}
 						}
@@ -1731,6 +3121,46 @@
 								}
 							}
 						}
+					},
+					"400": {
+						"description": "The input is invalid; `details` lists the problems",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/ApiErrorDto"
+								}
+							}
+						}
+					},
+					"401": {
+						"description": "No valid session: `UNAUTHORIZED`",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/ApiErrorDto"
+								}
+							}
+						}
+					},
+					"409": {
+						"description": "Breaks a business rule: `TEAM_ARCHIVED`, `FORMAT_MISMATCH`",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/ApiErrorDto"
+								}
+							}
+						}
+					},
+					"default": {
+						"description": "Any other error, in the same format, e.g. `502` from an outside service",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/ApiErrorDto"
+								}
+							}
+						}
 					}
 				},
 				"security": [
@@ -1762,6 +3192,36 @@
 							"application/json": {
 								"schema": {
 									"$ref": "#/components/schemas/KeepMatchesResultDto"
+								}
+							}
+						}
+					},
+					"400": {
+						"description": "The input is invalid; `details` lists the problems",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/ApiErrorDto"
+								}
+							}
+						}
+					},
+					"401": {
+						"description": "No valid session: `UNAUTHORIZED`",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/ApiErrorDto"
+								}
+							}
+						}
+					},
+					"default": {
+						"description": "Any other error, in the same format, e.g. `502` from an outside service",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/ApiErrorDto"
 								}
 							}
 						}
@@ -1799,6 +3259,36 @@
 								}
 							}
 						}
+					},
+					"400": {
+						"description": "The input is invalid; `details` lists the problems",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/ApiErrorDto"
+								}
+							}
+						}
+					},
+					"401": {
+						"description": "No valid session: `UNAUTHORIZED`",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/ApiErrorDto"
+								}
+							}
+						}
+					},
+					"default": {
+						"description": "Any other error, in the same format, e.g. `502` from an outside service",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/ApiErrorDto"
+								}
+							}
+						}
 					}
 				},
 				"security": [
@@ -1831,6 +3321,46 @@
 							"application/json": {
 								"schema": {
 									"$ref": "#/components/schemas/MatchDetailDto"
+								}
+							}
+						}
+					},
+					"400": {
+						"description": "The input is invalid; `details` lists the problems",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/ApiErrorDto"
+								}
+							}
+						}
+					},
+					"401": {
+						"description": "No valid session: `UNAUTHORIZED`",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/ApiErrorDto"
+								}
+							}
+						}
+					},
+					"404": {
+						"description": "Not found; what belongs to another user counts as not found",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/ApiErrorDto"
+								}
+							}
+						}
+					},
+					"default": {
+						"description": "Any other error, in the same format, e.g. `502` from an outside service",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/ApiErrorDto"
 								}
 							}
 						}
@@ -1877,6 +3407,56 @@
 								}
 							}
 						}
+					},
+					"400": {
+						"description": "The input is invalid; `details` lists the problems",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/ApiErrorDto"
+								}
+							}
+						}
+					},
+					"401": {
+						"description": "No valid session: `UNAUTHORIZED`",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/ApiErrorDto"
+								}
+							}
+						}
+					},
+					"404": {
+						"description": "Not found; what belongs to another user counts as not found",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/ApiErrorDto"
+								}
+							}
+						}
+					},
+					"409": {
+						"description": "Breaks a business rule: `STALE_VERSION`, `SET_ALREADY_DECIDED`",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/ApiErrorDto"
+								}
+							}
+						}
+					},
+					"default": {
+						"description": "Any other error, in the same format, e.g. `502` from an outside service",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/ApiErrorDto"
+								}
+							}
+						}
 					}
 				},
 				"security": [
@@ -1903,6 +3483,46 @@
 				"responses": {
 					"204": {
 						"description": ""
+					},
+					"400": {
+						"description": "The input is invalid; `details` lists the problems",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/ApiErrorDto"
+								}
+							}
+						}
+					},
+					"401": {
+						"description": "No valid session: `UNAUTHORIZED`",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/ApiErrorDto"
+								}
+							}
+						}
+					},
+					"404": {
+						"description": "Not found; what belongs to another user counts as not found",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/ApiErrorDto"
+								}
+							}
+						}
+					},
+					"default": {
+						"description": "Any other error, in the same format, e.g. `502` from an outside service",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/ApiErrorDto"
+								}
+							}
+						}
 					}
 				},
 				"security": [
@@ -1951,6 +3571,46 @@
 								}
 							}
 						}
+					},
+					"400": {
+						"description": "The input is invalid; `details` lists the problems",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/ApiErrorDto"
+								}
+							}
+						}
+					},
+					"401": {
+						"description": "No valid session: `UNAUTHORIZED`",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/ApiErrorDto"
+								}
+							}
+						}
+					},
+					"404": {
+						"description": "Not found; what belongs to another user counts as not found",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/ApiErrorDto"
+								}
+							}
+						}
+					},
+					"default": {
+						"description": "Any other error, in the same format, e.g. `502` from an outside service",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/ApiErrorDto"
+								}
+							}
+						}
 					}
 				},
 				"security": [
@@ -1986,6 +3646,46 @@
 									"items": {
 										"$ref": "#/components/schemas/MatchRevisionDto"
 									}
+								}
+							}
+						}
+					},
+					"400": {
+						"description": "The input is invalid; `details` lists the problems",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/ApiErrorDto"
+								}
+							}
+						}
+					},
+					"401": {
+						"description": "No valid session: `UNAUTHORIZED`",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/ApiErrorDto"
+								}
+							}
+						}
+					},
+					"404": {
+						"description": "Not found; what belongs to another user counts as not found",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/ApiErrorDto"
+								}
+							}
+						}
+					},
+					"default": {
+						"description": "Any other error, in the same format, e.g. `502` from an outside service",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/ApiErrorDto"
 								}
 							}
 						}
@@ -2031,6 +3731,56 @@
 							"application/json": {
 								"schema": {
 									"$ref": "#/components/schemas/MatchDetailDto"
+								}
+							}
+						}
+					},
+					"400": {
+						"description": "The input is invalid; `details` lists the problems",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/ApiErrorDto"
+								}
+							}
+						}
+					},
+					"401": {
+						"description": "No valid session: `UNAUTHORIZED`",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/ApiErrorDto"
+								}
+							}
+						}
+					},
+					"404": {
+						"description": "Not found; what belongs to another user counts as not found",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/ApiErrorDto"
+								}
+							}
+						}
+					},
+					"409": {
+						"description": "Breaks a business rule: `NO_SOURCE_PROPOSAL`",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/ApiErrorDto"
+								}
+							}
+						}
+					},
+					"default": {
+						"description": "Any other error, in the same format, e.g. `502` from an outside service",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/ApiErrorDto"
 								}
 							}
 						}
@@ -2087,6 +3837,56 @@
 							"application/json": {
 								"schema": {
 									"$ref": "#/components/schemas/MatchDetailDto"
+								}
+							}
+						}
+					},
+					"400": {
+						"description": "The input is invalid; `details` lists the problems",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/ApiErrorDto"
+								}
+							}
+						}
+					},
+					"401": {
+						"description": "No valid session: `UNAUTHORIZED`",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/ApiErrorDto"
+								}
+							}
+						}
+					},
+					"404": {
+						"description": "Not found; what belongs to another user counts as not found",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/ApiErrorDto"
+								}
+							}
+						}
+					},
+					"409": {
+						"description": "Breaks a business rule: `STALE_VERSION`, `ALREADY_CURRENT`, `REPLAY_IN_ANOTHER_MATCH`",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/ApiErrorDto"
+								}
+							}
+						}
+					},
+					"default": {
+						"description": "Any other error, in the same format, e.g. `502` from an outside service",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/ApiErrorDto"
 								}
 							}
 						}
@@ -2243,6 +4043,36 @@
 								}
 							}
 						}
+					},
+					"400": {
+						"description": "The input is invalid; `details` lists the problems",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/ApiErrorDto"
+								}
+							}
+						}
+					},
+					"401": {
+						"description": "No valid session: `UNAUTHORIZED`",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/ApiErrorDto"
+								}
+							}
+						}
+					},
+					"default": {
+						"description": "Any other error, in the same format, e.g. `502` from an outside service",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/ApiErrorDto"
+								}
+							}
+						}
 					}
 				},
 				"security": [
@@ -2288,6 +4118,46 @@
 								}
 							}
 						}
+					},
+					"400": {
+						"description": "The input is invalid; `details` lists the problems",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/ApiErrorDto"
+								}
+							}
+						}
+					},
+					"401": {
+						"description": "No valid session: `UNAUTHORIZED`",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/ApiErrorDto"
+								}
+							}
+						}
+					},
+					"404": {
+						"description": "Not found; what belongs to another user counts as not found",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/ApiErrorDto"
+								}
+							}
+						}
+					},
+					"default": {
+						"description": "Any other error, in the same format, e.g. `502` from an outside service",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/ApiErrorDto"
+								}
+							}
+						}
 					}
 				},
 				"security": [
@@ -2316,6 +4186,46 @@
 				"responses": {
 					"204": {
 						"description": ""
+					},
+					"400": {
+						"description": "The input is invalid; `details` lists the problems",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/ApiErrorDto"
+								}
+							}
+						}
+					},
+					"401": {
+						"description": "No valid session: `UNAUTHORIZED`",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/ApiErrorDto"
+								}
+							}
+						}
+					},
+					"404": {
+						"description": "Not found; what belongs to another user counts as not found",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/ApiErrorDto"
+								}
+							}
+						}
+					},
+					"default": {
+						"description": "Any other error, in the same format, e.g. `502` from an outside service",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/ApiErrorDto"
+								}
+							}
+						}
 					}
 				},
 				"security": [
@@ -2372,6 +4282,36 @@
 								}
 							}
 						}
+					},
+					"400": {
+						"description": "The input is invalid; `details` lists the problems",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/ApiErrorDto"
+								}
+							}
+						}
+					},
+					"401": {
+						"description": "No valid session: `UNAUTHORIZED`",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/ApiErrorDto"
+								}
+							}
+						}
+					},
+					"default": {
+						"description": "Any other error, in the same format, e.g. `502` from an outside service",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/ApiErrorDto"
+								}
+							}
+						}
 					}
 				},
 				"security": [
@@ -2401,6 +4341,56 @@
 							"application/json": {
 								"schema": {
 									"$ref": "#/components/schemas/ArchetypeDto"
+								}
+							}
+						}
+					},
+					"400": {
+						"description": "The input is invalid; `details` lists the problems",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/ApiErrorDto"
+								}
+							}
+						}
+					},
+					"401": {
+						"description": "No valid session: `UNAUTHORIZED`",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/ApiErrorDto"
+								}
+							}
+						}
+					},
+					"403": {
+						"description": "Presets are for admins: `PRESET_ADMIN_ONLY`",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/ApiErrorDto"
+								}
+							}
+						}
+					},
+					"409": {
+						"description": "Breaks a business rule: `ARCHETYPE_NAME_TAKEN`",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/ApiErrorDto"
+								}
+							}
+						}
+					},
+					"default": {
+						"description": "Any other error, in the same format, e.g. `502` from an outside service",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/ApiErrorDto"
 								}
 							}
 						}
@@ -2435,6 +4425,36 @@
 							"application/json": {
 								"schema": {
 									"$ref": "#/components/schemas/ArchetypeSuggestionPageDto"
+								}
+							}
+						}
+					},
+					"400": {
+						"description": "The input is invalid; `details` lists the problems",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/ApiErrorDto"
+								}
+							}
+						}
+					},
+					"401": {
+						"description": "No valid session: `UNAUTHORIZED`",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/ApiErrorDto"
+								}
+							}
+						}
+					},
+					"default": {
+						"description": "Any other error, in the same format, e.g. `502` from an outside service",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/ApiErrorDto"
 								}
 							}
 						}
@@ -2483,6 +4503,66 @@
 								}
 							}
 						}
+					},
+					"400": {
+						"description": "The input is invalid; `details` lists the problems",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/ApiErrorDto"
+								}
+							}
+						}
+					},
+					"401": {
+						"description": "No valid session: `UNAUTHORIZED`",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/ApiErrorDto"
+								}
+							}
+						}
+					},
+					"403": {
+						"description": "Presets are for admins: `PRESET_ADMIN_ONLY`",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/ApiErrorDto"
+								}
+							}
+						}
+					},
+					"404": {
+						"description": "Not found; what belongs to another user counts as not found",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/ApiErrorDto"
+								}
+							}
+						}
+					},
+					"409": {
+						"description": "Breaks a business rule: `ARCHETYPE_NAME_TAKEN`",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/ApiErrorDto"
+								}
+							}
+						}
+					},
+					"default": {
+						"description": "Any other error, in the same format, e.g. `502` from an outside service",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/ApiErrorDto"
+								}
+							}
+						}
 					}
 				},
 				"security": [
@@ -2509,6 +4589,56 @@
 				"responses": {
 					"204": {
 						"description": ""
+					},
+					"400": {
+						"description": "The input is invalid; `details` lists the problems",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/ApiErrorDto"
+								}
+							}
+						}
+					},
+					"401": {
+						"description": "No valid session: `UNAUTHORIZED`",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/ApiErrorDto"
+								}
+							}
+						}
+					},
+					"403": {
+						"description": "Presets are for admins: `PRESET_ADMIN_ONLY`",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/ApiErrorDto"
+								}
+							}
+						}
+					},
+					"404": {
+						"description": "Not found; what belongs to another user counts as not found",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/ApiErrorDto"
+								}
+							}
+						}
+					},
+					"default": {
+						"description": "Any other error, in the same format, e.g. `502` from an outside service",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/ApiErrorDto"
+								}
+							}
+						}
 					}
 				},
 				"security": [
@@ -2579,6 +4709,36 @@
 								}
 							}
 						}
+					},
+					"400": {
+						"description": "The input is invalid; `details` lists the problems",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/ApiErrorDto"
+								}
+							}
+						}
+					},
+					"401": {
+						"description": "No valid session: `UNAUTHORIZED`",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/ApiErrorDto"
+								}
+							}
+						}
+					},
+					"default": {
+						"description": "Any other error, in the same format, e.g. `502` from an outside service",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/ApiErrorDto"
+								}
+							}
+						}
 					}
 				},
 				"security": [
@@ -2611,6 +4771,36 @@
 								}
 							}
 						}
+					},
+					"400": {
+						"description": "The input is invalid; `details` lists the problems",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/ApiErrorDto"
+								}
+							}
+						}
+					},
+					"401": {
+						"description": "No valid session: `UNAUTHORIZED`",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/ApiErrorDto"
+								}
+							}
+						}
+					},
+					"default": {
+						"description": "Any other error, in the same format, e.g. `502` from an outside service",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/ApiErrorDto"
+								}
+							}
+						}
 					}
 				},
 				"security": [
@@ -2638,6 +4828,36 @@
 				"responses": {
 					"204": {
 						"description": ""
+					},
+					"400": {
+						"description": "The input is invalid; `details` lists the problems",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/ApiErrorDto"
+								}
+							}
+						}
+					},
+					"401": {
+						"description": "No valid session: `UNAUTHORIZED`",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/ApiErrorDto"
+								}
+							}
+						}
+					},
+					"default": {
+						"description": "Any other error, in the same format, e.g. `502` from an outside service",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/ApiErrorDto"
+								}
+							}
+						}
 					}
 				},
 				"security": [
@@ -2670,6 +4890,46 @@
 							"application/json": {
 								"schema": {
 									"$ref": "#/components/schemas/PlannedOpponentDto"
+								}
+							}
+						}
+					},
+					"400": {
+						"description": "The input is invalid; `details` lists the problems",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/ApiErrorDto"
+								}
+							}
+						}
+					},
+					"401": {
+						"description": "No valid session: `UNAUTHORIZED`",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/ApiErrorDto"
+								}
+							}
+						}
+					},
+					"404": {
+						"description": "Not found; what belongs to another user counts as not found",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/ApiErrorDto"
+								}
+							}
+						}
+					},
+					"default": {
+						"description": "Any other error, in the same format, e.g. `502` from an outside service",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/ApiErrorDto"
 								}
 							}
 						}
@@ -2716,6 +4976,56 @@
 								}
 							}
 						}
+					},
+					"400": {
+						"description": "The input is invalid; `details` lists the problems",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/ApiErrorDto"
+								}
+							}
+						}
+					},
+					"401": {
+						"description": "No valid session: `UNAUTHORIZED`",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/ApiErrorDto"
+								}
+							}
+						}
+					},
+					"404": {
+						"description": "Not found; what belongs to another user counts as not found",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/ApiErrorDto"
+								}
+							}
+						}
+					},
+					"409": {
+						"description": "Breaks a business rule: `STALE_VERSION`",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/ApiErrorDto"
+								}
+							}
+						}
+					},
+					"default": {
+						"description": "Any other error, in the same format, e.g. `502` from an outside service",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/ApiErrorDto"
+								}
+							}
+						}
 					}
 				},
 				"security": [
@@ -2742,6 +5052,46 @@
 				"responses": {
 					"204": {
 						"description": ""
+					},
+					"400": {
+						"description": "The input is invalid; `details` lists the problems",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/ApiErrorDto"
+								}
+							}
+						}
+					},
+					"401": {
+						"description": "No valid session: `UNAUTHORIZED`",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/ApiErrorDto"
+								}
+							}
+						}
+					},
+					"404": {
+						"description": "Not found; what belongs to another user counts as not found",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/ApiErrorDto"
+								}
+							}
+						}
+					},
+					"default": {
+						"description": "Any other error, in the same format, e.g. `502` from an outside service",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/ApiErrorDto"
+								}
+							}
+						}
 					}
 				},
 				"security": [
@@ -2795,6 +5145,36 @@
 							"application/json": {
 								"schema": {
 									"$ref": "#/components/schemas/TournamentPageDto"
+								}
+							}
+						}
+					},
+					"400": {
+						"description": "The input is invalid; `details` lists the problems",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/ApiErrorDto"
+								}
+							}
+						}
+					},
+					"401": {
+						"description": "No valid session: `UNAUTHORIZED`",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/ApiErrorDto"
+								}
+							}
+						}
+					},
+					"default": {
+						"description": "Any other error, in the same format, e.g. `502` from an outside service",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/ApiErrorDto"
 								}
 							}
 						}
@@ -2864,6 +5244,36 @@
 								}
 							}
 						}
+					},
+					"400": {
+						"description": "The input is invalid; `details` lists the problems",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/ApiErrorDto"
+								}
+							}
+						}
+					},
+					"401": {
+						"description": "No valid session: `UNAUTHORIZED`",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/ApiErrorDto"
+								}
+							}
+						}
+					},
+					"default": {
+						"description": "Any other error, in the same format, e.g. `502` from an outside service",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/ApiErrorDto"
+								}
+							}
+						}
 					}
 				},
 				"security": [
@@ -2930,6 +5340,46 @@
 								}
 							}
 						}
+					},
+					"400": {
+						"description": "The input is invalid; `details` lists the problems",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/ApiErrorDto"
+								}
+							}
+						}
+					},
+					"401": {
+						"description": "No valid session: `UNAUTHORIZED`",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/ApiErrorDto"
+								}
+							}
+						}
+					},
+					"404": {
+						"description": "Not found; what belongs to another user counts as not found",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/ApiErrorDto"
+								}
+							}
+						}
+					},
+					"default": {
+						"description": "Any other error, in the same format, e.g. `502` from an outside service",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/ApiErrorDto"
+								}
+							}
+						}
 					}
 				},
 				"security": [
@@ -2965,6 +5415,46 @@
 								}
 							}
 						}
+					},
+					"400": {
+						"description": "The input is invalid; `details` lists the problems",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/ApiErrorDto"
+								}
+							}
+						}
+					},
+					"401": {
+						"description": "No valid session: `UNAUTHORIZED`",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/ApiErrorDto"
+								}
+							}
+						}
+					},
+					"404": {
+						"description": "Not found; what belongs to another user counts as not found",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/ApiErrorDto"
+								}
+							}
+						}
+					},
+					"default": {
+						"description": "Any other error, in the same format, e.g. `502` from an outside service",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/ApiErrorDto"
+								}
+							}
+						}
 					}
 				},
 				"security": [
@@ -2996,6 +5486,46 @@
 							"application/json": {
 								"schema": {
 									"$ref": "#/components/schemas/TournamentImportDto"
+								}
+							}
+						}
+					},
+					"400": {
+						"description": "The input is invalid; `details` lists the problems",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/ApiErrorDto"
+								}
+							}
+						}
+					},
+					"401": {
+						"description": "No valid session: `UNAUTHORIZED`",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/ApiErrorDto"
+								}
+							}
+						}
+					},
+					"409": {
+						"description": "Breaks a business rule: `NO_LIMITLESS_ALIAS`, `TEAM_ARCHIVED`, `TOURNAMENT_FINISHED`, `FOLLOW_LIMIT`",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/ApiErrorDto"
+								}
+							}
+						}
+					},
+					"default": {
+						"description": "Any other error, in the same format, e.g. `502` from an outside service",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/ApiErrorDto"
 								}
 							}
 						}
@@ -3034,6 +5564,46 @@
 								}
 							}
 						}
+					},
+					"400": {
+						"description": "The input is invalid; `details` lists the problems",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/ApiErrorDto"
+								}
+							}
+						}
+					},
+					"401": {
+						"description": "No valid session: `UNAUTHORIZED`",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/ApiErrorDto"
+								}
+							}
+						}
+					},
+					"404": {
+						"description": "Not found; what belongs to another user counts as not found",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/ApiErrorDto"
+								}
+							}
+						}
+					},
+					"default": {
+						"description": "Any other error, in the same format, e.g. `502` from an outside service",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/ApiErrorDto"
+								}
+							}
+						}
 					}
 				},
 				"security": [
@@ -3069,6 +5639,56 @@
 								}
 							}
 						}
+					},
+					"400": {
+						"description": "The input is invalid; `details` lists the problems",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/ApiErrorDto"
+								}
+							}
+						}
+					},
+					"401": {
+						"description": "No valid session: `UNAUTHORIZED`",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/ApiErrorDto"
+								}
+							}
+						}
+					},
+					"404": {
+						"description": "Not found; what belongs to another user counts as not found",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/ApiErrorDto"
+								}
+							}
+						}
+					},
+					"409": {
+						"description": "Breaks a business rule: `TOURNAMENT_FINISHED`, `FOLLOW_LIMIT`",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/ApiErrorDto"
+								}
+							}
+						}
+					},
+					"default": {
+						"description": "Any other error, in the same format, e.g. `502` from an outside service",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/ApiErrorDto"
+								}
+							}
+						}
 					}
 				},
 				"security": [
@@ -3095,6 +5715,46 @@
 				"responses": {
 					"204": {
 						"description": ""
+					},
+					"400": {
+						"description": "The input is invalid; `details` lists the problems",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/ApiErrorDto"
+								}
+							}
+						}
+					},
+					"401": {
+						"description": "No valid session: `UNAUTHORIZED`",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/ApiErrorDto"
+								}
+							}
+						}
+					},
+					"404": {
+						"description": "Not found; what belongs to another user counts as not found",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/ApiErrorDto"
+								}
+							}
+						}
+					},
+					"default": {
+						"description": "Any other error, in the same format, e.g. `502` from an outside service",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/ApiErrorDto"
+								}
+							}
+						}
 					}
 				},
 				"security": [
@@ -3130,6 +5790,46 @@
 								}
 							}
 						}
+					},
+					"400": {
+						"description": "The input is invalid; `details` lists the problems",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/ApiErrorDto"
+								}
+							}
+						}
+					},
+					"401": {
+						"description": "No valid session: `UNAUTHORIZED`",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/ApiErrorDto"
+								}
+							}
+						}
+					},
+					"404": {
+						"description": "Not found; what belongs to another user counts as not found",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/ApiErrorDto"
+								}
+							}
+						}
+					},
+					"default": {
+						"description": "Any other error, in the same format, e.g. `502` from an outside service",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/ApiErrorDto"
+								}
+							}
+						}
 					}
 				},
 				"security": [
@@ -3161,6 +5861,46 @@
 							"application/json": {
 								"schema": {
 									"$ref": "#/components/schemas/VsRecorderImportDto"
+								}
+							}
+						}
+					},
+					"400": {
+						"description": "The input is invalid; `details` lists the problems",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/ApiErrorDto"
+								}
+							}
+						}
+					},
+					"401": {
+						"description": "No valid session: `UNAUTHORIZED`",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/ApiErrorDto"
+								}
+							}
+						}
+					},
+					"409": {
+						"description": "Breaks a business rule: `TEAM_ARCHIVED`",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/ApiErrorDto"
+								}
+							}
+						}
+					},
+					"default": {
+						"description": "Any other error, in the same format, e.g. `502` from an outside service",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/ApiErrorDto"
 								}
 							}
 						}
@@ -3199,6 +5939,56 @@
 								}
 							}
 						}
+					},
+					"400": {
+						"description": "The input is invalid; `details` lists the problems",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/ApiErrorDto"
+								}
+							}
+						}
+					},
+					"401": {
+						"description": "No valid session: `UNAUTHORIZED`",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/ApiErrorDto"
+								}
+							}
+						}
+					},
+					"404": {
+						"description": "Not found; what belongs to another user counts as not found",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/ApiErrorDto"
+								}
+							}
+						}
+					},
+					"409": {
+						"description": "Breaks a business rule: `TEAM_HAS_NO_PASTE`",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/ApiErrorDto"
+								}
+							}
+						}
+					},
+					"default": {
+						"description": "Any other error, in the same format, e.g. `502` from an outside service",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/ApiErrorDto"
+								}
+							}
+						}
 					}
 				},
 				"security": [
@@ -3230,6 +6020,46 @@
 							"application/json": {
 								"schema": {
 									"$ref": "#/components/schemas/TeamFileImportDto"
+								}
+							}
+						}
+					},
+					"400": {
+						"description": "The input is invalid; `details` lists the problems",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/ApiErrorDto"
+								}
+							}
+						}
+					},
+					"401": {
+						"description": "No valid session: `UNAUTHORIZED`",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/ApiErrorDto"
+								}
+							}
+						}
+					},
+					"409": {
+						"description": "Breaks a business rule: `TEAM_ARCHIVED`, `FORMAT_MISMATCH`",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/ApiErrorDto"
+								}
+							}
+						}
+					},
+					"default": {
+						"description": "Any other error, in the same format, e.g. `502` from an outside service",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/ApiErrorDto"
 								}
 							}
 						}
@@ -3320,6 +6150,46 @@
 					}
 				},
 				"required": ["id", "name", "email", "image", "role", "createdAt"]
+			},
+			"ApiErrorDto": {
+				"type": "object",
+				"properties": {
+					"error": {
+						"type": "object",
+						"properties": {
+							"code": {
+								"type": "string"
+							},
+							"message": {
+								"type": "string"
+							},
+							"details": {
+								"type": "array",
+								"items": {
+									"type": "object",
+									"properties": {
+										"location": {
+											"type": "string",
+											"enum": ["body", "query", "params"]
+										},
+										"field": {
+											"type": "string"
+										},
+										"message": {
+											"type": "string"
+										}
+									},
+									"required": ["location", "field", "message"]
+								}
+							},
+							"requestId": {
+								"type": "string"
+							}
+						},
+						"required": ["code", "message", "requestId"]
+					}
+				},
+				"required": ["error"]
 			},
 			"AdminUserPageDto": {
 				"type": "object",

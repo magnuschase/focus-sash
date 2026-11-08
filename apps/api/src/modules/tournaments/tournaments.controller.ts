@@ -7,6 +7,7 @@ import {
 	ApiTags,
 } from '@nestjs/swagger';
 import type { ISessionUser } from '../../auth/SessionUser.interface';
+import { ApiConflict } from '../../common/decorators/ApiConflict.decorator';
 import { CurrentUser } from '../../common/decorators/CurrentUser.decorator';
 import {
 	ImportTournamentDto,
@@ -64,6 +65,7 @@ export class TournamentsController {
 	 * given), `202` with the queued import.
 	 */
 	@Post('import')
+	@ApiConflict('NO_LIMITLESS_ALIAS', 'TEAM_ARCHIVED', 'TOURNAMENT_FINISHED', 'FOLLOW_LIMIT')
 	@HttpCode(202)
 	@ApiAcceptedResponse({ type: TournamentImportDto })
 	import(@CurrentUser() user: ISessionUser, @Body() body: ImportTournamentDto) {
@@ -80,6 +82,7 @@ export class TournamentsController {
 
 	/** Follows a running tournament (at most 3 at once), `202` with the import of its rounds so far. */
 	@Post(':id/follow')
+	@ApiConflict('TOURNAMENT_FINISHED', 'FOLLOW_LIMIT')
 	@HttpCode(202)
 	@ApiAcceptedResponse({ type: TournamentImportDto })
 	follow(@CurrentUser() user: ISessionUser, @Param() { id }: TournamentIdParamDto) {

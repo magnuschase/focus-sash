@@ -7,6 +7,7 @@ import {
 	ApiTags,
 } from '@nestjs/swagger';
 import type { ISessionUser } from '../../auth/SessionUser.interface';
+import { ApiConflict } from '../../common/decorators/ApiConflict.decorator';
 import { CurrentUser } from '../../common/decorators/CurrentUser.decorator';
 import { AliasIdParamDto, CreatePlayerAliasDto, PlayerAliasDto } from './aliases.dto';
 import { AliasesService } from './aliases.service';
@@ -25,6 +26,7 @@ export class AliasesController {
 	}
 
 	@Post()
+	@ApiConflict('ALIAS_LIMIT', 'ALIAS_EXISTS')
 	@ApiCreatedResponse({ type: PlayerAliasDto })
 	create(@CurrentUser() user: ISessionUser, @Body() body: CreatePlayerAliasDto) {
 		return this.aliasesService.create(user.id, body);

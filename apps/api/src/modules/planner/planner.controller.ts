@@ -7,6 +7,7 @@ import {
 	ApiTags,
 } from '@nestjs/swagger';
 import type { ISessionUser } from '../../auth/SessionUser.interface';
+import { ApiConflict } from '../../common/decorators/ApiConflict.decorator';
 import { CurrentUser } from '../../common/decorators/CurrentUser.decorator';
 import {
 	CreatePlannedOpponentDto,
@@ -63,6 +64,7 @@ export class PlannerController {
 	 * changed since (rule 4).
 	 */
 	@Patch(':id')
+	@ApiConflict('STALE_VERSION')
 	@ApiOkResponse({ type: PlannedOpponentDto })
 	update(
 		@CurrentUser() user: ISessionUser,

@@ -1,6 +1,7 @@
 import { Body, Controller, Get, Param, Post } from '@nestjs/common';
 import { ApiCookieAuth, ApiCreatedResponse, ApiOkResponse, ApiTags } from '@nestjs/swagger';
 import type { ISessionUser } from '../../auth/SessionUser.interface';
+import { ApiConflict } from '../../common/decorators/ApiConflict.decorator';
 import { CurrentUser } from '../../common/decorators/CurrentUser.decorator';
 import {
 	ImportVsRecorderDto,
@@ -28,6 +29,7 @@ export class VsRecorderController {
 	 * its Showdown names, opponent plans and a queued import of its replays with their notes.
 	 */
 	@Post('imports')
+	@ApiConflict('TEAM_ARCHIVED')
 	@ApiCreatedResponse({ type: VsRecorderImportDto })
 	importTeam(@CurrentUser() user: ISessionUser, @Body() body: ImportVsRecorderDto) {
 		return this.vsRecorderService.importTeam(user.id, body);

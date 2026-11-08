@@ -2,6 +2,7 @@ import { Body, Controller, Get, HttpCode, Param, Patch, Post, Query } from '@nes
 import { ApiCookieAuth, ApiOkResponse, ApiTags } from '@nestjs/swagger';
 import { USER_ROLE } from '@focus-sash/contracts';
 import type { ISessionUser } from '../../auth/SessionUser.interface';
+import { ApiConflict } from '../../common/decorators/ApiConflict.decorator';
 import { CurrentUser } from '../../common/decorators/CurrentUser.decorator';
 import { Roles } from '../../common/decorators/Roles.decorator';
 import {
@@ -27,6 +28,7 @@ export class AdminUsersController {
 	}
 
 	@Patch(':id/role')
+	@ApiConflict('USER_DEACTIVATED', 'CANNOT_DEMOTE_SELF', 'LAST_ADMIN')
 	@ApiOkResponse({ type: AdminUserDto })
 	changeRole(
 		@CurrentUser() actor: ISessionUser,
@@ -38,6 +40,7 @@ export class AdminUsersController {
 
 	/** Signs the user out and refuses their sign-ins until they are reactivated; their data stays. */
 	@Post(':id/deactivate')
+	@ApiConflict('CANNOT_DEACTIVATE_ADMIN')
 	@HttpCode(200)
 	@ApiOkResponse({ type: AdminUserDto })
 	deactivate(@Param() { id }: UserIdParamDto) {

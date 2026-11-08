@@ -5,6 +5,7 @@ import request from 'supertest';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { errorOf } from './apiError';
 import { ORIGIN, promoteToAdmin, signUp as signUpAs } from './auth';
+import { createOpenApiDocument } from '../src/common/openapi/setupOpenApi';
 import { createTestApp } from './createTestApp';
 
 describe('REST API (integration)', () => {
@@ -41,6 +42,20 @@ describe('REST API (integration)', () => {
 			.send('{"role":');
 		expect(invalidJson.status).toBe(400);
 		expect(errorOf(invalidJson)).toMatchObject({ code: 'INVALID_JSON' });
+	});
+
+	it('documents the error responses of every operation', () => {
+		const { paths, components } = createOpenApiDocument(app);
+		const operations = Object.values(paths).flatMap((item) =>
+			[item.get, item.put, item.post, item.delete, item.patch].filter((op) => op !== undefined)
+		);
+
+		expect(components?.schemas?.ApiErrorDto).toBeDefined();
+		expect(operations.every((operation) => operation.responses.default)).toBe(true);
+		expect(paths['/api/v1/health']?.get?.responses).not.toHaveProperty('401');
+		const role = paths['/api/v1/admin/users/{id}/role']?.patch?.responses;
+		expect(Object.keys(role ?? {})).toEqual(['200', '400', '401', '403', '404', '409', 'default']);
+		expect(JSON.stringify(role?.[409])).toContain('CANNOT_DEMOTE_SELF');
 	});
 
 	it('offers no Discord sign-in without its credentials', async () => {

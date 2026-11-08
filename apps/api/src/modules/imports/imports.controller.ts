@@ -8,6 +8,7 @@ import {
 } from '@nestjs/swagger';
 import type { Response } from 'express';
 import type { ISessionUser } from '../../auth/SessionUser.interface';
+import { ApiConflict } from '../../common/decorators/ApiConflict.decorator';
 import { CurrentUser } from '../../common/decorators/CurrentUser.decorator';
 import {
 	ImportJobDto,
@@ -64,6 +65,7 @@ export class ImportsController {
 
 	/** Queues an import of Showdown replay links; the worker processes it in the background. */
 	@Post('showdown/replays')
+	@ApiConflict('NO_TEAMS', 'TEAM_ARCHIVED', 'NO_SHOWDOWN_ALIAS')
 	@HttpCode(202)
 	@ApiAcceptedResponse({ type: ImportJobDto })
 	async importReplays(
@@ -78,6 +80,7 @@ export class ImportsController {
 
 	/** Queues an import of every public replay of a Showdown name in a format. */
 	@Post('showdown/user')
+	@ApiConflict('NO_TEAMS', 'TEAM_ARCHIVED')
 	@HttpCode(202)
 	@ApiAcceptedResponse({ type: ImportJobDto })
 	async importUser(

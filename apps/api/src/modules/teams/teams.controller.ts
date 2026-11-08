@@ -19,6 +19,7 @@ import {
 } from '@nestjs/swagger';
 import type { Response } from 'express';
 import type { ISessionUser } from '../../auth/SessionUser.interface';
+import { ApiConflict } from '../../common/decorators/ApiConflict.decorator';
 import { CurrentUser } from '../../common/decorators/CurrentUser.decorator';
 import {
 	DeleteTeamQueryDto,
@@ -86,6 +87,7 @@ export class TeamsController {
 	}
 
 	@Post(':id/activate')
+	@ApiConflict('TEAM_ARCHIVED')
 	@HttpCode(200)
 	@ApiOkResponse({ type: TeamDto })
 	activate(@CurrentUser() user: ISessionUser, @Param() { id }: TeamIdParamDto) {
@@ -107,6 +109,7 @@ export class TeamsController {
 	}
 
 	@Delete(':id')
+	@ApiConflict('TEAM_HAS_MATCHES')
 	@HttpCode(204)
 	@ApiNoContentResponse()
 	delete(

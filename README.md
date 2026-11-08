@@ -505,7 +505,8 @@ erDiagram
 ## REST API
 
 Full documentation: Scalar at `/api/docs`, plus a copy of the document in [`apps/api/openapi.json`](apps/api/openapi.json)
-(regenerate with `pnpm --filter @focus-sash/api openapi:export`).
+(regenerate with `pnpm --filter @focus-sash/api openapi:export`). Every operation lists its error responses, all in the
+format above, and a `409` names the business rules it can break.
 
 | Method                     | Path                                                     | Access    | Description                                                                                                                     |
 | -------------------------- | -------------------------------------------------------- | --------- | ------------------------------------------------------------------------------------------------------------------------------- |

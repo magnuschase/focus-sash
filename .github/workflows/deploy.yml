@@ -51,7 +51,18 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           run_id="$(gh run list --workflow ci.yml --commit "$GITHUB_SHA" --limit 1 --json databaseId --jq '.[0].databaseId')"
-          gh run watch "$run_id" --exit-status --interval 20 > /dev/null
+          if [ -z "$run_id" ]; then
+            echo "::error::No CI run found for $GITHUB_SHA"
+            exit 1
+          fi
+          echo "Waiting for $GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$run_id"
+          while [ "$(gh run view "$run_id" --json status --jq .status)" != completed ]; do
+            echo "CI is still running"
+            sleep 20
+          done
+          conclusion="$(gh run view "$run_id" --json conclusion --jq .conclusion)"
+          echo "CI finished: $conclusion"
+          [ "$conclusion" = success ]
 
       - name: Set up SSH
         env:

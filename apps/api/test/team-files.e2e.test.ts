@@ -34,6 +34,8 @@ const set = (speciesId: string, item: string | null = null) => ({
 	item,
 	ability: null,
 	nature: null,
+	// One Pokémon with Stat Points, to see them come back.
+	evs: speciesId === 'charizard' ? { hp: 32 } : null,
 	moves: [],
 });
 

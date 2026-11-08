@@ -34,6 +34,7 @@ const notes = (games: GameInput[], six = SIX): Pick<MatchNotes, 'games' | 'oppon
 		item: null,
 		ability: null,
 		nature: null,
+		evs: null,
 		moves: [],
 	})),
 });

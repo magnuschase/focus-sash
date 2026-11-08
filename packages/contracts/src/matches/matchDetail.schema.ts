@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { StatSpreadSchema } from '../teams/statSpread.schema';
 import { StatsMonSchema } from '../analytics/statsMon.schema';
 import { MATCH_RESULT } from './MatchResult.enum';
 import { MatchSchema } from './match.schema';
@@ -28,6 +29,8 @@ export const MatchDetailSchema = MatchSchema.extend({
 			item: z.string().nullable(),
 			ability: z.string().nullable(),
 			nature: z.string().nullable(),
+			/** In Champions, its Stat Points. */
+			evs: StatSpreadSchema.nullable(),
 			moves: z.array(z.string()),
 		})
 	),

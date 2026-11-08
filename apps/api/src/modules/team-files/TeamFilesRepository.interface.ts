@@ -23,11 +23,8 @@ export interface IFileSetRecord {
 	item: string | null;
 	ability: string | null;
 	nature: string | null;
-	moves: string[];
-}
-
-export interface IFilePlannedSetRecord extends IFileSetRecord {
 	evs: StatSpreadValues | null;
+	moves: string[];
 }
 
 export interface IFilePickRecord {
@@ -96,7 +93,7 @@ export interface IFilePlannedRecord {
 	source: PlannedOpponentSource;
 	pasteUrl: string | null;
 	sourceMatchId: string | null;
-	opponentTeam: IFilePlannedSetRecord[];
+	opponentTeam: IFileSetRecord[];
 	plans: Array<{ leads: string[]; back: string[]; notes: string }>;
 }
 

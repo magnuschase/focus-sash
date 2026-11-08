@@ -20,7 +20,7 @@ import {
 import { user } from './auth';
 import { formats, species } from './dex';
 import { replays } from './imports';
-import { teams } from './teams';
+import { teams, type StatSpread } from './teams';
 import { tournaments } from './tournaments';
 import type { IMatchSnapshot } from '../matches/MatchSnapshot.interface';
 import type { ISourceState } from '../matches/SourceState.interface';
@@ -121,6 +121,8 @@ export const opponentTeamMembers = pgTable(
 		item: text(),
 		ability: text(),
 		nature: text(),
+		/** In Champions, its Stat Points. */
+		evs: jsonb().$type<StatSpread>(),
 		moves: text()
 			.array()
 			.notNull()

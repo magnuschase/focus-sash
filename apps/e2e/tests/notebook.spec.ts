@@ -66,3 +66,31 @@ test('runs a calc for a game and saves the result to its notes', async ({ page }
 
 	await expect(page.getByLabel('Notes').first()).toHaveValue(/ vs\. /);
 });
+
+test('keeps the Stat Points noted for the opponent team', async ({ page }) => {
+	await signUp(page, 'notebook-points');
+	const teamId = await importTeam(page, 'E2E Notebook Points');
+	await page.goto(`/teams/${teamId}/matches/new`);
+	await page.getByRole('textbox', { name: 'Opponent' }).fill('E2E Spreads');
+	await page.getByRole('radio', { name: 'Bo1' }).click();
+	await page.getByRole('button', { name: 'Team sheet' }).click();
+	await page
+		.getByLabel('Their team: a pokepast.es link or the export text')
+		.fill('Charizard @ Charizardite Y\nAbility: Blaze\nEVs: 32 HP / 32 Spe\n- Heat Wave\n');
+	await page.getByRole('button', { name: 'Fill the opponent team' }).click();
+	const hp = page.getByRole('spinbutton', { name: 'HP Stat Points of #1 (Charizard)' });
+	await expect(hp).toHaveValue('32');
+	await page.getByRole('spinbutton', { name: 'Def Stat Points of #1 (Charizard)' }).fill('2');
+	await page.getByRole('radio', { name: 'Won' }).first().click();
+	await page.getByRole('button', { name: 'Save note' }).click();
+	await expect(page).toHaveURL(new RegExp(`/teams/${teamId}/matches$`));
+
+	const list = await page.request.get(`/api/v1/matches?teamId=${teamId}&page=1&pageSize=1`);
+	const { items } = (await list.json()) as { items: Array<{ id: string }> };
+	await page.goto(`/teams/${teamId}/matches/${items[0]?.id ?? ''}`);
+
+	await expect(hp).toHaveValue('32');
+	await expect(
+		page.getByRole('spinbutton', { name: 'Def Stat Points of #1 (Charizard)' })
+	).toHaveValue('2');
+});

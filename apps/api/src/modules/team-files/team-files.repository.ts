@@ -39,11 +39,19 @@ const groupBy = <TRow, TValue>(
 	return groups;
 };
 
-const toSet = ({ speciesId, item, ability, nature, moves }: IFileSetRecord): IFileSetRecord => ({
+const toSet = ({
 	speciesId,
 	item,
 	ability,
 	nature,
+	evs,
+	moves,
+}: IFileSetRecord): IFileSetRecord => ({
+	speciesId,
+	item,
+	ability,
+	nature,
+	evs,
 	moves,
 });
 
@@ -123,6 +131,7 @@ export class TeamFilesRepository implements ITeamFilesRepository {
 				item: opponentTeamMembers.item,
 				ability: opponentTeamMembers.ability,
 				nature: opponentTeamMembers.nature,
+				evs: opponentTeamMembers.evs,
 				moves: opponentTeamMembers.moves,
 			})
 			.from(opponentTeamMembers)
@@ -323,11 +332,7 @@ export class TeamFilesRepository implements ITeamFilesRepository {
 			.from(matchupPlans)
 			.where(and(inArray(matchupPlans.plannedOpponentId, ids), isNotNull(matchupPlans.leadA)))
 			.orderBy(asc(matchupPlans.position));
-		const sets = groupBy(
-			memberRows,
-			(row) => row.plannedOpponentId,
-			(row) => ({ ...toSet(row), evs: row.evs })
-		);
+		const sets = groupBy(memberRows, (row) => row.plannedOpponentId, toSet);
 		const plans = groupBy(
 			planRows,
 			(row) => row.plannedOpponentId,

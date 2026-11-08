@@ -204,6 +204,13 @@
 			"when": 1794167784054,
 			"tag": "0028_planned_opponent_evs",
 			"breakpoints": true
+		},
+		{
+			"idx": 29,
+			"version": "7",
+			"when": 1794169064328,
+			"tag": "0029_match_opponent_evs",
+			"breakpoints": true
 		}
 	]
 }

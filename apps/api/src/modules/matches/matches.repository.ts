@@ -397,6 +397,7 @@ export class MatchesRepository implements IMatchesRepository {
 				item: opponentTeamMembers.item,
 				ability: opponentTeamMembers.ability,
 				nature: opponentTeamMembers.nature,
+				evs: opponentTeamMembers.evs,
 				moves: opponentTeamMembers.moves,
 			})
 			.from(opponentTeamMembers)

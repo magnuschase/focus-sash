@@ -360,6 +360,7 @@ erDiagram
     text item
     text ability
     text nature
+    jsonb evs "Stat Points"
     text_array moves "max 4"
   }
   games {

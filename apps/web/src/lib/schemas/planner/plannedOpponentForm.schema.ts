@@ -1,4 +1,3 @@
-import { STAT_POINT_LIMITS } from '@focus-sash/calc';
 import { PALETTE_COLOR } from '@focus-sash/contracts';
 import { z } from 'zod';
 import { OpponentTeamFormSchema } from '../matches/opponentTeamForm.schema';
@@ -31,16 +30,6 @@ export const PlannedOpponentFormSchema = z.object({
 				message: 'Add at least one Pokémon of their team',
 			});
 		}
-		slots.forEach(({ evs }, slot) => {
-			const used = Object.values(evs ?? {}).reduce((total, value) => total + value, 0);
-			if (used > STAT_POINT_LIMITS.total) {
-				context.addIssue({
-					code: 'custom',
-					path: [slot, 'evs'],
-					message: `At most ${STAT_POINT_LIMITS.total} Stat Points`,
-				});
-			}
-		});
 	}),
 	plans: z.array(PlanSchema).max(MAX_PLANS),
 	/** The pokepast.es link the six was imported from, kept to share the team. */

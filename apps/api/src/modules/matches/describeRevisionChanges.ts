@@ -18,6 +18,9 @@ const memberChange = (before: Member, after: Member, name: string) => {
 	if (!same(before.moves, after.moves)) {
 		parts.push('moves');
 	}
+	if (!same(before.evs ?? null, after.evs ?? null)) {
+		parts.push('Stat Points');
+	}
 	return parts.length ? `${name}: ${parts.join(', ')}` : null;
 };
 

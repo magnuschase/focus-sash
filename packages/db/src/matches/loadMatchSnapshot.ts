@@ -45,12 +45,13 @@ export const loadMatchSnapshot = async (
 			playedAt: match.playedAt.toISOString(),
 			notes: match.notes,
 		},
-		opponentTeam: opponentTeam.map(({ slot, speciesId, item, ability, nature, moves }) => ({
+		opponentTeam: opponentTeam.map(({ slot, speciesId, item, ability, nature, evs, moves }) => ({
 			slot,
 			speciesId,
 			item,
 			ability,
 			nature,
+			...(evs ? { evs } : {}),
 			moves,
 		})),
 		games: gameRows.map((game) => ({

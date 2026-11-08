@@ -1,3 +1,4 @@
+import { STAT_POINT_LIMITS } from '@focus-sash/calc';
 import { z } from 'zod';
 
 /** A Pokémon as the form shows it. */
@@ -7,7 +8,7 @@ const MonSchema = z.object({
 	spriteId: z.string().nullable(),
 });
 
-/** A Pokémon's Stat Points; only the planner's form has them. */
+/** A Pokémon's Stat Points; a draft from before they were on the form has none. */
 const StatPointsSchema = z.object({
 	hp: z.number(),
 	atk: z.number(),
@@ -30,6 +31,18 @@ export const OpponentTeamFormSchema = z
 			moves: z.array(z.string()).length(4),
 		})
 	)
-	.length(6);
+	.length(6)
+	.superRefine((slots, context) => {
+		slots.forEach(({ evs }, slot) => {
+			const used = Object.values(evs ?? {}).reduce((total, value) => total + value, 0);
+			if (used > STAT_POINT_LIMITS.total) {
+				context.addIssue({
+					code: 'custom',
+					path: [slot, 'evs'],
+					message: `At most ${STAT_POINT_LIMITS.total} Stat Points`,
+				});
+			}
+		});
+	});
 
 export type OpponentTeamFormValues = z.infer<typeof OpponentTeamFormSchema>;

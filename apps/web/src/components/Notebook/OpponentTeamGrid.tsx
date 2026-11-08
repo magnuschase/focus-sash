@@ -32,10 +32,10 @@ const Row = ({
 
 /**
  * The opponent's six as columns, with a row for each part of their sets: Pokémon, item, ability,
- * nature and four moves, every cell picked from the dex. Scrolls sideways on narrow screens. Works in
- * any form with an `opponentTeam`; `withStatPoints` adds a row for their Stat Points.
+ * nature, four moves and Stat Points, every cell picked from the dex. Scrolls sideways on narrow screens. Works in
+ * any form with an `opponentTeam`.
  */
-export const OpponentTeamGrid = ({ withStatPoints = false }: { withStatPoints?: boolean }) => {
+export const OpponentTeamGrid = () => {
 	const { control } = useFormContext<{ opponentTeam: OpponentTeamFormValues }>();
 	const team = useWatch({ control, name: 'opponentTeam' });
 	const of = (slot: number) =>
@@ -137,14 +137,12 @@ export const OpponentTeamGrid = ({ withStatPoints = false }: { withStatPoints?: 
 						)}
 					/>
 				))}
-				{withStatPoints && (
-					<Row
-						label='Stat Points'
-						cell={(slot) => (
-							<StatPointsCell slot={slot} name={of(slot)} disabled={!team[slot]?.mon} />
-						)}
-					/>
-				)}
+				<Row
+					label='Stat Points'
+					cell={(slot) => (
+						<StatPointsCell slot={slot} name={of(slot)} disabled={!team[slot]?.mon} />
+					)}
+				/>
 			</div>
 		</section>
 	);

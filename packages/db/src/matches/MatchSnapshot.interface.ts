@@ -1,3 +1,5 @@
+import type { StatSpread } from '../schema/teams';
+
 /** A match with everything that hangs off it, as stored in each revision (ids and timestamps of rows left out). */
 export interface IMatchSnapshot {
 	match: {
@@ -17,6 +19,8 @@ export interface IMatchSnapshot {
 		item: string | null;
 		ability: string | null;
 		nature: string | null;
+		/** Only when known: revisions from before Stat Points were noted have none. */
+		evs?: StatSpread;
 		moves: string[];
 	}>;
 	games: Array<{

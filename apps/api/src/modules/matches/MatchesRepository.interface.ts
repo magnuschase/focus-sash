@@ -4,6 +4,7 @@ import type {
 	MatchNotes,
 	MatchSource,
 	PaletteColor,
+	StatSpreadValues,
 	UpdateMatch,
 } from '@focus-sash/contracts';
 import type { games, IMatchSnapshot, ISourceState, matches } from '@focus-sash/db';
@@ -49,6 +50,7 @@ export interface IOpponentMemberRecord {
 	item: string | null;
 	ability: string | null;
 	nature: string | null;
+	evs: StatSpreadValues | null;
 	moves: string[];
 }
 

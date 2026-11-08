@@ -173,7 +173,7 @@ export const PlannedOpponentForm = ({
 							}}
 						/>
 					</div>
-					<OpponentTeamGrid withStatPoints />
+					<OpponentTeamGrid />
 				</section>
 
 				<section id='plans' className='flex scroll-mt-24 flex-col gap-3'>

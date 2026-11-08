@@ -142,11 +142,12 @@ export const toMatchDetailResponse = (
 		...toMatchResponse(match, matchGames, lookups),
 		opponentSheetFromReplay,
 		sourceProposal,
-		opponentTeam: opponentTeam.map(({ speciesId, item, ability, nature, moves }) => ({
+		opponentTeam: opponentTeam.map(({ speciesId, item, ability, nature, evs, moves }) => ({
 			mon: lookups.mon(speciesId),
 			item,
 			ability,
 			nature,
+			evs,
 			moves,
 		})),
 		games: matchGames.map((game) => {

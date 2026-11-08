@@ -45,6 +45,13 @@ const snapshot = (): IMatchSnapshot => ({
 const nameOf = (speciesId: string) => speciesId.charAt(0).toUpperCase() + speciesId.slice(1);
 
 describe('describeRevisionChanges', () => {
+	it('says when Stat Points change, and not for revisions from before they were noted', () => {
+		const after = snapshot();
+		after.opponentTeam = [{ ...member(1, 'sneasler'), evs: { hp: 32 } }, member(2, 'incineroar')];
+
+		expect(describeRevisionChanges(snapshot(), after, nameOf)).toEqual(['Sneasler: Stat Points']);
+	});
+
 	it('says nothing for the first revision or one without visible changes', () => {
 		expect(describeRevisionChanges(null, snapshot(), nameOf)).toEqual([]);
 		expect(describeRevisionChanges(snapshot(), snapshot(), nameOf)).toEqual([]);

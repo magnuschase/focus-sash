@@ -10,8 +10,8 @@ type MatchResult = (typeof matches.$inferInsert)['result'];
 
 /**
  * Makes the match say what its source says now of the fields it owns, keeping the user's notes,
- * picks and tags: its games keep their notes and picks (one the source no longer has goes), the
- * opponent's team sheet is the source's. The state becomes the match's baseline, any proposal is
+ * picks, tags and Stat Points: its games keep their notes and picks (one the source no longer has
+ * goes), the opponent's team sheet is the source's. The state becomes the match's baseline, any proposal is
  * gone, and a SYNC revision records it (by `authorId` when the user took it). Call it in a
  * transaction.
  */
@@ -57,11 +57,25 @@ export const applySourceState = async (
 	await db
 		.delete(games)
 		.where(and(eq(games.matchId, matchId), gt(games.gameNumber, state.games.length)));
+	// A team sheet does not show Stat Points: those the user noted stay with their Pokémon.
+	const spreads = new Map(
+		(
+			await db
+				.select({ speciesId: opponentTeamMembers.speciesId, evs: opponentTeamMembers.evs })
+				.from(opponentTeamMembers)
+				.where(eq(opponentTeamMembers.matchId, matchId))
+		).map(({ speciesId, evs }) => [speciesId, evs])
+	);
 	await db.delete(opponentTeamMembers).where(eq(opponentTeamMembers.matchId, matchId));
 	if (state.opponentTeam.length) {
-		await db
-			.insert(opponentTeamMembers)
-			.values(state.opponentTeam.map((member, index) => ({ ...member, matchId, slot: index + 1 })));
+		await db.insert(opponentTeamMembers).values(
+			state.opponentTeam.map((member, index) => ({
+				...member,
+				evs: spreads.get(member.speciesId) ?? null,
+				matchId,
+				slot: index + 1,
+			}))
+		);
 	}
 	await retagMatches(db, { matchIds: [matchId] });
 	await recordMatchRevision(db, { matchId, source: 'SYNC', authorId });

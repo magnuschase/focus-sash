@@ -298,6 +298,14 @@ describe('tournament import (integration)', () => {
 
 	it('follows Limitless in rounds the user left alone, and keeps their changes otherwise', async () => {
 		const [, second, third] = await roundsOf();
+		// Stat Points the user noted; a team sheet does not show any.
+		const [noted] = await db
+			.update(opponentTeamMembers)
+			.set({ evs: { hp: 32 } })
+			.where(
+				and(eq(opponentTeamMembers.matchId, second?.id ?? ''), eq(opponentTeamMembers.slot, 1))
+			)
+			.returning();
 		// The user corrects the third round's opponent by hand.
 		await db
 			.update(matches)
@@ -340,6 +348,16 @@ describe('tournament import (integration)', () => {
 				)
 			);
 		expect(synced?.source).toBe('SYNC');
+		const [keptSpread] = await db
+			.select({ evs: opponentTeamMembers.evs })
+			.from(opponentTeamMembers)
+			.where(
+				and(
+					eq(opponentTeamMembers.matchId, second?.id ?? ''),
+					eq(opponentTeamMembers.speciesId, noted?.speciesId ?? '')
+				)
+			);
+		expect(keptSpread?.evs).toEqual({ hp: 32 });
 		const [thirdNow] = await db
 			.select()
 			.from(matches)

@@ -1,0 +1,1 @@
+ALTER TABLE "opponent_team_members" ADD COLUMN "evs" jsonb;

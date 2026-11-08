@@ -54,6 +54,7 @@ const notes = (teamId: string): CreateMatch => ({
 		item: speciesId === 'incineroar' ? 'Sitrus Berry' : null,
 		ability: null,
 		nature: null,
+		evs: null,
 		moves: speciesId === 'incineroar' ? ['Fake Out', 'Parting Shot'] : [],
 	})),
 	games: [
@@ -247,6 +248,26 @@ describe('match notebook (integration)', () => {
 		expect(errorOf(await create(bo1)).code).toBe('INVALID_GAMES');
 	});
 
+	it('keeps Stat Points through an edit, its history and a restore', async () => {
+		const created = (await create(notes(teamId))).body as Match;
+		const edit = unchanged(await detail(created.id));
+		edit.opponentTeam[0] = { ...edit.opponentTeam[0], evs: { hp: 32, spe: 2 } } as never;
+
+		expect((await update(created.id, edit)).status).toBe(200);
+
+		const after = await detail(created.id);
+		expect(after.opponentTeam[0]?.evs).toEqual({ hp: 32, spe: 2 });
+		const history = await request(server)
+			.get(`/api/v1/matches/${created.id}/revisions`)
+			.set('Cookie', red);
+		expect(JSON.stringify(history.body)).toContain('Incineroar: Stat Points');
+		const restored = await request(server)
+			.post(`/api/v1/matches/${created.id}/revisions/1/restore`)
+			.set('Cookie', red)
+			.send({ version: after.version });
+		expect((restored.body as MatchDetail).opponentTeam[0]?.evs).toBeNull();
+	});
+
 	it('reads a match with all its notes and edits it from the version it was read at', async () => {
 		const created = (await create(notes(teamId))).body as Match;
 		const match = await detail(created.id);
@@ -255,6 +276,7 @@ describe('match notebook (integration)', () => {
 			item: 'Sitrus Berry',
 			ability: null,
 			nature: null,
+			evs: null,
 			moves: ['Fake Out', 'Parting Shot'],
 		});
 		expect(match.games[1]?.notes).toBe('Led Pelipper into their Trick Room.');
@@ -411,6 +433,7 @@ describe('match notebook (integration)', () => {
 					item: 'White Herb',
 					ability: 'Unburden',
 					nature: 'Adamant',
+					evs: null,
 					moves: ['Close Combat', 'Gunk Shot', 'Rock Slide', 'Protect'],
 				},
 			],
@@ -420,6 +443,7 @@ describe('match notebook (integration)', () => {
 					item: 'Black Glasses',
 					ability: 'Defiant',
 					nature: 'Adamant',
+					evs: null,
 					moves: ['Sucker Punch', 'Kowtow Cleave', 'Iron Head', 'Low Kick'],
 				},
 			],

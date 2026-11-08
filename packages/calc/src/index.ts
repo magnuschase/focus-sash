@@ -39,3 +39,4 @@ export * from './pokemon/withMove';
 export * from './pokemon/withStat';
 export * from './stats/computeMaxHp';
 export * from './stats/computeStat';
+export * from './stats/toStatPoints';

@@ -3,6 +3,7 @@ import { StatsMonSchema } from '../analytics/statsMon.schema';
 import { WinRecordSchema } from '../analytics/winRecord.schema';
 import { createPageSchema } from '../common/pagination.schema';
 import { MATCH_RESULT } from '../matches/MatchResult.enum';
+import { StatSpreadSchema } from '../teams/statSpread.schema';
 import { MATCH_CONFIDENCE } from './MatchConfidence.enum';
 import { PLANNED_OPPONENT_SOURCE } from './PlannedOpponentSource.enum';
 import { PALETTE_COLOR } from '../common/PaletteColor.enum';
@@ -43,6 +44,8 @@ export const PlannedOpponentSchema = z.object({
 			item: z.string().nullable(),
 			ability: z.string().nullable(),
 			nature: z.string().nullable(),
+			/** In Champions, its Stat Points. */
+			evs: StatSpreadSchema.nullable(),
 			moves: z.array(z.string()),
 		})
 	),

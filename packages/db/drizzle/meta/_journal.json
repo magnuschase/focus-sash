@@ -197,6 +197,13 @@
 			"when": 1793988108540,
 			"tag": "0027_palette_colors",
 			"breakpoints": true
+		},
+		{
+			"idx": 28,
+			"version": "7",
+			"when": 1794167784054,
+			"tag": "0028_planned_opponent_evs",
+			"breakpoints": true
 		}
 	]
 }

@@ -195,6 +195,19 @@ describe('matchup planner (integration)', () => {
 		});
 	});
 
+	it('keeps the stat spread of an opposing Pokémon', async () => {
+		const created = await create(red, {
+			name: 'Spreads',
+			opponentTeam: [{ speciesId: 'charizard', evs: { hp: 32, spe: 2 } }, member('torkoal')],
+		});
+
+		expect(created.status).toBe(201);
+		const body = created.body as PlannedOpponent;
+		expect(body.opponentTeam.map((entry) => entry.evs)).toEqual([{ hp: 32, spe: 2 }, null]);
+		// The tests after this one count the planner's teams.
+		await request(server).delete(`/api/v1/planned-opponents/${body.id}`).set('Cookie', red);
+	});
+
 	it('keeps plans to the team and opponent teams to one of each Pokémon (rule 8)', async () => {
 		const offTeam = await create(red, {
 			name: 'Rain',

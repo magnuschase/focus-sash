@@ -6,6 +6,7 @@ import { MATCH_RESULT } from '../matches/MatchResult.enum';
 import { MATCH_SOURCE } from '../matches/MatchSource.enum';
 import { OpponentMemberInputSchema } from '../matches/opponentMemberInput.schema';
 import { MatchupPlanInputSchema } from '../planner/matchupPlanInput.schema';
+import { PlannedOpponentMemberInputSchema } from '../planner/plannedOpponentMemberInput.schema';
 import { PLANNED_OPPONENT_SOURCE } from '../planner/PlannedOpponentSource.enum';
 import { PALETTE_COLOR } from '../common/PaletteColor.enum';
 
@@ -145,7 +146,7 @@ export const TeamFileSchema = z.object({
 				pasteUrl: z.string().max(200).nullable(),
 				/** The `ref` of the match its six was taken from. */
 				sourceMatchRef: z.string().max(100).nullable(),
-				opponentTeam: z.array(OpponentMemberInputSchema).min(1).max(6),
+				opponentTeam: z.array(PlannedOpponentMemberInputSchema).min(1).max(6),
 				plans: z.array(MatchupPlanInputSchema).max(10),
 			})
 		)

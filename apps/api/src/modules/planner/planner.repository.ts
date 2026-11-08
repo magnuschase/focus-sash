@@ -330,6 +330,7 @@ export class PlannerRepository implements IPlannerRepository {
 				item: member.item,
 				ability: member.ability,
 				nature: member.nature,
+				evs: member.evs,
 				moves: member.moves,
 			}))
 		);
@@ -391,11 +392,12 @@ export class PlannerRepository implements IPlannerRepository {
 			...row,
 			members: memberRows
 				.filter((member) => member.plannedOpponentId === row.id)
-				.map(({ speciesId, item, ability, nature, moves }) => ({
+				.map(({ speciesId, item, ability, nature, evs, moves }) => ({
 					speciesId,
 					item,
 					ability,
 					nature,
+					evs,
 					moves,
 				})),
 			plans: planRows

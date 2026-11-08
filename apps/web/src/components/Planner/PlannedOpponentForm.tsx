@@ -149,7 +149,7 @@ export const PlannedOpponentForm = ({
 
 				<section className='flex flex-col gap-3'>
 					<MonoLabel>Opponent Team</MonoLabel>
-					<OpponentTeamGrid />
+					<OpponentTeamGrid withStatPoints />
 				</section>
 
 				<section id='plans' className='flex scroll-mt-24 flex-col gap-3'>

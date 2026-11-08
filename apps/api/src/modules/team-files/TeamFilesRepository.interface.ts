@@ -5,6 +5,7 @@ import type {
 	PaletteColor,
 	PlannedOpponentSource,
 	PlayerPlatform,
+	StatSpreadValues,
 } from '@focus-sash/contracts';
 import type { ITournamentPhase } from '@focus-sash/db';
 
@@ -23,6 +24,10 @@ export interface IFileSetRecord {
 	ability: string | null;
 	nature: string | null;
 	moves: string[];
+}
+
+export interface IFilePlannedSetRecord extends IFileSetRecord {
+	evs: StatSpreadValues | null;
 }
 
 export interface IFilePickRecord {
@@ -91,7 +96,7 @@ export interface IFilePlannedRecord {
 	source: PlannedOpponentSource;
 	pasteUrl: string | null;
 	sourceMatchId: string | null;
-	opponentTeam: IFileSetRecord[];
+	opponentTeam: IFilePlannedSetRecord[];
 	plans: Array<{ leads: string[]; back: string[]; notes: string }>;
 }
 

@@ -3,6 +3,7 @@ import {
 	check,
 	index,
 	integer,
+	jsonb,
 	pgEnum,
 	pgTable,
 	primaryKey,
@@ -17,7 +18,7 @@ import { paletteColorEnum } from './archetypes';
 import { user } from './auth';
 import { species } from './dex';
 import { matches } from './matches';
-import { teams } from './teams';
+import { teams, type StatSpread } from './teams';
 
 export const plannedOpponentSourceEnum = pgEnum('planned_opponent_source', [
 	'MANUAL',
@@ -83,6 +84,8 @@ export const plannedOpponentMembers = pgTable(
 		item: text(),
 		ability: text(),
 		nature: text(),
+		/** In Champions, its Stat Points. */
+		evs: jsonb().$type<StatSpread>(),
 		moves: text()
 			.array()
 			.notNull()

@@ -11680,6 +11680,42 @@
 											"nature": {
 												"type": ["string", "null"]
 											},
+											"evs": {
+												"type": "object",
+												"properties": {
+													"hp": {
+														"type": "integer",
+														"minimum": 0,
+														"maximum": 255
+													},
+													"atk": {
+														"type": "integer",
+														"minimum": 0,
+														"maximum": 255
+													},
+													"def": {
+														"type": "integer",
+														"minimum": 0,
+														"maximum": 255
+													},
+													"spa": {
+														"type": "integer",
+														"minimum": 0,
+														"maximum": 255
+													},
+													"spd": {
+														"type": "integer",
+														"minimum": 0,
+														"maximum": 255
+													},
+													"spe": {
+														"type": "integer",
+														"minimum": 0,
+														"maximum": 255
+													}
+												},
+												"nullable": true
+											},
 											"moves": {
 												"type": "array",
 												"items": {
@@ -11687,7 +11723,7 @@
 												}
 											}
 										},
-										"required": ["mon", "item", "ability", "nature", "moves"]
+										"required": ["mon", "item", "ability", "nature", "evs", "moves"]
 									}
 								},
 								"plans": {
@@ -12000,6 +12036,43 @@
 										"minLength": 1,
 										"maxLength": 40
 									}
+								},
+								"evs": {
+									"type": "object",
+									"properties": {
+										"hp": {
+											"type": "integer",
+											"minimum": 0,
+											"maximum": 255
+										},
+										"atk": {
+											"type": "integer",
+											"minimum": 0,
+											"maximum": 255
+										},
+										"def": {
+											"type": "integer",
+											"minimum": 0,
+											"maximum": 255
+										},
+										"spa": {
+											"type": "integer",
+											"minimum": 0,
+											"maximum": 255
+										},
+										"spd": {
+											"type": "integer",
+											"minimum": 0,
+											"maximum": 255
+										},
+										"spe": {
+											"type": "integer",
+											"minimum": 0,
+											"maximum": 255
+										}
+									},
+									"default": null,
+									"nullable": true
 								}
 							},
 							"required": ["speciesId"]
@@ -12144,6 +12217,42 @@
 								"nature": {
 									"type": ["string", "null"]
 								},
+								"evs": {
+									"type": "object",
+									"properties": {
+										"hp": {
+											"type": "integer",
+											"minimum": 0,
+											"maximum": 255
+										},
+										"atk": {
+											"type": "integer",
+											"minimum": 0,
+											"maximum": 255
+										},
+										"def": {
+											"type": "integer",
+											"minimum": 0,
+											"maximum": 255
+										},
+										"spa": {
+											"type": "integer",
+											"minimum": 0,
+											"maximum": 255
+										},
+										"spd": {
+											"type": "integer",
+											"minimum": 0,
+											"maximum": 255
+										},
+										"spe": {
+											"type": "integer",
+											"minimum": 0,
+											"maximum": 255
+										}
+									},
+									"nullable": true
+								},
 								"moves": {
 									"type": "array",
 									"items": {
@@ -12151,7 +12260,7 @@
 									}
 								}
 							},
-							"required": ["mon", "item", "ability", "nature", "moves"]
+							"required": ["mon", "item", "ability", "nature", "evs", "moves"]
 						}
 					},
 					"plans": {
@@ -12466,6 +12575,43 @@
 										"minLength": 1,
 										"maxLength": 40
 									}
+								},
+								"evs": {
+									"type": "object",
+									"properties": {
+										"hp": {
+											"type": "integer",
+											"minimum": 0,
+											"maximum": 255
+										},
+										"atk": {
+											"type": "integer",
+											"minimum": 0,
+											"maximum": 255
+										},
+										"def": {
+											"type": "integer",
+											"minimum": 0,
+											"maximum": 255
+										},
+										"spa": {
+											"type": "integer",
+											"minimum": 0,
+											"maximum": 255
+										},
+										"spd": {
+											"type": "integer",
+											"minimum": 0,
+											"maximum": 255
+										},
+										"spe": {
+											"type": "integer",
+											"minimum": 0,
+											"maximum": 255
+										}
+									},
+									"default": null,
+									"nullable": true
 								}
 							},
 							"required": ["speciesId"]
@@ -14363,6 +14509,43 @@
 													"minLength": 1,
 													"maxLength": 40
 												}
+											},
+											"evs": {
+												"type": "object",
+												"properties": {
+													"hp": {
+														"type": "integer",
+														"minimum": 0,
+														"maximum": 255
+													},
+													"atk": {
+														"type": "integer",
+														"minimum": 0,
+														"maximum": 255
+													},
+													"def": {
+														"type": "integer",
+														"minimum": 0,
+														"maximum": 255
+													},
+													"spa": {
+														"type": "integer",
+														"minimum": 0,
+														"maximum": 255
+													},
+													"spd": {
+														"type": "integer",
+														"minimum": 0,
+														"maximum": 255
+													},
+													"spe": {
+														"type": "integer",
+														"minimum": 0,
+														"maximum": 255
+													}
+												},
+												"default": null,
+												"nullable": true
 											}
 										},
 										"required": ["speciesId"]
@@ -15024,6 +15207,43 @@
 															"minLength": 1,
 															"maxLength": 40
 														}
+													},
+													"evs": {
+														"type": "object",
+														"properties": {
+															"hp": {
+																"type": "integer",
+																"minimum": 0,
+																"maximum": 255
+															},
+															"atk": {
+																"type": "integer",
+																"minimum": 0,
+																"maximum": 255
+															},
+															"def": {
+																"type": "integer",
+																"minimum": 0,
+																"maximum": 255
+															},
+															"spa": {
+																"type": "integer",
+																"minimum": 0,
+																"maximum": 255
+															},
+															"spd": {
+																"type": "integer",
+																"minimum": 0,
+																"maximum": 255
+															},
+															"spe": {
+																"type": "integer",
+																"minimum": 0,
+																"maximum": 255
+															}
+														},
+														"default": null,
+														"nullable": true
 													}
 												},
 												"required": ["speciesId"]

@@ -305,6 +305,7 @@ export class TeamFilesRepository implements ITeamFilesRepository {
 				item: plannedOpponentMembers.item,
 				ability: plannedOpponentMembers.ability,
 				nature: plannedOpponentMembers.nature,
+				evs: plannedOpponentMembers.evs,
 				moves: plannedOpponentMembers.moves,
 			})
 			.from(plannedOpponentMembers)
@@ -322,7 +323,11 @@ export class TeamFilesRepository implements ITeamFilesRepository {
 			.from(matchupPlans)
 			.where(and(inArray(matchupPlans.plannedOpponentId, ids), isNotNull(matchupPlans.leadA)))
 			.orderBy(asc(matchupPlans.position));
-		const sets = groupBy(memberRows, (row) => row.plannedOpponentId, toSet);
+		const sets = groupBy(
+			memberRows,
+			(row) => row.plannedOpponentId,
+			(row) => ({ ...toSet(row), evs: row.evs })
+		);
 		const plans = groupBy(
 			planRows,
 			(row) => row.plannedOpponentId,

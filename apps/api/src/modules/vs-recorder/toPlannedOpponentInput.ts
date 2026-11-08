@@ -38,13 +38,16 @@ export const toPlannedOpponentInput = (
 			notes,
 			// VS Recorder has no colours.
 			color: null,
-			opponentTeam: paste.members.slice(0, 6).map(({ species, item, ability, nature, moves }) => ({
-				speciesId: species.id,
-				item,
-				ability,
-				nature,
-				moves,
-			})),
+			opponentTeam: paste.members
+				.slice(0, 6)
+				.map(({ species, item, ability, nature, evs, moves }) => ({
+					speciesId: species.id,
+					item,
+					ability,
+					nature,
+					evs,
+					moves,
+				})),
 			plans: usable.slice(0, MAX_PLANS),
 			pasteUrl: plan.pokepaste,
 		},

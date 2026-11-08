@@ -14,6 +14,7 @@ export const opponentTeamFromPaste = ({ members }: ParsedPaste): OpponentTeamFor
 			item: member.item ?? null,
 			ability: member.ability ?? null,
 			nature: member.nature ?? null,
+			evs: member.evs,
 			moves: member.moves,
 		}))
 	);

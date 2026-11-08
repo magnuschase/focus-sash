@@ -7,6 +7,7 @@ import type {
 	PlannedOpponentSource,
 	PlannedOpponentsQuery,
 	SavePlannedOpponent,
+	StatSpreadValues,
 } from '@focus-sash/contracts';
 
 /** A planned opponent with its six in slot order and its plans in order. */
@@ -27,6 +28,7 @@ export interface IPlannedOpponentRecord {
 		item: string | null;
 		ability: string | null;
 		nature: string | null;
+		evs: StatSpreadValues | null;
 		moves: string[];
 	}>;
 	plans: Array<{

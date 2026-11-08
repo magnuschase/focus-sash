@@ -1,4 +1,5 @@
-import type { StatsMon } from '@focus-sash/contracts';
+import { toStatPoints } from '@focus-sash/calc';
+import type { StatSpreadValues, StatsMon } from '@focus-sash/contracts';
 import type { OpponentTeamFormValues } from '@/lib/schemas/matches/opponentTeamForm.schema';
 
 const SLOTS = 6;
@@ -9,6 +10,7 @@ interface IKnownMember {
 	item: string | null;
 	ability: string | null;
 	nature: string | null;
+	evs?: StatSpreadValues | null;
 	moves: string[];
 }
 
@@ -21,6 +23,7 @@ export const toOpponentTeamValues = (members: IKnownMember[] = []): OpponentTeam
 			item: member?.item ?? '',
 			ability: member?.ability ?? '',
 			nature: member?.nature ?? '',
+			evs: toStatPoints(member?.evs),
 			moves: Array.from({ length: MOVES }, (__, index) => member?.moves[index] ?? ''),
 		};
 	});

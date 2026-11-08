@@ -1,6 +1,6 @@
 import { z } from 'zod';
-import { OpponentMemberInputSchema } from '../matches/opponentMemberInput.schema';
 import { MatchupPlanInputSchema } from './matchupPlanInput.schema';
+import { PlannedOpponentMemberInputSchema } from './plannedOpponentMemberInput.schema';
 import { PALETTE_COLOR } from '../common/PaletteColor.enum';
 
 /** Everything the user notes about an opposing team they prepare for. */
@@ -11,7 +11,7 @@ export const SavePlannedOpponentSchema = z.object({
 	/** Tints its card; none by default. */
 	color: z.enum(PALETTE_COLOR).nullable().default(null),
 	/** In team preview order; at least the Pokémon known so far. */
-	opponentTeam: z.array(OpponentMemberInputSchema).min(1).max(6),
+	opponentTeam: z.array(PlannedOpponentMemberInputSchema).min(1).max(6),
 	/** In order; business rule 8 holds for each. */
 	plans: z.array(MatchupPlanInputSchema).max(10).default([]),
 	/** The pokepast.es link the six was imported from; null when typed in or taken elsewhere. */

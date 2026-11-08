@@ -25,6 +25,7 @@ const opponent = (
 		item: null,
 		ability: null,
 		nature: null,
+		evs: null,
 		moves: [],
 	})),
 	plans: plans.map(([leads, back]) => ({ leads, back, notes: '' })),

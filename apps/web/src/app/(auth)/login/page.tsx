@@ -11,7 +11,7 @@ const LoginPage = () => (
 		<p className='font-sans text-2xl font-semibold tracking-tight'>
 			FOCUS_SASH
 			<span className='ml-2 rounded bg-surface-raised px-1.5 py-0.5 font-mono text-xs text-muted'>
-				v0.1
+				v1.0
 			</span>
 		</p>
 		<Suspense>

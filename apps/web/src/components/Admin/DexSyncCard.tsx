@@ -39,8 +39,8 @@ export const DexSyncCard = () => {
 					<CardTitle>dex</CardTitle>
 					<CardDescription>
 						Re-imports every species and form (including megas), held item and move from Pokémon
-						Showdown. The worker does it weekly; run it by hand before the first team import or
-						right after a new release.
+						Showdown. An empty dex fills itself when the API starts and the worker syncs weekly; run
+						it by hand right after a new release.
 					</CardDescription>
 				</span>
 				<Button variant='primary' onClick={handleSync} disabled={syncDex.isPending}>

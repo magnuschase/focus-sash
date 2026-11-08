@@ -25,7 +25,7 @@ export const TopBar = () => (
 			/>
 			FOCUS_SASH
 			<span className='rounded bg-surface-raised px-1.5 py-0.5 font-mono text-xs text-muted'>
-				v0.1
+				v1.0
 			</span>
 		</Link>
 

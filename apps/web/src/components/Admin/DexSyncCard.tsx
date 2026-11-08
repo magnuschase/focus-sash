@@ -38,9 +38,9 @@ export const DexSyncCard = () => {
 				<span className='flex flex-col gap-1'>
 					<CardTitle>dex</CardTitle>
 					<CardDescription>
-						Re-imports every species and form (including megas) and every held item from Pokémon
-						Showdown. Needed before the first team import and after new Pokémon or items are
-						released.
+						Re-imports every species and form (including megas), held item and move from Pokémon
+						Showdown. The worker does it weekly; run it by hand before the first team import or
+						right after a new release.
 					</CardDescription>
 				</span>
 				<Button variant='primary' onClick={handleSync} disabled={syncDex.isPending}>

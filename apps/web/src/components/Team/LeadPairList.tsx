@@ -1,5 +1,6 @@
 import type { LeadPair } from '@focus-sash/contracts';
 import { Card, CardDescription, CardHeader, CardTitle } from '@focus-sash/ui';
+import { formatGameCount } from '@/lib/formatGameCount';
 import { formatPercent } from '@/lib/formatPercent';
 import { MonSprites } from './MonSprites';
 import { WinRate } from './WinRate';
@@ -33,7 +34,7 @@ export const LeadPairList = ({
 								{pair.mons.map((mon) => mon.name).join(' + ')}
 							</span>
 							<span className='text-xs text-muted'>
-								{`${pair.games} games (${formatPercent(pair.usagePct)})`}
+								{`${formatGameCount(pair.games)} (${formatPercent(pair.usagePct)})`}
 							</span>
 						</span>
 						<span className='flex flex-col items-end'>

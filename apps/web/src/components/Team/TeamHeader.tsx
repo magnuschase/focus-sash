@@ -5,6 +5,7 @@ import { useAliases, useFormats, useMatches, useTeamOverview } from '@focus-sash
 import { Button, Card, CardTitle, TeamStrip } from '@focus-sash/ui';
 import { FileDown, NotebookPen, Plus } from 'lucide-react';
 import Link from 'next/link';
+import { formatGameCount } from '@/lib/formatGameCount';
 import { formatPercent } from '@/lib/formatPercent';
 import { MATCH_SOURCE_LABEL } from '@/lib/matchSourceLabel';
 import { ImportDialog } from '../Showdown/ImportDialog';
@@ -70,7 +71,7 @@ export const TeamHeader = ({ team }: { team: Team }) => {
 				size={48}
 			/>
 			<p className='flex flex-wrap items-baseline gap-x-4 gap-y-1 text-sm'>
-				<span>{games ? `${games.games} games` : '…'}</span>
+				<span>{games ? formatGameCount(games.games) : '…'}</span>
 				{games && (
 					<span>
 						<span className='text-success'>{`${games.wins}W`}</span>

@@ -3,6 +3,7 @@
 import { useTeamMoves } from '@focus-sash/hooks';
 import { Card, CardDescription, CardHeader, CardTitle, Spinner, cn } from '@focus-sash/ui';
 import Link from 'next/link';
+import { formatReplayCount } from '@/lib/formatReplayCount';
 import { LoadError } from '../AppShell/LoadError';
 import { MonLabel } from './MonLabel';
 
@@ -19,7 +20,7 @@ export const MovesTab = ({ teamId }: { teamId: string }) => {
 			<CardHeader className='flex-col items-start gap-1'>
 				<CardTitle>move usage</CardTitle>
 				<CardDescription>
-					{`From ${moves.replayGames} replays; notes written by hand do not record moves. Moves that are not in the paste are marked; open a move to see the games that used it.`}
+					{`From ${formatReplayCount(moves.replayGames)}; notes written by hand do not record moves. Moves that are not in the paste are marked; open a move to see the games that used it.`}
 				</CardDescription>
 				<Link
 					href={`/teams/${teamId}/games?offPaste=true`}
@@ -37,7 +38,7 @@ export const MovesTab = ({ teamId }: { teamId: string }) => {
 					>
 						<span className='flex items-center justify-between gap-2'>
 							<MonLabel mon={{ ...member.mon, name: member.displayName }} size={40} />
-							<span className='font-mono text-xs text-muted'>{`${member.uses} uses`}</span>
+							<span className='font-mono text-xs text-muted'>{`${member.uses} ${member.uses === 1 ? 'use' : 'uses'}`}</span>
 						</span>
 						{member.moves.length ? (
 							<ul className='flex flex-col gap-2'>

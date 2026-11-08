@@ -34,9 +34,6 @@ export const Dashboard = () => (
 					<Button asChild size='sm' variant='ghost'>
 						<Link href='/teams'>+ Import Pokepaste</Link>
 					</Button>
-					<Button size='sm' variant='link' disabled title='Later'>
-						Run Damage Calc
-					</Button>
 					<ImportDialog>
 						<Button size='sm' variant='primary'>
 							Import replays
@@ -89,7 +86,7 @@ export const Dashboard = () => (
 				label='notes'
 				badge='live'
 				title='Match Notes & Notebook'
-				description='Log the opponent team, what both sides brought and led with, who mega evolved, plus calcs and speed tiers — made for Pokémon Champions.'
+				description='Log the opponent team, what both sides brought and led with and who mega evolved, with your own notes on key turns and calcs — made for Pokémon Champions.'
 				href='/team/matches/new'
 				cta='Add a note'
 			/>

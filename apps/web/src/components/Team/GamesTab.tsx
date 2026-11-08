@@ -14,6 +14,7 @@ import {
 } from '@focus-sash/ui';
 import { usePathname, useRouter, useSearchParams } from 'next/navigation';
 import { useState } from 'react';
+import { formatGameCount } from '@/lib/formatGameCount';
 import { ActiveFilter } from './ActiveFilter';
 import { GameCard } from './GameCard';
 import { GameFilters } from './GameFilters';
@@ -91,7 +92,7 @@ export const GamesTab = ({ teamId }: { teamId: string }) => {
 				<span className='flex flex-col gap-1'>
 					<CardTitle>games</CardTitle>
 					<CardDescription>
-						{data ? `${data.total} games, newest first` : 'Every game, newest first'}
+						{data ? `${formatGameCount(data.total)}, newest first` : 'Every game, newest first'}
 					</CardDescription>
 				</span>
 				<span className='flex items-center gap-3'>

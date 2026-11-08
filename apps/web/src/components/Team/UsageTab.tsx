@@ -2,6 +2,7 @@
 
 import { useTeamUsage } from '@focus-sash/hooks';
 import { Card, CardDescription, CardHeader, CardTitle, DataTable, Spinner } from '@focus-sash/ui';
+import { formatGameCount } from '@/lib/formatGameCount';
 import { LoadError } from '../AppShell/LoadError';
 import { LeadPairList } from './LeadPairList';
 import { useMemberUsageColumns } from './useMemberUsageColumns';
@@ -21,7 +22,7 @@ export const UsageTab = ({ teamId }: { teamId: string }) => {
 				<CardHeader className='flex-col items-start gap-1'>
 					<CardTitle>team usage</CardTitle>
 					<CardDescription>
-						{`Over ${usage.games} games with picks, from every source: how often each Pokémon was brought, led and mega evolved, and the win rate when it was.`}
+						{`Over ${formatGameCount(usage.games)} with picks, from every source: how often each Pokémon was brought, led and mega evolved, and the win rate when it was.`}
 					</CardDescription>
 				</CardHeader>
 				<DataTable

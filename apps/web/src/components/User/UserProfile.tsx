@@ -13,24 +13,20 @@ import {
 } from '@focus-sash/ui';
 import { LogOut, ShieldCheck, Swords, Tags } from 'lucide-react';
 import Link from 'next/link';
-import { useRouter } from 'next/navigation';
+import { signOutAndLeave } from '@/lib/signOutAndLeave';
 import { LoadError } from '../AppShell/LoadError';
 import { AliasesCard } from './AliasesCard';
 
 export const UserProfile = () => {
-	const router = useRouter();
 	const { data: me, isError } = useMe();
 	const signOut = useSignOut();
 
 	const handleSignOut = async () => {
 		try {
-			await signOut.mutateAsync();
+			await signOutAndLeave(() => signOut.mutateAsync());
 		} catch {
 			// The mutation's hook shows the error.
-			return;
 		}
-		router.replace('/login');
-		router.refresh();
 	};
 
 	if (!me) {

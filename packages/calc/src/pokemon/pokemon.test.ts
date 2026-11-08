@@ -1,10 +1,12 @@
 import { describe, expect, it } from 'vitest';
 import { defaultHits } from './defaultHits';
+import { findSpecies } from './findSpecies';
 import { pokemonFromSet } from './pokemonFromSet';
 import { withAbility } from './withAbility';
 import { withForme } from './withForme';
 import { withItem } from './withItem';
 import { withMove } from './withMove';
+import { withStat } from './withStat';
 
 describe('pokemonFromSet', () => {
 	it('starts a set holding its mega stone as the mega', () => {
@@ -38,6 +40,31 @@ describe('pokemonFromSet', () => {
 		const pokemon = pokemonFromSet('Garchomp', { sps: { hp: 32 } });
 
 		expect(pokemon.currentHp).toBe(215);
+	});
+});
+
+describe('findSpecies', () => {
+	it.each([
+		['Garchomp', 'Garchomp'],
+		['Charizard-Mega-Y', 'Charizard'],
+		['Lycanroc', 'Lycanroc-Midday'],
+		['Sirfetch’d', "Sirfetch'd"],
+		['Palafin-Hero', 'Palafin'],
+		['Ninetales-Alola', 'Ninetales-Alola'],
+	])('finds %s', (name, species) => {
+		expect(findSpecies(name)).toBe(species);
+	});
+
+	it('says when the format does not have a species', () => {
+		expect(findSpecies('Amoonguss')).toBeNull();
+	});
+});
+
+describe('withStat', () => {
+	it('keeps the share of HP left when HP changes', () => {
+		const pokemon = { ...pokemonFromSet('Garchomp', null), currentHp: 92 };
+
+		expect(withStat(pokemon, 'sps', 'hp', 32).currentHp).toBe(108);
 	});
 });
 

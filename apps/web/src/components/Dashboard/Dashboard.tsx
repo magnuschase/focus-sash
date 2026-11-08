@@ -34,6 +34,9 @@ export const Dashboard = () => (
 					<Button asChild size='sm' variant='ghost'>
 						<Link href='/teams'>+ Import Pokepaste</Link>
 					</Button>
+					<Button asChild size='sm' variant='ghost'>
+						<Link href='/calc'>Damage calc</Link>
+					</Button>
 					<ImportDialog>
 						<Button size='sm' variant='primary'>
 							Import replays

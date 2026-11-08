@@ -1,11 +1,14 @@
 import { describe, expect, it } from 'vitest';
 import golden from '../../fixtures/golden.json';
+import { POKEDEX } from '../dex/POKEDEX';
 import { SETS } from '../dex/SETS';
 import { createField } from '../field/createField';
 import type { ICalcField } from '../model/CalcField.interface';
 import type { CalcMove } from '../model/CalcMoves.type';
 import type { ICalcPokemon } from '../model/CalcPokemon.interface';
+import { getSetOptions } from '../pokemon/getSetOptions';
 import { pokemonFromSet } from '../pokemon/pokemonFromSet';
+import { withForme } from '../pokemon/withForme';
 import { calculateDamage } from './calculateDamage';
 
 interface IGoldenPokemon {
@@ -67,6 +70,20 @@ describe('calculateDamage', () => {
 			}));
 		expect(answers(0)).toEqual(scenario.expected.left);
 		expect(answers(1)).toEqual(scenario.expected.right);
+	});
+
+	it('calculates every set and forme, blank ones included', () => {
+		const target = pokemonFromSet('Garchomp', null);
+		const field = createField();
+
+		getSetOptions().forEach(({ species, setName }) => {
+			const pokemon = pokemonFromSet(species, SETS[species]?.[setName] ?? null);
+			(POKEDEX[species]?.formes ?? [species]).forEach((forme) => {
+				const inForme = forme === species ? pokemon : withForme(pokemon, forme);
+				expect(() => calculateDamage(inForme, target, field)).not.toThrow();
+				expect(() => calculateDamage(target, inForme, field)).not.toThrow();
+			});
+		});
 	});
 
 	it('picks the strongest move to show first', () => {

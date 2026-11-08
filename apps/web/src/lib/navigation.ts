@@ -4,6 +4,7 @@ export const NAV_ITEMS = [
 	{ href: '/team', label: 'team', alsoActiveOn: ['/teams'] },
 	{ href: '/import', label: 'import' },
 	{ href: '/tours', label: 'tours' },
+	{ href: '/calc', label: 'calc' },
 	{ href: '/user', label: 'account' },
 ] as const;
 

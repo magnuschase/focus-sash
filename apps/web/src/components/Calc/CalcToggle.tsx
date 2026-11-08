@@ -1,0 +1,28 @@
+import { Toggle, cn } from '@focus-sash/ui';
+import type { ReactNode } from 'react';
+
+/** A small on/off button, e.g. Crit or Reflect. */
+export const CalcToggle = ({
+	label,
+	pressed,
+	onChange,
+	className,
+	children,
+}: {
+	label: string;
+	pressed: boolean;
+	onChange: (pressed: boolean) => void;
+	className?: string;
+	children?: ReactNode;
+}) => (
+	<Toggle
+		size='sm'
+		variant='outline'
+		aria-label={label}
+		pressed={pressed}
+		onPressedChange={onChange}
+		className={cn('px-2', className)}
+	>
+		{children ?? label}
+	</Toggle>
+);

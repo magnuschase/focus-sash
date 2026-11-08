@@ -1,7 +1,15 @@
 'use client';
 
 import { Dock } from '@focus-sash/ui';
-import { Download, House, Swords, Trophy, UserRound, type LucideIcon } from 'lucide-react';
+import {
+	Calculator,
+	Download,
+	House,
+	Swords,
+	Trophy,
+	UserRound,
+	type LucideIcon,
+} from 'lucide-react';
 import { usePathname, useRouter } from 'next/navigation';
 import { NAV_ITEMS, isNavItemActive, type NavHref } from '@/lib/navigation';
 
@@ -12,6 +20,7 @@ const ICON_BY_HREF: Record<NavHref, LucideIcon> = {
 	'/team': Swords,
 	'/import': Download,
 	'/tours': Trophy,
+	'/calc': Calculator,
 	'/user': UserRound,
 };
 

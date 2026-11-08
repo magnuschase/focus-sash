@@ -13,3 +13,6 @@ process.env.DEX_SYNC_ON_BOOT = 'false';
 process.env.BETTER_AUTH_SECRET = 'test-secret-test-secret-test-secret-123';
 process.env.BETTER_AUTH_URL = 'http://localhost:3000';
 process.env.WEB_ORIGIN = 'http://localhost:3000';
+// Discord is on only for the file that sets it up, whatever the developer's .env says.
+process.env.DISCORD_CLIENT_ID = '';
+process.env.DISCORD_CLIENT_SECRET = '';

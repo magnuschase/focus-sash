@@ -2,6 +2,7 @@ import { cn } from '@focus-sash/ui';
 import Link from 'next/link';
 
 const LINKS = [
+	{ href: '/about', label: 'About' },
 	{ href: '/privacy', label: 'Privacy Policy' },
 	{ href: '/terms', label: 'Terms and Conditions' },
 ] as const;

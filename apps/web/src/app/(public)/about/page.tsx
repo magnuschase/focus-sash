@@ -1,0 +1,164 @@
+import type { Metadata } from 'next';
+import Link from 'next/link';
+import { ContactLink } from '@/components/Public/ContactLink';
+import { PublicDocument } from '@/components/Public/PublicDocument';
+
+export const metadata: Metadata = {
+	title: 'About',
+	description: 'What Focus Sash does and how to use it to prepare for Pokémon VGC tournaments.',
+};
+
+const STAGES = [
+	{
+		title: 'Collect',
+		text: 'Showdown replays, Limitless tournaments and your own match notes come into one place.',
+	},
+	{
+		title: 'Review',
+		text: 'Each game lands in the team that played it, with usage, lead pairs, matchups and win rates.',
+	},
+	{
+		title: 'Prepare',
+		text: 'Turn that into lead and back plans for the teams you expect, and run damage calcs against them.',
+	},
+] as const;
+
+const AboutPage = () => (
+	<PublicDocument title='About Focus Sash'>
+		<p>
+			Focus Sash is a preparation tool for Pokémon VGC tournaments, built for Pokémon Champions. It
+			puts your games from Pokémon Showdown, tournaments and your own notes in one place, so you can
+			see how a team really performs and plan for what you will face.
+		</p>
+
+		<h2>How it works</h2>
+		<div className='mt-4 grid gap-3 sm:grid-cols-3'>
+			{STAGES.map(({ title, text }, index) => (
+				<div key={title} className='rounded-lg border border-border/70 bg-surface-raised/50 p-4'>
+					<span className='font-mono text-xs text-muted'>{index + 1}</span>
+					<h3 className='font-heading font-semibold text-foreground'>{title}</h3>
+					<p className='text-sm'>{text}</p>
+				</div>
+			))}
+		</div>
+
+		<h2>Get started</h2>
+		<ol>
+			<li>
+				<Link href='/login'>Create an account</Link> with an e-mail address or Discord.
+			</li>
+			<li>
+				On the <Link href='/teams'>Teams page</Link>, use <strong>import a team</strong> with a
+				Pokepaste link or a Showdown export. Your first team becomes your active team, shown at the
+				top of every page.
+			</li>
+			<li>
+				On the <Link href='/user'>Account page</Link>, add your <strong>player names</strong>: your
+				Showdown alts, Limitless username and RK9 name. Imports use them to tell which side is you.
+			</li>
+			<li>
+				On the <Link href='/import'>Import page</Link>, paste your replay links or enter your
+				Showdown name, and start the import.
+			</li>
+			<li>
+				Open <strong>team</strong> in the bottom bar to see what you played.
+			</li>
+		</ol>
+
+		<h2>Import Showdown replays</h2>
+		<p>
+			Paste any number of replay links, or enter a Showdown name and format to fetch the public
+			replays of that name. The import queue shows live progress, and each game lands in the team
+			that played it. Replays you already have are skipped. Games that do not match one of your
+			teams wait under <strong>sort imported games</strong>.
+		</p>
+
+		<h2>Review a team</h2>
+		<p>Open a team and use its tabs:</p>
+		<ul>
+			<li>
+				<strong>games:</strong> every game, with filters and a mark for the ones you have reviewed.
+			</li>
+			<li>
+				<strong>matches:</strong> your sets and the notes on them.
+			</li>
+			<li>
+				<strong>usage:</strong> what you brought, your lead pairs and their win rates.
+			</li>
+			<li>
+				<strong>matchups:</strong> how you do against each opposing Pokémon and archetype.
+			</li>
+			<li>
+				<strong>planner:</strong> the opposing teams you are preparing for.
+			</li>
+			<li>
+				<strong>moves:</strong> which moves you used, from replays only.
+			</li>
+			<li>
+				<strong>members:</strong> the Pokémon on the team.
+			</li>
+		</ul>
+
+		<h2>Note a match</h2>
+		<p>
+			In the matches tab of a team, add a note for a set you played. Record the opposing six, what
+			each side brought and led with in every game, who mega evolved, and your own notes. Every
+			change is kept, and any earlier version can be brought back.
+		</p>
+
+		<h2>Tag opponents with archetypes</h2>
+		<p>
+			On the <Link href='/archetypes'>Archetypes page</Link>, describe the teams you keep meeting,
+			or start from suggestions based on your opponents. Matches whose opposing six fits an
+			archetype are tagged automatically, and any tag you add or remove by hand stays that way. The
+			matchups tab then shows your record against each archetype.
+		</p>
+
+		<h2>Plan for opposing teams</h2>
+		<p>
+			In the planner tab of a team, use <strong>Add an opponent team</strong>, or take one from a
+			match or a tournament. Write lead and back plans with notes, note the Stat Points of the
+			opposing Pokémon, and see the games you played against that team. From there, the damage
+			calculator opens on that matchup.
+		</p>
+
+		<h2>Follow tournaments</h2>
+		<p>
+			On the <Link href='/tours'>Tournaments page</Link>, paste a Limitless link or search for a
+			tournament, then choose the team to file the rounds under and the name you played as. Turn on{' '}
+			<strong>Follow while it runs</strong> for live updates. If Limitless later changes a round you
+			edited, you choose between its version and yours.
+		</p>
+
+		<h2>Calculate damage</h2>
+		<p>
+			The <Link href='/calc'>damage calculator</Link> is built for Pokémon Champions, with Stat
+			Points, mega evolutions, sample sets and field conditions. It starts from your active team,
+			and the opponent side has six slots you can fill by importing a paste. From a game note or a
+			planned team it opens on that matchup, and a result can be saved to its notes.
+		</p>
+
+		<h2>Move a team between tools</h2>
+		<p>
+			Use <strong>export the team</strong> on the page of a team to download it with everything
+			noted about it, in the Focus Sash or VS Recorder format. Both formats can also be imported.
+		</p>
+
+		<h2>Credits and contact</h2>
+		<p>
+			Focus Sash is a free, unofficial fan project. Pokémon data and sprites come from Pokémon
+			Showdown, shared teams from Pokepaste and tournament results from Limitless. The damage
+			calculator is based on the NCP VGC Damage Calculator, used under the MIT License.
+		</p>
+		<p>
+			It is not affiliated with, endorsed or sponsored by Nintendo, Creatures Inc., GAME FREAK inc.
+			or The Pokémon Company. Pokémon and all related names and images are trademarks of their
+			respective owners.
+		</p>
+		<p>
+			Questions or ideas? Write to <ContactLink />.
+		</p>
+	</PublicDocument>
+);
+
+export default AboutPage;

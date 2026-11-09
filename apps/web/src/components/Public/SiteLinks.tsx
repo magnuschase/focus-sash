@@ -25,7 +25,7 @@ export const SiteLinks = ({ className }: { className?: string }) => (
 			rel='noreferrer'
 			className='basis-full text-center hover:text-foreground hover:underline'
 		>
-			Made with ❤️ by {OPERATOR.name}
+			Made with ♥ by {OPERATOR.name}
 		</a>
 	</nav>
 );

@@ -1,9 +1,9 @@
 import { z } from 'zod';
-import { isLimitlessTournamentLink } from '@/lib/isLimitlessTournamentLink';
+import { isTournamentLink } from '@/lib/isTournamentLink';
 
-/** One field: a Limitless tournament's link or id; the API reads it again. */
+/** One field: a tournament's link on Limitless or Pokedata; the API reads it again. */
 export const QuickTournamentImportFormSchema = z.object({
-	link: z.string().refine(isLimitlessTournamentLink, 'Not a Limitless tournament link'),
+	link: z.string().refine(isTournamentLink, 'Not a Limitless or Pokedata tournament link'),
 });
 
 export type QuickTournamentImportFormValues = z.infer<typeof QuickTournamentImportFormSchema>;

@@ -13,8 +13,8 @@ export const describeImportJob = (job: ImportJob) => {
 	if (job.total === 0 && !isImportFinished(job)) {
 		if (tournament) {
 			return job.status === IMPORT_JOB_STATUS.Queued
-				? 'Its rounds are read from Limitless when it starts'
-				: 'Reading the tournament on Limitless…';
+				? 'Its rounds are read when it starts'
+				: 'Reading the tournament…';
 		}
 		return job.status === IMPORT_JOB_STATUS.Queued
 			? 'Its replays are found when it starts'

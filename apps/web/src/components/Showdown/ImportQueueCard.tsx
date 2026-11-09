@@ -26,7 +26,7 @@ const describeWaiting = (job: ImportJob) => {
 		return 'replays of a Showdown name (found when it starts)';
 	}
 	return job.kind === IMPORT_JOB_KIND.LimitlessTournament
-		? 'rounds of a Limitless tournament'
+		? 'rounds of a tournament'
 		: formatReplayCount(job.total);
 };
 

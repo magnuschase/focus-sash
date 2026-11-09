@@ -27,9 +27,10 @@ test('lists Limitless tournaments only for a search', async ({ page }) => {
 	await signUp(page, 'limitless');
 	await page.goto('/tours');
 
-	const prompt = page.getByText('Search to see tournaments');
-	const result = page.getByRole('link', { name: 'E2E Cup' });
-	const search = page.getByPlaceholder('Tournament name');
+	const list = page.locator('section').filter({ hasText: 'on limitless' });
+	const prompt = list.getByText('Search to see tournaments');
+	const result = list.getByRole('link', { name: 'E2E Cup' });
+	const search = list.getByPlaceholder('Tournament name');
 	await expect(prompt).toBeVisible();
 	await expect(result).toBeHidden();
 
@@ -41,4 +42,37 @@ test('lists Limitless tournaments only for a search', async ({ page }) => {
 	await expect(prompt).toBeVisible();
 	await expect(result).toBeHidden();
 	expect(searches).toEqual(['cup']);
+});
+
+test('finds an official tournament on Pokedata and starts its import', async ({ page }) => {
+	const link = 'https://www.pokedata.ovh/standings2/1000080/Masters';
+	await page.route(/\/api\/v1\/tournaments\/pokedata\?/, (route) =>
+		route.fulfill({
+			json: {
+				items: [
+					{
+						externalId: '1000080',
+						name: '2027 Gdansk Regional',
+						url: link,
+						startsAt: '2026-10-31T12:00:00.000Z',
+						tournamentId: null,
+					},
+				],
+				page: 1,
+				pageSize: 10,
+				hasMore: false,
+			},
+		})
+	);
+	await signUp(page, 'pokedata');
+	await page.goto('/tours');
+
+	const list = page.locator('section').filter({ hasText: 'on pokedata' });
+	await expect(list.getByText('Search to see tournaments')).toBeVisible();
+	await list.getByPlaceholder('City or event').fill('gdansk');
+	await expect(list.getByRole('link', { name: '2027 Gdansk Regional' })).toBeVisible();
+
+	await list.getByRole('button', { name: 'Import' }).click();
+	await expect(page.getByLabel('Tournament', { exact: true })).toHaveValue(link);
+	await expect(page.getByPlaceholder('Your full name, as on RK9')).toBeVisible();
 });

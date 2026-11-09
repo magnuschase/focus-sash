@@ -64,7 +64,7 @@ export const TournamentsTable = () => {
 				data={data?.items ?? []}
 				getRowId={(row) => row.id}
 				isLoading={isPending}
-				emptyMessage='No tournaments yet: import one above, or pick one of Limitless’s below'
+				emptyMessage='No tournaments yet: import one above, or find one below'
 				pagination={
 					data
 						? { page: data.page, pageSize: data.pageSize, total: data.total, onPageChange: setPage }

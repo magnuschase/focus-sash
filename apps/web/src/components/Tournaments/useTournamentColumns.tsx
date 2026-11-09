@@ -7,6 +7,7 @@ import { ExternalLink, RefreshCw } from 'lucide-react';
 import Link from 'next/link';
 import { useMemo } from 'react';
 import { formatPlayedAt } from '@/lib/formatPlayedAt';
+import { TOURNAMENT_SOURCE_LABEL } from '@/lib/tournamentSourceLabel';
 
 const columnHelper = createColumnHelper<Tournament>();
 
@@ -48,7 +49,7 @@ export const useTournamentColumns = ({ pendingId, onSync, onFollow }: ITournamen
 									className='inline-flex items-center gap-1 text-link hover:underline'
 								>
 									<ExternalLink aria-hidden className='size-3' />
-									Limitless
+									{TOURNAMENT_SOURCE_LABEL[original.source]}
 								</a>
 							</span>
 						</span>

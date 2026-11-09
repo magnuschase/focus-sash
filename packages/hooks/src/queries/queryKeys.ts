@@ -10,6 +10,7 @@ import type {
 	MovesQuery,
 	PlannedOpponentsQuery,
 	LimitlessTournamentsQuery,
+	PokedataTournamentsQuery,
 	TournamentsQuery,
 	SpeciesQuery,
 	TeamsQuery,
@@ -114,6 +115,8 @@ export const tournamentKeys = {
 	detail: (tournamentId: string) => [...tournamentKeys.all, 'detail', tournamentId] as const,
 	limitless: (query: Partial<LimitlessTournamentsQuery>) =>
 		[...tournamentKeys.all, 'limitless', query] as const,
+	pokedata: (query: Partial<PokedataTournamentsQuery>) =>
+		[...tournamentKeys.all, 'pokedata', query] as const,
 };
 
 /**

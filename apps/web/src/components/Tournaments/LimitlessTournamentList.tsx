@@ -2,7 +2,6 @@
 
 import { useDebounceValue, useFormats, useLimitlessTournaments } from '@focus-sash/hooks';
 import {
-	Button,
 	Card,
 	CardDescription,
 	CardHeader,
@@ -10,12 +9,10 @@ import {
 	InputFormField,
 	SelectFormField,
 	Spinner,
-	StatusPill,
 } from '@focus-sash/ui';
-import { ChevronLeft, ChevronRight, Download, ExternalLink } from 'lucide-react';
 import { useState } from 'react';
-import { formatPlayedAt } from '@/lib/formatPlayedAt';
 import { pickDefaultFormatId, toFormatOptions } from '@/lib/formats';
+import { TournamentSearchResults } from './TournamentSearchResults';
 
 const PAGE_SIZE = 10;
 const TYPING_DELAY_MS = 300;
@@ -75,77 +72,17 @@ export const LimitlessTournamentList = ({ onImport }: { onImport: (link: string)
 					error={null}
 				/>
 			</div>
-			<div className='mt-5'>
-				{isPending && q && formatId && <Spinner className='mx-auto size-6' />}
-				{isError && (
-					<p className='text-sm text-muted'>Limitless could not be reached. Try again later.</p>
-				)}
-				<ul className='flex flex-col gap-1.5'>
-					{results?.items.map((tournament) => (
-						<li
-							key={tournament.externalId}
-							className='flex flex-wrap items-center gap-x-4 gap-y-1 rounded-lg border border-border/70 px-3 py-2 text-sm'
-						>
-							<span className='min-w-0 flex-1'>
-								<a
-									href={tournament.url}
-									target='_blank'
-									rel='noreferrer'
-									className='inline-flex items-center gap-1.5 hover:underline'
-								>
-									{tournament.name}
-									<ExternalLink aria-hidden className='size-3 text-muted' />
-								</a>
-							</span>
-							<span className='text-xs text-muted'>{formatPlayedAt(tournament.startsAt)}</span>
-							<span className='font-mono text-xs text-muted'>{`${tournament.players} players`}</span>
-							{tournament.tournamentId ? (
-								<StatusPill tone='success'>imported</StatusPill>
-							) : (
-								<Button
-									type='button'
-									size='sm'
-									variant='outline'
-									onClick={() => onImport(tournament.url)}
-								>
-									<Download aria-hidden />
-									Import
-								</Button>
-							)}
-						</li>
-					))}
-				</ul>
-				{!q && <p className='py-6 text-center text-sm text-muted'>Search to see tournaments</p>}
-				{results && !results.items.length && (
-					<p className='py-6 text-center text-sm text-muted'>
-						No recent tournament of this regulation by that name.
-					</p>
-				)}
-				{results && (page > 1 || results.hasMore) && (
-					<div className='mt-3 flex justify-end gap-2'>
-						<Button
-							type='button'
-							size='sm'
-							variant='ghost'
-							disabled={page === 1}
-							onClick={() => setPage(page - 1)}
-						>
-							<ChevronLeft aria-hidden />
-							Newer
-						</Button>
-						<Button
-							type='button'
-							size='sm'
-							variant='ghost'
-							disabled={!results.hasMore}
-							onClick={() => setPage(page + 1)}
-						>
-							Older
-							<ChevronRight aria-hidden />
-						</Button>
-					</div>
-				)}
-			</div>
+			<TournamentSearchResults
+				site='Limitless'
+				searched={Boolean(q)}
+				loading={isPending && Boolean(q && formatId)}
+				failed={isError}
+				results={results}
+				page={page}
+				emptyMessage='No recent tournament of this regulation by that name.'
+				onPage={setPage}
+				onImport={onImport}
+			/>
 		</Card>
 	);
 };

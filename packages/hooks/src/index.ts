@@ -38,6 +38,7 @@ export * from './queries/usePlannedOpponents';
 export * from './queries/usePlannedOpponent';
 export * from './queries/useTournaments';
 export * from './queries/useLimitlessTournaments';
+export * from './queries/usePokedataTournaments';
 export * from './queries/useLimitlessStandings';
 export * from './queries/useTeamMoves';
 export * from './queries/useMatches';

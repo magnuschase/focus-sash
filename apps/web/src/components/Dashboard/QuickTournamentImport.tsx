@@ -12,7 +12,7 @@ import {
 import { TournamentImportStatus } from '../Tournaments/TournamentImportStatus';
 
 /**
- * One field on the dashboard: paste a Limitless tournament's link and press Enter to import your
+ * One field on the dashboard: paste a Limitless or Pokedata tournament's link and press Enter to import your
  * rounds into the team whose six your team sheet shows; the line below follows the import.
  */
 export const QuickTournamentImport = () => {
@@ -46,7 +46,7 @@ export const QuickTournamentImport = () => {
 				<InputFormFieldRHF<QuickTournamentImportFormValues>
 					name='link'
 					label='Tournament URL or ID'
-					placeholder='> https://play.limitlesstcg.com/tournament/…'
+					placeholder='> a link from Limitless or Pokedata'
 					description={
 						jobId ? (
 							<TournamentImportStatus jobId={jobId} />

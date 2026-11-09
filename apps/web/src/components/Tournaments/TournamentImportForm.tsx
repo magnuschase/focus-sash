@@ -13,7 +13,8 @@ import { zodResolver } from '@hookform/resolvers/zod';
 import { Download } from 'lucide-react';
 import Link from 'next/link';
 import { useState } from 'react';
-import { FormProvider, useForm } from 'react-hook-form';
+import { FormProvider, useForm, useWatch } from 'react-hook-form';
+import { isPokedataTournamentLink } from '@/lib/isPokedataTournamentLink';
 import {
 	MATCH_TEAM_BY_SHEET,
 	TournamentImportFormSchema,
@@ -24,18 +25,15 @@ import { TournamentImportStatus } from './TournamentImportStatus';
 const SELECTABLE_TEAMS = { page: 1, pageSize: 50 } as const;
 
 /**
- * A Limitless tournament to import: the user's finished rounds become matches of the team they
- * played (found by their team sheet, or picked), with each opponent's team sheet. Following it
- * imports new rounds while it runs.
+ * A tournament to import from Limitless or Pokedata: the user's finished rounds become matches of
+ * the team they played (found by their team sheet, or picked), with each opponent's team sheet.
+ * Following it imports new rounds while it runs.
  */
 export const TournamentImportForm = ({ initialLink = '' }: { initialLink?: string }) => {
 	const { data: teams } = useTeams(SELECTABLE_TEAMS);
 	const { data: aliases } = useAliases();
 	const importTournament = useImportTournament();
 	const [jobId, setJobId] = useState<string | null>(null);
-	const limitlessNames = (aliases ?? [])
-		.filter((alias) => alias.platform === PLAYER_PLATFORM.Limitless)
-		.map((alias) => alias.handle);
 	const form = useForm<TournamentImportFormValues>({
 		resolver: zodResolver(TournamentImportFormSchema),
 		defaultValues: {
@@ -45,6 +43,15 @@ export const TournamentImportForm = ({ initialLink = '' }: { initialLink?: strin
 			follow: false,
 		},
 	});
+	const onPokedata = isPokedataTournamentLink(
+		useWatch({ control: form.control, name: 'tournament' })
+	);
+	const platform = onPokedata ? PLAYER_PLATFORM.Rk9 : PLAYER_PLATFORM.Limitless;
+	const names = (aliases ?? [])
+		.filter((alias) => alias.platform === platform)
+		.map((alias) => alias.handle);
+	const nameKind = onPokedata ? 'RK9 name' : 'Limitless username';
+	const nameHint = onPokedata ? 'Your full name, as on RK9' : 'Your Limitless username';
 
 	const onSubmit = async ({ tournament, teamId, player, follow }: TournamentImportFormValues) => {
 		try {
@@ -75,7 +82,7 @@ export const TournamentImportForm = ({ initialLink = '' }: { initialLink?: strin
 					<InputFormFieldRHF<TournamentImportFormValues>
 						name='tournament'
 						label='Tournament'
-						placeholder='https://play.limitlesstcg.com/tournament/…'
+						placeholder='A link from Limitless or Pokedata'
 						autocomplete={false}
 					/>
 					<SelectFormFieldRHF<TournamentImportFormValues>
@@ -86,15 +93,13 @@ export const TournamentImportForm = ({ initialLink = '' }: { initialLink?: strin
 					<InputFormFieldRHF<TournamentImportFormValues>
 						name='player'
 						label='You played as'
-						placeholder={
-							limitlessNames.length ? limitlessNames.join(', ') : 'Your Limitless username'
-						}
+						placeholder={names.length ? names.join(', ') : nameHint}
 						description={
-							limitlessNames.length ? (
-								'Leave it empty to look for your Limitless names.'
+							names.length ? (
+								`Leave it empty to look for your ${nameKind}s.`
 							) : (
 								<>
-									Or add your Limitless username on your{' '}
+									Or add your {nameKind} on your{' '}
 									<Link href='/user' className='text-link hover:underline'>
 										account page
 									</Link>

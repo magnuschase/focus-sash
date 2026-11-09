@@ -1,7 +1,7 @@
 import type { Metadata } from 'next';
 import { ContactLink } from '@/components/Public/ContactLink';
+import { OperatorIdentity } from '@/components/Public/OperatorIdentity';
 import { PublicDocument } from '@/components/Public/PublicDocument';
-import { OPERATOR } from '@/lib/operator';
 
 export const metadata: Metadata = {
 	title: 'Privacy Policy',
@@ -9,7 +9,7 @@ export const metadata: Metadata = {
 };
 
 const PrivacyPage = () => (
-	<PublicDocument title='Privacy Policy' updated='8 November 2026'>
+	<PublicDocument title='Privacy Policy' updated='9 November 2026'>
 		<p>
 			This page explains what personal data Focus Sash handles, why, who else receives it and what
 			you can do about it.
@@ -17,9 +17,9 @@ const PrivacyPage = () => (
 
 		<h2>Who runs Focus Sash</h2>
 		<p>
-			Focus Sash is a free, non-commercial project run by {OPERATOR.name}, a private individual in
-			Poland, who is the controller of your personal data under the GDPR. For anything about your
-			data, write to <ContactLink />.
+			Focus Sash is a free, non-commercial project run by <OperatorIdentity />, who is the
+			controller of your personal data under the GDPR. For anything about your data, write to{' '}
+			<ContactLink /> or to the address above.
 		</p>
 
 		<h2>What is collected</h2>

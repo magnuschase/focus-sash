@@ -1,8 +1,8 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { ContactLink } from '@/components/Public/ContactLink';
+import { OperatorIdentity } from '@/components/Public/OperatorIdentity';
 import { PublicDocument } from '@/components/Public/PublicDocument';
-import { OPERATOR } from '@/lib/operator';
 
 export const metadata: Metadata = {
 	title: 'Terms and Conditions',
@@ -10,7 +10,7 @@ export const metadata: Metadata = {
 };
 
 const TermsPage = () => (
-	<PublicDocument title='Terms and Conditions' updated='8 November 2026'>
+	<PublicDocument title='Terms and Conditions' updated='9 November 2026'>
 		<p>
 			These terms apply to your use of Focus Sash. By creating an account you accept them. The{' '}
 			<Link href='/privacy'>Privacy Policy</Link> explains how your data is handled.
@@ -20,8 +20,7 @@ const TermsPage = () => (
 		<p>
 			Focus Sash is a free, non-commercial tool for preparing for Pokémon VGC tournaments: keeping
 			teams, importing and noting games, reviewing statistics, planning matchups and calculating
-			damage. It is run by {OPERATOR.name}, a private individual in Poland, who can be reached at{' '}
-			<ContactLink />.
+			damage. It is run by <OperatorIdentity />, who can be reached at <ContactLink />.
 		</p>
 
 		<h2>What you need</h2>

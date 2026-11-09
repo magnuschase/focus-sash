@@ -7,8 +7,8 @@ import { TournamentImportForm } from './TournamentImportForm';
 import { TournamentsTable } from './TournamentsTable';
 
 /**
- * Tournaments: import the user's rounds of a Limitless tournament (from its link, or one of
- * Limitless's latest), follow running ones, and the tournaments imported so far.
+ * Tournaments: import the user's rounds of a Limitless tournament (from its link, or found by
+ * searching Limitless), follow running ones, and the tournaments imported so far.
  */
 export const TournamentsPage = () => {
 	const [link, setLink] = useState('');

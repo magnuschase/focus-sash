@@ -1,8 +1,11 @@
 import type { Server } from 'node:http';
 import type { PlannedOpponent, PlannedOpponentPage } from '@focus-sash/contracts';
+import { games, replays, type Database } from '@focus-sash/db';
 import type { NestExpressApplication } from '@nestjs/platform-express';
+import { and, eq } from 'drizzle-orm';
 import request from 'supertest';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
+import { DATABASE } from '../src/database/database.tokens';
 import { errorOf } from './apiError';
 import { signUp } from './auth';
 import { createTestApp } from './createTestApp';
@@ -193,6 +196,38 @@ describe('matchup planner (integration)', () => {
 			confirmed: { games: 4, wins: 2, losses: 2, winPct: 50 },
 			possible: { games: 1, wins: 0, losses: 1, winPct: 0 },
 		});
+	});
+
+	it('links the Showdown replays a match has, private ones with their password', async () => {
+		const db = app.get<Database>(DATABASE);
+		const replay = {
+			formatId: FORMAT,
+			players: ['Red', 'Wolfe'],
+			uploadedAt: new Date('2026-11-02T10:00:00.000Z'),
+			log: '',
+			raw: {} as never,
+			parserVersion: 1,
+		};
+		await db.insert(replays).values([
+			{ ...replay, id: 'gen9-public' },
+			{ ...replay, id: 'gen9-private', password: 'secret' },
+		]);
+		const link = (gameNumber: number, replayId: string) =>
+			db
+				.update(games)
+				.set({ replayId })
+				.where(and(eq(games.matchId, bestOfThree), eq(games.gameNumber, gameNumber)));
+		await link(1, 'gen9-public');
+		await link(3, 'gen9-private');
+
+		const { items } = (await plannerOf(red)).body as PlannedOpponentPage;
+		const found = items.find((item) => item.id === sunId)?.matches ?? [];
+
+		expect(found.find((match) => match.id === bestOfThree)?.replays).toEqual([
+			{ gameNumber: 1, url: 'https://replay.pokemonshowdown.com/gen9-public' },
+			{ gameNumber: 3, url: 'https://replay.pokemonshowdown.com/gen9-private-secretpw' },
+		]);
+		expect(found.find((match) => match.opponentName === 'Aaron')?.replays).toEqual([]);
 	});
 
 	it('keeps the stat spread of an opposing Pokémon', async () => {

@@ -50,6 +50,8 @@ export interface IPlannerMatchRecord {
 	result: MatchResult | null;
 	/** In game order. */
 	gameResults: Array<MatchResult | null>;
+	/** Of the games that have one, in game order. */
+	replays: Array<{ gameNumber: number; id: string; password: string | null }>;
 	six: string[];
 }
 

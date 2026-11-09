@@ -20,6 +20,8 @@ export const PlannedMatchSchema = z.object({
 	confidence: z.enum(MATCH_CONFIDENCE),
 	/** How many of the six the two teams have in common. */
 	shared: z.number().int(),
+	/** Showdown replays of its games, in game order; games without one are left out. */
+	replays: z.array(z.object({ gameNumber: z.number().int(), url: z.string() })),
 });
 
 /** An opposing team the user prepares a team for, with the plans and the games against it. */

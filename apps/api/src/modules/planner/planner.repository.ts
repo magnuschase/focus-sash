@@ -32,6 +32,7 @@ import {
 	opponentTeamMembers,
 	plannedOpponentMembers,
 	plannedOpponents,
+	replays,
 	species,
 	teamMembers,
 	teams,
@@ -176,8 +177,15 @@ export class PlannerRepository implements IPlannerRepository {
 		const matchIds = rows.map((row) => row.id);
 		const [gameRows, memberRows] = await Promise.all([
 			this.db
-				.select({ matchId: games.matchId, result: games.result })
+				.select({
+					matchId: games.matchId,
+					gameNumber: games.gameNumber,
+					result: games.result,
+					replayId: replays.id,
+					replayPassword: replays.password,
+				})
 				.from(games)
+				.leftJoin(replays, eq(replays.id, games.replayId))
 				.where(inArray(games.matchId, matchIds))
 				.orderBy(asc(games.gameNumber)),
 			this.db
@@ -186,13 +194,19 @@ export class PlannerRepository implements IPlannerRepository {
 				.where(inArray(opponentTeamMembers.matchId, matchIds))
 				.orderBy(asc(opponentTeamMembers.slot)),
 		]);
-		return rows.map((row) => ({
-			...row,
-			gameResults: gameRows.filter((game) => game.matchId === row.id).map((game) => game.result),
-			six: memberRows
-				.filter((member) => member.matchId === row.id)
-				.map((member) => member.speciesId),
-		}));
+		return rows.map((row) => {
+			const played = gameRows.filter((game) => game.matchId === row.id);
+			return {
+				...row,
+				gameResults: played.map((game) => game.result),
+				replays: played.flatMap(({ gameNumber, replayId, replayPassword }) =>
+					replayId ? [{ gameNumber, id: replayId, password: replayPassword }] : []
+				),
+				six: memberRows
+					.filter((member) => member.matchId === row.id)
+					.map((member) => member.speciesId),
+			};
+		});
 	}
 
 	async findArchetypeRules(userId: string, formatId: string) {

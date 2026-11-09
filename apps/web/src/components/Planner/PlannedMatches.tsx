@@ -1,5 +1,6 @@
 import { MATCH_CONFIDENCE, type PlannedOpponent } from '@focus-sash/contracts';
 import { Button, MonoLabel, StatusPill } from '@focus-sash/ui';
+import { CirclePlay } from 'lucide-react';
 import Link from 'next/link';
 import { useState } from 'react';
 import { formatPlayedAt } from '@/lib/formatPlayedAt';
@@ -48,6 +49,23 @@ export const PlannedMatches = ({
 									? 'same six'
 									: `${match.shared} of 6`}
 							</StatusPill>
+							{match.replays.map(({ gameNumber, url }) => {
+								const label = match.bestOf === 3 ? `Replay of game ${gameNumber}` : 'Replay';
+								return (
+									<a
+										key={gameNumber}
+										href={url}
+										target='_blank'
+										rel='noreferrer'
+										aria-label={label}
+										title={label}
+										className='inline-flex items-center gap-0.5 font-mono text-xs text-link hover:underline'
+									>
+										<CirclePlay aria-hidden className='size-4' />
+										{match.bestOf === 3 && gameNumber}
+									</a>
+								);
+							})}
 							<Link
 								href={`/teams/${teamId}/matches/${match.id}`}
 								className='text-xs text-link hover:underline'

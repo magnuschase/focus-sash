@@ -15,7 +15,7 @@ import {
 	type SavePlannedOpponent,
 	type UpdatePlannedOpponent,
 } from '@focus-sash/contracts';
-import { parsePokepasteId } from '@focus-sash/integrations';
+import { parsePokepasteId, replayUrl } from '@focus-sash/integrations';
 import { BadRequestError } from '../../common/errors/BadRequestError';
 import { ConflictError } from '../../common/errors/ConflictError';
 import { NotFoundError } from '../../common/errors/NotFoundError';
@@ -304,6 +304,10 @@ export class PlannerService {
 					wins: match.gameResults.filter((result) => result === 'WIN').length,
 					losses: match.gameResults.filter((result) => result === 'LOSS').length,
 				},
+				replays: match.replays.map(({ gameNumber, id, password }) => ({
+					gameNumber,
+					url: replayUrl({ id, password }),
+				})),
 				...fit,
 			};
 			return [{ match: plannedMatch, gameResults: match.gameResults }];

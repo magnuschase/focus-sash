@@ -110,6 +110,7 @@ export * from './tournaments/tournament.schema';
 export * from './tournaments/tournamentsQuery.schema';
 export * from './tournaments/limitlessTournamentsQuery.schema';
 export * from './tournaments/limitlessTournamentPage.schema';
+export * from './tournaments/pokedataTournamentId';
 export * from './tournaments/pokedataTournamentsQuery.schema';
 export * from './tournaments/pokedataTournamentPage.schema';
 export * from './tournaments/tournamentImport.schema';

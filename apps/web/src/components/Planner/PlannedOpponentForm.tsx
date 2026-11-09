@@ -50,6 +50,7 @@ export const PlannedOpponentForm = ({
 	defaultValues,
 	sourceMatchId,
 	limitlessTournamentId,
+	pokedataTournamentId,
 	backTo,
 	onSaved,
 }: {
@@ -60,6 +61,8 @@ export const PlannedOpponentForm = ({
 	sourceMatchId?: string;
 	/** The Limitless tournament a new team's six was taken from. */
 	limitlessTournamentId?: string;
+	/** The Pokedata tournament a new team's six was taken from. */
+	pokedataTournamentId?: string;
 	backTo: string;
 	onSaved: () => void;
 }) => {
@@ -93,7 +96,13 @@ export const PlannedOpponentForm = ({
 					edit: { ...input, version: planned.version },
 				});
 			} else {
-				await createPlanned.mutateAsync({ ...input, teamId, sourceMatchId, limitlessTournamentId });
+				await createPlanned.mutateAsync({
+					...input,
+					teamId,
+					sourceMatchId,
+					limitlessTournamentId,
+					pokedataTournamentId,
+				});
 			}
 			toast.success(planned ? 'Opponent team saved' : 'Opponent team added to the planner');
 			onSaved();

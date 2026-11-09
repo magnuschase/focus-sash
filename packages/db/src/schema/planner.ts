@@ -24,6 +24,7 @@ export const plannedOpponentSourceEnum = pgEnum('planned_opponent_source', [
 	'MANUAL',
 	'FROM_MATCH',
 	'LIMITLESS',
+	'POKEDATA',
 ]);
 
 /**

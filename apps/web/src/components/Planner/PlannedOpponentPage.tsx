@@ -1,6 +1,7 @@
 'use client';
 
-import { useLimitlessStandings, useMatch, usePlannedOpponent } from '@focus-sash/hooks';
+import { POKEDATA_TOURNAMENT_ID } from '@focus-sash/contracts';
+import { useMatch, usePlannedOpponent, useTournamentStandings } from '@focus-sash/hooks';
 import { Button, Card, CardDescription, CardHeader, CardTitle, Spinner } from '@focus-sash/ui';
 import { ArrowLeft } from 'lucide-react';
 import Link from 'next/link';
@@ -97,7 +98,7 @@ const FromMatch = ({
 	);
 };
 
-/** A new opposing team taken from a player's team sheet in a Limitless tournament. */
+/** A new opposing team taken from a player's team sheet in a tournament. */
 const FromTournament = ({
 	teamId,
 	externalId,
@@ -111,7 +112,7 @@ const FromTournament = ({
 	backTo: string;
 	onSaved: () => void;
 }) => {
-	const { data, isError } = useLimitlessStandings(externalId, { player, page: 1, pageSize: 1 });
+	const { data, isError } = useTournamentStandings(externalId, { player, page: 1, pageSize: 1 });
 	const standing = data?.items[0];
 	if (isError || (data && !standing)) {
 		return <p className='text-sm text-muted'>This player could not be found in the tournament.</p>;
@@ -131,7 +132,9 @@ const FromTournament = ({
 				notes: `${place}at ${data.tournament.name} (${wins}–${losses}${ties ? `–${ties}` : ''}): ${data.tournament.url}`,
 				opponentTeam: toOpponentTeamValues(standing.team),
 			}}
-			limitlessTournamentId={externalId}
+			{...(POKEDATA_TOURNAMENT_ID.test(externalId)
+				? { pokedataTournamentId: externalId }
+				: { limitlessTournamentId: externalId })}
 			backTo={backTo}
 			onSaved={onSaved}
 		/>
@@ -152,7 +155,7 @@ export const PlannedOpponentPage = ({
 	teamId: string;
 	plannedOpponentId?: string;
 	fromMatchId?: string;
-	/** A Limitless tournament and one of its players. */
+	/** A tournament and one of its players. */
 	fromTournament?: { externalId: string; player: string };
 }) => {
 	const router = useRouter();

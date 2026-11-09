@@ -76,3 +76,79 @@ test('runs calcs against a planned team and adds them to its notes', async ({ pa
 	const notes = await page.locator('article p.whitespace-pre-wrap').first().textContent();
 	expect(notes?.split('\n')).toHaveLength(3);
 });
+
+test('takes a team from an official tournament on Pokedata', async ({ page }) => {
+	const askedLimitless: string[] = [];
+	await page.route(/\/api\/v1\/tournaments\/limitless\?/, (route) => {
+		askedLimitless.push(route.request().url());
+		return route.abort();
+	});
+	await page.route(/\/api\/v1\/tournaments\/pokedata\?/, (route) =>
+		route.fulfill({
+			json: {
+				items: [
+					{
+						externalId: '1000080',
+						name: '2027 Gdansk Regional',
+						url: 'https://www.pokedata.ovh/standings2/1000080/Masters',
+						startsAt: '2026-10-31T12:00:00.000Z',
+						tournamentId: null,
+					},
+				],
+				page: 1,
+				pageSize: 8,
+				hasMore: false,
+			},
+		})
+	);
+	await page.route(/\/api\/v1\/tournaments\/pokedata\/1000080\/standings/, (route) =>
+		route.fulfill({
+			json: {
+				tournament: {
+					externalId: '1000080',
+					name: '2027 Gdansk Regional',
+					url: 'https://www.pokedata.ovh/standings2/1000080/Masters',
+					startsAt: '2026-10-31T12:00:00.000Z',
+					players: 758,
+				},
+				items: [
+					{
+						player: 'Ana Lima [BR]',
+						name: 'Ana Lima',
+						placing: 1,
+						record: { wins: 14, losses: 2, ties: 0 },
+						team: [
+							{
+								mon: { speciesId: 'charizard', name: 'Charizard', spriteId: 'charizard' },
+								item: 'Charizardite Y',
+								ability: 'Blaze',
+								nature: 'Timid',
+								moves: ['Heat Wave'],
+							},
+						],
+					},
+				],
+				page: 1,
+				pageSize: 10,
+				total: 1,
+			},
+		})
+	);
+	await signUp(page, 'planner-official');
+	const teamId = await importTeam(page, 'E2E Official');
+	await page.goto(`/teams/${teamId}/planner`);
+
+	await page.getByRole('button', { name: 'From a tournament' }).click();
+	const dialog = page.getByRole('dialog');
+	await dialog.getByRole('button', { name: /2027 Gdansk Regional/ }).click();
+	await dialog.getByRole('link', { name: /Ana Lima/ }).click();
+
+	await expect(page).toHaveURL(/fromTournament=1000080/);
+	await expect(page.getByRole('textbox', { name: 'Name' })).toHaveValue(
+		'Ana Lima · #1 2027 Gdansk Regional'
+	);
+	await page.getByRole('button', { name: 'Add to the planner' }).click();
+	await expect(page).toHaveURL(new RegExp(`/teams/${teamId}/planner$`));
+	await expect(page.getByText('Ana Lima · #1 2027 Gdansk Regional')).toBeVisible();
+	expect(askedLimitless).toEqual([]);
+});

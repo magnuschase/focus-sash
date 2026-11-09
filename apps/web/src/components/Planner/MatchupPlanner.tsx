@@ -5,7 +5,6 @@ import {
 	useDeletePlannedOpponent,
 	usePlannedOpponents,
 	useReorderPlannedOpponents,
-	useTeam,
 } from '@focus-sash/hooks';
 import {
 	Button,
@@ -44,7 +43,6 @@ const VIEW_OPTIONS = [
 export const MatchupPlanner = ({ teamId }: { teamId: string }) => {
 	const [species, setSpecies] = useState<string[]>([]);
 	const [view, setView] = useState<View>(VIEW.Teams);
-	const { data: team } = useTeam(teamId);
 	const all = usePlannedOpponents({ teamId, page: 1, pageSize: MAX_PAGE_SIZE });
 	const filtered = usePlannedOpponents({
 		// Only asked for while filtering.
@@ -93,7 +91,7 @@ export const MatchupPlanner = ({ teamId }: { teamId: string }) => {
 				<span className='flex flex-wrap items-center gap-2'>
 					{shown.isFetching && <Spinner />}
 					<FromMatchDialog teamId={teamId} />
-					<FromTournamentDialog teamId={teamId} formatId={team?.formatId} />
+					<FromTournamentDialog teamId={teamId} />
 					<Button asChild variant='primary'>
 						<Link href={`/teams/${teamId}/planner/new`}>
 							<Plus aria-hidden />

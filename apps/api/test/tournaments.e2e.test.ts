@@ -471,4 +471,50 @@ describe('tournaments (integration)', () => {
 		// Blue's six is none of Red's teams.
 		expect(await code({ tournament: link(OFFICIAL), player: 'blue oak' })).toBe('NO_MATCHING_TEAM');
 	});
+
+	it("lists an official tournament's players with their team sheets, best placing first", async () => {
+		const standings = async (query: object) =>
+			(
+				await request(server)
+					.get(`/api/v1/tournaments/pokedata/${OFFICIAL}/standings`)
+					.query(query)
+					.set('Cookie', red)
+			).body as LimitlessStandingPage;
+
+		const first = await standings({ pageSize: 1 });
+		expect(first).toMatchObject({
+			tournament: {
+				externalId: OFFICIAL,
+				name: '2027 Gdańsk Regional',
+				url: OFFICIAL_LINK,
+				startsAt: '2026-10-31T12:00:00.000Z',
+				players: 2,
+			},
+			page: 1,
+			pageSize: 1,
+			total: 2,
+		});
+		expect(first.items).toHaveLength(1);
+		expect(first.items[0]).toMatchObject({
+			player: 'Red Oak [PL]',
+			name: 'Red Oak',
+			placing: 1,
+			record: { wins: 1, losses: 1, ties: 0 },
+		});
+		expect(first.items[0]?.team.map(({ mon }) => mon.speciesId)).toEqual(
+			TEAM.map((name) => name.toLowerCase())
+		);
+		expect(
+			(await standings({ player: 'blue oak [pl]' })).items.map(({ placing }) => placing)
+		).toEqual([2]);
+
+		const invalid = await request(server)
+			.get('/api/v1/tournaments/pokedata/not-a-number/standings')
+			.set('Cookie', red);
+		expect(invalid.status).toBe(400);
+		const down = await request(server)
+			.get(`/api/v1/tournaments/pokedata/${OFFICIAL_DOWN}/standings`)
+			.set('Cookie', red);
+		expect([down.status, errorOf(down).code]).toEqual([502, 'POKEDATA_UNAVAILABLE']);
+	});
 });

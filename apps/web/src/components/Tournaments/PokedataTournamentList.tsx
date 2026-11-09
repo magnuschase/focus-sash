@@ -21,11 +21,10 @@ export const PokedataTournamentList = ({ onImport }: { onImport: (link: string) 
 	const [page, setPage] = useState(1);
 	const [search, setSearch] = useState('');
 	const q = useDebounceValue(search.trim(), TYPING_DELAY_MS);
-	const { data, isPending, isFetching, isError } = usePokedataTournaments({
-		q: q || undefined,
-		page,
-		pageSize: PAGE_SIZE,
-	});
+	const { data, isPending, isFetching, isError } = usePokedataTournaments(
+		{ q: q || undefined, page, pageSize: PAGE_SIZE },
+		{ enabled: Boolean(q) }
+	);
 	// The last results stay around as placeholder data after the search is cleared.
 	const results = q ? data : undefined;
 

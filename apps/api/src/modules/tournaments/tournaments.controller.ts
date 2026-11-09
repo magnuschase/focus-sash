@@ -17,6 +17,7 @@ import {
 	LimitlessTournamentPageDto,
 	LimitlessTournamentsQueryDto,
 	PokedataTournamentPageDto,
+	PokedataTournamentParamDto,
 	PokedataTournamentsQueryDto,
 	TournamentDto,
 	TournamentIdParamDto,
@@ -51,6 +52,16 @@ export class TournamentsController {
 	@ApiOkResponse({ type: PokedataTournamentPageDto })
 	searchPokedata(@CurrentUser() user: ISessionUser, @Query() query: PokedataTournamentsQueryDto) {
 		return this.tournamentsService.searchPokedata(user.id, query);
+	}
+
+	/** A Pokedata tournament's standings with every player's team sheet, best placing first. */
+	@Get('pokedata/:externalId/standings')
+	@ApiOkResponse({ type: LimitlessStandingPageDto })
+	pokedataStandings(
+		@Param() { externalId }: PokedataTournamentParamDto,
+		@Query() query: LimitlessStandingsQueryDto
+	) {
+		return this.tournamentsService.pokedataStandings(externalId, query);
 	}
 
 	/** A Limitless tournament's standings with every player's team sheet, best placing first. */

@@ -32,9 +32,16 @@ import type {
 } from './PlannerRepository.interface';
 
 /** Where a new planned opponent's six comes from. */
-const sourceOf = ({ sourceMatchId, limitlessTournamentId }: CreatePlannedOpponent) => {
+const sourceOf = ({
+	sourceMatchId,
+	limitlessTournamentId,
+	pokedataTournamentId,
+}: CreatePlannedOpponent) => {
 	if (sourceMatchId) {
 		return PLANNED_OPPONENT_SOURCE.FromMatch;
+	}
+	if (pokedataTournamentId) {
+		return PLANNED_OPPONENT_SOURCE.Pokedata;
 	}
 	return limitlessTournamentId ? PLANNED_OPPONENT_SOURCE.Limitless : PLANNED_OPPONENT_SOURCE.Manual;
 };

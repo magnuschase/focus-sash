@@ -1,0 +1,1 @@
+ALTER TYPE "public"."planned_opponent_source" ADD VALUE 'POKEDATA';

@@ -185,12 +185,49 @@ export class TournamentsService {
 	 */
 	async limitlessStandings(
 		externalId: string,
-		{ page, pageSize, player }: LimitlessStandingsQuery
+		query: LimitlessStandingsQuery
 	): Promise<LimitlessStandingPage> {
 		const [details, standings] = await Promise.all([
 			fromLimitless(() => this.limitless.details(externalId)),
 			fromLimitless(() => this.limitless.standings(externalId)),
 		]);
+		return this.toStandingPage(
+			{
+				externalId,
+				name: details.name,
+				url: limitlessUrl(externalId),
+				startsAt: new Date(details.date).toISOString(),
+				players: details.players,
+			},
+			standings,
+			query
+		);
+	}
+
+	/** A Pokedata tournament's Masters standings, in the same shape. */
+	async pokedataStandings(
+		externalId: string,
+		query: LimitlessStandingsQuery
+	): Promise<LimitlessStandingPage> {
+		const event = await fromPokedata(() => this.pokedata.tournament(externalId));
+		return this.toStandingPage(
+			{
+				externalId,
+				name: event.name,
+				url: pokedataTournamentUrl(externalId),
+				startsAt: event.startsAt.toISOString(),
+				players: event.standings.length,
+			},
+			event.standings,
+			query
+		);
+	}
+
+	private async toStandingPage(
+		tournament: LimitlessStandingPage['tournament'],
+		standings: LimitlessStanding[],
+		{ page, pageSize, player }: LimitlessStandingsQuery
+	): Promise<LimitlessStandingPage> {
 		const ranked = [...standings].sort(
 			(a, b) =>
 				(a.placing ?? Number.MAX_SAFE_INTEGER) - (b.placing ?? Number.MAX_SAFE_INTEGER) ||
@@ -210,13 +247,7 @@ export class TournamentsService {
 			).map((record) => [record.id, record])
 		);
 		return {
-			tournament: {
-				externalId,
-				name: details.name,
-				url: limitlessUrl(externalId),
-				startsAt: new Date(details.date).toISOString(),
-				players: details.players,
-			},
+			tournament,
 			items: shown.map((standing) => ({
 				player: standing.player,
 				name: standing.name,

@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { POKEDATA_TOURNAMENT_ID } from '../tournaments/pokedataTournamentId';
 import { SavePlannedOpponentSchema } from './savePlannedOpponent.schema';
 
 /**
@@ -14,9 +15,19 @@ export const CreatePlannedOpponentSchema = SavePlannedOpponentSchema.extend({
 		.string()
 		.regex(/^[0-9a-f]{24}$/i, 'A Limitless tournament id')
 		.optional(),
-}).refine((input) => !(input.sourceMatchId && input.limitlessTournamentId), {
-	message: 'Take it from a match or from a tournament, not both',
-	path: ['limitlessTournamentId'],
-});
+	/** The Pokedata tournament whose standings it was taken from. */
+	pokedataTournamentId: z
+		.string()
+		.regex(POKEDATA_TOURNAMENT_ID, 'A Pokedata tournament id')
+		.optional(),
+}).refine(
+	(input) =>
+		[input.sourceMatchId, input.limitlessTournamentId, input.pokedataTournamentId].filter(Boolean)
+			.length <= 1,
+	{
+		message: 'Take it from a match or from one tournament, not several',
+		path: ['limitlessTournamentId'],
+	}
+);
 
 export type CreatePlannedOpponent = z.infer<typeof CreatePlannedOpponentSchema>;

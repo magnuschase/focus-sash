@@ -297,6 +297,34 @@ describe('matchup planner (integration)', () => {
 			limitlessTournamentId: '6adef5e191617679e84a118f',
 		});
 		expect((fromTournament.body as PlannedOpponent).source).toBe('LIMITLESS');
+		const fromOfficial = await create(red, {
+			name: 'Gdansk top cut',
+			opponentTeam: SUN.map(member),
+			pokedataTournamentId: '1000080',
+		});
+		expect((fromOfficial.body as PlannedOpponent).source).toBe('POKEDATA');
+		expect(
+			errorOf(
+				await create(red, {
+					name: 'Not an id',
+					opponentTeam: SUN.map(member),
+					pokedataTournamentId: 'aaaaaaaaaaaaaaaaaaaaaaaa',
+				})
+			).code
+		).toBe('VALIDATION_ERROR');
+		expect(
+			errorOf(
+				await create(red, {
+					name: 'Two tournaments',
+					opponentTeam: SUN.map(member),
+					limitlessTournamentId: '6adef5e191617679e84a118f',
+					pokedataTournamentId: '1000080',
+				})
+			).code
+		).toBe('VALIDATION_ERROR');
+		await request(server)
+			.delete(`/api/v1/planned-opponents/${(fromOfficial.body as PlannedOpponent).id}`)
+			.set('Cookie', red);
 		const both = await create(red, {
 			name: 'Both',
 			opponentTeam: SUN.map(member),

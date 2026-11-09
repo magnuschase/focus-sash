@@ -3,14 +3,17 @@ import { keepPreviousData, useQuery } from '@tanstack/react-query';
 import { apiRequest } from '../api/apiRequest';
 import { tournamentKeys } from './queryKeys';
 
-/** Pokedata's tournaments named like a search; nothing is fetched without one. */
-export const usePokedataTournaments = (query: Partial<PokedataTournamentsQuery>) =>
+/** Pokedata's tournaments, newest first; with `q`, those named like it. */
+export const usePokedataTournaments = (
+	query: Partial<PokedataTournamentsQuery>,
+	{ enabled = true }: { enabled?: boolean } = {}
+) =>
 	useQuery({
 		queryKey: tournamentKeys.pokedata(query),
 		queryFn: ({ signal }) =>
 			apiRequest<PokedataTournamentPage>('/tournaments/pokedata', { query, signal }),
 		placeholderData: keepPreviousData,
-		enabled: Boolean(query.q),
+		enabled,
 		// A new official tournament is listed every week or so.
 		staleTime: 5 * 60_000,
 	});

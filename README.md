@@ -423,7 +423,7 @@ erDiagram
     text notes
     palette_color color "tints its card; null: none"
     int position "order in the planner"
-    planned_opponent_source source "MANUAL | FROM_MATCH | LIMITLESS"
+    planned_opponent_source source "MANUAL | FROM_MATCH | LIMITLESS | POKEDATA"
     uuid source_match_id FK
     text paste_url "the pokepast.es link of its six"
     int version "optimistic locking"
@@ -573,6 +573,7 @@ format above, and a `409` names the business rules it can break.
 | `GET`                      | `/api/v1/tournaments/limitless?formatId&q&page&pageSize` | signed in | recent Limitless tournaments of a format, by name with `q`, the user's imports marked (`hasMore` instead of a total)            |
 | `GET`                      | `/api/v1/tournaments/pokedata?q&page&pageSize`           | signed in | Pokedata's official VGC tournaments, newest first, by name with `q`, the user's imports marked (`hasMore`)                      |
 | `GET`                      | `/api/v1/tournaments/limitless/:externalId/standings`    | signed in | a tournament's players with their team sheets, best placing first (`player`, `page`, `pageSize`)                                |
+| `GET`                      | `/api/v1/tournaments/pokedata/:externalId/standings`     | signed in | the same for a Pokedata tournament's Masters division                                                                           |
 | `POST`                     | `/api/v1/tournaments/import`                             | signed in | import the user's rounds of a Limitless or Pokedata tournament, `202` (`PLAYER_NOT_FOUND`, `NO_MATCHING_TEAM`)                  |
 | `GET`                      | `/api/v1/tournaments/:id`                                | owner     | one of the user's tournaments with their entry                                                                                  |
 | `POST`                     | `/api/v1/tournaments/:id/sync`                           | owner     | import its new rounds now, `202`                                                                                                |

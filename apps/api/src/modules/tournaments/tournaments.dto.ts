@@ -4,6 +4,7 @@ import {
 	LimitlessStandingsQuerySchema,
 	LimitlessTournamentPageSchema,
 	LimitlessTournamentsQuerySchema,
+	POKEDATA_TOURNAMENT_ID,
 	PokedataTournamentPageSchema,
 	PokedataTournamentsQuerySchema,
 	TournamentImportSchema,
@@ -26,6 +27,9 @@ export class PokedataTournamentPageDto extends createZodDto(PokedataTournamentPa
 export class TournamentIdParamDto extends createZodDto(z.object({ id: z.uuid() })) {}
 export class LimitlessStandingsQueryDto extends createZodDto(LimitlessStandingsQuerySchema) {}
 export class LimitlessStandingPageDto extends createZodDto(LimitlessStandingPageSchema) {}
+export class PokedataTournamentParamDto extends createZodDto(
+	z.object({ externalId: z.string().regex(POKEDATA_TOURNAMENT_ID, 'A Pokedata tournament id') })
+) {}
 export class LimitlessTournamentParamDto extends createZodDto(
 	z.object({ externalId: z.string().regex(/^[0-9a-f]{24}$/i, 'A Limitless tournament id') })
 ) {}

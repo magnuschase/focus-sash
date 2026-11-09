@@ -218,6 +218,13 @@
 			"when": 1794248077169,
 			"tag": "0030_tournament_source_pokedata",
 			"breakpoints": true
+		},
+		{
+			"idx": 31,
+			"version": "7",
+			"when": 1794256679853,
+			"tag": "0031_planned_opponent_source_pokedata",
+			"breakpoints": true
 		}
 	]
 }

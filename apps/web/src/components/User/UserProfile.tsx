@@ -15,6 +15,7 @@ import { LogOut, ShieldCheck, Swords, Tags } from 'lucide-react';
 import Link from 'next/link';
 import { signOutAndLeave } from '@/lib/signOutAndLeave';
 import { LoadError } from '../AppShell/LoadError';
+import { SiteLinks } from '../Public/SiteLinks';
 import { AliasesCard } from './AliasesCard';
 import { DeleteAccountCard } from './DeleteAccountCard';
 
@@ -76,6 +77,7 @@ export const UserProfile = () => {
 			</Card>
 			<AliasesCard />
 			<DeleteAccountCard me={me} />
+			<SiteLinks />
 		</div>
 	);
 };

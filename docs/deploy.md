@@ -150,7 +150,15 @@ Add this line with `crontab -e`. It keeps one dump for each day of the week:
 0 4 * * * cd ~/focus-sash && docker compose exec -T postgres sh -c 'pg_dump -U "$POSTGRES_USER" "$POSTGRES_DB"' | gzip > ~/backups/focus-sash-$(date +\%a).sql.gz
 ```
 
-A dump on the same machine does not survive losing that machine, so copy `~/backups` somewhere else too.
+A second line removes the dump from before a deployment once it is a week old. Deleted accounts must not linger in
+backups, and the [privacy policy](<../apps/web/src/app/(public)/privacy/page.tsx>) promises 8 days at most:
+
+```cron
+30 4 * * * find ~/backups -name '*.sql.gz' -mtime +6 -delete
+```
+
+A dump on the same machine does not survive losing that machine, so copy `~/backups` somewhere else too, with the same
+limit on how long copies are kept.
 
 To restore one:
 

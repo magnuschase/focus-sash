@@ -9,6 +9,7 @@ import {
 	Spinner,
 } from '@focus-sash/ui';
 import { zodResolver } from '@hookform/resolvers/zod';
+import Link from 'next/link';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { useState } from 'react';
 import { FormProvider, useForm } from 'react-hook-form';
@@ -112,6 +113,17 @@ export const LoginForm = () => {
 			>
 				{isSignUp ? '> already have an account? sign in' : '> no account yet? create one'}
 			</Button>
+			<p className='mt-4 text-xs leading-relaxed text-muted'>
+				By continuing you accept the{' '}
+				<Link href='/terms' className='text-link hover:underline'>
+					Terms and Conditions
+				</Link>
+				. The{' '}
+				<Link href='/privacy' className='text-link hover:underline'>
+					Privacy Policy
+				</Link>{' '}
+				explains how your data is handled.
+			</p>
 		</Card>
 	);
 };

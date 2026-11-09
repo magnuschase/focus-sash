@@ -2,6 +2,7 @@ import { WavesBackground } from '@focus-sash/ui';
 import type { Metadata } from 'next';
 import { Suspense } from 'react';
 import { LoginForm } from '@/components/Auth/LoginForm';
+import { SiteLinks } from '@/components/Public/SiteLinks';
 
 export const metadata: Metadata = { title: 'Sign in' };
 
@@ -17,6 +18,7 @@ const LoginPage = () => (
 		<Suspense>
 			<LoginForm />
 		</Suspense>
+		<SiteLinks />
 	</main>
 );
 

@@ -3,12 +3,17 @@ import { NextResponse, type NextRequest } from 'next/server';
 import { SESSION_EXPIRED_PARAM } from '@/lib/sessionExpiredParam';
 
 const PUBLIC_PATHS = ['/login'];
+/** Readable by anyone, signed in or not. */
+const OPEN_PATHS = ['/about', '/privacy', '/terms'];
 
 /**
  * Cheap, optimistic check (cookie presence only). The API validates the session on every request,
  * so a forged cookie gets a 401 there; this only avoids rendering protected pages to anonymous users.
  */
 export const proxy = (request: NextRequest) => {
+	if (OPEN_PATHS.includes(request.nextUrl.pathname)) {
+		return NextResponse.next();
+	}
 	const hasSession = Boolean(getSessionCookie(request));
 	const isPublic = PUBLIC_PATHS.includes(request.nextUrl.pathname);
 

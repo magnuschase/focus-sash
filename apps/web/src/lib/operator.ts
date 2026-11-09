@@ -4,5 +4,5 @@ export const OPERATOR = {
 	business: 'Jakub Kapała IT Consulting',
 	nip: '5521742416',
 	address: 'ul. Górska 20, 34-200 Sucha Beskidzka, Poland',
-	email: 'jakub@kapala.xyz',
+	email: 'contact@focus-sash.com',
 } as const;

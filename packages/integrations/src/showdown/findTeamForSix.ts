@@ -22,14 +22,14 @@ const preferred = (a: ITeamCandidate, b: ITeamCandidate) =>
 	b.updatedAt.getTime() - a.updatedAt.getTime();
 
 /**
- * The team the user brought to a game: the one in the game's format whose six matches the user's
- * team preview, compared by base species (team preview hides formes, a paste names them, and megas
- * show as their base). With several matches it prefers a team that is not archived, then the active
- * one, then the most recently updated. Null when no team matches.
+ * The team the user brought to a game: the one in the game's format (any, when `formatId` is null)
+ * whose six matches the user's team preview, compared by base species (team preview hides formes, a
+ * paste names them, and megas show as their base). With several matches it prefers a team that is
+ * not archived, then the active one, then the most recently updated. Null when no team matches.
  */
 export const findTeamForSix = (
 	teamPreview: string[],
-	formatId: string,
+	formatId: string | null,
 	teams: ITeamCandidate[],
 	baseOf: BaseSpeciesLookup
 ): string | null => {
@@ -38,7 +38,7 @@ export const findTeamForSix = (
 	}
 	const key = sixKey(teamPreview.map(teamPreviewSpeciesId), baseOf);
 	const [team] = teams
-		.filter((candidate) => candidate.formatId === formatId)
+		.filter((candidate) => formatId === null || candidate.formatId === formatId)
 		.filter((candidate) => sixKey(candidate.speciesIds, baseOf) === key)
 		.sort(preferred);
 	return team?.id ?? null;

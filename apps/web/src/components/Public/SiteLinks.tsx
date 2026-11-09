@@ -1,5 +1,6 @@
 import { cn } from '@focus-sash/ui';
 import Link from 'next/link';
+import { OPERATOR } from '@/lib/operator';
 
 const LINKS = [
 	{ href: '/about', label: 'About' },
@@ -18,5 +19,13 @@ export const SiteLinks = ({ className }: { className?: string }) => (
 				{label}
 			</Link>
 		))}
+		<a
+			href={OPERATOR.website}
+			target='_blank'
+			rel='noreferrer'
+			className='basis-full text-center hover:text-foreground hover:underline'
+		>
+			Made with ❤️ by {OPERATOR.name}
+		</a>
 	</nav>
 );

@@ -25,6 +25,7 @@ import type { ITournamentEntryRecord } from './TournamentEntryRecord.interface';
 const entryColumns = {
 	userId: tournamentEntries.userId,
 	tournamentId: tournamentEntries.tournamentId,
+	source: tournaments.source,
 	externalId: tournaments.externalId,
 	name: tournaments.name,
 	formatId: tournaments.formatId,
@@ -131,7 +132,7 @@ export class TournamentsRepository {
 					userId: round.userId,
 					teamId: round.teamId,
 					formatId: round.formatId,
-					source: 'LIMITLESS',
+					source: round.source,
 					opponentName: round.opponentName,
 					roundLabel: round.roundLabel,
 					bestOf: round.bestOf,
@@ -170,9 +171,9 @@ export class TournamentsRepository {
 	}
 
 	/**
-	 * Brings a round imported before up to what Limitless says now. A match whose Limitless fields
-	 * the user left alone follows it (a SYNC revision); one they changed keeps their version, and
-	 * Limitless's waits as a proposal for them to take or keep.
+	 * Brings a round imported before up to what its source says now. A match whose fields from the
+	 * source the user left alone follows it (a SYNC revision); one they changed keeps their version,
+	 * and the source's waits as a proposal for them to take or keep.
 	 */
 	syncRound(round: IRoundMatch): Promise<RoundSync> {
 		return this.db.transaction(async (tx) => {
@@ -196,7 +197,7 @@ export class TournamentsRepository {
 			}
 			const fresh = toSourceState(round);
 			if (!match.sourceState || sameSourceState(fresh, match.sourceState)) {
-				// Limitless says what it said: a proposal it no longer makes goes.
+				// The source says what it said: a proposal it no longer makes goes.
 				await tx
 					.update(matches)
 					.set({ sourceState: match.sourceState ?? fresh, sourceProposal: null })

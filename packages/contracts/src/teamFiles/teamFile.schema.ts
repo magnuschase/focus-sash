@@ -8,6 +8,7 @@ import { OpponentMemberInputSchema } from '../matches/opponentMemberInput.schema
 import { MatchupPlanInputSchema } from '../planner/matchupPlanInput.schema';
 import { PLANNED_OPPONENT_SOURCE } from '../planner/PlannedOpponentSource.enum';
 import { PALETTE_COLOR } from '../common/PaletteColor.enum';
+import { TOURNAMENT_SOURCE } from '../tournaments/TournamentSource.enum';
 
 /** Identifies the format of the file, so an import can tell it from another app's. */
 export const TEAM_FILE_KIND = 'focus-sash.team';
@@ -18,7 +19,7 @@ const SpeciesIdSchema = z.string().trim().min(1).max(60);
 /**
  * A team with everything noted about it, as Focus Sash exports and imports it: its paste, the
  * user's names, the user's own archetypes of its format, every match filed under it (from every
- * source, with sets, games, picks, megas, notes and tags), the Limitless tournaments its rounds
+ * source, with sets, games, picks, megas, notes and tags), the tournaments its rounds
  * come from and its planned opponents. Matches point at each other by `ref`.
  */
 export const TeamFileSchema = z.object({
@@ -59,8 +60,9 @@ export const TeamFileSchema = z.object({
 	tournaments: z
 		.array(
 			z.object({
-				source: z.literal('LIMITLESS'),
-				externalId: z.string().regex(/^[0-9a-f]{24}$/i),
+				source: z.enum(TOURNAMENT_SOURCE),
+				/** Limitless's 24 hex digits, or Pokedata's number. */
+				externalId: z.string().regex(/^(?:[0-9a-f]{24}|\d{1,20})$/i),
 				name: z.string().min(1).max(200),
 				startsAt: z.iso.datetime(),
 				players: z.number().int().min(0),

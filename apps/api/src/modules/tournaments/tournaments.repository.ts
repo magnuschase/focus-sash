@@ -1,6 +1,6 @@
 import { Inject, Injectable } from '@nestjs/common';
 import { and, count, desc, eq, inArray, ne, sql, type SQL } from 'drizzle-orm';
-import type { TournamentsQuery } from '@focus-sash/contracts';
+import type { PlayerPlatform, TournamentSource, TournamentsQuery } from '@focus-sash/contracts';
 import {
 	formats,
 	matches,
@@ -42,12 +42,21 @@ export class TournamentsRepository implements ITournamentsRepository {
 		return format?.regulation ?? null;
 	}
 
-	async findLimitlessNames(userId: string) {
+	async findPlayerNames(userId: string, platform: PlayerPlatform) {
 		const rows = await this.db
 			.select({ handle: playerAliases.handle })
 			.from(playerAliases)
-			.where(and(eq(playerAliases.userId, userId), eq(playerAliases.platform, 'LIMITLESS')));
+			.where(and(eq(playerAliases.userId, userId), eq(playerAliases.platform, platform)));
 		return rows.map((row) => row.handle);
+	}
+
+	async findTournamentFormat(source: TournamentSource, externalId: string) {
+		const [tournament] = await this.db
+			.select({ formatId: tournaments.formatId })
+			.from(tournaments)
+			.where(and(eq(tournaments.source, source), eq(tournaments.externalId, externalId)))
+			.limit(1);
+		return tournament?.formatId ?? null;
 	}
 
 	async findTeam(userId: string, teamId: string) {
@@ -109,10 +118,10 @@ export class TournamentsRepository implements ITournamentsRepository {
 	}
 
 	async saveTournament(tournament: INewTournament) {
-		const { externalId, ...fields } = tournament;
+		const { source, externalId, ...fields } = tournament;
 		const [row] = await this.db
 			.insert(tournaments)
-			.values({ source: 'LIMITLESS', externalId, ...fields })
+			.values({ source, externalId, ...fields })
 			.onConflictDoUpdate({
 				target: [tournaments.source, tournaments.externalId],
 				set: fields,
@@ -180,7 +189,7 @@ export class TournamentsRepository implements ITournamentsRepository {
 			);
 	}
 
-	async findImported(userId: string, externalIds: string[]) {
+	async findImported(userId: string, source: TournamentSource, externalIds: string[]) {
 		if (!externalIds.length) {
 			return new Map<string, string>();
 		}
@@ -194,9 +203,7 @@ export class TournamentsRepository implements ITournamentsRepository {
 					eq(tournamentEntries.userId, userId)
 				)
 			)
-			.where(
-				and(eq(tournaments.source, 'LIMITLESS'), inArray(tournaments.externalId, externalIds))
-			);
+			.where(and(eq(tournaments.source, source), inArray(tournaments.externalId, externalIds)));
 		return new Map(rows.map((row) => [row.externalId, row.id]));
 	}
 

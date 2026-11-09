@@ -14,9 +14,10 @@ const toTournamentError = (error: unknown): ImportJobError => {
 		return { code: 'TOURNAMENT_NOT_FOUND', message: 'The tournament is not among your imports' };
 	}
 	if (error instanceof HttpError) {
+		const pokedata = error.url.includes('pokedata.ovh');
 		return {
-			code: 'LIMITLESS_UNAVAILABLE',
-			message: `Limitless answered with HTTP ${error.status}`,
+			code: pokedata ? 'POKEDATA_UNAVAILABLE' : 'LIMITLESS_UNAVAILABLE',
+			message: `${pokedata ? 'Pokedata' : 'Limitless'} answered with HTTP ${error.status}`,
 		};
 	}
 	return { code: 'IMPORT_FAILED', message: 'The import stopped unexpectedly' };

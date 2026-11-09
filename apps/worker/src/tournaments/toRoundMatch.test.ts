@@ -6,6 +6,7 @@ import type { ITournamentEntryRecord } from './TournamentEntryRecord.interface';
 const entry: ITournamentEntryRecord = {
 	userId: 'ash',
 	tournamentId: 't1',
+	source: 'LIMITLESS',
 	externalId: 'aaaaaaaaaaaaaaaaaaaaaaaa',
 	name: 'Sunday Cup',
 	formatId: 'gen9championsvgc2026regmc',

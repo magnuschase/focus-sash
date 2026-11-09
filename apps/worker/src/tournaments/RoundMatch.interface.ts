@@ -1,3 +1,4 @@
+import type { TournamentSource } from '@focus-sash/contracts';
 import type { LimitlessResult } from '@focus-sash/integrations';
 
 /** A tournament round as the match it is stored as. */
@@ -6,6 +7,7 @@ export interface IRoundMatch {
 	teamId: string;
 	formatId: string;
 	tournamentId: string;
+	source: TournamentSource;
 	/** The round's key in the tournament, e.g. "3" or "7:T8-3". */
 	roundKey: string;
 	/** e.g. "Sunday Cup · Swiss R3". */

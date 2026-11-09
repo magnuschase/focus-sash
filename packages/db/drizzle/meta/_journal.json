@@ -211,6 +211,13 @@
 			"when": 1794169064328,
 			"tag": "0029_match_opponent_evs",
 			"breakpoints": true
+		},
+		{
+			"idx": 30,
+			"version": "7",
+			"when": 1794248077169,
+			"tag": "0030_tournament_source_pokedata",
+			"breakpoints": true
 		}
 	]
 }

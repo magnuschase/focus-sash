@@ -13,7 +13,7 @@ export const FOLLOW_FOR_MS = 3 * 24 * 60 * 60 * 1000;
 
 /**
  * Live sync: every SYNC_EVERY_MS, imports the new rounds of every followed tournament, one
- * tournament after another to go easy on Limitless. Finished tournaments stop being followed.
+ * tournament after another to go easy on their sources. Finished tournaments stop being followed.
  */
 @Injectable()
 export class TournamentSyncJob {

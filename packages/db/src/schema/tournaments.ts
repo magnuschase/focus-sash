@@ -17,7 +17,7 @@ import { user } from './auth';
 import { formats } from './dex';
 import { teams } from './teams';
 
-export const tournamentSourceEnum = pgEnum('tournament_source', ['LIMITLESS']);
+export const tournamentSourceEnum = pgEnum('tournament_source', ['LIMITLESS', 'POKEDATA']);
 
 /** A phase of a tournament as its source describes it, e.g. six rounds of Bo3 Swiss. */
 export interface ITournamentPhase {
@@ -35,7 +35,7 @@ export const tournaments = pgTable(
 	{
 		id: uuid().primaryKey().defaultRandom(),
 		source: tournamentSourceEnum().notNull(),
-		/** Its id on the source, e.g. Limitless's. */
+		/** Its id on the source. */
 		externalId: text().notNull(),
 		name: text().notNull(),
 		formatId: text()

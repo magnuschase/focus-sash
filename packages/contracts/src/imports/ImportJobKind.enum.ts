@@ -3,7 +3,7 @@ export const IMPORT_JOB_KIND = {
 	ShowdownReplays: 'SHOWDOWN_REPLAYS',
 	/** Every public replay of a Showdown name in a format. */
 	ShowdownUser: 'SHOWDOWN_USER',
-	/** The user's rounds of a Limitless tournament, with their opponents' team sheets. */
+	/** The user's rounds of a tournament (Limitless or Pokedata), with their opponents' sheets. */
 	LimitlessTournament: 'LIMITLESS_TOURNAMENT',
 } as const;
 

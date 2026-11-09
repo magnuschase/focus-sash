@@ -65,6 +65,25 @@ const file: TeamFileInput = {
 	],
 	tournaments: [
 		{
+			source: 'POKEDATA',
+			externalId: '1000080',
+			name: '2027 Test Regional',
+			startsAt: '2026-10-31T12:00:00.000Z',
+			players: 758,
+			organizer: null,
+			phases: [],
+			finishedAt: null,
+			entry: {
+				player: 'Red Oak [PL]',
+				playerName: 'Red Oak',
+				placing: 9,
+				wins: 8,
+				losses: 4,
+				ties: 0,
+				droppedRound: null,
+			},
+		},
+		{
 			source: 'LIMITLESS',
 			externalId: SUNDAY,
 			name: 'Sunday Cup',
@@ -275,7 +294,15 @@ describe('team files (integration)', () => {
 			source: 'LIMITLESS',
 			tournament: { externalId: SUNDAY, roundKey: 'R1' },
 		});
-		expect(exported.tournaments[0]).toMatchObject({ name: 'Sunday Cup', entry: { placing: 4 } });
+		expect(exported.tournaments.find(({ source }) => source === 'LIMITLESS')).toMatchObject({
+			name: 'Sunday Cup',
+			entry: { placing: 4 },
+		});
+		expect(exported.tournaments.find(({ source }) => source === 'POKEDATA')).toMatchObject({
+			externalId: '1000080',
+			name: '2027 Test Regional',
+			entry: { player: 'Red Oak [PL]', placing: 9 },
+		});
 		expect(
 			exported.archetypes.map((archetype) => [archetype.name, archetype.color, archetype.groups])
 		).toEqual(expect.arrayContaining([['Sun', 'AMBER', file.archetypes[0]?.groups]]));

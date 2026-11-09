@@ -215,7 +215,10 @@ export class MatchesService {
 			throw new NotFoundError('Match not found', 'MATCH_NOT_FOUND');
 		}
 		if (!record.sourceProposal) {
-			throw new ConflictError('Limitless says nothing new about this match.', 'NO_SOURCE_PROPOSAL');
+			throw new ConflictError(
+				'Its source says nothing new about this match.',
+				'NO_SOURCE_PROPOSAL'
+			);
 		}
 		await (take
 			? this.matchesRepository.takeSourceProposal(matchId, record.sourceProposal, userId)

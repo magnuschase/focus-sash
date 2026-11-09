@@ -46,7 +46,6 @@ export const toTeamFile = ({
 		archetypes,
 		tournaments: tournaments.map((tournament) => ({
 			...tournament,
-			source: 'LIMITLESS',
 			startsAt: tournament.startsAt.toISOString(),
 			finishedAt: tournament.finishedAt?.toISOString() ?? null,
 		})),

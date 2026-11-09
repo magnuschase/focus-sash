@@ -1,1 +1,2 @@
 export const LIMITLESS_SOURCE = Symbol('LIMITLESS_SOURCE');
+export const POKEDATA_SOURCE = Symbol('POKEDATA_SOURCE');

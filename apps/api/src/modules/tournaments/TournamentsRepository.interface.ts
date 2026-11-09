@@ -1,4 +1,4 @@
-import type { TournamentSource, TournamentsQuery } from '@focus-sash/contracts';
+import type { PlayerPlatform, TournamentSource, TournamentsQuery } from '@focus-sash/contracts';
 import type { ITournamentPhase } from '@focus-sash/db';
 import type { ITeamCandidate } from '@focus-sash/integrations';
 
@@ -29,6 +29,7 @@ export interface ITournamentRecord {
 }
 
 export interface INewTournament {
+	source: TournamentSource;
 	externalId: string;
 	name: string;
 	formatId: string;
@@ -59,7 +60,10 @@ export interface ITournamentsRepository {
 	findFormatByRegulation(regulation: string): Promise<string | null>;
 	/** The regulation (Limitless's format code) of one of our formats in use. */
 	findRegulation(formatId: string): Promise<string | null>;
-	findLimitlessNames(userId: string): Promise<string[]>;
+	/** The names the user gave for themselves on a platform. */
+	findPlayerNames(userId: string, platform: PlayerPlatform): Promise<string[]>;
+	/** The format a tournament was stored with; null before anyone imported it. */
+	findTournamentFormat(source: TournamentSource, externalId: string): Promise<string | null>;
 	findTeam(
 		userId: string,
 		teamId: string
@@ -79,6 +83,10 @@ export interface ITournamentsRepository {
 	/** Tournaments the user follows, leaving out `exceptTournamentId`. */
 	countFollowed(userId: string, exceptTournamentId?: string): Promise<number>;
 	setFollowed(userId: string, tournamentId: string, followed: boolean): Promise<void>;
-	/** The user's tournaments among these Limitless ids, by Limitless id. */
-	findImported(userId: string, externalIds: string[]): Promise<Map<string, string>>;
+	/** The user's tournaments among these ids on a source, by that id. */
+	findImported(
+		userId: string,
+		source: TournamentSource,
+		externalIds: string[]
+	): Promise<Map<string, string>>;
 }

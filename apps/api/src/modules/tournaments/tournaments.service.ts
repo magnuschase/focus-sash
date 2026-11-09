@@ -1,12 +1,17 @@
 import { Inject, Injectable } from '@nestjs/common';
 import {
 	MAX_FOLLOWED_TOURNAMENTS,
+	PLAYER_PLATFORM,
+	TOURNAMENT_SOURCE,
 	VALIDATION_LOCATION,
 	type ImportTournament,
 	type LimitlessStandingPage,
 	type LimitlessStandingsQuery,
 	type LimitlessTournamentPage,
 	type LimitlessTournamentsQuery,
+	type PlayerPlatform,
+	type PokedataTournamentPage,
+	type PokedataTournamentsQuery,
 	type Tournament,
 	type TournamentImport,
 	type TournamentPage,
@@ -17,6 +22,8 @@ import {
 	HttpError,
 	limitlessSpeciesId,
 	parseLimitlessTournamentId,
+	parsePokedataTournamentId,
+	pokedataTournamentUrl,
 	type LimitlessDetails,
 	type LimitlessStanding,
 } from '@focus-sash/integrations';
@@ -28,9 +35,10 @@ import { ImportsService } from '../imports/imports.service';
 import { findEntrant } from './findEntrant';
 import type { ILimitlessSource } from './LimitlessSource.interface';
 import { nameMatches } from './nameMatches';
+import type { IPokedataSource } from './PokedataSource.interface';
 import { toTournamentResponse } from './tournaments.mapper';
-import { LIMITLESS_SOURCE, TOURNAMENTS_REPOSITORY } from './tournaments.tokens';
-import type { ITournamentsRepository } from './TournamentsRepository.interface';
+import { LIMITLESS_SOURCE, POKEDATA_SOURCE, TOURNAMENTS_REPOSITORY } from './tournaments.tokens';
+import type { INewTournament, ITournamentsRepository } from './TournamentsRepository.interface';
 
 const limitlessUrl = (externalId: string) =>
 	`https://play.limitlesstcg.com/tournament/${externalId}`;
@@ -41,35 +49,42 @@ const body = (field: string, message: string) => [
 	{ location: VALIDATION_LOCATION.Body, field, message },
 ];
 
-/** Runs a Limitless request; its failures become a 404 (no such tournament) or a 502. */
-const fromLimitless = async <T>(request: () => Promise<T>): Promise<T> => {
-	try {
-		return await request();
-	} catch (error) {
-		if (error instanceof HttpError && error.status === 404) {
-			throw notFound();
+/** Runs a request to a site; its failures become a 404 (no such tournament) or a 502. */
+const fromSite =
+	(site: string, unavailable: string) =>
+	async <T>(request: () => Promise<T>): Promise<T> => {
+		try {
+			return await request();
+		} catch (error) {
+			if (error instanceof HttpError && error.status === 404) {
+				throw notFound();
+			}
+			throw new BadGatewayError(
+				error instanceof HttpError
+					? `${site} answered with HTTP ${error.status}`
+					: `${site} could not be reached`,
+				unavailable
+			);
 		}
-		throw new BadGatewayError(
-			error instanceof HttpError
-				? `Limitless answered with HTTP ${error.status}`
-				: 'Limitless could not be reached',
-			'LIMITLESS_UNAVAILABLE'
-		);
-	}
-};
+	};
+
+const fromLimitless = fromSite('Limitless', 'LIMITLESS_UNAVAILABLE');
+const fromPokedata = fromSite('Pokedata', 'POKEDATA_UNAVAILABLE');
 
 /**
- * Tournaments from Limitless: finding them, importing the user's rounds (their opponents' team
- * sheets included) into the team they played, and following them while they run. Business rules:
- * the user is found by their Limitless names, the team by the six they played (or the one they
- * pick, in the tournament's format and in use), and at most MAX_FOLLOWED_TOURNAMENTS are followed
- * at once, none of them finished.
+ * Tournaments from Limitless and Pokedata: finding them, importing the user's rounds (their
+ * opponents' team sheets included) into the team they played, and following them while they run.
+ * Business rules: the user is found by their names on the site (Limitless's, or RK9's for Pokedata),
+ * the team by the six they played (or the one they pick, in the tournament's format and in use), and
+ * at most MAX_FOLLOWED_TOURNAMENTS are followed at once, none of them finished. Pokedata does not
+ * say which format a tournament was played in, so it is the format of the team first filed under it.
  */
 @Injectable()
 export class TournamentsService {
 	constructor(
 		@Inject(TOURNAMENTS_REPOSITORY) private readonly tournamentsRepository: ITournamentsRepository,
 		@Inject(LIMITLESS_SOURCE) private readonly limitless: ILimitlessSource,
+		@Inject(POKEDATA_SOURCE) private readonly pokedata: IPokedataSource,
 		private readonly imports: ImportsService
 	) {}
 
@@ -119,6 +134,7 @@ export class TournamentsService {
 		});
 		const imported = await this.tournamentsRepository.findImported(
 			userId,
+			TOURNAMENT_SOURCE.Limitless,
 			found.map((tournament) => tournament.id)
 		);
 		return {
@@ -133,6 +149,33 @@ export class TournamentsService {
 			page,
 			pageSize,
 			hasMore,
+		};
+	}
+
+	/** Pokedata's VGC tournaments, newest first, each with the user's import of it. */
+	async searchPokedata(
+		userId: string,
+		{ q, page, pageSize }: PokedataTournamentsQuery
+	): Promise<PokedataTournamentPage> {
+		const events = await fromPokedata(() => this.pokedata.events());
+		const named = q ? events.filter((event) => nameMatches(event.name, q)) : events;
+		const found = named.slice((page - 1) * pageSize, page * pageSize);
+		const imported = await this.tournamentsRepository.findImported(
+			userId,
+			TOURNAMENT_SOURCE.Pokedata,
+			found.map((event) => event.id)
+		);
+		return {
+			items: found.map((event) => ({
+				externalId: event.id,
+				name: event.name,
+				url: pokedataTournamentUrl(event.id),
+				startsAt: event.startsAt.toISOString(),
+				tournamentId: imported.get(event.id) ?? null,
+			})),
+			page,
+			pageSize,
+			hasMore: named.length > page * pageSize,
 		};
 	}
 
@@ -205,32 +248,99 @@ export class TournamentsService {
 	 * tournament imported before gets its new rounds; its matches stay as they are.
 	 */
 	async import(userId: string, input: ImportTournament): Promise<TournamentImport> {
+		const pokedataId = parsePokedataTournamentId(input.tournament);
+		return pokedataId
+			? this.importFromPokedata(userId, pokedataId, input)
+			: this.importFromLimitless(userId, input);
+	}
+
+	private async importFromLimitless(
+		userId: string,
+		input: ImportTournament
+	): Promise<TournamentImport> {
 		const externalId = parseLimitlessTournamentId(input.tournament);
 		if (!externalId) {
 			throw new BadRequestError(
-				'Not a Limitless tournament link',
+				'Not a Limitless or Pokedata tournament link',
 				'INVALID_TOURNAMENT_LINK',
-				body('tournament', 'Paste the tournament’s link from play.limitlesstcg.com')
+				body('tournament', 'Paste the tournament’s link from Limitless or Pokedata')
 			);
 		}
 		const details = await fromLimitless(() => this.limitless.details(externalId));
 		const formatId = await this.formatOf(details);
 		const standings = await fromLimitless(() => this.limitless.standings(externalId));
-		const entrant = await this.entrantOf(userId, standings, input.player);
-		const teamId = await this.teamOf(userId, formatId, entrant, input.teamId);
+		const entrant = await this.entrantOf(
+			userId,
+			standings,
+			input.player,
+			PLAYER_PLATFORM.Limitless
+		);
+		const team = await this.teamOf(userId, formatId, entrant, input.teamId, 'Limitless');
+		return this.enter(
+			userId,
+			{
+				source: TOURNAMENT_SOURCE.Limitless,
+				externalId,
+				name: details.name,
+				formatId,
+				startsAt: new Date(details.date),
+				players: details.players,
+				organizer: details.organizer?.name ?? null,
+				url: limitlessUrl(externalId),
+				phases: details.phases,
+			},
+			entrant,
+			team.id,
+			input.follow
+		);
+	}
 
-		const tournamentId = await this.tournamentsRepository.saveTournament({
-			externalId,
-			name: details.name,
-			formatId,
-			startsAt: new Date(details.date),
-			players: details.players,
-			organizer: details.organizer?.name ?? null,
-			url: limitlessUrl(externalId),
-			phases: details.phases,
-		});
+	private async importFromPokedata(
+		userId: string,
+		externalId: string,
+		input: ImportTournament
+	): Promise<TournamentImport> {
+		const event = await fromPokedata(() => this.pokedata.tournament(externalId));
+		const entrant = await this.entrantOf(
+			userId,
+			event.standings,
+			input.player,
+			PLAYER_PLATFORM.Rk9
+		);
+		const known = await this.tournamentsRepository.findTournamentFormat(
+			TOURNAMENT_SOURCE.Pokedata,
+			externalId
+		);
+		const team = await this.teamOf(userId, known, entrant, input.teamId, 'Pokedata');
+		return this.enter(
+			userId,
+			{
+				source: TOURNAMENT_SOURCE.Pokedata,
+				externalId,
+				name: event.name,
+				formatId: team.formatId,
+				startsAt: event.startsAt,
+				players: event.standings.length,
+				organizer: null,
+				url: pokedataTournamentUrl(externalId),
+				phases: [],
+			},
+			entrant,
+			team.id,
+			input.follow
+		);
+	}
+
+	private async enter(
+		userId: string,
+		tournament: INewTournament,
+		entrant: LimitlessStanding,
+		teamId: string,
+		wantsToFollow: boolean
+	): Promise<TournamentImport> {
+		const tournamentId = await this.tournamentsRepository.saveTournament(tournament);
 		const current = await this.tournamentsRepository.findOne(userId, tournamentId);
-		const follow = input.follow && !current?.followed;
+		const follow = wantsToFollow && !current?.followed;
 		if (follow) {
 			await this.assertCanFollow(userId, tournamentId, current?.finishedAt ?? null);
 		}
@@ -323,12 +433,20 @@ export class TournamentsService {
 		return formatId;
 	}
 
-	private async entrantOf(userId: string, standings: LimitlessStanding[], player?: string) {
-		const names = player ? [player] : await this.tournamentsRepository.findLimitlessNames(userId);
+	private async entrantOf(
+		userId: string,
+		standings: LimitlessStanding[],
+		player: string | undefined,
+		platform: PlayerPlatform
+	) {
+		const names = player
+			? [player]
+			: await this.tournamentsRepository.findPlayerNames(userId, platform);
 		if (!names.length) {
+			const rk9 = platform === PLAYER_PLATFORM.Rk9;
 			throw new ConflictError(
-				'Add your Limitless username in your profile, or say which player you were.',
-				'NO_LIMITLESS_ALIAS'
+				`Add your ${rk9 ? 'RK9 name' : 'Limitless username'} in your profile, or say which player you were.`,
+				rk9 ? 'NO_RK9_ALIAS' : 'NO_LIMITLESS_ALIAS'
 			);
 		}
 		const entrant = findEntrant(standings, names);
@@ -344,20 +462,21 @@ export class TournamentsService {
 
 	/**
 	 * The team picked (the user's, in the tournament's format and in use), or the one whose six the
-	 * user's team sheet shows.
+	 * user's team sheet shows. A null format is one not known yet: any of the user's teams will do.
 	 */
 	private async teamOf(
 		userId: string,
-		formatId: string,
+		formatId: string | null,
 		entrant: LimitlessStanding,
-		teamId?: string
+		teamId: string | undefined,
+		site: string
 	) {
 		if (teamId) {
 			const team = await this.tournamentsRepository.findTeam(userId, teamId);
 			if (!team) {
 				throw new NotFoundError('Team not found', 'TEAM_NOT_FOUND');
 			}
-			if (team.formatId !== formatId) {
+			if (formatId && team.formatId !== formatId) {
 				throw new BadRequestError(
 					'The team is of another format than the tournament',
 					'FORMAT_MISMATCH',
@@ -370,7 +489,7 @@ export class TournamentsService {
 					'TEAM_ARCHIVED'
 				);
 			}
-			return team.id;
+			return { id: team.id, formatId: team.formatId };
 		}
 		const six = (entrant.decklist ?? []).map((member) => member.id);
 		const [candidates, baseSpecies] = await Promise.all([
@@ -383,15 +502,16 @@ export class TournamentsService {
 			candidates,
 			(speciesId) => baseSpecies.get(speciesId) ?? speciesId
 		);
-		if (!found) {
+		const team = candidates.find((candidate) => candidate.id === found);
+		if (!team) {
 			throw new BadRequestError(
 				six.length
 					? `None of your teams has the six you played (${(entrant.decklist ?? []).map((member) => member.name).join(', ')}): import it, or pick a team.`
-					: 'Limitless has no team sheet of yours: pick the team you played.',
+					: `${site} has no team sheet of yours: pick the team you played.`,
 				'NO_MATCHING_TEAM',
 				body('teamId', 'Pick the team you played')
 			);
 		}
-		return found;
+		return { id: team.id, formatId: team.formatId };
 	}
 }

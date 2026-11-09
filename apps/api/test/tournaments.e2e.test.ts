@@ -2,6 +2,7 @@ import type { Server } from 'node:http';
 import type {
 	LimitlessStandingPage,
 	LimitlessTournamentPage,
+	PokedataTournamentPage,
 	TournamentImport,
 	TournamentPage,
 } from '@focus-sash/contracts';
@@ -10,6 +11,10 @@ import {
 	HttpError,
 	LimitlessDetailsSchema,
 	LimitlessStandingsSchema,
+	PokedataRosterSchema,
+	PokedataStandingsSchema,
+	toPokedataTournament,
+	type IPokedataEvent,
 	type LimitlessTournament,
 } from '@focus-sash/integrations';
 import type { NestExpressApplication } from '@nestjs/platform-express';
@@ -19,7 +24,8 @@ import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest';
 import { DATABASE } from '../src/database/database.tokens';
 import { JOB_PUBLISHER } from '../src/messaging/messaging.tokens';
 import type { ILimitlessSource } from '../src/modules/tournaments/LimitlessSource.interface';
-import { LIMITLESS_SOURCE } from '../src/modules/tournaments/tournaments.tokens';
+import type { IPokedataSource } from '../src/modules/tournaments/PokedataSource.interface';
+import { LIMITLESS_SOURCE, POKEDATA_SOURCE } from '../src/modules/tournaments/tournaments.tokens';
 import { errorOf } from './apiError';
 import { signUp } from './auth';
 import { createTestApp } from './createTestApp';
@@ -97,6 +103,77 @@ const limitless: ILimitlessSource = {
 		),
 };
 
+const OFFICIAL = '1000080';
+const OFFICIAL_LINK = `https://www.pokedata.ovh/standings2/${OFFICIAL}/Masters`;
+const OFFICIAL_MISSING = '1000404';
+const OFFICIAL_DOWN = '1000503';
+
+const pokedataEvents: IPokedataEvent[] = [
+	{
+		id: OFFICIAL,
+		name: '2027 Gdańsk Regional',
+		startsAt: new Date('2026-10-31T12:00:00Z'),
+		endsAt: new Date('2026-11-01T12:00:00Z'),
+	},
+	{
+		id: '1000076',
+		name: '2027 Nice Regional',
+		startsAt: new Date('2026-10-17T12:00:00Z'),
+		endsAt: new Date('2026-10-18T12:00:00Z'),
+	},
+];
+
+const pokedataSheet = (names: string[]) =>
+	names.map((name) => ['1', '000', 'Jolly', null, 'Pressure', name, 'Sitrus Berry', ['Protect']]);
+
+const officialTournament = toPokedataTournament(
+	PokedataStandingsSchema.parse({
+		tournament: { title: '2027 Gdańsk Regional', date: 'October 31-November 1, 2026', day1: 2 },
+		standings: {
+			players: [
+				{
+					n: 'Red Oak',
+					c: 'PL',
+					s: [1, 1, 0],
+					i: 4,
+					r: [
+						[8, 3, 1],
+						[8, 0, 1],
+					],
+				},
+				{
+					n: 'Blue Oak',
+					c: 'PL',
+					s: [1, 1, 0],
+					i: 8,
+					r: [
+						[4, 0, 1],
+						[4, 3, 1],
+					],
+				},
+			],
+		},
+	}),
+	PokedataRosterSchema.parse([
+		{ n: 'Red Oak', c: 'PL', d: 'M', tl: pokedataSheet(TEAM) },
+		{ n: 'Blue Oak', c: 'PL', d: 'M', tl: pokedataSheet(RAIN) },
+	])
+);
+
+/** Pokedata as recorded: every number is that tournament, except the special ones. */
+const pokedata: IPokedataSource = {
+	events: () => Promise.resolve(pokedataEvents),
+	tournament: (id) => {
+		if (id === OFFICIAL_MISSING) {
+			return Promise.reject(new HttpError(`pokedata/${id}`, 404));
+		}
+		if (id === OFFICIAL_DOWN) {
+			return Promise.reject(new HttpError(`pokedata/${id}`, 503));
+		}
+		return Promise.resolve(officialTournament);
+	},
+};
+
 describe('tournaments (integration)', () => {
 	let app: NestExpressApplication;
 	let server: Server;
@@ -111,7 +188,12 @@ describe('tournaments (integration)', () => {
 
 	beforeAll(async () => {
 		app = await createTestApp({
-			override: (builder) => builder.overrideProvider(LIMITLESS_SOURCE).useValue(limitless),
+			override: (builder) =>
+				builder
+					.overrideProvider(LIMITLESS_SOURCE)
+					.useValue(limitless)
+					.overrideProvider(POKEDATA_SOURCE)
+					.useValue(pokedata),
 		});
 		server = app.getHttpServer();
 		publisher = app.get<FakeJobPublisher>(JOB_PUBLISHER);
@@ -320,5 +402,73 @@ describe('tournaments (integration)', () => {
 			.get(`/api/v1/tournaments/${sundayId}`)
 			.set('Cookie', gary);
 		expect(errorOf(foreign).code).toBe('TOURNAMENT_NOT_FOUND');
+	});
+
+	it('imports an official tournament from Pokedata: found by the RK9 name, in the format of the team', async () => {
+		const search = async (q: string) =>
+			(
+				await request(server)
+					.get('/api/v1/tournaments/pokedata')
+					.query({ q, pageSize: 5 })
+					.set('Cookie', red)
+			).body as PokedataTournamentPage;
+		expect(await search('gdansk')).toEqual({
+			items: [
+				{
+					externalId: OFFICIAL,
+					name: '2027 Gdańsk Regional',
+					url: OFFICIAL_LINK,
+					startsAt: '2026-10-31T12:00:00.000Z',
+					tournamentId: null,
+				},
+			],
+			page: 1,
+			pageSize: 5,
+			hasMore: false,
+		});
+
+		expect(errorOf(await importTournament(red, { tournament: OFFICIAL_LINK })).code).toBe(
+			'NO_RK9_ALIAS'
+		);
+		await request(server)
+			.post('/api/v1/me/aliases')
+			.set('Cookie', red)
+			.send({ platform: 'RK9', handle: 'Red Oak' });
+
+		const queued = await importTournament(red, { tournament: OFFICIAL_LINK });
+		expect(queued.status).toBe(202);
+		const { job, tournament } = queued.body as TournamentImport;
+		expect(job).toMatchObject({ kind: 'LIMITLESS_TOURNAMENT', status: 'QUEUED', teamId });
+		expect(tournament).toMatchObject({
+			source: 'POKEDATA',
+			externalId: OFFICIAL,
+			name: '2027 Gdańsk Regional',
+			url: OFFICIAL_LINK,
+			formatId: FORMAT,
+			players: 2,
+			startsAt: '2026-10-31T12:00:00.000Z',
+			entry: {
+				team: { id: teamId },
+				player: 'Red Oak [PL]',
+				playerName: 'Red Oak',
+				placing: 1,
+				record: { wins: 1, losses: 1, ties: 0 },
+			},
+		});
+		expect((await search('gdansk')).items[0]?.tournamentId).toBe(tournament.id);
+	});
+
+	it('says why a Pokedata tournament cannot be imported', async () => {
+		const code = async (body: object) => errorOf(await importTournament(red, body)).code;
+		const link = (id: string) => `https://pokedata.ovh/standings2/${id}`;
+		expect(
+			await code({ tournament: 'https://www.pokedata.ovh/standingsVGC/0000195/masters/' })
+		).toBe('INVALID_TOURNAMENT_LINK');
+		expect(await code({ tournament: link(OFFICIAL_MISSING) })).toBe('TOURNAMENT_NOT_FOUND');
+		const down = await importTournament(red, { tournament: link(OFFICIAL_DOWN) });
+		expect([down.status, errorOf(down).code]).toEqual([502, 'POKEDATA_UNAVAILABLE']);
+		expect(await code({ tournament: link(OFFICIAL), player: 'Gary Oak' })).toBe('PLAYER_NOT_FOUND');
+		// Blue's six is none of Red's teams.
+		expect(await code({ tournament: link(OFFICIAL), player: 'blue oak' })).toBe('NO_MATCHING_TEAM');
 	});
 });

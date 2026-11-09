@@ -8,7 +8,7 @@ import type { ITournamentEntryRecord } from './TournamentEntryRecord.interface';
 
 const MAX_LABEL = 100;
 const MAX_MOVES = 4;
-/** Rounds have no times on Limitless: each is a minute after the one before, to keep them in order. */
+/** Rounds have no times on their sources: each is a minute after the last, to keep them in order. */
 const ROUND_STEP_MS = 60_000;
 
 /**
@@ -45,6 +45,7 @@ export const toRoundMatch = (
 		teamId: entry.teamId,
 		formatId: entry.formatId,
 		tournamentId: entry.tournamentId,
+		source: entry.source,
 		roundKey: round.key,
 		roundLabel: `${entry.name} · ${round.label}`.slice(0, MAX_LABEL),
 		opponentName: (opponent?.name.trim() || round.opponent).slice(0, MAX_LABEL),

@@ -1,4 +1,5 @@
 import { Inject, Injectable } from '@nestjs/common';
+import { TOURNAMENT_SOURCE } from '@focus-sash/contracts';
 import { and, asc, eq, inArray, isNotNull, isNull, or } from 'drizzle-orm';
 import {
 	archetypes,
@@ -18,6 +19,7 @@ import {
 	tournaments,
 	type Database,
 } from '@focus-sash/db';
+import { pokedataTournamentUrl } from '@focus-sash/integrations';
 import { DATABASE } from '../../database/database.tokens';
 import type {
 	IFileMatchRecord,
@@ -229,6 +231,7 @@ export class TeamFilesRepository implements ITeamFilesRepository {
 			);
 		const rows = await this.db
 			.select({
+				source: tournaments.source,
 				externalId: tournaments.externalId,
 				name: tournaments.name,
 				startsAt: tournaments.startsAt,
@@ -375,6 +378,7 @@ export class TeamFilesRepository implements ITeamFilesRepository {
 	}
 
 	async saveTournament({
+		source,
 		externalId,
 		name,
 		formatId,
@@ -387,14 +391,17 @@ export class TeamFilesRepository implements ITeamFilesRepository {
 		await this.db
 			.insert(tournaments)
 			.values({
-				source: 'LIMITLESS',
+				source,
 				externalId,
 				name,
 				formatId,
 				startsAt,
 				players,
 				organizer,
-				url: `https://play.limitlesstcg.com/tournament/${externalId}`,
+				url:
+					source === TOURNAMENT_SOURCE.Pokedata
+						? pokedataTournamentUrl(externalId)
+						: `https://play.limitlesstcg.com/tournament/${externalId}`,
 				phases,
 				finishedAt,
 			})
@@ -402,7 +409,7 @@ export class TeamFilesRepository implements ITeamFilesRepository {
 		const [row] = await this.db
 			.select({ id: tournaments.id })
 			.from(tournaments)
-			.where(and(eq(tournaments.source, 'LIMITLESS'), eq(tournaments.externalId, externalId)));
+			.where(and(eq(tournaments.source, source), eq(tournaments.externalId, externalId)));
 		if (!row) {
 			throw new Error('The tournament was not stored');
 		}

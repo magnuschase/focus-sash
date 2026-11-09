@@ -3,14 +3,17 @@ import {
 	fetchLimitlessDetails,
 	fetchLimitlessStandings,
 	fetchLimitlessTournaments,
+	fetchPokedataEvents,
+	fetchPokedataTournament,
 } from '@focus-sash/integrations';
 import { ImportsModule } from '../imports/imports.module';
 import { cachedFor } from './cachedFor';
 import type { ILimitlessSource } from './LimitlessSource.interface';
+import type { IPokedataSource } from './PokedataSource.interface';
 import { TournamentsController } from './tournaments.controller';
 import { TournamentsRepository } from './tournaments.repository';
 import { TournamentsService } from './tournaments.service';
-import { LIMITLESS_SOURCE, TOURNAMENTS_REPOSITORY } from './tournaments.tokens';
+import { LIMITLESS_SOURCE, POKEDATA_SOURCE, TOURNAMENTS_REPOSITORY } from './tournaments.tokens';
 
 /** A tournament read in the last minute is not asked for again, e.g. while paging its standings. */
 const FRESH_FOR_MS = 60_000;
@@ -27,6 +30,14 @@ const limitless: ILimitlessSource = {
 	standings: cachedFor(FRESH_FOR_MS, (tournamentId) => fetchLimitlessStandings(tournamentId)),
 };
 
+// Kept for a minute too: its list is one page, and each tournament is two files of about 1 MB.
+const pokedataEvents = cachedFor(FRESH_FOR_MS, () => fetchPokedataEvents());
+
+const pokedata: IPokedataSource = {
+	events: () => pokedataEvents('vgc'),
+	tournament: cachedFor(FRESH_FOR_MS, (tournamentId) => fetchPokedataTournament(tournamentId)),
+};
+
 @Module({
 	imports: [ImportsModule],
 	controllers: [TournamentsController],
@@ -34,6 +45,7 @@ const limitless: ILimitlessSource = {
 		TournamentsService,
 		{ provide: TOURNAMENTS_REPOSITORY, useClass: TournamentsRepository },
 		{ provide: LIMITLESS_SOURCE, useValue: limitless },
+		{ provide: POKEDATA_SOURCE, useValue: pokedata },
 	],
 })
 export class TournamentsModule {}

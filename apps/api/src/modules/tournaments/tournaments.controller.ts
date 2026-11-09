@@ -16,6 +16,8 @@ import {
 	LimitlessTournamentParamDto,
 	LimitlessTournamentPageDto,
 	LimitlessTournamentsQueryDto,
+	PokedataTournamentPageDto,
+	PokedataTournamentsQueryDto,
 	TournamentDto,
 	TournamentIdParamDto,
 	TournamentImportDto,
@@ -44,6 +46,13 @@ export class TournamentsController {
 		return this.tournamentsService.searchLimitless(user.id, query);
 	}
 
+	/** Pokedata's official VGC tournaments, newest first; those the user imported say so. */
+	@Get('pokedata')
+	@ApiOkResponse({ type: PokedataTournamentPageDto })
+	searchPokedata(@CurrentUser() user: ISessionUser, @Query() query: PokedataTournamentsQueryDto) {
+		return this.tournamentsService.searchPokedata(user.id, query);
+	}
+
 	/** A Limitless tournament's standings with every player's team sheet, best placing first. */
 	@Get('limitless/:externalId/standings')
 	@ApiOkResponse({ type: LimitlessStandingPageDto })
@@ -61,11 +70,17 @@ export class TournamentsController {
 	}
 
 	/**
-	 * Imports the user's rounds of a Limitless tournament into the team they played (or the one
-	 * given), `202` with the queued import.
+	 * Imports the user's rounds of a Limitless or Pokedata tournament into the team they played (or
+	 * the one given), `202` with the queued import.
 	 */
 	@Post('import')
-	@ApiConflict('NO_LIMITLESS_ALIAS', 'TEAM_ARCHIVED', 'TOURNAMENT_FINISHED', 'FOLLOW_LIMIT')
+	@ApiConflict(
+		'NO_LIMITLESS_ALIAS',
+		'NO_RK9_ALIAS',
+		'TEAM_ARCHIVED',
+		'TOURNAMENT_FINISHED',
+		'FOLLOW_LIMIT'
+	)
 	@HttpCode(202)
 	@ApiAcceptedResponse({ type: TournamentImportDto })
 	import(@CurrentUser() user: ISessionUser, @Body() body: ImportTournamentDto) {

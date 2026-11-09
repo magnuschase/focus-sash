@@ -1,0 +1,1 @@
+ALTER TYPE "public"."tournament_source" ADD VALUE 'POKEDATA';

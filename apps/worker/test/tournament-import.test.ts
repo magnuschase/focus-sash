@@ -23,6 +23,9 @@ import {
 	LimitlessPairingsSchema,
 	LimitlessStandingsSchema,
 	limitlessSpeciesId,
+	PokedataRosterSchema,
+	PokedataStandingsSchema,
+	toPokedataTournament,
 	type LimitlessPairing,
 } from '@focus-sash/integrations';
 import type { PinoLogger } from 'nestjs-pino';
@@ -31,6 +34,7 @@ import { ImportsRepository } from '../src/imports/imports.repository';
 import { LimitlessImportService } from '../src/imports/limitless-import.service';
 import type { IEventPublisher } from '../src/messaging/EventPublisher.interface';
 import type { ILimitlessSource } from '../src/tournaments/LimitlessSource.interface';
+import type { IPokedataSource } from '../src/tournaments/PokedataSource.interface';
 import { FOLLOW_FOR_MS, TournamentSyncJob } from '../src/tournaments/tournament-sync.job';
 import { TournamentSyncService } from '../src/tournaments/tournament-sync.service';
 import { TournamentsRepository } from '../src/tournaments/tournaments.repository';
@@ -56,6 +60,56 @@ const FINAL: LimitlessPairing = {
 	games: {},
 };
 
+/** Species the dex knows, to name on the Pokedata team sheets. */
+const [firstSpecies = '', secondSpecies = ''] = (
+	standings.find((standing) => standing.player === 'player1')?.decklist ?? []
+).map((member) => limitlessSpeciesId(member.id));
+const sheetMember = (name: string) => [
+	'1',
+	'000',
+	'Jolly',
+	null,
+	'Pressure',
+	name,
+	'Life Orb',
+	['Protect'],
+];
+const officialTournament = toPokedataTournament(
+	PokedataStandingsSchema.parse({
+		tournament: { title: '2027 Test Regional', date: 'October 24-25, 2026', day1: 2 },
+		standings: {
+			players: [
+				{
+					n: 'Red Oak',
+					c: 'PL',
+					s: [1, 1, 0],
+					i: 4,
+					r: [
+						[8, 3, 1],
+						[-1, 3, null],
+						[8, 0, 1],
+					],
+				},
+				{
+					n: 'Blue Oak',
+					c: 'DE',
+					s: [1, 1, 0],
+					i: 8,
+					r: [
+						[4, 0, 1],
+						[-1, 3, null],
+						[4, 3, 1],
+					],
+				},
+			],
+		},
+	}),
+	PokedataRosterSchema.parse([
+		{ n: 'Red Oak', c: 'PL', d: 'M', tl: [sheetMember(firstSpecies)] },
+		{ n: 'Blue Oak', c: 'DE', d: 'M', tl: [sheetMember(secondSpecies)] },
+	])
+);
+
 const events = { publish: vi.fn<IEventPublisher['publish']>(() => Promise.resolve()) };
 const logger = { info: vi.fn(), warn: vi.fn(), error: vi.fn() } as unknown as PinoLogger;
 const clock = { now: () => NOW };
@@ -76,6 +130,8 @@ describe('tournament import (integration)', () => {
 		standings: () => Promise.resolve(standings),
 		pairings: () => Promise.resolve(pairings),
 	};
+
+	const pokedata: IPokedataSource = { tournament: () => Promise.resolve(officialTournament) };
 
 	const runImport = async () => {
 		const [queued] = await db
@@ -115,7 +171,7 @@ describe('tournament import (integration)', () => {
 		await runMigrations(db);
 		importsRepository = new ImportsRepository(db);
 		const tournamentsRepository = new TournamentsRepository(db);
-		sync = new TournamentSyncService(tournamentsRepository, limitless, clock);
+		sync = new TournamentSyncService(tournamentsRepository, limitless, pokedata, clock);
 		service = new LimitlessImportService(importsRepository, sync, events, clock, logger);
 
 		// The dex knows every Pokémon of the team sheets, except Corviknight.
@@ -370,6 +426,93 @@ describe('tournament import (integration)', () => {
 			UNCHANGED: 7,
 			UPDATED: 0,
 			TO_REVIEW: 1,
+		});
+	});
+
+	it('imports the rounds of a Pokedata tournament, with team sheets, and stops following it once over', async () => {
+		const [official] = await db
+			.insert(tournaments)
+			.values({
+				source: 'POKEDATA',
+				externalId: '1000080',
+				name: 'Old name',
+				formatId: 'gen9championsvgc2026regmc',
+				startsAt: new Date('2026-10-24T12:00:00Z'),
+				url: 'https://www.pokedata.ovh/standings2/1000080/Masters',
+			})
+			.returning({ id: tournaments.id });
+		const id = official?.id ?? '';
+		await db.insert(tournamentEntries).values({
+			userId: RED,
+			tournamentId: id,
+			teamId,
+			player: 'Red Oak [PL]',
+			playerName: 'Red Oak',
+			followed: true,
+		});
+
+		expect(await sync.sync(RED, id)).toMatchObject({
+			total: 2,
+			finished: true,
+			IMPORTED: 2,
+			FAILED: 0,
+		});
+
+		const rounds = await db
+			.select()
+			.from(matches)
+			.where(eq(matches.tournamentId, id))
+			.orderBy(asc(matches.playedAt));
+		expect(
+			rounds.map(({ source, opponentName, roundLabel, bestOf, result }) => ({
+				source,
+				opponentName,
+				roundLabel,
+				bestOf,
+				result,
+			}))
+		).toEqual([
+			{
+				source: 'POKEDATA',
+				opponentName: 'Blue Oak',
+				roundLabel: '2027 Test Regional · Swiss R1',
+				bestOf: 1,
+				result: 'WIN',
+			},
+			{
+				source: 'POKEDATA',
+				opponentName: 'Blue Oak',
+				roundLabel: '2027 Test Regional · Finals',
+				bestOf: 1,
+				result: 'LOSS',
+			},
+		]);
+		expect(
+			await db
+				.select({
+					speciesId: opponentTeamMembers.speciesId,
+					item: opponentTeamMembers.item,
+					nature: opponentTeamMembers.nature,
+					moves: opponentTeamMembers.moves,
+				})
+				.from(opponentTeamMembers)
+				.where(eq(opponentTeamMembers.matchId, rounds[0]?.id ?? ''))
+		).toEqual([
+			{ speciesId: secondSpecies, item: 'Life Orb', nature: 'Jolly', moves: ['Protect'] },
+		]);
+		const [tournament] = await db.select().from(tournaments).where(eq(tournaments.id, id));
+		expect(tournament).toMatchObject({ name: '2027 Test Regional', players: 2, finishedAt: NOW });
+		const [entry] = await db
+			.select()
+			.from(tournamentEntries)
+			.where(eq(tournamentEntries.tournamentId, id));
+		expect(entry).toMatchObject({ placing: 1, wins: 1, losses: 1, followed: false });
+
+		// Synced again it is what it was: one tournament, the same rounds.
+		expect(await sync.sync(RED, id)).toMatchObject({
+			IMPORTED: 0,
+			SKIPPED: 2,
+			changes: { UNCHANGED: 2, UPDATED: 0, TO_REVIEW: 0 },
 		});
 	});
 });

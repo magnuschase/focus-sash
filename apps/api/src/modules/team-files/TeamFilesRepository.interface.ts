@@ -6,6 +6,7 @@ import type {
 	PlannedOpponentSource,
 	PlayerPlatform,
 	StatSpreadValues,
+	TournamentSource,
 } from '@focus-sash/contracts';
 import type { ITournamentPhase } from '@focus-sash/db';
 
@@ -59,6 +60,7 @@ export interface IFileMatchRecord {
 }
 
 export interface IFileTournamentRecord {
+	source: TournamentSource;
 	externalId: string;
 	name: string;
 	startsAt: Date;

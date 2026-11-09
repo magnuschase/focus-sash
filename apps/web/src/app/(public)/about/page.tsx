@@ -11,7 +11,7 @@ export const metadata: Metadata = {
 const STAGES = [
 	{
 		title: 'Collect',
-		text: 'Showdown replays, Limitless tournaments and your own match notes come into one place.',
+		text: 'Showdown replays, Limitless and Pokedata tournaments and your own match notes come into one place.',
 	},
 	{
 		title: 'Review',
@@ -124,9 +124,10 @@ const AboutPage = () => (
 
 		<h2>Follow tournaments</h2>
 		<p>
-			On the <Link href='/tours'>Tournaments page</Link>, paste a Limitless link or search for a
-			tournament, then choose the team to file the rounds under and the name you played as. Turn on{' '}
-			<strong>Follow while it runs</strong> for live updates. If Limitless later changes a round you
+			On the <Link href='/tours'>Tournaments page</Link>, paste a Limitless or Pokedata link or
+			search for a tournament, then choose the team to file the rounds under and the name you played
+			as (for official tournaments on Pokedata, your full name as on RK9). Turn on{' '}
+			<strong>Follow while it runs</strong> for live updates. If the site later changes a round you
 			edited, you choose between its version and yours.
 		</p>
 
@@ -147,8 +148,8 @@ const AboutPage = () => (
 		<h2>Credits and contact</h2>
 		<p>
 			Focus Sash is a free, unofficial fan project. Pokémon data and sprites come from Pokémon
-			Showdown, shared teams from Pokepaste and tournament results from Limitless. The damage
-			calculator is based on the NCP VGC Damage Calculator, used under the MIT License.
+			Showdown, shared teams from Pokepaste and tournament results from Limitless and Pokedata. The
+			damage calculator is based on the NCP VGC Damage Calculator, used under the MIT License.
 		</p>
 		<p>
 			It is not affiliated with, endorsed or sponsored by Nintendo, Creatures Inc., GAME FREAK inc.

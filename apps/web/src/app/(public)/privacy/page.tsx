@@ -42,7 +42,7 @@ const PrivacyPage = () => (
 			</li>
 			<li>
 				<strong>Other players:</strong> replays and tournament results you import can contain the
-				public usernames and teams of your opponents.
+				public usernames, full names and teams of your opponents.
 			</li>
 		</ul>
 		<p>
@@ -107,8 +107,8 @@ const PrivacyPage = () => (
 			</li>
 			<li>
 				<strong>Services you import from:</strong> when you import, the server asks Pokémon
-				Showdown, Pokepaste, Limitless or VS Recorder for the link, player name or code you entered.
-				It does not send them your account details.
+				Showdown, Pokepaste, Limitless, Pokedata or VS Recorder for the link, player name or code
+				you entered. It does not send them your account details.
 			</li>
 		</ul>
 

@@ -63,8 +63,8 @@ const TermsPage = () => (
 
 		<h2>Other services</h2>
 		<p>
-			Focus Sash can import from Pokémon Showdown, Pokepaste, Limitless and VS Recorder, and can
-			sign you in with Discord. These are independent services with their own terms, and the
+			Focus Sash can import from Pokémon Showdown, Pokepaste, Limitless, Pokedata and VS Recorder,
+			and can sign you in with Discord. These are independent services with their own terms, and the
 			operator does not control them. Features that depend on them can stop working if they change.
 		</p>
 

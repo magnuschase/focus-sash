@@ -7,7 +7,7 @@ currently juggle separately:
 
 - Pokémon Showdown replay analysis (a port of the **PASRS** spreadsheet);
 - game notes for Pokémon Champions;
-- tournament results from Limitless;
+- tournament results from Limitless and Pokedata;
 - a **Matchup Analyzer** with lead and bring statistics grouped by opposing team archetype.
 
 ## Features
@@ -24,8 +24,8 @@ currently juggle separately:
   revision history.
 - **Archetypes and the Matchup Planner**: automatic and hand-given tags, suggestions from the opponents you met,
   colours, the team-against-archetype matrix, and opposing teams to prepare for with lead and back plans.
-- **Limitless tournaments**: import your rounds, follow a running tournament with live sync, and decide what to do when
-  Limitless changes a round you edited.
+- **Tournaments from Limitless and Pokedata**: import your rounds, follow a running tournament with live sync, and decide
+  what to do when the site changes a round you edited.
 - **Damage calculator** for Pokémon Champions: Stat Points, mega evolutions, sample sets and the field, started from
   your active team, with six slots for the opponent's team (import a paste, save and delete Pokémon). Each game of the
   notebook and each planned team open it on that match-up, and a result can be saved to its notes.
@@ -58,7 +58,7 @@ flowchart LR
   api <-->|"jobs, progress"| mq[(RabbitMQ)]
   mq <-->|"jobs, progress"| worker[worker: NestJS]
   worker --> pg
-  api -.->|HTTP| ext["Showdown · Pokepaste · Limitless"]
+  api -.->|HTTP| ext["Showdown · Pokepaste · Limitless · Pokedata"]
   worker -.->|HTTP| ext
 ```
 
@@ -96,8 +96,10 @@ Tournament imports:
 
 1. `POST /tournaments/import` reads the tournament's details and standings on Limitless, finds the user among its
    players by their Limitless names and the team by the six on their team sheet (or the team they pick), stores the
-   tournament and the user's entry of it, and queues an import job published on `import.limitless`.
-2. The worker runs it in the same per-user queue: each finished round the user played becomes a `LIMITLESS` match
+   tournament and the user's entry of it, and queues an import job published on `import.limitless`. An official
+   tournament's link goes to Pokedata instead: its standings and roster files, the user found by their RK9 name, and the
+   format taken from the team, since Pokedata does not name it.
+2. The worker runs it in the same per-user queue: each finished round the user played becomes a `LIMITLESS` or `POKEDATA` match
    with its games and the opponent's team sheet (an `IMPORT` revision, archetype tags). A round imported before is
    checked against what Limitless said of it last (`source_state`, business rule 3): one the user left alone follows
    Limitless (a `SYNC` revision); in one the user changed, Limitless's new version waits for them
@@ -113,8 +115,8 @@ Team files:
 2. `POST /team-files` imports one into a new team or one of the same format. Matches noted by hand or from
    Limitless are checked as notes are and stored; the matches played on Showdown become a replay import whose
    worker reads the replays again and files the notes, titles, tags and sets the file had for them. Replays and
-   tournaments are shared by every user, so a file never writes them: a known tournament keeps what Limitless
-   said, and its link is always Limitless's.
+   tournaments are shared by every user, so a file never writes them: a known tournament keeps what its site
+   said, and its link is always that site's.
 3. VS Recorder's format goes both ways: `GET /vs-recorder/exports/:teamId` writes a team as VS Recorder
    imports it, and `POST /vs-recorder/imports` takes its export or a share code (read from VS Recorder).
 
@@ -448,7 +450,7 @@ erDiagram
   }
   tournaments {
     uuid id PK
-    tournament_source source "LIMITLESS"
+    tournament_source source "LIMITLESS | POKEDATA"
     text external_id "unique per source"
     text name
     text format_id FK
@@ -569,8 +571,9 @@ format above, and a `409` names the business rules it can break.
 | `GET` / `PATCH` / `DELETE` | `/api/v1/planned-opponents/:id`                          | owner     | read it, replace its six and plans from `version` (`409 STALE_VERSION`), or delete it with its plans                            |
 | `GET`                      | `/api/v1/tournaments?followed&page&pageSize`             | owner     | the user's imported tournaments, latest first: team, record, placing, rounds imported, followed                                 |
 | `GET`                      | `/api/v1/tournaments/limitless?formatId&q&page&pageSize` | signed in | recent Limitless tournaments of a format, by name with `q`, the user's imports marked (`hasMore` instead of a total)            |
+| `GET`                      | `/api/v1/tournaments/pokedata?q&page&pageSize`           | signed in | Pokedata's official VGC tournaments, newest first, by name with `q`, the user's imports marked (`hasMore`)                      |
 | `GET`                      | `/api/v1/tournaments/limitless/:externalId/standings`    | signed in | a tournament's players with their team sheets, best placing first (`player`, `page`, `pageSize`)                                |
-| `POST`                     | `/api/v1/tournaments/import`                             | signed in | import the user's rounds of a Limitless tournament, `202` (`PLAYER_NOT_FOUND`, `NO_MATCHING_TEAM`)                              |
+| `POST`                     | `/api/v1/tournaments/import`                             | signed in | import the user's rounds of a Limitless or Pokedata tournament, `202` (`PLAYER_NOT_FOUND`, `NO_MATCHING_TEAM`)                  |
 | `GET`                      | `/api/v1/tournaments/:id`                                | owner     | one of the user's tournaments with their entry                                                                                  |
 | `POST`                     | `/api/v1/tournaments/:id/sync`                           | owner     | import its new rounds now, `202`                                                                                                |
 | `POST` / `DELETE`          | `/api/v1/tournaments/:id/follow`                         | owner     | follow a running tournament, at most 3 (`409 FOLLOW_LIMIT`, `TOURNAMENT_FINISHED`), or stop                                     |
@@ -602,7 +605,7 @@ packages/
   db/         Drizzle schema, migrations, database client
   pasrs/      PASRS spreadsheet port (calculation logic unchanged)
   calc/       damage calculator for Pokémon Champions: engine, data, typed API
-  integrations/ clients for Pokémon Showdown, Pokepaste and Limitless
+  integrations/ clients for Pokémon Showdown, Pokepaste, Limitless and Pokedata
   ui/         design tokens, components, React Bits backgrounds, Storybook (`*.stories.tsx`)
   hooks/      API client, Better Auth client, TanStack Query hooks
   eslint-config/, tsconfig/

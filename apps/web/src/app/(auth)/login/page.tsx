@@ -18,7 +18,7 @@ const LoginPage = () => (
 		<Suspense>
 			<LoginForm />
 		</Suspense>
-		<SiteLinks />
+		<SiteLinks className='w-full max-w-md rounded-card border border-border/70 bg-surface/85 px-6 py-4 text-foreground backdrop-blur' />
 	</main>
 );
 

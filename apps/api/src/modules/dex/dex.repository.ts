@@ -41,8 +41,11 @@ const nameSearch = (name: AnyColumn, q: string | undefined) => {
 export class DexRepository implements IDexRepository {
 	constructor(@Inject(DATABASE) private readonly db: Database) {}
 
+	/** Forms that only look different are left out: their species stands for them. */
 	async findSpeciesPage({ page, pageSize, q }: SpeciesQuery) {
-		const { where, prefixFirst } = nameSearch(species.name, q);
+		const search = nameSearch(species.name, q);
+		const { prefixFirst } = search;
+		const where = and(search.where, eq(species.isCosmetic, false));
 		const [rows, totals] = await Promise.all([
 			this.db
 				.select()

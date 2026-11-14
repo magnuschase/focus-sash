@@ -14,6 +14,7 @@ const speciesRecord = (id: string, name: string, num: number): SpeciesRecord => 
 	isMega: false,
 	sameAs: id,
 	outOfBattle: null,
+	isCosmetic: false,
 	abilities: [],
 	isNonstandard: null,
 	updatedAt: new Date(),

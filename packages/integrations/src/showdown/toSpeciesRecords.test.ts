@@ -51,9 +51,30 @@ describe('toSpeciesRecords', () => {
 		expect(byId.get('charizardmegax')?.isNonstandard).toBe('Past');
 	});
 
+	it('keeps the forms that only look different, as the species they are forms of', () => {
+		expect(byId.get('vivillonpolar')).toMatchObject({
+			name: 'Vivillon-Polar',
+			num: 666,
+			baseSpecies: 'Vivillon',
+			forme: 'Polar',
+			types: ['Bug', 'Flying'],
+			abilities: ['Shield Dust', 'Compound Eyes', 'Friend Guard'],
+			spriteId: 'vivillon-polar',
+			sameAs: 'vivillon',
+			isCosmetic: true,
+		});
+		// Named only in the species' entry.
+		expect(byId.get('vivillonhighplains')).toMatchObject({
+			name: 'Vivillon-High Plains',
+			spriteId: 'vivillon-highplains',
+			isCosmetic: true,
+		});
+		expect(byId.get('vivillon')?.isCosmetic).toBe(false);
+	});
+
 	it('drops CAP entries and entries without a dex number', () => {
 		expect(byId.has('syclar')).toBe(false);
 		expect(byId.has('burmysandy')).toBe(false);
-		expect(records).toHaveLength(13);
+		expect(records).toHaveLength(16);
 	});
 });

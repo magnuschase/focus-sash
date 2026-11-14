@@ -19,6 +19,8 @@ export interface ISpeciesRecord {
 	 * e.g. raichumegax → raichu, meowsticfmega → meowsticf. Null for every other species.
 	 */
 	outOfBattle: string | null;
+	/** A form that only looks different (Vivillon-Polar, Gastrodon-East), with its species' data. */
+	isCosmetic: boolean;
 	/** Its abilities in Showdown's order (first, second, hidden). */
 	abilities: string[];
 	isNonstandard: string | null;

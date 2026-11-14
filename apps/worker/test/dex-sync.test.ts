@@ -26,6 +26,7 @@ const mon = (id: string, name: string): ISpeciesRecord => ({
 	isMega: false,
 	sameAs: id,
 	outOfBattle: null,
+	isCosmetic: false,
 	abilities: ['Cursed Body'],
 	isNonstandard: null,
 });

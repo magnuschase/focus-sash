@@ -27,6 +27,7 @@ const record = (id: string, name: string, num: number, extra: Partial<ISpeciesRe
 	isMega: false,
 	sameAs: id,
 	outOfBattle: null,
+	isCosmetic: false,
 	abilities: [],
 	isNonstandard: null,
 	...extra,
@@ -36,6 +37,13 @@ const record = (id: string, name: string, num: number, extra: Partial<ISpeciesRe
 const SPECIES: ISpeciesRecord[] = [
 	record('testmon', 'Testmon', 900, { abilities: ['Intimidate', 'Pressure'] }),
 	record('protestmon', 'Protestmon', 10),
+	// A form that only looks different: imports know it, search leaves it out.
+	record('testmonpolar', 'Testmon-Polar', 900, {
+		baseSpecies: 'Testmon',
+		forme: 'Polar',
+		sameAs: 'testmon',
+		isCosmetic: true,
+	}),
 	record('charizardmegax', 'Charizard-Mega-X', 6, {
 		baseSpecies: 'Charizard',
 		forme: 'Mega-X',
@@ -137,7 +145,7 @@ describe('dex (integration)', () => {
 		const first = await request(server).post('/api/v1/admin/dex/sync').set('Cookie', adminCookie);
 		const second = await request(server).post('/api/v1/admin/dex/sync').set('Cookie', adminCookie);
 		expect(first.status).toBe(200);
-		expect(second.body as DexSyncResult).toMatchObject({ species: 3, items: 3, moves: 3 });
+		expect(second.body as DexSyncResult).toMatchObject({ species: 4, items: 3, moves: 3 });
 
 		const all = await request(server).get('/api/v1/species').set('Cookie', userCookie);
 		expect((all.body as SpeciesPage).total).toBe(3);

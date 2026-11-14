@@ -239,6 +239,13 @@
 			"when": 1794686162750,
 			"tag": "0033_species_out_of_battle",
 			"breakpoints": true
+		},
+		{
+			"idx": 34,
+			"version": "7",
+			"when": 1794686296978,
+			"tag": "0034_species_is_cosmetic",
+			"breakpoints": true
 		}
 	]
 }

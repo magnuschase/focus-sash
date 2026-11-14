@@ -12,6 +12,8 @@ export const PokedexEntrySchema = z.object({
 	isNonstandard: z.string().nullable().optional(),
 	/** For a form only taken in battle: the form(s) it changes from, e.g. "Meowstic-F". */
 	battleOnly: z.union([z.string(), z.array(z.string())]).optional(),
+	/** Forms that only look different, which Showdown gives no full entry, e.g. "Vivillon-Polar". */
+	cosmeticFormes: z.array(z.string()).optional(),
 });
 
 export const PokedexSchema = z.record(z.string(), PokedexEntrySchema);

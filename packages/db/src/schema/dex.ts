@@ -44,6 +44,8 @@ export const species = pgTable(
 		 * battle, e.g. raichumegax → raichu, meowsticfmega → meowsticf.
 		 */
 		outOfBattle: text(),
+		/** A form that only looks different (Vivillon-Polar), with the data of its species. */
+		isCosmetic: boolean().notNull().default(false),
 		/** First, second and hidden ability, as far as it has them. */
 		abilities: text()
 			.array()

@@ -133,5 +133,23 @@
 		},
 		"battleOnly": "Meowstic-F",
 		"isNonstandard": "Future"
+	},
+	"vivillon": {
+		"num": 666,
+		"name": "Vivillon",
+		"types": ["Bug", "Flying"],
+		"abilities": {
+			"0": "Shield Dust",
+			"1": "Compound Eyes",
+			"H": "Friend Guard"
+		},
+		"cosmeticFormes": ["Vivillon-Polar", "Vivillon-High Plains"],
+		"otherFormes": ["Vivillon-Fancy"]
+	},
+	"vivillonpolar": {
+		"isCosmeticForme": true,
+		"name": "Vivillon-Polar",
+		"baseSpecies": "Vivillon",
+		"forme": "Polar"
 	}
 }

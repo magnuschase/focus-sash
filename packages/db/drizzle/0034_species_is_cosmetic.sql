@@ -1,0 +1,1 @@
+ALTER TABLE "species" ADD COLUMN "is_cosmetic" boolean DEFAULT false NOT NULL;

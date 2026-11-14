@@ -22,11 +22,35 @@ const traitsOf = (entry: PokedexEntry) =>
 	[[...(entry.types ?? [])].sort(), [...Object.values(entry.abilities ?? {})].sort()].join('/');
 
 /**
+ * The forms of a species that only look different (Vivillon-Polar, Gastrodon-East): Showdown names
+ * them in the species' entry but gives them no full one, so they take the species' data, count as
+ * it and are marked as cosmetic.
+ */
+const toCosmeticRecords = (species: ISpeciesRecord, entry: PokedexEntry): ISpeciesRecord[] =>
+	(entry.cosmeticFormes ?? []).flatMap((name) => {
+		if (!name.startsWith(`${species.name}-`)) {
+			return [];
+		}
+		const forme = name.slice(species.name.length + 1);
+		return [
+			{
+				...species,
+				id: toId(name),
+				name,
+				forme,
+				spriteId: `${species.id}-${toId(forme)}`,
+				isCosmetic: true,
+			},
+		];
+	});
+
+/**
  * Maps Showdown's pokedex to species records. Keeps "Past"/"Future" entries on purpose: Pokémon
  * Champions brings back megas (and adds new ones) that the Scarlet/Violet dex marks as non-standard.
+ * Forms that only look different come too, as the species they are forms of.
  */
-export const toSpeciesRecords = (pokedex: Pokedex): ISpeciesRecord[] =>
-	Object.entries(pokedex).flatMap(([id, entry]) => {
+export const toSpeciesRecords = (pokedex: Pokedex): ISpeciesRecord[] => {
+	const records = Object.entries(pokedex).flatMap(([id, entry]): ISpeciesRecord[] => {
 		if (!entry.num || entry.num <= 0 || !entry.types?.length) {
 			return [];
 		}
@@ -54,8 +78,18 @@ export const toSpeciesRecords = (pokedex: Pokedex): ISpeciesRecord[] =>
 						? toId(baseSpecies)
 						: id,
 				outOfBattle: outOfBattleOf(entry, baseSpecies, isMega),
+				isCosmetic: false,
 				abilities: [...new Set(Object.values(entry.abilities ?? {}))],
 				isNonstandard: entry.isNonstandard ?? null,
 			},
 		];
 	});
+	const known = new Set(records.map((record) => record.id));
+	const cosmetic = records
+		.flatMap((record) => {
+			const entry = pokedex[record.id];
+			return entry ? toCosmeticRecords(record, entry) : [];
+		})
+		.filter((record) => !known.has(record.id));
+	return [...records, ...cosmetic];
+};

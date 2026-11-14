@@ -10,6 +10,11 @@ export const TeamGamesFilterSchema = PaginationQuerySchema.extend({
 	/** `?source=SHOWDOWN&source=CHAMPIONS_MANUAL`; all sources by default. */
 	source: createArrayQuerySchema(z.enum(MATCH_SOURCE)).optional(),
 	result: z.enum(MATCH_RESULT).optional(),
+	/** `1` for Bo1 games only, `3` for Bo3 sets only (and their games); both by default. */
+	bestOf: z.coerce
+		.number()
+		.pipe(z.union([z.literal(1), z.literal(3)]))
+		.optional(),
 	/** Only matches tagged with one of these archetypes: `?archetypeId=…&archetypeId=…`. */
 	archetypeId: createArrayQuerySchema(z.uuid()).optional(),
 	/**

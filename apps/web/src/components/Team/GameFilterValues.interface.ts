@@ -4,6 +4,8 @@ import type { INotebookMon } from '../Notebook/NotebookMon.interface';
 /** The filters of a team's games and matches, as the fields hold them. */
 export interface IGameFilterValues {
 	result: MatchResult | null;
+	/** Only Bo1 games or only Bo3 sets. */
+	bestOf: 1 | 3 | null;
 	source: MatchSource | null;
 	/** One of the match's archetype tags. */
 	archetypeId: string | null;

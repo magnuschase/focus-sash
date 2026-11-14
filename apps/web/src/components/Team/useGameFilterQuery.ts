@@ -11,6 +11,7 @@ export const useGameFilterQuery = (values: IGameFilterValues) => {
 	const title = useDebounceValue(values.title.trim(), TYPING_DELAY_MS);
 	return {
 		result: values.result ?? undefined,
+		bestOf: values.bestOf ?? undefined,
 		source: values.source ? [values.source] : undefined,
 		archetypeId: values.archetypeId ? [values.archetypeId] : undefined,
 		opponent: opponent || undefined,

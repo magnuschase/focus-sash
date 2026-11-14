@@ -951,12 +951,14 @@ export class MatchesRepository implements IMatchesRepository {
 
 	/** The filters of matches that games share (a game is filtered by its match). */
 	private sharedFilters({
+		bestOf,
 		archetypeId,
 		opponent,
 		opponentSpecies,
 		title,
 	}: Partial<TeamGamesFilter>): Array<SQL | undefined> {
 		return [
+			bestOf ? eq(matches.bestOf, bestOf) : undefined,
 			archetypeId?.length ? this.taggedWith(archetypeId) : undefined,
 			...wordPatterns(opponent ?? '').map((pattern) => this.opponentNamed(pattern)),
 			...(opponentSpecies ?? []).map((speciesId) => this.opponentHad(speciesId)),

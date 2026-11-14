@@ -387,6 +387,9 @@ describe('team workspace over every source (integration)', () => {
 			['Trainer Blue'],
 			['Trainer Blue'],
 		]);
+		// Rival's match is a Bo1 game, Trainer Blue's a Bo3 set.
+		expect(await opponents('&bestOf=3')).toEqual([['Trainer Blue'], ['Trainer Blue']]);
+		expect(await opponents('&bestOf=1')).toEqual([['Rival'], ['Rival']]);
 		expect(await opponents(`&archetypeId=${charizard?.id}`)).toEqual([
 			['Trainer Blue'],
 			['Trainer Blue'],
@@ -405,6 +408,10 @@ describe('team workspace over every source (integration)', () => {
 			.get(`/api/v1/games?teamId=${teamId}&${seven}`)
 			.set('Cookie', red);
 		expect(tooMany.status).toBe(400);
+		const bestOfTwo = await request(server)
+			.get(`/api/v1/matches?teamId=${teamId}&bestOf=2`)
+			.set('Cookie', red);
+		expect(bestOfTwo.status).toBe(400);
 	});
 
 	it('marks a game as reviewed, filters by the mark and takes it off', async () => {

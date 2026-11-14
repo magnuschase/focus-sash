@@ -21,6 +21,12 @@ const RESULT_OPTIONS = [
 	{ value: MATCH_RESULT.Loss, label: 'Losses' },
 ];
 
+const BEST_OF_OPTIONS = [
+	{ value: ALL, label: 'Bo1 and Bo3' },
+	{ value: '3', label: 'Bo3 only' },
+	{ value: '1', label: 'Bo1 only' },
+];
+
 const SOURCE_OPTIONS = [
 	{ value: ALL, label: 'All sources' },
 	...Object.values(MATCH_SOURCE).map((source) => ({
@@ -54,6 +60,14 @@ export const GameFilters = ({
 				options={RESULT_OPTIONS}
 				value={values.result ?? ALL}
 				onChange={(value) => set({ result: value === ALL ? null : (value as MatchResult) })}
+				error={null}
+			/>
+			<SelectFormField
+				name='bestOf'
+				label='Best of'
+				options={BEST_OF_OPTIONS}
+				value={values.bestOf ? String(values.bestOf) : ALL}
+				onChange={(value) => set({ bestOf: value === ALL ? null : (Number(value) as 1 | 3) })}
 				error={null}
 			/>
 			<SelectFormField

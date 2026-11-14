@@ -25,6 +25,7 @@ const mon = (id: string, name: string): ISpeciesRecord => ({
 	spriteId: id,
 	isMega: false,
 	sameAs: id,
+	outOfBattle: null,
 	abilities: ['Cursed Body'],
 	isNonstandard: null,
 });

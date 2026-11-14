@@ -13,6 +13,7 @@ const speciesRecord = (id: string, name: string, num: number): SpeciesRecord => 
 	spriteId: id,
 	isMega: false,
 	sameAs: id,
+	outOfBattle: null,
 	abilities: [],
 	isNonstandard: null,
 	updatedAt: new Date(),

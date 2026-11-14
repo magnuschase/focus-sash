@@ -121,5 +121,17 @@
 		"abilities": {
 			"0": "Zero to Hero"
 		}
+	},
+	"meowsticfmega": {
+		"num": 678,
+		"name": "Meowstic-F-Mega",
+		"types": ["Psychic"],
+		"baseSpecies": "Meowstic",
+		"forme": "F-Mega",
+		"abilities": {
+			"0": "Trace"
+		},
+		"battleOnly": "Meowstic-F",
+		"isNonstandard": "Future"
 	}
 }

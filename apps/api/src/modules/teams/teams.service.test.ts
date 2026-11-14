@@ -22,6 +22,7 @@ const speciesRecord = (id: string, name: string, num: number): SpeciesRecord => 
 	spriteId: id,
 	isMega: false,
 	sameAs: id,
+	outOfBattle: null,
 	abilities: [],
 	isNonstandard: null,
 	updatedAt: NOW,
@@ -32,6 +33,14 @@ const DEX = [
 	speciesRecord('rillaboom', 'Rillaboom', 812),
 	speciesRecord('ogerponwellspring', 'Ogerpon-Wellspring', 1017),
 	speciesRecord('ogerponhearthflame', 'Ogerpon-Hearthflame', 1017),
+	speciesRecord('raichu', 'Raichu', 26),
+	{ ...speciesRecord('raichumegax', 'Raichu-Mega-X', 26), isMega: true, outOfBattle: 'raichu' },
+	speciesRecord('meowsticf', 'Meowstic-F', 678),
+	{
+		...speciesRecord('meowsticfmega', 'Meowstic-F-Mega', 678),
+		isMega: true,
+		outOfBattle: 'meowsticf',
+	},
 ];
 
 /** In-memory repository holding one user's teams; `matchCounts` by team id. */
@@ -110,6 +119,22 @@ describe('TeamsService.import', () => {
 		expect(first).toMatchObject({ isActive: true, name: 'Untitled team' });
 		expect(first.members[0]?.species.name).toBe('Incineroar');
 		expect(second.isActive).toBe(false);
+	});
+
+	it('keeps a Mega form of a paste as the Pokémon that holds its stone', async () => {
+		const service = createService();
+		const pasteText = [
+			'Raichu-Mega-X @ Raichunite X\nAbility: Lightning Rod\n- Fake Out\n',
+			'Meowstic-F-Mega @ Meowsticite\nAbility: Competitive\n- Psychic\n',
+		].join('\n');
+
+		const team = await service.import('u1', { formatId: FORMAT, pasteText });
+		expect(team.members.map(({ species, item }) => [species.id, item])).toEqual([
+			['raichu', 'Raichunite X'],
+			['meowsticf', 'Meowsticite'],
+		]);
+		const parsed = await service.parsePaste({ pasteText });
+		expect(parsed.members.map(({ species }) => species.id)).toEqual(['raichu', 'meowsticf']);
 	});
 
 	it('rejects unknown species, species clause violations and unknown formats', async () => {

@@ -61,7 +61,7 @@ export class TeamsService {
 
 		const paste = input.pasteUrl ? await this.fetchPaste(input.pasteUrl) : null;
 		const pasteText = paste?.paste ?? input.pasteText ?? '';
-		const members = this.parse(pasteText);
+		const members = await this.outOfBattle(this.parse(pasteText));
 		const known = await this.knownSpecies(members);
 		const clashes = findSpeciesClauseViolations(known, members);
 		if (clashes.length) {
@@ -88,7 +88,7 @@ export class TeamsService {
 	 */
 	async parsePaste(input: ParsePaste): Promise<ParsedPaste> {
 		const paste = input.pasteUrl ? await this.fetchPaste(input.pasteUrl) : null;
-		const members = this.parse(paste?.paste ?? input.pasteText ?? '');
+		const members = await this.outOfBattle(this.parse(paste?.paste ?? input.pasteText ?? ''));
 		const known = new Map((await this.knownSpecies(members)).map((record) => [record.id, record]));
 		return {
 			title: paste?.title ?? null,
@@ -184,6 +184,23 @@ export class TeamsService {
 			}
 			throw new BadGatewayError('pokepast.es is not reachable right now');
 		}
+	}
+
+	/**
+	 * The paste's Pokémon as they are out of battle: a Mega form (Raichu-Mega-X, Meowstic-F-Mega) is
+	 * the Pokémon that holds the stone, as teams keep them.
+	 */
+	private async outOfBattle(members: IParsedTeamMember[]) {
+		const records = await this.teamsRepository.findSpeciesByIds(
+			members.map((member) => member.speciesId)
+		);
+		const into = new Map(
+			records.flatMap(({ id, outOfBattle }) => (outOfBattle ? [[id, outOfBattle] as const] : []))
+		);
+		return members.map((member) => ({
+			...member,
+			speciesId: into.get(member.speciesId) ?? member.speciesId,
+		}));
 	}
 
 	/** The dex records of the paste's species; a species the dex does not know is refused. */

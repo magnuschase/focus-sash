@@ -10,6 +10,8 @@ export const PokedexEntrySchema = z.object({
 	/** { "0": "Defiant", "1": "Supreme Overlord", "H": "Pressure" } */
 	abilities: z.record(z.string(), z.string()).optional(),
 	isNonstandard: z.string().nullable().optional(),
+	/** For a form only taken in battle: the form(s) it changes from, e.g. "Meowstic-F". */
+	battleOnly: z.union([z.string(), z.array(z.string())]).optional(),
 });
 
 export const PokedexSchema = z.record(z.string(), PokedexEntrySchema);

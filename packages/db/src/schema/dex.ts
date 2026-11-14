@@ -39,6 +39,11 @@ export const species = pgTable(
 		 * next sync of the dex.
 		 */
 		sameAs: text(),
+		/**
+		 * For a form only taken in battle (a Mega form, Palafin-Hero): the species it is out of
+		 * battle, e.g. raichumegax → raichu, meowsticfmega → meowsticf.
+		 */
+		outOfBattle: text(),
 		/** First, second and hidden ability, as far as it has them. */
 		abilities: text()
 			.array()

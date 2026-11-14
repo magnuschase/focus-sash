@@ -1,0 +1,1 @@
+ALTER TABLE "species" ADD COLUMN "out_of_battle" text;

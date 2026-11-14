@@ -5,6 +5,18 @@ import { toId } from './toId';
 /** Fan-made entries that never appear in official play. */
 const EXCLUDED_NONSTANDARD = new Set(['CAP', 'Custom']);
 
+/** "Mega", "Mega-X", and the forms of new Megas like "F-Mega" (Meowstic) or "Droopy-Mega". */
+const MEGA_FORME = /(?:^|-)Mega(?:-|$)/;
+
+/** The species a form only taken in battle is out of battle; Megas say so only when it is a form. */
+const outOfBattleOf = (entry: PokedexEntry, baseSpecies: string, isMega: boolean) => {
+	const [changesFrom] = [entry.battleOnly ?? []].flat();
+	if (changesFrom) {
+		return toId(changesFrom);
+	}
+	return isMega ? toId(baseSpecies) : null;
+};
+
 /** What a Pokémon can do apart from its stats: its types and abilities, in any order. */
 const traitsOf = (entry: PokedexEntry) =>
 	[[...(entry.types ?? [])].sort(), [...Object.values(entry.abilities ?? {})].sort()].join('/');
@@ -24,7 +36,7 @@ export const toSpeciesRecords = (pokedex: Pokedex): ISpeciesRecord[] =>
 
 		const baseSpecies = entry.baseSpecies ?? entry.name;
 		const forme = entry.forme ?? null;
-		const isMega = forme?.startsWith('Mega') ?? false;
+		const isMega = forme !== null && MEGA_FORME.test(forme);
 		const base = pokedex[toId(baseSpecies)];
 		return [
 			{
@@ -41,6 +53,7 @@ export const toSpeciesRecords = (pokedex: Pokedex): ISpeciesRecord[] =>
 					!isMega && base && base !== entry && traitsOf(base) === traitsOf(entry)
 						? toId(baseSpecies)
 						: id,
+				outOfBattle: outOfBattleOf(entry, baseSpecies, isMega),
 				abilities: [...new Set(Object.values(entry.abilities ?? {}))],
 				isNonstandard: entry.isNonstandard ?? null,
 			},

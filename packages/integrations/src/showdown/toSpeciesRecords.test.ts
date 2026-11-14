@@ -33,6 +33,14 @@ describe('toSpeciesRecords', () => {
 		expect(byId.get('dragonitemega')?.sameAs).toBe('dragonitemega');
 	});
 
+	it('says what a form only taken in battle is out of it', () => {
+		expect(byId.get('charizardmegax')?.outOfBattle).toBe('charizard');
+		expect(byId.get('palafinhero')?.outOfBattle).toBe('palafin');
+		// A new Mega whose form says it after another: Meowstic-F's, not Meowstic's.
+		expect(byId.get('meowsticfmega')).toMatchObject({ isMega: true, outOfBattle: 'meowsticf' });
+		expect(byId.get('ninetalesalola')?.outOfBattle).toBeNull();
+	});
+
 	it('lists the abilities in order, hidden last', () => {
 		expect(byId.get('kingambit')?.abilities).toEqual(['Defiant', 'Supreme Overlord', 'Pressure']);
 		expect(byId.get('charizardmegax')?.abilities).toEqual([]);
@@ -46,6 +54,6 @@ describe('toSpeciesRecords', () => {
 	it('drops CAP entries and entries without a dex number', () => {
 		expect(byId.has('syclar')).toBe(false);
 		expect(byId.has('burmysandy')).toBe(false);
-		expect(records).toHaveLength(12);
+		expect(records).toHaveLength(13);
 	});
 });

@@ -26,6 +26,7 @@ const record = (id: string, name: string, num: number, extra: Partial<ISpeciesRe
 	spriteId: id,
 	isMega: false,
 	sameAs: id,
+	outOfBattle: null,
 	abilities: [],
 	isNonstandard: null,
 	...extra,

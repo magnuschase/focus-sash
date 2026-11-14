@@ -232,6 +232,13 @@
 			"when": 1794685955377,
 			"tag": "0032_species_same_as",
 			"breakpoints": true
+		},
+		{
+			"idx": 33,
+			"version": "7",
+			"when": 1794686162750,
+			"tag": "0033_species_out_of_battle",
+			"breakpoints": true
 		}
 	]
 }

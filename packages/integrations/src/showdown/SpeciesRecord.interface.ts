@@ -14,6 +14,11 @@ export interface ISpeciesRecord {
 	 * else itself (Ninetales-Alola, Rotom-Wash, a Mega form).
 	 */
 	sameAs: string;
+	/**
+	 * For a form only taken in battle (a Mega form, Palafin-Hero): the species it is out of battle,
+	 * e.g. raichumegax → raichu, meowsticfmega → meowsticf. Null for every other species.
+	 */
+	outOfBattle: string | null;
 	/** Its abilities in Showdown's order (first, second, hidden). */
 	abilities: string[];
 	isNonstandard: string | null;

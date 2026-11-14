@@ -14,6 +14,7 @@ const STONES: Record<string, string> = {
 const dex: IMegaDex = {
 	baseOf: (speciesId) => BASE[speciesId] ?? speciesId,
 	isMega: (speciesId) => speciesId in BASE,
+	sameAs: (speciesId) => speciesId,
 	megaOfStone: (item) => STONES[item],
 	megasOfBase: (base) => Object.keys(BASE).filter((speciesId) => BASE[speciesId] === base),
 };

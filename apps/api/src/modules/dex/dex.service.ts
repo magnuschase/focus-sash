@@ -63,18 +63,25 @@ export class DexService {
 		return (await this.dexRepository.findFormats()).map(toFormatResponse);
 	}
 
-	/** True while species, items (or which of them Champions has) or moves have never been synced. */
+	/**
+	 * True while species, items (or which of them Champions has) or moves have never been synced, or
+	 * species were stored before the dex said what each one counts as.
+	 */
 	async needsSync() {
-		const counts = await Promise.all([
+		const [toResync, ...counts] = await Promise.all([
+			this.dexRepository.countSpeciesToResync(),
 			this.dexRepository.countSpecies(),
 			this.dexRepository.countItems(),
 			this.dexRepository.countChampionsItems(),
 			this.dexRepository.countMoves(),
 		]);
-		return counts.some((total) => total === 0);
+		return toResync > 0 || counts.some((total) => total === 0);
 	}
 
-	/** Re-imports every species, form, held item and move from the sources (idempotent upserts). */
+	/**
+	 * Re-imports every species, form, held item and move from the sources (idempotent upserts), then
+	 * tags every match again, as a species may count as another one now.
+	 */
 	async syncDex(): Promise<DexSyncResult> {
 		const [speciesRecords, itemRecords, moveRecords] = await Promise.all([
 			this.speciesSource(),
@@ -84,6 +91,7 @@ export class DexService {
 		const species = await this.dexRepository.upsertSpecies(speciesRecords);
 		const items = await this.dexRepository.upsertItems(itemRecords);
 		const moves = await this.dexRepository.upsertMoves(moveRecords);
+		await this.dexRepository.retagAllMatches();
 		return { species, items, moves, syncedAt: this.clock.now().toISOString() };
 	}
 }

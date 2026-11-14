@@ -51,9 +51,22 @@ const BASE: Record<string, string> = {
 	charizardmegay: 'charizard',
 	gengarmega: 'gengar',
 };
+/** Forms that only look different from their base species. */
+const SAME: Record<string, string> = { mausholdfour: 'maushold', vivillonpolar: 'vivillon' };
 const dex = {
 	baseOf: (speciesId: string) => BASE[speciesId] ?? speciesId,
 	isMega: (speciesId: string) => speciesId.includes('mega'),
+	sameAs: (speciesId: string) => SAME[speciesId] ?? speciesId,
+};
+const SNOW: IArchetypeRule = {
+	id: 'snow',
+	tagThreshold: 1,
+	groups: single({ ninetalesalola: 1, abomasnow: 1 }),
+};
+const TRICK_ROOM: IArchetypeRule = {
+	id: 'trick-room',
+	tagThreshold: 1,
+	groups: single({ maushold: 1 }),
 };
 const score = (six: string[], archetypes: IArchetypeRule[], megas: string[] = []) =>
 	scoreArchetypes({ six, megas }, archetypes, dex);
@@ -67,9 +80,19 @@ describe('scoreArchetypes', () => {
 		expect(score(['venusaur', 'lilligant', 'pelipper'], [SUN])).toEqual([]);
 	});
 
-	it('counts a form for its base species, as team preview may hide it', () => {
+	it('counts a hidden form for any of its forms, as team preview may hide it', () => {
 		expect(score(['pelipper', 'urshifu'], [RAIN])).toEqual([{ archetypeId: 'rain', score: 2 }]);
 		expect(score(['charizardmegay', 'torkoal'], [SUN])).toEqual([{ archetypeId: 'sun', score: 4 }]);
+	});
+
+	it('counts a form for its species only when it just looks different', () => {
+		expect(score(['mausholdfour'], [TRICK_ROOM])).toEqual([
+			{ archetypeId: 'trick-room', score: 1 },
+		]);
+		// Alolan Ninetales sets snow, not sun; Ninetales is no Alolan Ninetales either.
+		expect(score(['ninetalesalola', 'venusaur', 'lilligant'], [SUN])).toEqual([]);
+		expect(score(['ninetales'], [SNOW])).toEqual([]);
+		expect(score(['ninetalesalola'], [SNOW, SUN])).toEqual([{ archetypeId: 'snow', score: 1 }]);
 	});
 
 	it('scores a row once, however many of its Pokémon the team has', () => {

@@ -38,12 +38,21 @@ export interface IArchetypesRepository {
 	findKnownSpecies(speciesIds: string[]): Promise<string[]>;
 	/** The opponent's six of each of the user's matches in the format. */
 	findOpponentSixes(userId: string, formatId: string): Promise<string[][]>;
-	findSpeciesRecords(
-		speciesIds: string[]
-	): Promise<Array<{ id: string; name: string; spriteId: string; baseSpecies: string }>>;
+	findSpeciesRecords(speciesIds: string[]): Promise<
+		Array<{
+			id: string;
+			name: string;
+			spriteId: string;
+			baseSpecies: string;
+			sameAs: string | null;
+		}>
+	>;
 	/** The presets and the user's own archetypes of the format that tag automatically. */
 	findRules(userId: string, formatId: string): Promise<IArchetypeRule[]>;
-	findMegaDex(baseOf: (speciesId: string) => string): Promise<IMegaDex>;
+	findMegaDex(lookups: {
+		baseOf: (speciesId: string) => string;
+		sameAs: (speciesId: string) => string;
+	}): Promise<IMegaDex>;
 	/**
 	 * Stores a new archetype (a preset without an owner) and tags its owner's matches (every
 	 * user's, for a preset) of its format again, in one transaction. Returns its id.

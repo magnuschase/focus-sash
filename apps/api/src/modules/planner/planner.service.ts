@@ -239,13 +239,17 @@ export class PlannerService {
 			return [];
 		}
 		const outside = await this.teamFits.outsideMatchIds(userId, teamId);
-		const [teamMatches, rules, baseSpecies] = await Promise.all([
+		const [teamMatches, rules, baseSpecies, kinds] = await Promise.all([
 			this.plannerRepository.findTeamMatches(userId, teamId, outside),
 			this.plannerRepository.findArchetypeRules(userId, formatId),
 			this.plannerRepository.findBaseSpecies(),
+			this.plannerRepository.findSameAs(),
 		]);
 		const baseOf = (speciesId: string) => baseSpecies.get(speciesId) ?? speciesId;
-		const dex = await this.plannerRepository.findMegaDex(baseOf);
+		const dex = await this.plannerRepository.findMegaDex({
+			baseOf,
+			sameAs: (speciesId) => kinds.get(speciesId) ?? speciesId,
+		});
 		const speciesRecords = await this.plannerRepository.findSpecies(
 			records.flatMap((record) => [
 				...record.members.map((member) => member.speciesId),

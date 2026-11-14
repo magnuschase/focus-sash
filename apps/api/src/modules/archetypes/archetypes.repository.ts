@@ -123,6 +123,7 @@ export class ArchetypesRepository implements IArchetypesRepository {
 				name: species.name,
 				spriteId: species.spriteId,
 				baseSpecies: species.baseSpecies,
+				sameAs: species.sameAs,
 			})
 			.from(species)
 			.where(inArray(species.id, [...new Set(speciesIds)]));
@@ -150,8 +151,8 @@ export class ArchetypesRepository implements IArchetypesRepository {
 		}));
 	}
 
-	findMegaDex(baseOf: (speciesId: string) => string) {
-		return findMegaDex(this.db, baseOf);
+	findMegaDex(lookups: Parameters<typeof findMegaDex>[1]) {
+		return findMegaDex(this.db, lookups);
 	}
 
 	async create(input: Omit<SaveArchetype, 'preset'>, ownerId: string | null) {

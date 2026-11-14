@@ -225,6 +225,13 @@
 			"when": 1794256679853,
 			"tag": "0031_planned_opponent_source_pokedata",
 			"breakpoints": true
+		},
+		{
+			"idx": 32,
+			"version": "7",
+			"when": 1794685955377,
+			"tag": "0032_species_same_as",
+			"breakpoints": true
 		}
 	]
 }

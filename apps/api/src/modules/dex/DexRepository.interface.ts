@@ -15,6 +15,10 @@ export interface IDexRepository {
 	findFormats(): Promise<FormatRecord[]>;
 	upsertSpecies(records: ISpeciesRecord[]): Promise<number>;
 	countSpecies(): Promise<number>;
+	/** Species stored before the dex said what each one counts as. */
+	countSpeciesToResync(): Promise<number>;
+	/** Tags every match again, as what a species counts as may have changed. */
+	retagAllMatches(): Promise<number>;
 	upsertItems(records: IItemRecord[]): Promise<number>;
 	countItems(): Promise<number>;
 	/** Items marked as available in Pokémon Champions. */

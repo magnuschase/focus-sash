@@ -24,6 +24,7 @@ const mon = (id: string, name: string): ISpeciesRecord => ({
 	types: ['Ghost'],
 	spriteId: id,
 	isMega: false,
+	sameAs: id,
 	abilities: ['Cursed Body'],
 	isNonstandard: null,
 });

@@ -26,6 +26,7 @@ export const upsertSpecies = async (db: Database, records: Array<typeof species.
 						types: sql`excluded.types`,
 						spriteId: sql`excluded.sprite_id`,
 						isMega: sql`excluded.is_mega`,
+						sameAs: sql`excluded.same_as`,
 						abilities: sql`excluded.abilities`,
 						isNonstandard: sql`excluded.is_nonstandard`,
 						updatedAt: sql`now()`,

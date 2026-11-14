@@ -136,8 +136,13 @@ export class PlannerRepository implements IPlannerRepository {
 		return new Map(rows.map((row) => [row.id, toId(row.baseSpecies)]));
 	}
 
-	findMegaDex(baseOf: (speciesId: string) => string) {
-		return findMegaDex(this.db, baseOf);
+	async findSameAs() {
+		const rows = await this.db.select({ id: species.id, sameAs: species.sameAs }).from(species);
+		return new Map(rows.map((row) => [row.id, row.sameAs ?? row.id]));
+	}
+
+	findMegaDex(lookups: Parameters<typeof findMegaDex>[1]) {
+		return findMegaDex(this.db, lookups);
 	}
 
 	async isOwnMatch(userId: string, matchId: string) {

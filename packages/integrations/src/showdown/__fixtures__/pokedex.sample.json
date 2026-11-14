@@ -60,5 +60,66 @@
 		"name": "Burmy-Sandy",
 		"baseSpecies": "Burmy",
 		"forme": "Sandy"
+	},
+	"ninetales": {
+		"num": 38,
+		"name": "Ninetales",
+		"types": ["Fire"],
+		"abilities": {
+			"0": "Flash Fire",
+			"H": "Drought"
+		}
+	},
+	"ninetalesalola": {
+		"num": 38,
+		"name": "Ninetales-Alola",
+		"types": ["Ice", "Fairy"],
+		"baseSpecies": "Ninetales",
+		"forme": "Alola",
+		"abilities": {
+			"0": "Snow Cloak",
+			"H": "Snow Warning"
+		}
+	},
+	"maushold": {
+		"num": 925,
+		"name": "Maushold",
+		"types": ["Normal"],
+		"abilities": {
+			"0": "Friend Guard",
+			"1": "Cheek Pouch",
+			"H": "Technician"
+		}
+	},
+	"mausholdfour": {
+		"num": 925,
+		"name": "Maushold-Four",
+		"types": ["Normal"],
+		"baseSpecies": "Maushold",
+		"forme": "Four",
+		"abilities": {
+			"0": "Friend Guard",
+			"1": "Cheek Pouch",
+			"H": "Technician"
+		}
+	},
+	"palafinhero": {
+		"num": 964,
+		"name": "Palafin-Hero",
+		"types": ["Water"],
+		"baseSpecies": "Palafin",
+		"forme": "Hero",
+		"abilities": {
+			"0": "Zero to Hero"
+		},
+		"battleOnly": "Palafin"
+	},
+	"palafin": {
+		"num": 964,
+		"name": "Palafin",
+		"types": ["Water"],
+		"abilities": {
+			"0": "Zero to Hero"
+		}
 	}
 }

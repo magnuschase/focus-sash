@@ -24,6 +24,15 @@ describe('toSpeciesRecords', () => {
 		});
 	});
 
+	it('counts a form as its base species only when it only looks different or changes in battle', () => {
+		expect(byId.get('mausholdfour')?.sameAs).toBe('maushold');
+		expect(byId.get('palafinhero')?.sameAs).toBe('palafin');
+		// Other types or abilities make another Pokémon; a Mega form is handled as such.
+		expect(byId.get('ninetalesalola')?.sameAs).toBe('ninetalesalola');
+		expect(byId.get('ninetales')?.sameAs).toBe('ninetales');
+		expect(byId.get('dragonitemega')?.sameAs).toBe('dragonitemega');
+	});
+
 	it('lists the abilities in order, hidden last', () => {
 		expect(byId.get('kingambit')?.abilities).toEqual(['Defiant', 'Supreme Overlord', 'Pressure']);
 		expect(byId.get('charizardmegax')?.abilities).toEqual([]);
@@ -37,6 +46,6 @@ describe('toSpeciesRecords', () => {
 	it('drops CAP entries and entries without a dex number', () => {
 		expect(byId.has('syclar')).toBe(false);
 		expect(byId.has('burmysandy')).toBe(false);
-		expect(records).toHaveLength(6);
+		expect(records).toHaveLength(12);
 	});
 });

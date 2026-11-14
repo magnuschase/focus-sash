@@ -89,12 +89,16 @@ export const retagMatches = async (db: DatabaseExecutor, scope: IRetagScope) => 
 	];
 	const baseRows = speciesIds.length
 		? await db
-				.select({ id: species.id, baseSpecies: species.baseSpecies })
+				.select({ id: species.id, baseSpecies: species.baseSpecies, sameAs: species.sameAs })
 				.from(species)
 				.where(inArray(species.id, speciesIds))
 		: [];
 	const bases = new Map(baseRows.map((row) => [row.id, row.baseSpecies]));
-	const dex = await findMegaDex(db, (speciesId) => bases.get(speciesId) ?? speciesId);
+	const kinds = new Map(baseRows.map((row) => [row.id, row.sameAs ?? row.id]));
+	const dex = await findMegaDex(db, {
+		baseOf: (speciesId) => bases.get(speciesId) ?? speciesId,
+		sameAs: (speciesId) => kinds.get(speciesId) ?? speciesId,
+	});
 
 	const rules = archetypeRows.flatMap(
 		({

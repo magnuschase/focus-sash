@@ -33,6 +33,12 @@ export const species = pgTable(
 		types: text().array().notNull(),
 		spriteId: text().notNull(),
 		isMega: boolean().notNull().default(false),
+		/**
+		 * The species it counts as when opposing teams are compared: its base species when it only
+		 * looks different or changes in battle (same types and abilities), else itself. Null until the
+		 * next sync of the dex.
+		 */
+		sameAs: text(),
 		/** First, second and hidden ability, as far as it has them. */
 		abilities: text()
 			.array()

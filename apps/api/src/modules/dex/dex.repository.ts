@@ -1,5 +1,16 @@
 import { Inject, Injectable } from '@nestjs/common';
-import { and, asc, count, desc, eq, ilike, isNotNull, sql, type AnyColumn } from 'drizzle-orm';
+import {
+	and,
+	asc,
+	count,
+	desc,
+	eq,
+	ilike,
+	isNotNull,
+	isNull,
+	sql,
+	type AnyColumn,
+} from 'drizzle-orm';
 import type { ItemsQuery, MovesQuery, SpeciesQuery } from '@focus-sash/contracts';
 import {
 	formats,
@@ -8,6 +19,7 @@ import {
 	species,
 	upsertItems as upsertItemsRows,
 	upsertMoves as upsertMovesRows,
+	retagAllMatches,
 	upsertSpecies as upsertSpeciesRows,
 	type Database,
 } from '@focus-sash/db';
@@ -91,6 +103,18 @@ export class DexRepository implements IDexRepository {
 	async countSpecies() {
 		const [row] = await this.db.select({ total: count() }).from(species);
 		return row?.total ?? 0;
+	}
+
+	async countSpeciesToResync() {
+		const [row] = await this.db
+			.select({ total: count() })
+			.from(species)
+			.where(isNull(species.sameAs));
+		return row?.total ?? 0;
+	}
+
+	retagAllMatches() {
+		return retagAllMatches(this.db);
 	}
 
 	upsertSpecies(records: ISpeciesRecord[]) {

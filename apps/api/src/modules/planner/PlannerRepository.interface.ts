@@ -72,7 +72,12 @@ export interface IPlannerRepository {
 	/** Base species id of every species id. */
 	findBaseSpecies(): Promise<Map<string, string>>;
 	/** The dex's Mega forms and Mega Stones; `baseOf` answers for the other species. */
-	findMegaDex(baseOf: (speciesId: string) => string): Promise<IMegaDex>;
+	/** What each species counts as when opposing teams are compared, by id. */
+	findSameAs(): Promise<Map<string, string>>;
+	findMegaDex(lookups: {
+		baseOf: (speciesId: string) => string;
+		sameAs: (speciesId: string) => string;
+	}): Promise<IMegaDex>;
 	isOwnMatch(userId: string, matchId: string): Promise<boolean>;
 	/** The team's matches, latest first, leaving out `excludeMatchIds`. */
 	findTeamMatches(

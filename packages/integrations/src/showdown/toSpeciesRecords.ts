@@ -1,9 +1,13 @@
-import type { Pokedex } from './pokedex.schema';
+import type { Pokedex, PokedexEntry } from './pokedex.schema';
 import type { ISpeciesRecord } from './SpeciesRecord.interface';
 import { toId } from './toId';
 
 /** Fan-made entries that never appear in official play. */
 const EXCLUDED_NONSTANDARD = new Set(['CAP', 'Custom']);
+
+/** What a Pokémon can do apart from its stats: its types and abilities, in any order. */
+const traitsOf = (entry: PokedexEntry) =>
+	[[...(entry.types ?? [])].sort(), [...Object.values(entry.abilities ?? {})].sort()].join('/');
 
 /**
  * Maps Showdown's pokedex to species records. Keeps "Past"/"Future" entries on purpose: Pokémon
@@ -20,6 +24,8 @@ export const toSpeciesRecords = (pokedex: Pokedex): ISpeciesRecord[] =>
 
 		const baseSpecies = entry.baseSpecies ?? entry.name;
 		const forme = entry.forme ?? null;
+		const isMega = forme?.startsWith('Mega') ?? false;
+		const base = pokedex[toId(baseSpecies)];
 		return [
 			{
 				id,
@@ -30,7 +36,11 @@ export const toSpeciesRecords = (pokedex: Pokedex): ISpeciesRecord[] =>
 				types: entry.types,
 				// Same rule as Showdown's client: "<base>-<forme>" (e.g. urshifu-rapidstrike, charizard-megax).
 				spriteId: forme ? `${toId(baseSpecies)}-${toId(forme)}` : id,
-				isMega: forme?.startsWith('Mega') ?? false,
+				isMega,
+				sameAs:
+					!isMega && base && base !== entry && traitsOf(base) === traitsOf(entry)
+						? toId(baseSpecies)
+						: id,
 				abilities: [...new Set(Object.values(entry.abilities ?? {}))],
 				isNonstandard: entry.isNonstandard ?? null,
 			},

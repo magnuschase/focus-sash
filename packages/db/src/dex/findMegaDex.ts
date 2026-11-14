@@ -7,12 +7,15 @@ import type { DatabaseExecutor } from '../matches/DatabaseExecutor.type';
 const asId = (name: string) => name.toLowerCase().replace(/[^a-z0-9]+/g, '');
 
 /**
- * The dex's Mega forms and Mega Stones, for archetype scoring; `baseOf` answers for the other
- * species. Base species come back as ids, whether `baseOf` gives names or ids.
+ * The dex's Mega forms and Mega Stones, for archetype scoring; `baseOf` and `sameAs` answer for the
+ * other species. Base species come back as ids, whether `baseOf` gives names or ids.
  */
 export const findMegaDex = async (
 	db: DatabaseExecutor,
-	baseOf: (speciesId: string) => string
+	{
+		baseOf,
+		sameAs,
+	}: { baseOf: (speciesId: string) => string; sameAs: (speciesId: string) => string }
 ): Promise<IMegaDex> => {
 	const megaRows = await db
 		.select({ id: species.id, name: species.name, baseSpecies: species.baseSpecies })
@@ -33,6 +36,7 @@ export const findMegaDex = async (
 	return {
 		baseOf: (speciesId) => megaBases.get(speciesId) ?? asId(baseOf(speciesId)),
 		isMega: (speciesId) => megaBases.has(speciesId),
+		sameAs,
 		megaOfStone: (item) => stones.get(asId(item)),
 		megasOfBase: (baseSpecies) =>
 			megaRows.filter((row) => megaBases.get(row.id) === asId(baseSpecies)).map((row) => row.id),

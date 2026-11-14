@@ -63,10 +63,16 @@ export class ArchetypesService {
 			...rules.flatMap((rule) => rule.groups.flatMap((group) => group.speciesIds)),
 		]);
 		const bases = new Map(records.map((record) => [record.id, toId(record.baseSpecies)]));
-		const baseOf = (speciesId: string) => bases.get(speciesId) ?? speciesId;
-		const dex = await this.archetypesRepository.findMegaDex(baseOf);
+		const kinds = new Map(records.map((record) => [record.id, record.sameAs ?? record.id]));
+		const dex = await this.archetypesRepository.findMegaDex({
+			baseOf: (speciesId) => bases.get(speciesId) ?? speciesId,
+			sameAs: (speciesId) => kinds.get(speciesId) ?? speciesId,
+		});
+		// A Mega form counts as the Pokémon that mega evolved, a cosmetic form as its species.
+		const kindOf = (speciesId: string) =>
+			dex.isMega(speciesId) ? dex.baseOf(speciesId) : dex.sameAs(speciesId);
 		const cores = suggestArchetypes(
-			sixes.map((six) => six.map(baseOf)),
+			sixes.map((six) => six.map(kindOf)),
 			(team) => scoreArchetypes({ six: team, megas: [] }, rules, dex).length > 0
 		);
 		const shown = new Map(

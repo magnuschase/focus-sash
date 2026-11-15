@@ -1,9 +1,8 @@
 import { IBM_Plex_Mono, IBM_Plex_Sans, Space_Grotesk } from 'next/font/google';
-import type { Metadata } from 'next';
+import type { Metadata, Viewport } from 'next';
 import type { ReactNode } from 'react';
 import { Providers } from '@/components/providers/Providers';
 import './globals.css';
-import Head from 'next/head';
 import { cn } from '@focus-sash/ui';
 
 const ibmPlexSans = IBM_Plex_Sans({
@@ -32,16 +31,20 @@ export const metadata: Metadata = {
 		template: '%s | Focus Sash',
 	},
 	description: 'Pokémon VGC tournament preparation multitool',
+	applicationName: 'Focus Sash',
+	// Opened from the home screen of an iPhone it is an app of its own, without Safari's bars.
+	appleWebApp: { capable: true, title: 'Focus Sash', statusBarStyle: 'black' },
+	icons: { icon: '/favicon.ico', apple: '/icons/apple-touch-icon.png' },
 };
+
+/** The browser's and the installed app's bars take the page's background. */
+export const viewport: Viewport = { themeColor: '#0d0d10' };
 
 const RootLayout = ({ children }: { children: ReactNode }) => (
 	<html
 		lang='en'
 		className={cn('font-sans', ibmPlexSans.variable, spaceGrotesk.variable, ibmPlexMono.variable)}
 	>
-		<Head>
-			<link rel='icon' href='/favicon.ico' sizes='any' />
-		</Head>
 		<body>
 			<Providers>{children}</Providers>
 		</body>

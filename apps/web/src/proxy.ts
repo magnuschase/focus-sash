@@ -32,6 +32,9 @@ export const proxy = (request: NextRequest) => {
 };
 
 export const config = {
-	// Everything except the API rewrite, Next internals and static files.
-	matcher: ['/((?!api|_next/static|_next/image|favicon.ico|.*\\.(?:png|svg|ico)$).*)'],
+	// Everything except the API rewrite, Next internals and static files, and what installs the app
+	// and keeps it offline (which the browser asks for without the session).
+	matcher: [
+		'/((?!api|_next/static|_next/image|favicon.ico|manifest.webmanifest|sw.js|offline.html|.*\\.(?:png|svg|ico)$).*)',
+	],
 };

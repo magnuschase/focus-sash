@@ -4,6 +4,8 @@ import { toPlannedOpponentInput } from './toPlannedOpponentInput';
 
 const paste: ParsedPaste = {
 	title: null,
+	author: null,
+	notes: null,
 	members: ['charizard', 'torkoal', 'venusaur'].map((id) => ({
 		species: { id, name: id, spriteId: id },
 		item: id === 'charizard' ? 'Charizardite Y' : null,

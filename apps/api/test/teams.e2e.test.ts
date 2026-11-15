@@ -137,6 +137,8 @@ describe('teams (integration)', () => {
 		expect(fromLink.status).toBe(200);
 		expect(fromLink.body as ParsedPaste).toEqual({
 			title: 'Sun Room',
+			author: 'ash',
+			notes: null,
 			members: ['Torkoal', 'Lilligant'].map((name) => ({
 				species: { id: name.toLowerCase(), name, spriteId: name.toLowerCase() },
 				item: 'Sitrus Berry',

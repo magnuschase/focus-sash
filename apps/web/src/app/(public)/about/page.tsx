@@ -116,10 +116,10 @@ const AboutPage = () => (
 
 		<h2>Plan for opposing teams</h2>
 		<p>
-			In the planner tab of a team, use <strong>Add an opponent team</strong>, or take one from a
-			match or a tournament. Write lead and back plans with notes, note the Stat Points of the
-			opposing Pokémon, and see the games you played against that team. From there, the damage
-			calculator opens on that matchup.
+			In the planner tab of a team, use <strong>Add an opponent team</strong>, take one from a match
+			or a tournament, or add many at once from their pokepast.es links. Write lead and back plans
+			with notes, note the Stat Points of the opposing Pokémon, and see the games you played against
+			that team. From there, the damage calculator opens on that matchup.
 		</p>
 
 		<h2>Follow tournaments</h2>

@@ -79,6 +79,7 @@ export * from './mutations/useCreatePlannedOpponent';
 export * from './mutations/useUpdatePlannedOpponent';
 export * from './mutations/useDeletePlannedOpponent';
 export * from './mutations/useReorderPlannedOpponents';
+export * from './mutations/useImportPlannedOpponents';
 export * from './mutations/useImportTournament';
 export * from './mutations/useImportTeamFile';
 export * from './mutations/useImportVsRecorder';

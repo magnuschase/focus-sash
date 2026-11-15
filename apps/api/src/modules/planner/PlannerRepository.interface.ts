@@ -68,6 +68,8 @@ export interface IPlannerRepository {
 	findOne(userId: string, plannedOpponentId: string): Promise<IPlannedOpponentRecord | null>;
 	/** Ids of the team's planned opponents. */
 	findIdsOfTeam(teamId: string): Promise<string[]>;
+	/** The pokepast.es links the team's planned opponents were imported from. */
+	findPasteUrlsOfTeam(teamId: string): Promise<string[]>;
 	findSpecies(ids: string[]): Promise<Array<{ id: string; name: string; spriteId: string }>>;
 	/** Base species id of every species id. */
 	findBaseSpecies(): Promise<Map<string, string>>;

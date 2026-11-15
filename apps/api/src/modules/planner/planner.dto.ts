@@ -1,7 +1,9 @@
 import {
 	CreatePlannedOpponentSchema,
+	ImportPlannedOpponentsSchema,
 	PlannedOpponentPageSchema,
 	PlannedOpponentSchema,
+	PlannedOpponentsImportSchema,
 	PlannedOpponentsQuerySchema,
 	ReorderPlannedOpponentsSchema,
 	UpdatePlannedOpponentSchema,
@@ -14,5 +16,7 @@ export class PlannedOpponentPageDto extends createZodDto(PlannedOpponentPageSche
 export class PlannedOpponentDto extends createZodDto(PlannedOpponentSchema) {}
 export class CreatePlannedOpponentDto extends createZodDto(CreatePlannedOpponentSchema) {}
 export class UpdatePlannedOpponentDto extends createZodDto(UpdatePlannedOpponentSchema) {}
+export class ImportPlannedOpponentsDto extends createZodDto(ImportPlannedOpponentsSchema) {}
+export class PlannedOpponentsImportDto extends createZodDto(PlannedOpponentsImportSchema) {}
 export class ReorderPlannedOpponentsDto extends createZodDto(ReorderPlannedOpponentsSchema) {}
 export class PlannedOpponentIdParamDto extends createZodDto(z.object({ id: z.uuid() })) {}

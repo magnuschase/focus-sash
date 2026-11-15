@@ -17,6 +17,10 @@ export const ParsePasteSchema = z
 export const ParsedPasteSchema = z.object({
 	/** The pokepast.es title, when it has one. */
 	title: z.string().nullable(),
+	/** The pokepast.es author, when it names one. */
+	author: z.string().nullable(),
+	/** The pokepast.es notes, when it has some. */
+	notes: z.string().nullable(),
 	members: z.array(
 		z.object({
 			species: z.object({ id: z.string(), name: z.string(), spriteId: z.string() }),

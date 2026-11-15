@@ -22,6 +22,7 @@ import { ChevronsDownUp, ChevronsUpDown, Plus } from 'lucide-react';
 import Link from 'next/link';
 import { useState } from 'react';
 import { FromMatchDialog } from './FromMatchDialog';
+import { FromPastesDialog } from './FromPastesDialog';
 import { FromTournamentDialog } from './FromTournamentDialog';
 import { LeadGroups } from './LeadGroups';
 import { PlannedOpponentCard } from './PlannedOpponentCard';
@@ -92,6 +93,7 @@ export const MatchupPlanner = ({ teamId }: { teamId: string }) => {
 					{shown.isFetching && <Spinner />}
 					<FromMatchDialog teamId={teamId} />
 					<FromTournamentDialog teamId={teamId} />
+					<FromPastesDialog teamId={teamId} />
 					<Button asChild variant='primary'>
 						<Link href={`/teams/${teamId}/planner/new`}>
 							<Plus aria-hidden />

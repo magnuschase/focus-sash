@@ -41,6 +41,7 @@ export * from './teams/PasteParseError';
 export * from './teams/parseTeamPaste';
 export * from './pokepaste/pokepaste.schema';
 export * from './pokepaste/fetchPokepaste';
+export * from './pokepaste/findPokepasteLinks';
 export * from './limitless/limitlessApiUrl';
 export * from './limitless/limitlessTournament.schema';
 export * from './limitless/limitlessDetails.schema';

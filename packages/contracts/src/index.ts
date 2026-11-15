@@ -101,6 +101,8 @@ export * from './planner/savePlannedOpponent.schema';
 export * from './planner/createPlannedOpponent.schema';
 export * from './planner/updatePlannedOpponent.schema';
 export * from './planner/reorderPlannedOpponents.schema';
+export * from './planner/importPlannedOpponents.schema';
+export * from './planner/plannedOpponentsImport.schema';
 export * from './planner/plannedOpponentsQuery.schema';
 export * from './planner/plannedOpponent.schema';
 export * from './tournaments/TournamentSource.enum';

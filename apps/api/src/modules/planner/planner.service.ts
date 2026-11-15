@@ -6,21 +6,26 @@ import {
 	findShownMegas,
 	scoreArchetypes,
 	type CreatePlannedOpponent,
+	type ImportPlannedOpponents,
+	type ParsedPaste,
 	type PlannedMatch,
 	type PlannedOpponent,
 	type PlannedOpponentSource,
 	type PlannedOpponentPage,
+	type PlannedOpponentsImport,
 	type PlannedOpponentsQuery,
 	type ReorderPlannedOpponents,
 	type SavePlannedOpponent,
 	type UpdatePlannedOpponent,
 } from '@focus-sash/contracts';
 import { parsePokepasteId, replayUrl } from '@focus-sash/integrations';
+import { AppError } from '../../common/errors/AppError';
 import { BadRequestError } from '../../common/errors/BadRequestError';
 import { ConflictError } from '../../common/errors/ConflictError';
 import { NotFoundError } from '../../common/errors/NotFoundError';
 import { toWinRecord } from '../analytics/toWinRecord';
 import { TeamFitsService } from '../matches/team-fits.service';
+import { TeamsService } from '../teams/teams.service';
 import { confidenceOf } from './confidenceOf';
 import { findPlanProblems } from './findPlanProblems';
 import { toPlannedOpponentResponse } from './planner.mapper';
@@ -30,6 +35,13 @@ import type {
 	IPlannerMatchRecord,
 	IPlannerRepository,
 } from './PlannerRepository.interface';
+import { toPastedOpponent } from './toPastedOpponent';
+
+/** How many pastes an import reads from pokepast.es at once. */
+const READ_AT_ONCE = 4;
+
+/** The Pokémon a pasted link holds, or why they cannot be added. */
+type PasteRead = { paste: ParsedPaste } | { reason: string };
 
 /** Where a new planned opponent's six comes from. */
 const sourceOf = ({
@@ -78,7 +90,8 @@ const staleVersion = () =>
 export class PlannerService {
 	constructor(
 		@Inject(PLANNER_REPOSITORY) private readonly plannerRepository: IPlannerRepository,
-		private readonly teamFits: TeamFitsService
+		private readonly teamFits: TeamFitsService,
+		private readonly teams: TeamsService
 	) {}
 
 	async list(userId: string, query: PlannedOpponentsQuery): Promise<PlannedOpponentPage> {
@@ -116,6 +129,72 @@ export class PlannerService {
 			source,
 		});
 		return this.get(userId, id);
+	}
+
+	/**
+	 * Adds an opposing team for each pokepast.es link, after the others and in the order given,
+	 * each paste once. Links that are not pastes, are in the planner already or cannot be read are
+	 * left out, with why (in the order given too).
+	 */
+	async importPastes(
+		userId: string,
+		{ teamId, pasteUrls, color }: ImportPlannedOpponents
+	): Promise<PlannedOpponentsImport> {
+		await this.ownTeamFormat(userId, teamId);
+		const planned = new Set(
+			(await this.plannerRepository.findPasteUrlsOfTeam(teamId)).map((link) =>
+				parsePokepasteId(link)
+			)
+		);
+		const skipped: PlannedOpponentsImport['skipped'] = [];
+		const fresh: Array<{ given: string; link: string }> = [];
+		const seen = new Set<string>();
+		pasteUrls.forEach((given) => {
+			const id = parsePokepasteId(given);
+			if (!id) {
+				skipped.push({ pasteUrl: given, reason: 'Not a pokepast.es link' });
+			} else if (planned.has(id)) {
+				skipped.push({ pasteUrl: given, reason: 'Already in the planner' });
+			} else if (!seen.has(id)) {
+				seen.add(id);
+				fresh.push({ given, link: `https://pokepast.es/${id}` });
+			}
+		});
+
+		const read: PasteRead[] = [];
+		for (let start = 0; start < fresh.length; start += READ_AT_ONCE) {
+			const batch = fresh.slice(start, start + READ_AT_ONCE);
+			// eslint-disable-next-line no-await-in-loop -- a few at a time, to go easy on pokepast.es
+			read.push(...(await Promise.all(batch.map(({ link }) => this.readPaste(link)))));
+		}
+
+		const added: PlannedOpponentsImport['added'] = [];
+		for (const [index, { given, link }] of fresh.entries()) {
+			const outcome = read[index];
+			if (!outcome || 'reason' in outcome) {
+				skipped.push({ pasteUrl: given, reason: outcome?.reason ?? 'Not read' });
+				continue;
+			}
+			const input = toPastedOpponent(outcome.paste, link, color);
+			try {
+				// eslint-disable-next-line no-await-in-loop -- each goes after the one before it
+				await this.assertValid(input, teamId);
+				// eslint-disable-next-line no-await-in-loop -- each goes after the one before it
+				const id = await this.plannerRepository.create(userId, {
+					...input,
+					teamId,
+					source: PLANNED_OPPONENT_SOURCE.Manual,
+				});
+				added.push({ id, name: input.name, pasteUrl: link });
+			} catch (error) {
+				if (!(error instanceof AppError)) {
+					throw error;
+				}
+				skipped.push({ pasteUrl: given, reason: error.message });
+			}
+		}
+		skipped.sort((a, b) => pasteUrls.indexOf(a.pasteUrl) - pasteUrls.indexOf(b.pasteUrl));
+		return { added, skipped };
 	}
 
 	async update(
@@ -181,6 +260,18 @@ export class PlannerService {
 			throw notFound();
 		}
 		return response;
+	}
+
+	private async readPaste(pasteUrl: string): Promise<PasteRead> {
+		try {
+			const paste = await this.teams.parsePaste({ pasteUrl });
+			return paste.members.length ? { paste } : { reason: 'The paste holds no Pokémon' };
+		} catch (error) {
+			if (!(error instanceof AppError)) {
+				throw error;
+			}
+			return { reason: error.message };
+		}
 	}
 
 	private async ownTeamFormat(userId: string, teamId: string) {

@@ -1,6 +1,7 @@
 import { describe, expect, it, vi } from 'vitest';
 import type { FetchLike } from '../http/fetchJson';
 import { fetchPokepaste, parsePokepasteId } from './fetchPokepaste';
+import { findPokepasteLinks } from './findPokepasteLinks';
 
 describe('parsePokepasteId', () => {
 	it.each([
@@ -17,6 +18,24 @@ describe('parsePokepasteId', () => {
 			expect(parsePokepasteId(url)).toBeNull();
 		}
 	);
+});
+
+describe('findPokepasteLinks', () => {
+	it('finds pastes anywhere in pasted text, once each, in order', () => {
+		const text = [
+			'Top 8: https://pokepast.es/8a4d3c2b1e0f9a77, pokepast.es/00000000000000BB.',
+			'<a href="https://pokepast.es/8a4d3c2b1e0f9a77/raw">again</a>',
+			'https://pastebin.com/8a4d3c2b https://replay.pokemonshowdown.com/gen9vgc2026-1',
+			'(http://www.pokepast.es/00000000000000cc/json/)',
+		].join('\n');
+
+		expect(findPokepasteLinks(text)).toEqual([
+			'https://pokepast.es/8a4d3c2b1e0f9a77',
+			'https://pokepast.es/00000000000000bb',
+			'https://pokepast.es/00000000000000cc',
+		]);
+		expect(findPokepasteLinks('no links here')).toEqual([]);
+	});
 });
 
 describe('fetchPokepaste', () => {

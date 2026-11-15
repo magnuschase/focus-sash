@@ -1,11 +1,17 @@
 import type { Server } from 'node:http';
-import type { PlannedOpponent, PlannedOpponentPage } from '@focus-sash/contracts';
+import type {
+	PlannedOpponent,
+	PlannedOpponentPage,
+	PlannedOpponentsImport,
+} from '@focus-sash/contracts';
 import { games, replays, type Database } from '@focus-sash/db';
+import { HttpError, type Pokepaste } from '@focus-sash/integrations';
 import type { NestExpressApplication } from '@nestjs/platform-express';
 import { and, eq } from 'drizzle-orm';
 import request from 'supertest';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { DATABASE } from '../src/database/database.tokens';
+import { PASTE_SOURCE } from '../src/modules/teams/teams.tokens';
 import { errorOf } from './apiError';
 import { signUp } from './auth';
 import { createTestApp } from './createTestApp';
@@ -16,6 +22,25 @@ const TEAM = ['Garchomp', 'Kingambit', 'Sneasler', 'Amoonguss', 'Basculegion', '
 const SUN = ['charizard', 'torkoal', 'venusaur', 'pelipper', 'archaludon', 'incineroar'];
 
 const member = (speciesId: string) => ({ speciesId });
+
+const sheet = (...species: string[]) =>
+	species.map((name) => `${name} @ Sitrus Berry\nAbility: Drought\n- Protect\n`).join('\n');
+/** Stands in for pokepast.es, by paste id. */
+const PASTES: Record<string, Pokepaste> = {
+	'00000000000000a1': {
+		title: 'Sun by Wolfe',
+		author: 'Wolfe',
+		notes: 'Torkoal sets sun',
+		paste: sheet('Charizard', 'Torkoal'),
+	},
+	'00000000000000a2': { title: '', author: 'Aaron', notes: '', paste: sheet('Pelipper') },
+	'00000000000000a3': { title: '', author: '', notes: '', paste: sheet('Rillaboom', 'Farigiraf') },
+	'00000000000000a4': { title: 'Glitch', author: '', notes: '', paste: sheet('Missingno') },
+};
+const pasteSource = (id: string) =>
+	PASTES[id]
+		? Promise.resolve(PASTES[id])
+		: Promise.reject(new HttpError(`https://pokepast.es/${id}/json`, 404));
 
 describe('matchup planner (integration)', () => {
 	let app: NestExpressApplication;
@@ -56,7 +81,9 @@ describe('matchup planner (integration)', () => {
 		).id;
 
 	beforeAll(async () => {
-		app = await createTestApp();
+		app = await createTestApp({
+			override: (builder) => builder.overrideProvider(PASTE_SOURCE).useValue(pasteSource),
+		});
 		server = app.getHttpServer();
 		await seedSpecies(app, [
 			['garchomp', 'Garchomp', 445],
@@ -416,5 +443,83 @@ describe('matchup planner (integration)', () => {
 			.set('Cookie', red);
 		expect(deleted.status).toBe(204);
 		expect((await edit(red, 2)).status).toBe(404);
+	});
+
+	it('adds a team for each pokepast.es link, and says which it left out and why', async () => {
+		const own = await request(server)
+			.post('/api/v1/teams')
+			.set('Cookie', red)
+			.send({ formatId: FORMAT, pasteText: TEAM.map((name) => `${name}\n- Protect\n`).join('\n') });
+		const ownTeamId = (own.body as { id: string }).id;
+		const importPastes = (cookie: string, body: object) =>
+			request(server)
+				.post('/api/v1/planned-opponents/imports')
+				.set('Cookie', cookie)
+				.send({ teamId: ownTeamId, ...body });
+
+		const imported = await importPastes(red, {
+			pasteUrls: [
+				'https://pokepast.es/00000000000000a1',
+				'https://pastebin.com/abcdef12',
+				'pokepast.es/00000000000000A2/raw',
+				'https://pokepast.es/00000000000000a1',
+				'https://pokepast.es/00000000000000a3',
+				'https://pokepast.es/00000000000000a4',
+				'https://pokepast.es/00000000000000ff',
+			],
+			color: 'SKY',
+		});
+		expect(imported.status).toBe(201);
+		const body = imported.body as PlannedOpponentsImport;
+		// Named by the title, else the author, else the first two Pokémon; each paste once.
+		expect(body.added.map(({ name, pasteUrl }) => [name, pasteUrl])).toEqual([
+			['Sun by Wolfe', 'https://pokepast.es/00000000000000a1'],
+			['Aaron', 'https://pokepast.es/00000000000000a2'],
+			['Rillaboom & Farigiraf', 'https://pokepast.es/00000000000000a3'],
+		]);
+		expect(body.skipped).toEqual([
+			{ pasteUrl: 'https://pastebin.com/abcdef12', reason: 'Not a pokepast.es link' },
+			{ pasteUrl: 'https://pokepast.es/00000000000000a4', reason: 'Unknown species: Missingno' },
+			{
+				pasteUrl: 'https://pokepast.es/00000000000000ff',
+				reason: 'That pokepast.es paste does not exist',
+			},
+		]);
+
+		const planner = (await plannerOf(red, `teamId=${ownTeamId}`)).body as PlannedOpponentPage;
+		expect(planner.items.map((item) => [item.name, item.position, item.color])).toEqual([
+			['Sun by Wolfe', 0, 'SKY'],
+			['Aaron', 1, 'SKY'],
+			['Rillaboom & Farigiraf', 2, 'SKY'],
+		]);
+		expect(planner.items[0]).toMatchObject({
+			source: 'MANUAL',
+			notes: 'Torkoal sets sun',
+			plans: [],
+			opponentTeam: [
+				{ mon: { speciesId: 'charizard' }, item: 'Sitrus Berry', ability: 'Drought' },
+				{ mon: { speciesId: 'torkoal' }, item: 'Sitrus Berry', moves: ['Protect'] },
+			],
+		});
+
+		const again = await importPastes(red, {
+			pasteUrls: ['https://pokepast.es/00000000000000a2', 'https://pokepast.es/00000000000000ff'],
+		});
+		expect(again.body as PlannedOpponentsImport).toEqual({
+			added: [],
+			skipped: [
+				{ pasteUrl: 'https://pokepast.es/00000000000000a2', reason: 'Already in the planner' },
+				{
+					pasteUrl: 'https://pokepast.es/00000000000000ff',
+					reason: 'That pokepast.es paste does not exist',
+				},
+			],
+		});
+
+		expect(
+			errorOf(await importPastes(blue, { pasteUrls: ['https://pokepast.es/00000000000000a3'] }))
+				.code
+		).toBe('TEAM_NOT_FOUND');
+		expect((await importPastes(red, { pasteUrls: [] })).status).toBe(400);
 	});
 });

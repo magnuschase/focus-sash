@@ -11,9 +11,11 @@ import { ApiConflict } from '../../common/decorators/ApiConflict.decorator';
 import { CurrentUser } from '../../common/decorators/CurrentUser.decorator';
 import {
 	CreatePlannedOpponentDto,
+	ImportPlannedOpponentsDto,
 	PlannedOpponentDto,
 	PlannedOpponentIdParamDto,
 	PlannedOpponentPageDto,
+	PlannedOpponentsImportDto,
 	PlannedOpponentsQueryDto,
 	ReorderPlannedOpponentsDto,
 	UpdatePlannedOpponentDto,
@@ -42,6 +44,17 @@ export class PlannerController {
 	@ApiCreatedResponse({ type: PlannedOpponentDto })
 	create(@CurrentUser() user: ISessionUser, @Body() body: CreatePlannedOpponentDto) {
 		return this.plannerService.create(user.id, body);
+	}
+
+	/**
+	 * Adds an opposing team for each pokepast.es link, after the others and in the order given;
+	 * links that are not pastes, are in the planner already or cannot be read are left out, with why.
+	 */
+	@Post('imports')
+	@HttpCode(201)
+	@ApiCreatedResponse({ type: PlannedOpponentsImportDto })
+	importPastes(@CurrentUser() user: ISessionUser, @Body() body: ImportPlannedOpponentsDto) {
+		return this.plannerService.importPastes(user.id, body);
 	}
 
 	/** Puts a team's planned opponents in a new order, `204`. */

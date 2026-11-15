@@ -92,6 +92,8 @@ export class TeamsService {
 		const known = new Map((await this.knownSpecies(members)).map((record) => [record.id, record]));
 		return {
 			title: paste?.title ?? null,
+			author: paste?.author.trim() || null,
+			notes: paste?.notes.trim() || null,
 			members: members.flatMap(({ speciesId, item, ability, nature, evs, moves }) => {
 				const record = known.get(speciesId);
 				return record

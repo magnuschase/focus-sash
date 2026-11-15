@@ -119,6 +119,14 @@ export class PlannerRepository implements IPlannerRepository {
 		return rows.map((row) => row.id);
 	}
 
+	async findPasteUrlsOfTeam(teamId: string) {
+		const rows = await this.db
+			.select({ pasteUrl: plannedOpponents.pasteUrl })
+			.from(plannedOpponents)
+			.where(and(eq(plannedOpponents.teamId, teamId), isNotNull(plannedOpponents.pasteUrl)));
+		return rows.flatMap((row) => (row.pasteUrl ? [row.pasteUrl] : []));
+	}
+
 	findSpecies(ids: string[]) {
 		if (!ids.length) {
 			return Promise.resolve([]);

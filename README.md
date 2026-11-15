@@ -23,7 +23,8 @@ currently juggle separately:
 - **Match Notebook** for Pokémon Champions: the opposing team, Bo3 picks and leads, mega evolutions, notes and a full
   revision history.
 - **Archetypes and the Matchup Planner**: automatic and hand-given tags, suggestions from the opponents you met,
-  colours, the team-against-archetype matrix, and opposing teams to prepare for with lead and back plans.
+  colours, the team-against-archetype matrix, and opposing teams to prepare for with lead and back plans (one at a
+  time, or many at once from pokepast.es links).
 - **Tournaments from Limitless and Pokedata**: import your rounds, follow a running tournament with live sync, and decide
   what to do when the site changes a round you edited.
 - **Damage calculator** for Pokémon Champions: Stat Points, mega evolutions, sample sets and the field, started from

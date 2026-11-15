@@ -341,7 +341,8 @@ describe('team workspace over every source (integration)', () => {
 		const { items } = await list<MatchPage>('matches');
 		const rival = items.find((match) => match.opponentName === 'Rival');
 		const blue = items.find((match) => match.opponentName === 'Trainer Blue');
-		// Rival was met at a tournament; Trainer Blue's set is tagged Charizard.
+		// Rival was met at a tournament and is tagged Rain; Trainer Blue's set is tagged Charizard
+		// (which was taken off Rival).
 		const [tournament] = await db
 			.insert(tournaments)
 			.values({
@@ -357,13 +358,21 @@ describe('team workspace over every source (integration)', () => {
 			.update(matches)
 			.set({ tournamentId: tournament?.id, tournamentRoundKey: 'R3', roundLabel: 'Swiss R3' })
 			.where(eq(matches.id, rival?.id ?? ''));
-		const [charizard] = await db
+		const userId = (await getMe()).id;
+		const [charizard, rain] = await db
 			.insert(archetypes)
-			.values({ userId: (await getMe()).id, formatId: FORMAT, name: 'Charizard' })
+			.values(['Charizard', 'Rain'].map((name) => ({ userId, formatId: FORMAT, name })))
 			.returning({ id: archetypes.id });
-		await db
-			.insert(matchArchetypes)
-			.values({ matchId: blue?.id ?? '', archetypeId: charizard?.id ?? '', assignedBy: 'USER' });
+		await db.insert(matchArchetypes).values([
+			{ matchId: blue?.id ?? '', archetypeId: charizard?.id ?? '', assignedBy: 'USER' },
+			{ matchId: rival?.id ?? '', archetypeId: rain?.id ?? '', assignedBy: 'USER' },
+			{
+				matchId: rival?.id ?? '',
+				archetypeId: charizard?.id ?? '',
+				assignedBy: 'USER',
+				hidden: true,
+			},
+		]);
 
 		const opponents = async (query: string) => {
 			const [matchPage, gamePage] = await Promise.all([
@@ -393,6 +402,11 @@ describe('team workspace over every source (integration)', () => {
 		expect(await opponents(`&archetypeId=${charizard?.id}`)).toEqual([
 			['Trainer Blue'],
 			['Trainer Blue'],
+		]);
+		// Tagged with any of the tags asked for.
+		expect(await opponents(`&archetypeId=${charizard?.id}&archetypeId=${rain?.id}`)).toEqual([
+			['Rival', 'Trainer Blue'],
+			['Rival', 'Trainer Blue'],
 		]);
 		// Every Pokémon asked for: only Trainer Blue had Whimsicott with Kingambit.
 		expect(await opponents('&opponentSpecies=kingambit&opponentSpecies=whimsicott')).toEqual([
@@ -494,6 +508,10 @@ describe('team workspace over every source (integration)', () => {
 		expect(rival).toMatchObject({
 			roundLabel: 'Swiss R3',
 			tournament: { externalId: 'dddddddddddddddddddddddd', roundKey: 'R3' },
+			tags: [
+				{ name: 'Charizard', hidden: true },
+				{ name: 'Rain', hidden: false },
+			],
 		});
 		expect(rival?.opponentTeam.map((member) => member.speciesId)).toEqual([
 			'kingambit',
@@ -509,8 +527,8 @@ describe('team workspace over every source (integration)', () => {
 				tournament.entry,
 			])
 		).toEqual([['dddddddddddddddddddddddd', 'Sunday Cup', null]]);
-		// Archetypes of its format the user made, here the one tagged by hand.
-		expect(file.archetypes.map((archetype) => archetype.name)).toEqual(['Charizard']);
+		// Archetypes of its format the user made, here the ones tagged by hand.
+		expect(file.archetypes.map((archetype) => archetype.name)).toEqual(['Charizard', 'Rain']);
 	});
 
 	it('keeps other users out and checks the query', async () => {

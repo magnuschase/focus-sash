@@ -7,8 +7,8 @@ export interface IGameFilterValues {
 	/** Only Bo1 games or only Bo3 sets. */
 	bestOf: 1 | 3 | null;
 	source: MatchSource | null;
-	/** One of the match's archetype tags. */
-	archetypeId: string | null;
+	/** Tags (archetypes) the match has one of; any match when none. */
+	archetypeIds: string[];
 	/** Words of the opponent's name, the tournament's or the match's title. */
 	opponent: string;
 	/** Every one of them on the opponent's side. */

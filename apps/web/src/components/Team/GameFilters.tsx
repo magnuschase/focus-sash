@@ -7,7 +7,7 @@ import {
 	type MatchSource,
 } from '@focus-sash/contracts';
 import { useArchetypes } from '@focus-sash/hooks';
-import { FormFieldWrapper, InputFormField, SelectFormField } from '@focus-sash/ui';
+import { FormFieldWrapper, InputFormField, MultiCombobox, SelectFormField } from '@focus-sash/ui';
 import { MATCH_SOURCE_LABEL } from '@/lib/matchSourceLabel';
 import { SpeciesMultiCombobox } from '../Notebook/SpeciesMultiCombobox';
 import { ColorDot } from '../Palette/ColorDot';
@@ -78,26 +78,37 @@ export const GameFilters = ({
 				onChange={(value) => set({ source: value === ALL ? null : (value as MatchSource) })}
 				error={null}
 			/>
-			<SelectFormField
-				name='archetypeId'
-				label='Archetype'
-				options={[
-					{ value: ALL, label: 'Any archetype' },
-					...(archetypes?.items ?? []).map((archetype) => ({
+			<FormFieldWrapper name='tags' label='Tags' error={null}>
+				<MultiCombobox
+					id='tags'
+					placeholder='Any tag'
+					searchPlaceholder='Search tags…'
+					emptyLabel='No tags in this format'
+					options={(archetypes?.items ?? []).map((archetype) => ({
 						value: archetype.id,
 						label: archetype.name,
-					})),
-				]}
-				renderOption={(option) => (
-					<span className='flex min-w-0 items-center gap-2'>
-						<ColorDot color={colors.get(option.value) ?? null} />
-						{option.label}
-					</span>
-				)}
-				value={values.archetypeId ?? ALL}
-				onChange={(value) => set({ archetypeId: value === ALL ? null : value })}
-				error={null}
-			/>
+					}))}
+					renderOption={(option) => (
+						<span className='flex min-w-0 items-center gap-2'>
+							<ColorDot color={colors.get(option.value) ?? null} />
+							{option.label}
+						</span>
+					)}
+					// One line, however many are picked: a match with any of them is shown.
+					renderValue={(selected) => (
+						<>
+							{selected.map((option) => (
+								<ColorDot key={option.value} color={colors.get(option.value) ?? null} />
+							))}
+							<span className='truncate'>
+								{selected.map((option) => option.label).join(' or ')}
+							</span>
+						</>
+					)}
+					value={values.archetypeIds}
+					onChange={(archetypeIds) => set({ archetypeIds })}
+				/>
+			</FormFieldWrapper>
 			<InputFormField
 				name='opponent'
 				label='Opponent, tournament or title'

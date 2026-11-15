@@ -12,7 +12,7 @@ export const useGameFilterQuery = (values: IGameFilterValues) => {
 		result: values.result ?? undefined,
 		bestOf: values.bestOf ?? undefined,
 		source: values.source ? [values.source] : undefined,
-		archetypeId: values.archetypeId ? [values.archetypeId] : undefined,
+		archetypeId: values.archetypeIds.length ? values.archetypeIds : undefined,
 		opponent: opponent || undefined,
 		opponentSpecies: values.opponentPokemon.length
 			? values.opponentPokemon.map((mon) => mon.speciesId)

@@ -36,6 +36,7 @@ import type { INotebookMon } from '../Notebook/NotebookMon.interface';
 import { OpponentTeamGrid } from '../Notebook/OpponentTeamGrid';
 import { PasteImportButton } from '../Notebook/PasteImportButton';
 import { PlanFields } from './PlanFields';
+import { PlannedArchetypesField } from './PlannedArchetypesField';
 
 const EMPTY_PLAN = { slots: ['', '', '', ''], notes: '' };
 
@@ -158,6 +159,7 @@ export const PlannedOpponentForm = ({
 					</p>
 				)}
 				<PaletteColorField<PlannedOpponentFormValues> name='color' />
+				{planned && <PlannedArchetypesField planned={planned} formatId={team?.formatId} />}
 
 				<section className='flex flex-col gap-3'>
 					<div className='flex items-center justify-between gap-3'>

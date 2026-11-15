@@ -1,6 +1,6 @@
 import { z } from 'zod';
 
-/** The tags of a match after the user's edit; the others are taken off. */
+/** The tags of a match or a planned opponent team after the user's edit; the others are taken off. */
 export const SetMatchTagsSchema = z.object({
 	archetypeIds: z.array(z.uuid()).max(10),
 	/**

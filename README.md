@@ -137,8 +137,9 @@ They live in the services, each with unit tests; the REST table below refers to 
 5. **One replay, one game**: importing a replay the user already has skips it and counts it as already imported.
 6. **A team with history stays**: deleting a team with matches is refused (`409 TEAM_HAS_MATCHES`) unless they go with
    it (`withMatches`); archiving is the alternative.
-7. **Archetype tagging**: a match is tagged `AUTO` when the weights of its opponent's six reach the archetype's
-   `tag_threshold`. Tags given by hand are never overwritten, one taken off stays off, and presets are for admins.
+7. **Archetype tagging**: a match or a planned opponent is tagged `AUTO` when the weights of its opponent's six reach
+   the archetype's `tag_threshold`. Tags given by hand are never overwritten, one taken off stays off, and presets are
+   for admins.
 8. **Valid plans**: a planned opponent's six has no Pokémon twice, and each plan brings Pokémon of the team's six, none
    of them twice (`INVALID_PLAN`).
 
@@ -246,6 +247,8 @@ erDiagram
   species ||--o{ archetype_species : "is"
   matches ||--o{ match_archetypes : "tagged with"
   archetypes ||--o{ match_archetypes : "tags"
+  planned_opponents ||--o{ planned_opponent_archetypes : "tagged by hand with"
+  archetypes ||--o{ planned_opponent_archetypes : "tags"
   tournaments ||--o{ tournament_entries : "entered"
   users ||--o{ tournament_entries : "plays in"
   teams ||--o{ tournament_entries : "rounds filed under"
@@ -416,6 +419,11 @@ erDiagram
     smallint score "of an automatic tag"
     boolean hidden "taken off by the user"
   }
+  planned_opponent_archetypes {
+    uuid planned_opponent_id PK,FK
+    uuid archetype_id PK,FK
+    boolean hidden "taken off by the user; automatic tags are worked out when read"
+  }
   planned_opponents {
     uuid id PK
     text user_id FK
@@ -569,6 +577,8 @@ format above, and a `409` names the business rules it can break.
 | `GET`                      | `/api/v1/planned-opponents?teamId&species&page&pageSize` | owner     | a team's planner in order: opposing teams, their plans and archetypes, the matches against each                                 |
 | `POST`                     | `/api/v1/planned-opponents`                              | owner     | add an opposing team to a team's planner, `201` (rule 8: plans from the team's six, `INVALID_PLAN`)                             |
 | `POST`                     | `/api/v1/planned-opponents/reorder`                      | owner     | put a team's planner in a new order, every opposing team once, `204` (`INVALID_ORDER`)                                          |
+| `POST`                     | `/api/v1/planned-opponents/imports`                      | owner     | add an opposing team for each pokepast.es link, `201`: the ones added, and the links left out with why                          |
+| `PUT`                      | `/api/v1/planned-opponents/:id/archetypes`               | owner     | tag it by hand with these archetypes and new tags by name, and no others; one taken off stays off (rule 7)                      |
 | `GET` / `PATCH` / `DELETE` | `/api/v1/planned-opponents/:id`                          | owner     | read it, replace its six and plans from `version` (`409 STALE_VERSION`), or delete it with its plans                            |
 | `GET`                      | `/api/v1/tournaments?followed&page&pageSize`             | owner     | the user's imported tournaments, latest first: team, record, placing, rounds imported, followed                                 |
 | `GET`                      | `/api/v1/tournaments/limitless?formatId&q&page&pageSize` | signed in | recent Limitless tournaments of a format, by name with `q`, the user's imports marked (`hasMore` instead of a total)            |

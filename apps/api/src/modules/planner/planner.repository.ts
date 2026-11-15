@@ -26,10 +26,12 @@ import {
 	archetypes,
 	findArchetypeGroups,
 	findMegaDex,
+	findOrCreateTags,
 	games,
 	matches,
 	matchupPlans,
 	opponentTeamMembers,
+	plannedOpponentArchetypes,
 	plannedOpponentMembers,
 	plannedOpponents,
 	replays,
@@ -219,6 +221,61 @@ export class PlannerRepository implements IPlannerRepository {
 					.filter((member) => member.matchId === row.id)
 					.map((member) => member.speciesId),
 			};
+		});
+	}
+
+	findArchetypeEdits(plannedOpponentIds: string[]) {
+		if (!plannedOpponentIds.length) {
+			return Promise.resolve([]);
+		}
+		return this.db
+			.select({
+				plannedOpponentId: plannedOpponentArchetypes.plannedOpponentId,
+				id: archetypes.id,
+				name: archetypes.name,
+				color: archetypes.color,
+				hidden: plannedOpponentArchetypes.hidden,
+			})
+			.from(plannedOpponentArchetypes)
+			.innerJoin(archetypes, eq(archetypes.id, plannedOpponentArchetypes.archetypeId))
+			.where(inArray(plannedOpponentArchetypes.plannedOpponentId, plannedOpponentIds));
+	}
+
+	async findTaggableArchetypes(userId: string, formatId: string) {
+		const rows = await this.db
+			.select({ id: archetypes.id })
+			.from(archetypes)
+			.where(
+				and(
+					eq(archetypes.formatId, formatId),
+					or(isNull(archetypes.userId), eq(archetypes.userId, userId))
+				)
+			);
+		return rows.map((row) => row.id);
+	}
+
+	async setArchetypes(
+		{ id, userId, formatId }: { id: string; userId: string; formatId: string },
+		archetypeIds: string[],
+		names: string[],
+		unwanted: string[]
+	) {
+		await this.db.transaction(async (tx) => {
+			const named = await findOrCreateTags(tx, { userId, formatId }, names);
+			const wanted = [...new Set([...archetypeIds, ...named])];
+			await tx
+				.delete(plannedOpponentArchetypes)
+				.where(eq(plannedOpponentArchetypes.plannedOpponentId, id));
+			// What the user keeps is theirs; what they took off stays off, whatever the six fits.
+			const rows = [
+				...wanted.map((archetypeId) => ({ plannedOpponentId: id, archetypeId, hidden: false })),
+				...[...new Set(unwanted)]
+					.filter((archetypeId) => !wanted.includes(archetypeId))
+					.map((archetypeId) => ({ plannedOpponentId: id, archetypeId, hidden: true })),
+			];
+			if (rows.length) {
+				await tx.insert(plannedOpponentArchetypes).values(rows);
+			}
 		});
 	}
 

@@ -1,5 +1,6 @@
 import { z } from 'zod';
 import { StatsMonSchema } from '../analytics/statsMon.schema';
+import { ARCHETYPE_TAG_SOURCE } from '../archetypes/ArchetypeTagSource.enum';
 import { WinRecordSchema } from '../analytics/winRecord.schema';
 import { createPageSchema } from '../common/pagination.schema';
 import { MATCH_RESULT } from '../matches/MatchResult.enum';
@@ -59,9 +60,17 @@ export const PlannedOpponentSchema = z.object({
 			notes: z.string(),
 		})
 	),
-	/** The archetypes its six fits (business rule 7). */
+	/**
+	 * Its tags: the archetypes its six fits (business rule 7) but those the user took off, and
+	 * those the user gave it.
+	 */
 	archetypes: z.array(
-		z.object({ id: z.uuid(), name: z.string(), color: z.enum(PALETTE_COLOR).nullable() })
+		z.object({
+			id: z.uuid(),
+			name: z.string(),
+			color: z.enum(PALETTE_COLOR).nullable(),
+			assignedBy: z.enum(ARCHETYPE_TAG_SOURCE),
+		})
 	),
 	/** The record of the games of the confirmed and of the possible matches. */
 	games: z.object({ confirmed: WinRecordSchema, possible: WinRecordSchema }),

@@ -1,16 +1,10 @@
-import type {
-	PaletteColor,
-	PlannedMatch,
-	PlannedOpponent,
-	StatsMon,
-	WinRecord,
-} from '@focus-sash/contracts';
+import type { PlannedMatch, PlannedOpponent, StatsMon, WinRecord } from '@focus-sash/contracts';
 import type { IPlannedOpponentRecord } from './PlannerRepository.interface';
 
 /** What a planned opponent's response needs besides its record. */
 export interface IPlannedOpponentLookups {
 	mon: (speciesId: string) => StatsMon;
-	archetypes: Array<{ id: string; name: string; color: PaletteColor | null }>;
+	archetypes: PlannedOpponent['archetypes'];
 	games: { confirmed: WinRecord; possible: WinRecord };
 	matches: PlannedMatch[];
 }

@@ -253,6 +253,13 @@
 			"when": 1794758090135,
 			"tag": "0035_palette_more_colours",
 			"breakpoints": true
+		},
+		{
+			"idx": 36,
+			"version": "7",
+			"when": 1794765485712,
+			"tag": "0036_planned_opponent_archetypes",
+			"breakpoints": true
 		}
 	]
 }

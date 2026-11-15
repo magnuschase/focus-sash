@@ -1,5 +1,6 @@
 import { sql } from 'drizzle-orm';
 import {
+	boolean,
 	check,
 	index,
 	integer,
@@ -14,7 +15,7 @@ import {
 	uniqueIndex,
 	uuid,
 } from 'drizzle-orm/pg-core';
-import { paletteColorEnum } from './archetypes';
+import { archetypes, paletteColorEnum } from './archetypes';
 import { user } from './auth';
 import { species } from './dex';
 import { matches } from './matches';
@@ -137,5 +138,28 @@ export const matchupPlans = pgTable(
 			'matchup_plans_back_a_before_b',
 			sql`${table.backB} is null or ${table.backA} is not null`
 		),
+	]
+);
+
+/**
+ * The archetypes the user gave a planned opponent by hand, and those they took off it (`hidden`).
+ * The others it fits are tagged automatically (business rule 7), worked out whenever it is read; a
+ * tag taken off stays off whatever its six fits.
+ */
+export const plannedOpponentArchetypes = pgTable(
+	'planned_opponent_archetypes',
+	{
+		plannedOpponentId: uuid()
+			.notNull()
+			.references(() => plannedOpponents.id, { onDelete: 'cascade' }),
+		archetypeId: uuid()
+			.notNull()
+			.references(() => archetypes.id, { onDelete: 'cascade' }),
+		hidden: boolean().notNull().default(false),
+		createdAt: timestamp({ withTimezone: true }).notNull().defaultNow(),
+	},
+	(table) => [
+		primaryKey({ columns: [table.plannedOpponentId, table.archetypeId] }),
+		index().on(table.archetypeId),
 	]
 );

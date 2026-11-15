@@ -522,4 +522,39 @@ describe('matchup planner (integration)', () => {
 		).toBe('TEAM_NOT_FOUND');
 		expect((await importPastes(red, { pasteUrls: [] })).status).toBe(400);
 	});
+
+	it('tags an opposing team by hand: a tag taken off stays off whatever its six fits', async () => {
+		const planned = (await create(red, { name: 'Sun again', opponentTeam: SUN.map(member) }))
+			.body as PlannedOpponent;
+		expect(planned.archetypes.map(({ id: _id, ...tag }) => tag)).toEqual([
+			{ name: 'Sun', color: 'AMBER', assignedBy: 'AUTO' },
+		]);
+		const sun = planned.archetypes[0]?.id ?? '';
+		const tag = (cookie: string, body: object) =>
+			request(server)
+				.put(`/api/v1/planned-opponents/${planned.id}/archetypes`)
+				.set('Cookie', cookie)
+				.send(body);
+		const tagsOf = (response: { body: unknown }) =>
+			(response.body as PlannedOpponent).archetypes.map(({ name, assignedBy }) => [
+				name,
+				assignedBy,
+			]);
+
+		const retagged = await tag(red, { archetypeIds: [], names: ['Fake Out Bros'] });
+		expect(retagged.status).toBe(200);
+		expect(tagsOf(retagged)).toEqual([['Fake Out Bros', 'USER']]);
+		// Tags are not an edit of its notes, six or plans.
+		expect((retagged.body as PlannedOpponent).version).toBe(planned.version);
+
+		const edited = await request(server)
+			.patch(`/api/v1/planned-opponents/${planned.id}`)
+			.set('Cookie', red)
+			.send({ version: planned.version, name: 'Sun again', opponentTeam: SUN.map(member) });
+		expect(tagsOf(edited)).toEqual([['Fake Out Bros', 'USER']]);
+
+		expect(tagsOf(await tag(red, { archetypeIds: [sun] }))).toEqual([['Sun', 'USER']]);
+		expect(errorOf(await tag(red, { archetypeIds: [planned.id] })).code).toBe('UNKNOWN_ARCHETYPE');
+		expect(errorOf(await tag(blue, { archetypeIds: [] })).code).toBe('PLANNED_OPPONENT_NOT_FOUND');
+	});
 });

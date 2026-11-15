@@ -1,4 +1,15 @@
-import { Body, Controller, Delete, Get, HttpCode, Param, Patch, Post, Query } from '@nestjs/common';
+import {
+	Body,
+	Controller,
+	Delete,
+	Get,
+	HttpCode,
+	Param,
+	Patch,
+	Post,
+	Put,
+	Query,
+} from '@nestjs/common';
 import {
 	ApiCookieAuth,
 	ApiCreatedResponse,
@@ -18,6 +29,7 @@ import {
 	PlannedOpponentsImportDto,
 	PlannedOpponentsQueryDto,
 	ReorderPlannedOpponentsDto,
+	SetPlannedArchetypesDto,
 	UpdatePlannedOpponentDto,
 } from './planner.dto';
 import { PlannerService } from './planner.service';
@@ -85,6 +97,20 @@ export class PlannerController {
 		@Body() body: UpdatePlannedOpponentDto
 	) {
 		return this.plannerService.update(user.id, id, body);
+	}
+
+	/**
+	 * Tags a planned opponent with archetypes by hand, replacing its tags; one taken off stays off,
+	 * whatever its six fits. Not an edit of its version.
+	 */
+	@Put(':id/archetypes')
+	@ApiOkResponse({ type: PlannedOpponentDto })
+	setArchetypes(
+		@CurrentUser() user: ISessionUser,
+		@Param() { id }: PlannedOpponentIdParamDto,
+		@Body() body: SetPlannedArchetypesDto
+	) {
+		return this.plannerService.setArchetypes(user.id, id, body);
 	}
 
 	/** Deletes a planned opponent with its plans, `204`. */

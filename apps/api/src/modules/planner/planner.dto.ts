@@ -6,6 +6,7 @@ import {
 	PlannedOpponentsImportSchema,
 	PlannedOpponentsQuerySchema,
 	ReorderPlannedOpponentsSchema,
+	SetMatchTagsSchema,
 	UpdatePlannedOpponentSchema,
 } from '@focus-sash/contracts';
 import { createZodDto } from 'nestjs-zod';
@@ -19,4 +20,5 @@ export class UpdatePlannedOpponentDto extends createZodDto(UpdatePlannedOpponent
 export class ImportPlannedOpponentsDto extends createZodDto(ImportPlannedOpponentsSchema) {}
 export class PlannedOpponentsImportDto extends createZodDto(PlannedOpponentsImportSchema) {}
 export class ReorderPlannedOpponentsDto extends createZodDto(ReorderPlannedOpponentsSchema) {}
+export class SetPlannedArchetypesDto extends createZodDto(SetMatchTagsSchema) {}
 export class PlannedOpponentIdParamDto extends createZodDto(z.object({ id: z.uuid() })) {}

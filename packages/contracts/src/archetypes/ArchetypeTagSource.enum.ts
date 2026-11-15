@@ -1,4 +1,7 @@
-/** Who tagged a match with an archetype: automatic tagging (business rule 7) or the user. */
+/**
+ * Who tagged a match or a planned opponent team with an archetype: automatic tagging (business
+ * rule 7) or the user.
+ */
 export const ARCHETYPE_TAG_SOURCE = {
 	Auto: 'AUTO',
 	User: 'USER',

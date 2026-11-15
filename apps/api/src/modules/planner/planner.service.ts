@@ -16,6 +16,7 @@ import {
 	type PlannedOpponentsQuery,
 	type ReorderPlannedOpponents,
 	type SavePlannedOpponent,
+	type SetMatchTags,
 	type UpdatePlannedOpponent,
 } from '@focus-sash/contracts';
 import { parsePokepasteId, replayUrl } from '@focus-sash/integrations';
@@ -36,6 +37,7 @@ import type {
 	IPlannerRepository,
 } from './PlannerRepository.interface';
 import { toPastedOpponent } from './toPastedOpponent';
+import { withArchetypeEdits } from './withArchetypeEdits';
 
 /** How many pastes an import reads from pokepast.es at once. */
 const READ_AT_ONCE = 4;
@@ -217,6 +219,54 @@ export class PlannerService {
 		return this.get(userId, plannedOpponentId);
 	}
 
+	/**
+	 * Tags a planned opponent by hand: these archetypes and these names, and no others; a name no
+	 * archetype of the format has becomes a new tag given by hand only. Business rule 7: one taken
+	 * off stays off, whatever its six fits.
+	 */
+	async setArchetypes(
+		userId: string,
+		plannedOpponentId: string,
+		{ archetypeIds, names }: SetMatchTags
+	): Promise<PlannedOpponent> {
+		const record = await this.plannerRepository.findOne(userId, plannedOpponentId);
+		if (!record) {
+			throw notFound();
+		}
+		const formatId = await this.ownTeamFormat(userId, record.teamId);
+		const taggable = new Set(await this.plannerRepository.findTaggableArchetypes(userId, formatId));
+		const unknown = archetypeIds.filter((archetypeId) => !taggable.has(archetypeId));
+		if (unknown.length) {
+			throw new BadRequestError(
+				'Not an archetype of this format',
+				'UNKNOWN_ARCHETYPE',
+				unknown.map((archetypeId) => ({
+					location: VALIDATION_LOCATION.Body,
+					field: `archetypeIds.${archetypeIds.indexOf(archetypeId)}`,
+					message: 'Not an archetype of this format',
+				}))
+			);
+		}
+		const [{ fits }, edits] = await Promise.all([
+			this.archetypeFits(userId, formatId),
+			this.plannerRepository.findArchetypeEdits([plannedOpponentId]),
+		]);
+		await this.plannerRepository.setArchetypes(
+			{ id: plannedOpponentId, userId, formatId },
+			[...new Set(archetypeIds)],
+			names.filter(
+				(name, index) =>
+					names.findIndex((other) => other.toLowerCase() === name.toLowerCase()) === index
+			),
+			// What it fits, and what was taken off before, stays off unless it is given.
+			[
+				...fits(record.members).map((tag) => tag.id),
+				...edits.filter((edit) => edit.hidden).map((edit) => edit.id),
+			]
+		);
+		return this.get(userId, plannedOpponentId);
+	}
+
 	async delete(userId: string, plannedOpponentId: string) {
 		if (!(await this.plannerRepository.findOne(userId, plannedOpponentId))) {
 			throw notFound();
@@ -330,17 +380,11 @@ export class PlannerService {
 			return [];
 		}
 		const outside = await this.teamFits.outsideMatchIds(userId, teamId);
-		const [teamMatches, rules, baseSpecies, kinds] = await Promise.all([
+		const [teamMatches, { baseOf, fits }, edits] = await Promise.all([
 			this.plannerRepository.findTeamMatches(userId, teamId, outside),
-			this.plannerRepository.findArchetypeRules(userId, formatId),
-			this.plannerRepository.findBaseSpecies(),
-			this.plannerRepository.findSameAs(),
+			this.archetypeFits(userId, formatId),
+			this.plannerRepository.findArchetypeEdits(records.map((record) => record.id)),
 		]);
-		const baseOf = (speciesId: string) => baseSpecies.get(speciesId) ?? speciesId;
-		const dex = await this.plannerRepository.findMegaDex({
-			baseOf,
-			sameAs: (speciesId) => kinds.get(speciesId) ?? speciesId,
-		});
 		const speciesRecords = await this.plannerRepository.findSpecies(
 			records.flatMap((record) => [
 				...record.members.map((member) => member.speciesId),
@@ -355,8 +399,6 @@ export class PlannerService {
 			name: byId.get(speciesId)?.name ?? speciesId,
 			spriteId: byId.get(speciesId)?.spriteId ?? null,
 		});
-		const byArchetype = new Map(rules.map((rule) => [rule.id, rule]));
-
 		return records.map((record) => {
 			const six = record.members.map((member) => member.speciesId);
 			const found = this.matchesAgainst(six, teamMatches, baseOf);
@@ -366,16 +408,10 @@ export class PlannerService {
 					.flatMap((entry) => entry.gameResults);
 			return toPlannedOpponentResponse(record, {
 				mon,
-				archetypes: scoreArchetypes(
-					// A planned team has no games: its Megas are those its sheet holds the stones of.
-					{ six, megas: findShownMegas({ members: record.members, megaEvolved: [] }, dex) },
-					rules,
-					dex
-				).map(({ archetypeId }) => ({
-					id: archetypeId,
-					name: byArchetype.get(archetypeId)?.name ?? '',
-					color: byArchetype.get(archetypeId)?.color ?? null,
-				})),
+				archetypes: withArchetypeEdits(
+					fits(record.members),
+					edits.filter((edit) => edit.plannedOpponentId === record.id)
+				),
 				games: {
 					confirmed: toWinRecord(resultsOf(MATCH_CONFIDENCE.Confirmed)),
 					possible: toWinRecord(resultsOf(MATCH_CONFIDENCE.Possible)),
@@ -383,6 +419,39 @@ export class PlannerService {
 				matches: found.map((entry) => entry.match),
 			});
 		});
+	}
+
+	/**
+	 * What tells which archetypes of the format a planned opponent's six fits (business rule 7),
+	 * in the order they fit it; `baseOf` answers each species' base species.
+	 */
+	private async archetypeFits(userId: string, formatId: string) {
+		const [rules, baseSpecies, kinds] = await Promise.all([
+			this.plannerRepository.findArchetypeRules(userId, formatId),
+			this.plannerRepository.findBaseSpecies(),
+			this.plannerRepository.findSameAs(),
+		]);
+		const baseOf = (speciesId: string) => baseSpecies.get(speciesId) ?? speciesId;
+		const dex = await this.plannerRepository.findMegaDex({
+			baseOf,
+			sameAs: (speciesId) => kinds.get(speciesId) ?? speciesId,
+		});
+		const byId = new Map(rules.map((rule) => [rule.id, rule]));
+		const fits = (members: IPlannedOpponentRecord['members']) =>
+			scoreArchetypes(
+				// A planned team has no games: its Megas are those its sheet holds the stones of.
+				{
+					six: members.map((member) => member.speciesId),
+					megas: findShownMegas({ members, megaEvolved: [] }, dex),
+				},
+				rules,
+				dex
+			).map(({ archetypeId }) => ({
+				id: archetypeId,
+				name: byId.get(archetypeId)?.name ?? '',
+				color: byId.get(archetypeId)?.color ?? null,
+			}));
+		return { baseOf, fits };
 	}
 
 	/** The matches played against a six, confirmed or possible, latest first. */

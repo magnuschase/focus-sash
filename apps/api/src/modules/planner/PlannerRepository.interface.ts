@@ -92,6 +92,32 @@ export interface IPlannerRepository {
 		userId: string,
 		formatId: string
 	): Promise<Array<IArchetypeRule & { name: string; color: PaletteColor | null }>>;
+	/**
+	 * The archetypes the user gave planned opponents by hand, and those they took off them
+	 * (`hidden`).
+	 */
+	findArchetypeEdits(plannedOpponentIds: string[]): Promise<
+		Array<{
+			plannedOpponentId: string;
+			id: string;
+			name: string;
+			color: PaletteColor | null;
+			hidden: boolean;
+		}>
+	>;
+	/** Ids of the archetypes of the format the user can tag with: presets and their own. */
+	findTaggableArchetypes(userId: string, formatId: string): Promise<string[]>;
+	/**
+	 * Tags a planned opponent by hand with `archetypeIds` and `names` (made tags given by hand
+	 * only when the format has no archetype of that name), and no others; of `unwanted`, those not
+	 * given stay off.
+	 */
+	setArchetypes(
+		planned: { id: string; userId: string; formatId: string },
+		archetypeIds: string[],
+		names: string[],
+		unwanted: string[]
+	): Promise<void>;
 	/** Stores a new planned opponent after the team's others. Returns its id. */
 	create(
 		userId: string,

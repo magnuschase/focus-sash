@@ -100,8 +100,8 @@ export const GameFilters = ({
 			/>
 			<InputFormField
 				name='opponent'
-				label='Opponent or tournament'
-				placeholder='Name'
+				label='Opponent, tournament or title'
+				placeholder='e.g. Sunday Cup R3'
 				value={values.opponent}
 				onChange={(value) => set({ opponent: value })}
 				error={null}
@@ -114,14 +114,6 @@ export const GameFilters = ({
 					onChange={(opponentPokemon) => set({ opponentPokemon })}
 				/>
 			</FormFieldWrapper>
-			<InputFormField
-				name='title'
-				label='Title'
-				placeholder='e.g. Worlds Day 1'
-				value={values.title}
-				onChange={(value) => set({ title: value })}
-				error={null}
-			/>
 		</div>
 	);
 };

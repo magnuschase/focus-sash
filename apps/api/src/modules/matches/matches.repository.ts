@@ -956,24 +956,23 @@ export class MatchesRepository implements IMatchesRepository {
 		archetypeId,
 		opponent,
 		opponentSpecies,
-		title,
 	}: Partial<TeamGamesFilter>): Array<SQL | undefined> {
 		return [
 			bestOf ? eq(matches.bestOf, bestOf) : undefined,
 			archetypeId?.length ? this.taggedWith(archetypeId) : undefined,
 			...wordPatterns(opponent ?? '').map((pattern) => this.opponentNamed(pattern)),
 			...(opponentSpecies ?? []).map((speciesId) => this.opponentHad(speciesId)),
-			...wordPatterns(title ?? '').map((pattern) => ilike(matches.roundLabel, pattern)),
 		];
 	}
 
 	/**
-	 * The opponent's name, or the name of the tournament the match was played at, is like the
-	 * pattern.
+	 * The opponent's name, the name of the tournament the match was played at or the match's title
+	 * is like the pattern.
 	 */
 	private opponentNamed(pattern: string): SQL | undefined {
 		return or(
 			ilike(matches.opponentName, pattern),
+			ilike(matches.roundLabel, pattern),
 			exists(
 				this.db
 					.select({ id: tournaments.id })

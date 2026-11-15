@@ -8,5 +8,4 @@ export const NO_GAME_FILTERS: IGameFilterValues = {
 	archetypeId: null,
 	opponent: '',
 	opponentPokemon: [],
-	title: '',
 };

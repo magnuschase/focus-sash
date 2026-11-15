@@ -9,10 +9,8 @@ export interface IGameFilterValues {
 	source: MatchSource | null;
 	/** One of the match's archetype tags. */
 	archetypeId: string | null;
-	/** Part of the opponent's name or of the tournament's. */
+	/** Words of the opponent's name, the tournament's or the match's title. */
 	opponent: string;
 	/** Every one of them on the opponent's side. */
 	opponentPokemon: INotebookMon[];
-	/** Part of the match's title. */
-	title: string;
 }

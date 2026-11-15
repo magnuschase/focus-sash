@@ -378,10 +378,10 @@ describe('team workspace over every source (integration)', () => {
 		// The tournament's name finds its matches, as the opponent's name does.
 		expect(await opponents('&opponent=sunday')).toEqual([['Rival'], ['Rival']]);
 		expect(await opponents('&opponent=BLUE')).toEqual([['Trainer Blue'], ['Trainer Blue']]);
-		expect(await opponents('&title=swiss%20r3')).toEqual([['Rival'], ['Rival']]);
-		// Every word counts on its own, in any order and with anything between them.
-		expect(await opponents('&title=r3%20%20swiss')).toEqual([['Rival'], ['Rival']]);
-		expect(await opponents('&title=swiss%20r4')).toEqual([[], []]);
+		// The match's title too, every word on its own, in any order and with anything between them.
+		expect(await opponents('&opponent=swiss%20r3')).toEqual([['Rival'], ['Rival']]);
+		expect(await opponents('&opponent=r3%20%20swiss')).toEqual([['Rival'], ['Rival']]);
+		expect(await opponents('&opponent=swiss%20r4')).toEqual([[], []]);
 		expect(await opponents('&opponent=cup%20rival')).toEqual([['Rival'], ['Rival']]);
 		expect(await opponents('&opponent=blue%20trainer')).toEqual([
 			['Trainer Blue'],

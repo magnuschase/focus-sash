@@ -18,8 +18,8 @@ export const TeamGamesFilterSchema = PaginationQuerySchema.extend({
 	/** Only matches tagged with one of these archetypes: `?archetypeId=…&archetypeId=…`. */
 	archetypeId: createArrayQuerySchema(z.uuid()).optional(),
 	/**
-	 * Words found in the opponent's name or in the name of the tournament the match was played at,
-	 * each anywhere and in any order.
+	 * Words found in the opponent's name, the name of the tournament the match was played at or the
+	 * match's title, each anywhere and in any order: "umbrenews r6" finds "UmbreNews · Swiss R6".
 	 */
 	opponent: z.string().trim().min(1).max(100).optional(),
 	/**
@@ -27,8 +27,6 @@ export const TeamGamesFilterSchema = PaginationQuerySchema.extend({
 	 * `?opponentSpecies=incineroar&opponentSpecies=kingambit`.
 	 */
 	opponentSpecies: createArrayQuerySchema(z.string().trim().min(1).max(60), 6).optional(),
-	/** Words found in the match's title, each anywhere: "umbrenews r6" finds "UmbreNews · Swiss R6". */
-	title: z.string().trim().min(1).max(100).optional(),
 });
 
 export type TeamGamesFilter = z.infer<typeof TeamGamesFilterSchema>;

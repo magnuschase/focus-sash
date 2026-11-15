@@ -9,7 +9,7 @@ export const metadata: Metadata = {
 };
 
 const PrivacyPage = () => (
-	<PublicDocument title='Privacy Policy' updated='9 November 2026'>
+	<PublicDocument title='Privacy Policy' updated='15 November 2026'>
 		<p>
 			This page explains what personal data Focus Sash handles, why, who else receives it and what
 			you can do about it.
@@ -77,13 +77,28 @@ const PrivacyPage = () => (
 		</p>
 
 		<h2>Cookies and browser storage</h2>
-		<p>Focus Sash only stores what it needs to work, so it does not ask for cookie consent.</p>
+		<p>
+			Focus Sash only stores on your device what it needs to work and what you choose, nothing that
+			tracks you, so it does not ask for cookie consent.
+		</p>
 		<ul>
 			<li>A session cookie keeps you signed in, for up to 7 days after you last use the site.</li>
 			<li>A short-lived cookie protects the Discord sign-in while it is in progress.</li>
 			<li>
-				Your browser&apos;s local storage holds unsaved notebook drafts, collapsed planner sections
-				and the calculator&apos;s opponent slots. These stay on your device.
+				Your browser&apos;s local storage holds unsaved notebook drafts, collapsed planner sections,
+				how the planner shows its teams, the calculator&apos;s opponent slots and whether the
+				background follows your mouse. These stay on your device.
+			</li>
+			<li>
+				So that it opens without a network, your browser keeps a copy of what you last saw while
+				signed in (in IndexedDB) and of the pages you opened (in the cache of the site&apos;s
+				service worker). This copy is never sent anywhere. It is deleted when you sign out, when
+				your session ends and when the sign-in page opens, and it is not used once you have not
+				opened Focus Sash for 7 days. On a device others use too, sign out when you are done.
+			</li>
+			<li>
+				The site&apos;s own code and images are kept by the service worker too, so it opens offline;
+				they hold no personal data.
 			</li>
 			<li>Cloudflare may set a strictly necessary security cookie of its own.</li>
 		</ul>
@@ -120,6 +135,10 @@ const PrivacyPage = () => (
 			<li>
 				<strong>Sign-in sessions:</strong> until you sign out or delete your account. A session
 				stops working 7 days after it was last used.
+			</li>
+			<li>
+				<strong>The offline copy on your device:</strong> until you sign out or your session ends;
+				it is not used after 7 days without opening Focus Sash.
 			</li>
 			<li>
 				<strong>Server logs:</strong> limited to 30 MB for each part of the service, and cleared

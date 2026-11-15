@@ -21,7 +21,7 @@ export const PALETTE_TINTS: Record<
 		edge: 'border-l-palette-orange/60',
 	},
 	[PALETTE_COLOR.Amber]: {
-		label: 'Amber',
+		label: 'Yellow',
 		tag: 'bg-palette-amber/15 text-foreground ring-1 ring-palette-amber/40 ring-inset',
 		dot: 'border-palette-amber bg-palette-amber/50',
 		edge: 'border-l-palette-amber/60',
@@ -31,6 +31,12 @@ export const PALETTE_TINTS: Record<
 		tag: 'bg-palette-lime/15 text-foreground ring-1 ring-palette-lime/40 ring-inset',
 		dot: 'border-palette-lime bg-palette-lime/50',
 		edge: 'border-l-palette-lime/60',
+	},
+	[PALETTE_COLOR.Green]: {
+		label: 'Green',
+		tag: 'bg-palette-green/15 text-foreground ring-1 ring-palette-green/40 ring-inset',
+		dot: 'border-palette-green bg-palette-green/50',
+		edge: 'border-l-palette-green/60',
 	},
 	[PALETTE_COLOR.Teal]: {
 		label: 'Teal',
@@ -44,16 +50,34 @@ export const PALETTE_TINTS: Record<
 		dot: 'border-palette-sky bg-palette-sky/50',
 		edge: 'border-l-palette-sky/60',
 	},
+	[PALETTE_COLOR.Indigo]: {
+		label: 'Indigo',
+		tag: 'bg-palette-indigo/15 text-foreground ring-1 ring-palette-indigo/40 ring-inset',
+		dot: 'border-palette-indigo bg-palette-indigo/50',
+		edge: 'border-l-palette-indigo/60',
+	},
 	[PALETTE_COLOR.Violet]: {
 		label: 'Violet',
 		tag: 'bg-palette-violet/15 text-foreground ring-1 ring-palette-violet/40 ring-inset',
 		dot: 'border-palette-violet bg-palette-violet/50',
 		edge: 'border-l-palette-violet/60',
 	},
+	[PALETTE_COLOR.Fuchsia]: {
+		label: 'Fuchsia',
+		tag: 'bg-palette-fuchsia/15 text-foreground ring-1 ring-palette-fuchsia/40 ring-inset',
+		dot: 'border-palette-fuchsia bg-palette-fuchsia/50',
+		edge: 'border-l-palette-fuchsia/60',
+	},
 	[PALETTE_COLOR.Pink]: {
 		label: 'Pink',
 		tag: 'bg-palette-pink/15 text-foreground ring-1 ring-palette-pink/40 ring-inset',
 		dot: 'border-palette-pink bg-palette-pink/50',
 		edge: 'border-l-palette-pink/60',
+	},
+	[PALETTE_COLOR.Slate]: {
+		label: 'Slate',
+		tag: 'bg-palette-slate/15 text-foreground ring-1 ring-palette-slate/40 ring-inset',
+		dot: 'border-palette-slate bg-palette-slate/50',
+		edge: 'border-l-palette-slate/60',
 	},
 };

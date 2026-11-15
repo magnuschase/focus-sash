@@ -1,0 +1,3541 @@
+{
+	"id": "509b8aa5-6855-4ae9-9841-063d7a7cd406",
+	"prevId": "9c21e9c4-42a7-4736-a5ae-2fd8c66d3020",
+	"version": "7",
+	"dialect": "postgresql",
+	"tables": {
+		"public.accounts": {
+			"name": "accounts",
+			"schema": "",
+			"columns": {
+				"id": {
+					"name": "id",
+					"type": "text",
+					"primaryKey": true,
+					"notNull": true
+				},
+				"account_id": {
+					"name": "account_id",
+					"type": "text",
+					"primaryKey": false,
+					"notNull": true
+				},
+				"provider_id": {
+					"name": "provider_id",
+					"type": "text",
+					"primaryKey": false,
+					"notNull": true
+				},
+				"user_id": {
+					"name": "user_id",
+					"type": "text",
+					"primaryKey": false,
+					"notNull": true
+				},
+				"access_token": {
+					"name": "access_token",
+					"type": "text",
+					"primaryKey": false,
+					"notNull": false
+				},
+				"refresh_token": {
+					"name": "refresh_token",
+					"type": "text",
+					"primaryKey": false,
+					"notNull": false
+				},
+				"id_token": {
+					"name": "id_token",
+					"type": "text",
+					"primaryKey": false,
+					"notNull": false
+				},
+				"access_token_expires_at": {
+					"name": "access_token_expires_at",
+					"type": "timestamp with time zone",
+					"primaryKey": false,
+					"notNull": false
+				},
+				"refresh_token_expires_at": {
+					"name": "refresh_token_expires_at",
+					"type": "timestamp with time zone",
+					"primaryKey": false,
+					"notNull": false
+				},
+				"scope": {
+					"name": "scope",
+					"type": "text",
+					"primaryKey": false,
+					"notNull": false
+				},
+				"password": {
+					"name": "password",
+					"type": "text",
+					"primaryKey": false,
+					"notNull": false
+				},
+				"created_at": {
+					"name": "created_at",
+					"type": "timestamp with time zone",
+					"primaryKey": false,
+					"notNull": true,
+					"default": "now()"
+				},
+				"updated_at": {
+					"name": "updated_at",
+					"type": "timestamp with time zone",
+					"primaryKey": false,
+					"notNull": true,
+					"default": "now()"
+				}
+			},
+			"indexes": {
+				"accounts_user_id_index": {
+					"name": "accounts_user_id_index",
+					"columns": [
+						{
+							"expression": "user_id",
+							"isExpression": false,
+							"asc": true,
+							"nulls": "last"
+						}
+					],
+					"isUnique": false,
+					"concurrently": false,
+					"method": "btree",
+					"with": {}
+				}
+			},
+			"foreignKeys": {
+				"accounts_user_id_users_id_fk": {
+					"name": "accounts_user_id_users_id_fk",
+					"tableFrom": "accounts",
+					"tableTo": "users",
+					"columnsFrom": ["user_id"],
+					"columnsTo": ["id"],
+					"onDelete": "cascade",
+					"onUpdate": "no action"
+				}
+			},
+			"compositePrimaryKeys": {},
+			"uniqueConstraints": {},
+			"policies": {},
+			"checkConstraints": {},
+			"isRLSEnabled": false
+		},
+		"public.sessions": {
+			"name": "sessions",
+			"schema": "",
+			"columns": {
+				"id": {
+					"name": "id",
+					"type": "text",
+					"primaryKey": true,
+					"notNull": true
+				},
+				"expires_at": {
+					"name": "expires_at",
+					"type": "timestamp with time zone",
+					"primaryKey": false,
+					"notNull": true
+				},
+				"token": {
+					"name": "token",
+					"type": "text",
+					"primaryKey": false,
+					"notNull": true
+				},
+				"ip_address": {
+					"name": "ip_address",
+					"type": "text",
+					"primaryKey": false,
+					"notNull": false
+				},
+				"user_agent": {
+					"name": "user_agent",
+					"type": "text",
+					"primaryKey": false,
+					"notNull": false
+				},
+				"user_id": {
+					"name": "user_id",
+					"type": "text",
+					"primaryKey": false,
+					"notNull": true
+				},
+				"impersonated_by": {
+					"name": "impersonated_by",
+					"type": "text",
+					"primaryKey": false,
+					"notNull": false
+				},
+				"created_at": {
+					"name": "created_at",
+					"type": "timestamp with time zone",
+					"primaryKey": false,
+					"notNull": true,
+					"default": "now()"
+				},
+				"updated_at": {
+					"name": "updated_at",
+					"type": "timestamp with time zone",
+					"primaryKey": false,
+					"notNull": true,
+					"default": "now()"
+				}
+			},
+			"indexes": {
+				"sessions_user_id_index": {
+					"name": "sessions_user_id_index",
+					"columns": [
+						{
+							"expression": "user_id",
+							"isExpression": false,
+							"asc": true,
+							"nulls": "last"
+						}
+					],
+					"isUnique": false,
+					"concurrently": false,
+					"method": "btree",
+					"with": {}
+				}
+			},
+			"foreignKeys": {
+				"sessions_user_id_users_id_fk": {
+					"name": "sessions_user_id_users_id_fk",
+					"tableFrom": "sessions",
+					"tableTo": "users",
+					"columnsFrom": ["user_id"],
+					"columnsTo": ["id"],
+					"onDelete": "cascade",
+					"onUpdate": "no action"
+				}
+			},
+			"compositePrimaryKeys": {},
+			"uniqueConstraints": {
+				"sessions_token_unique": {
+					"name": "sessions_token_unique",
+					"nullsNotDistinct": false,
+					"columns": ["token"]
+				}
+			},
+			"policies": {},
+			"checkConstraints": {},
+			"isRLSEnabled": false
+		},
+		"public.users": {
+			"name": "users",
+			"schema": "",
+			"columns": {
+				"id": {
+					"name": "id",
+					"type": "text",
+					"primaryKey": true,
+					"notNull": true
+				},
+				"name": {
+					"name": "name",
+					"type": "text",
+					"primaryKey": false,
+					"notNull": true
+				},
+				"email": {
+					"name": "email",
+					"type": "text",
+					"primaryKey": false,
+					"notNull": true
+				},
+				"email_verified": {
+					"name": "email_verified",
+					"type": "boolean",
+					"primaryKey": false,
+					"notNull": true,
+					"default": false
+				},
+				"image": {
+					"name": "image",
+					"type": "text",
+					"primaryKey": false,
+					"notNull": false
+				},
+				"role": {
+					"name": "role",
+					"type": "text",
+					"primaryKey": false,
+					"notNull": true,
+					"default": "'user'"
+				},
+				"banned": {
+					"name": "banned",
+					"type": "boolean",
+					"primaryKey": false,
+					"notNull": true,
+					"default": false
+				},
+				"ban_reason": {
+					"name": "ban_reason",
+					"type": "text",
+					"primaryKey": false,
+					"notNull": false
+				},
+				"ban_expires": {
+					"name": "ban_expires",
+					"type": "timestamp with time zone",
+					"primaryKey": false,
+					"notNull": false
+				},
+				"created_at": {
+					"name": "created_at",
+					"type": "timestamp with time zone",
+					"primaryKey": false,
+					"notNull": true,
+					"default": "now()"
+				},
+				"updated_at": {
+					"name": "updated_at",
+					"type": "timestamp with time zone",
+					"primaryKey": false,
+					"notNull": true,
+					"default": "now()"
+				}
+			},
+			"indexes": {},
+			"foreignKeys": {},
+			"compositePrimaryKeys": {},
+			"uniqueConstraints": {
+				"users_email_unique": {
+					"name": "users_email_unique",
+					"nullsNotDistinct": false,
+					"columns": ["email"]
+				}
+			},
+			"policies": {},
+			"checkConstraints": {},
+			"isRLSEnabled": false
+		},
+		"public.verifications": {
+			"name": "verifications",
+			"schema": "",
+			"columns": {
+				"id": {
+					"name": "id",
+					"type": "text",
+					"primaryKey": true,
+					"notNull": true
+				},
+				"identifier": {
+					"name": "identifier",
+					"type": "text",
+					"primaryKey": false,
+					"notNull": true
+				},
+				"value": {
+					"name": "value",
+					"type": "text",
+					"primaryKey": false,
+					"notNull": true
+				},
+				"expires_at": {
+					"name": "expires_at",
+					"type": "timestamp with time zone",
+					"primaryKey": false,
+					"notNull": true
+				},
+				"created_at": {
+					"name": "created_at",
+					"type": "timestamp with time zone",
+					"primaryKey": false,
+					"notNull": true,
+					"default": "now()"
+				},
+				"updated_at": {
+					"name": "updated_at",
+					"type": "timestamp with time zone",
+					"primaryKey": false,
+					"notNull": true,
+					"default": "now()"
+				}
+			},
+			"indexes": {
+				"verifications_identifier_index": {
+					"name": "verifications_identifier_index",
+					"columns": [
+						{
+							"expression": "identifier",
+							"isExpression": false,
+							"asc": true,
+							"nulls": "last"
+						}
+					],
+					"isUnique": false,
+					"concurrently": false,
+					"method": "btree",
+					"with": {}
+				}
+			},
+			"foreignKeys": {},
+			"compositePrimaryKeys": {},
+			"uniqueConstraints": {},
+			"policies": {},
+			"checkConstraints": {},
+			"isRLSEnabled": false
+		},
+		"public.formats": {
+			"name": "formats",
+			"schema": "",
+			"columns": {
+				"id": {
+					"name": "id",
+					"type": "text",
+					"primaryKey": true,
+					"notNull": true
+				},
+				"name": {
+					"name": "name",
+					"type": "text",
+					"primaryKey": false,
+					"notNull": true
+				},
+				"game": {
+					"name": "game",
+					"type": "game",
+					"typeSchema": "public",
+					"primaryKey": false,
+					"notNull": true
+				},
+				"regulation": {
+					"name": "regulation",
+					"type": "text",
+					"primaryKey": false,
+					"notNull": true
+				},
+				"showdown_ids": {
+					"name": "showdown_ids",
+					"type": "text[]",
+					"primaryKey": false,
+					"notNull": true,
+					"default": "'{}'::text[]"
+				},
+				"is_active": {
+					"name": "is_active",
+					"type": "boolean",
+					"primaryKey": false,
+					"notNull": true,
+					"default": true
+				},
+				"created_at": {
+					"name": "created_at",
+					"type": "timestamp with time zone",
+					"primaryKey": false,
+					"notNull": true,
+					"default": "now()"
+				}
+			},
+			"indexes": {},
+			"foreignKeys": {},
+			"compositePrimaryKeys": {},
+			"uniqueConstraints": {
+				"formats_name_unique": {
+					"name": "formats_name_unique",
+					"nullsNotDistinct": false,
+					"columns": ["name"]
+				}
+			},
+			"policies": {},
+			"checkConstraints": {},
+			"isRLSEnabled": false
+		},
+		"public.items": {
+			"name": "items",
+			"schema": "",
+			"columns": {
+				"id": {
+					"name": "id",
+					"type": "text",
+					"primaryKey": true,
+					"notNull": true
+				},
+				"num": {
+					"name": "num",
+					"type": "integer",
+					"primaryKey": false,
+					"notNull": true
+				},
+				"name": {
+					"name": "name",
+					"type": "text",
+					"primaryKey": false,
+					"notNull": true
+				},
+				"sprite_num": {
+					"name": "sprite_num",
+					"type": "integer",
+					"primaryKey": false,
+					"notNull": true
+				},
+				"mega_evolves_to": {
+					"name": "mega_evolves_to",
+					"type": "text",
+					"primaryKey": false,
+					"notNull": false
+				},
+				"champions": {
+					"name": "champions",
+					"type": "boolean",
+					"primaryKey": false,
+					"notNull": true,
+					"default": false
+				},
+				"is_nonstandard": {
+					"name": "is_nonstandard",
+					"type": "text",
+					"primaryKey": false,
+					"notNull": false
+				},
+				"updated_at": {
+					"name": "updated_at",
+					"type": "timestamp with time zone",
+					"primaryKey": false,
+					"notNull": true,
+					"default": "now()"
+				}
+			},
+			"indexes": {},
+			"foreignKeys": {},
+			"compositePrimaryKeys": {},
+			"uniqueConstraints": {
+				"items_name_unique": {
+					"name": "items_name_unique",
+					"nullsNotDistinct": false,
+					"columns": ["name"]
+				}
+			},
+			"policies": {},
+			"checkConstraints": {},
+			"isRLSEnabled": false
+		},
+		"public.moves": {
+			"name": "moves",
+			"schema": "",
+			"columns": {
+				"id": {
+					"name": "id",
+					"type": "text",
+					"primaryKey": true,
+					"notNull": true
+				},
+				"num": {
+					"name": "num",
+					"type": "integer",
+					"primaryKey": false,
+					"notNull": true
+				},
+				"name": {
+					"name": "name",
+					"type": "text",
+					"primaryKey": false,
+					"notNull": true
+				},
+				"type": {
+					"name": "type",
+					"type": "text",
+					"primaryKey": false,
+					"notNull": true
+				},
+				"category": {
+					"name": "category",
+					"type": "text",
+					"primaryKey": false,
+					"notNull": true
+				},
+				"is_nonstandard": {
+					"name": "is_nonstandard",
+					"type": "text",
+					"primaryKey": false,
+					"notNull": false
+				},
+				"updated_at": {
+					"name": "updated_at",
+					"type": "timestamp with time zone",
+					"primaryKey": false,
+					"notNull": true,
+					"default": "now()"
+				}
+			},
+			"indexes": {
+				"moves_name_lower_idx": {
+					"name": "moves_name_lower_idx",
+					"columns": [
+						{
+							"expression": "lower(\"name\")",
+							"asc": true,
+							"isExpression": true,
+							"nulls": "last"
+						}
+					],
+					"isUnique": false,
+					"concurrently": false,
+					"method": "btree",
+					"with": {}
+				}
+			},
+			"foreignKeys": {},
+			"compositePrimaryKeys": {},
+			"uniqueConstraints": {
+				"moves_name_unique": {
+					"name": "moves_name_unique",
+					"nullsNotDistinct": false,
+					"columns": ["name"]
+				}
+			},
+			"policies": {},
+			"checkConstraints": {},
+			"isRLSEnabled": false
+		},
+		"public.species": {
+			"name": "species",
+			"schema": "",
+			"columns": {
+				"id": {
+					"name": "id",
+					"type": "text",
+					"primaryKey": true,
+					"notNull": true
+				},
+				"num": {
+					"name": "num",
+					"type": "integer",
+					"primaryKey": false,
+					"notNull": true
+				},
+				"name": {
+					"name": "name",
+					"type": "text",
+					"primaryKey": false,
+					"notNull": true
+				},
+				"base_species": {
+					"name": "base_species",
+					"type": "text",
+					"primaryKey": false,
+					"notNull": true
+				},
+				"forme": {
+					"name": "forme",
+					"type": "text",
+					"primaryKey": false,
+					"notNull": false
+				},
+				"types": {
+					"name": "types",
+					"type": "text[]",
+					"primaryKey": false,
+					"notNull": true
+				},
+				"sprite_id": {
+					"name": "sprite_id",
+					"type": "text",
+					"primaryKey": false,
+					"notNull": true
+				},
+				"is_mega": {
+					"name": "is_mega",
+					"type": "boolean",
+					"primaryKey": false,
+					"notNull": true,
+					"default": false
+				},
+				"same_as": {
+					"name": "same_as",
+					"type": "text",
+					"primaryKey": false,
+					"notNull": false
+				},
+				"out_of_battle": {
+					"name": "out_of_battle",
+					"type": "text",
+					"primaryKey": false,
+					"notNull": false
+				},
+				"is_cosmetic": {
+					"name": "is_cosmetic",
+					"type": "boolean",
+					"primaryKey": false,
+					"notNull": true,
+					"default": false
+				},
+				"abilities": {
+					"name": "abilities",
+					"type": "text[]",
+					"primaryKey": false,
+					"notNull": true,
+					"default": "'{}'::text[]"
+				},
+				"is_nonstandard": {
+					"name": "is_nonstandard",
+					"type": "text",
+					"primaryKey": false,
+					"notNull": false
+				},
+				"updated_at": {
+					"name": "updated_at",
+					"type": "timestamp with time zone",
+					"primaryKey": false,
+					"notNull": true,
+					"default": "now()"
+				}
+			},
+			"indexes": {
+				"species_base_species_index": {
+					"name": "species_base_species_index",
+					"columns": [
+						{
+							"expression": "base_species",
+							"isExpression": false,
+							"asc": true,
+							"nulls": "last"
+						}
+					],
+					"isUnique": false,
+					"concurrently": false,
+					"method": "btree",
+					"with": {}
+				},
+				"species_name_lower_idx": {
+					"name": "species_name_lower_idx",
+					"columns": [
+						{
+							"expression": "lower(\"name\")",
+							"asc": true,
+							"isExpression": true,
+							"nulls": "last"
+						}
+					],
+					"isUnique": false,
+					"concurrently": false,
+					"method": "btree",
+					"with": {}
+				}
+			},
+			"foreignKeys": {},
+			"compositePrimaryKeys": {},
+			"uniqueConstraints": {
+				"species_name_unique": {
+					"name": "species_name_unique",
+					"nullsNotDistinct": false,
+					"columns": ["name"]
+				}
+			},
+			"policies": {},
+			"checkConstraints": {},
+			"isRLSEnabled": false
+		},
+		"public.player_aliases": {
+			"name": "player_aliases",
+			"schema": "",
+			"columns": {
+				"id": {
+					"name": "id",
+					"type": "uuid",
+					"primaryKey": true,
+					"notNull": true,
+					"default": "gen_random_uuid()"
+				},
+				"user_id": {
+					"name": "user_id",
+					"type": "text",
+					"primaryKey": false,
+					"notNull": true
+				},
+				"platform": {
+					"name": "platform",
+					"type": "player_platform",
+					"typeSchema": "public",
+					"primaryKey": false,
+					"notNull": true
+				},
+				"handle": {
+					"name": "handle",
+					"type": "text",
+					"primaryKey": false,
+					"notNull": true
+				},
+				"created_at": {
+					"name": "created_at",
+					"type": "timestamp with time zone",
+					"primaryKey": false,
+					"notNull": true,
+					"default": "now()"
+				}
+			},
+			"indexes": {
+				"player_aliases_user_platform_handle_unique": {
+					"name": "player_aliases_user_platform_handle_unique",
+					"columns": [
+						{
+							"expression": "user_id",
+							"isExpression": false,
+							"asc": true,
+							"nulls": "last"
+						},
+						{
+							"expression": "platform",
+							"isExpression": false,
+							"asc": true,
+							"nulls": "last"
+						},
+						{
+							"expression": "lower(\"handle\")",
+							"asc": true,
+							"isExpression": true,
+							"nulls": "last"
+						}
+					],
+					"isUnique": true,
+					"concurrently": false,
+					"method": "btree",
+					"with": {}
+				}
+			},
+			"foreignKeys": {
+				"player_aliases_user_id_users_id_fk": {
+					"name": "player_aliases_user_id_users_id_fk",
+					"tableFrom": "player_aliases",
+					"tableTo": "users",
+					"columnsFrom": ["user_id"],
+					"columnsTo": ["id"],
+					"onDelete": "cascade",
+					"onUpdate": "no action"
+				}
+			},
+			"compositePrimaryKeys": {},
+			"uniqueConstraints": {},
+			"policies": {},
+			"checkConstraints": {},
+			"isRLSEnabled": false
+		},
+		"public.team_members": {
+			"name": "team_members",
+			"schema": "",
+			"columns": {
+				"team_id": {
+					"name": "team_id",
+					"type": "uuid",
+					"primaryKey": false,
+					"notNull": true
+				},
+				"slot": {
+					"name": "slot",
+					"type": "smallint",
+					"primaryKey": false,
+					"notNull": true
+				},
+				"species_id": {
+					"name": "species_id",
+					"type": "text",
+					"primaryKey": false,
+					"notNull": true
+				},
+				"nickname": {
+					"name": "nickname",
+					"type": "text",
+					"primaryKey": false,
+					"notNull": false
+				},
+				"item": {
+					"name": "item",
+					"type": "text",
+					"primaryKey": false,
+					"notNull": false
+				},
+				"ability": {
+					"name": "ability",
+					"type": "text",
+					"primaryKey": false,
+					"notNull": false
+				},
+				"nature": {
+					"name": "nature",
+					"type": "text",
+					"primaryKey": false,
+					"notNull": false
+				},
+				"evs": {
+					"name": "evs",
+					"type": "jsonb",
+					"primaryKey": false,
+					"notNull": false
+				},
+				"ivs": {
+					"name": "ivs",
+					"type": "jsonb",
+					"primaryKey": false,
+					"notNull": false
+				},
+				"moves": {
+					"name": "moves",
+					"type": "text[]",
+					"primaryKey": false,
+					"notNull": true,
+					"default": "'{}'::text[]"
+				}
+			},
+			"indexes": {
+				"team_members_team_species_unique": {
+					"name": "team_members_team_species_unique",
+					"columns": [
+						{
+							"expression": "team_id",
+							"isExpression": false,
+							"asc": true,
+							"nulls": "last"
+						},
+						{
+							"expression": "species_id",
+							"isExpression": false,
+							"asc": true,
+							"nulls": "last"
+						}
+					],
+					"isUnique": true,
+					"concurrently": false,
+					"method": "btree",
+					"with": {}
+				}
+			},
+			"foreignKeys": {
+				"team_members_team_id_teams_id_fk": {
+					"name": "team_members_team_id_teams_id_fk",
+					"tableFrom": "team_members",
+					"tableTo": "teams",
+					"columnsFrom": ["team_id"],
+					"columnsTo": ["id"],
+					"onDelete": "cascade",
+					"onUpdate": "no action"
+				},
+				"team_members_species_id_species_id_fk": {
+					"name": "team_members_species_id_species_id_fk",
+					"tableFrom": "team_members",
+					"tableTo": "species",
+					"columnsFrom": ["species_id"],
+					"columnsTo": ["id"],
+					"onDelete": "restrict",
+					"onUpdate": "no action"
+				}
+			},
+			"compositePrimaryKeys": {
+				"team_members_team_id_slot_pk": {
+					"name": "team_members_team_id_slot_pk",
+					"columns": ["team_id", "slot"]
+				}
+			},
+			"uniqueConstraints": {},
+			"policies": {},
+			"checkConstraints": {
+				"team_members_slot_range": {
+					"name": "team_members_slot_range",
+					"value": "\"team_members\".\"slot\" between 1 and 6"
+				},
+				"team_members_moves_max_4": {
+					"name": "team_members_moves_max_4",
+					"value": "coalesce(array_length(\"team_members\".\"moves\", 1), 0) <= 4"
+				}
+			},
+			"isRLSEnabled": false
+		},
+		"public.teams": {
+			"name": "teams",
+			"schema": "",
+			"columns": {
+				"id": {
+					"name": "id",
+					"type": "uuid",
+					"primaryKey": true,
+					"notNull": true,
+					"default": "gen_random_uuid()"
+				},
+				"user_id": {
+					"name": "user_id",
+					"type": "text",
+					"primaryKey": false,
+					"notNull": true
+				},
+				"format_id": {
+					"name": "format_id",
+					"type": "text",
+					"primaryKey": false,
+					"notNull": true
+				},
+				"name": {
+					"name": "name",
+					"type": "text",
+					"primaryKey": false,
+					"notNull": true
+				},
+				"paste_url": {
+					"name": "paste_url",
+					"type": "text",
+					"primaryKey": false,
+					"notNull": false
+				},
+				"paste_text": {
+					"name": "paste_text",
+					"type": "text",
+					"primaryKey": false,
+					"notNull": false
+				},
+				"is_active": {
+					"name": "is_active",
+					"type": "boolean",
+					"primaryKey": false,
+					"notNull": true,
+					"default": false
+				},
+				"archived_at": {
+					"name": "archived_at",
+					"type": "timestamp with time zone",
+					"primaryKey": false,
+					"notNull": false
+				},
+				"created_at": {
+					"name": "created_at",
+					"type": "timestamp with time zone",
+					"primaryKey": false,
+					"notNull": true,
+					"default": "now()"
+				},
+				"updated_at": {
+					"name": "updated_at",
+					"type": "timestamp with time zone",
+					"primaryKey": false,
+					"notNull": true,
+					"default": "now()"
+				}
+			},
+			"indexes": {
+				"teams_user_id_index": {
+					"name": "teams_user_id_index",
+					"columns": [
+						{
+							"expression": "user_id",
+							"isExpression": false,
+							"asc": true,
+							"nulls": "last"
+						}
+					],
+					"isUnique": false,
+					"concurrently": false,
+					"method": "btree",
+					"with": {}
+				},
+				"teams_one_active_per_user": {
+					"name": "teams_one_active_per_user",
+					"columns": [
+						{
+							"expression": "user_id",
+							"isExpression": false,
+							"asc": true,
+							"nulls": "last"
+						}
+					],
+					"isUnique": true,
+					"where": "\"teams\".\"is_active\"",
+					"concurrently": false,
+					"method": "btree",
+					"with": {}
+				}
+			},
+			"foreignKeys": {
+				"teams_user_id_users_id_fk": {
+					"name": "teams_user_id_users_id_fk",
+					"tableFrom": "teams",
+					"tableTo": "users",
+					"columnsFrom": ["user_id"],
+					"columnsTo": ["id"],
+					"onDelete": "cascade",
+					"onUpdate": "no action"
+				},
+				"teams_format_id_formats_id_fk": {
+					"name": "teams_format_id_formats_id_fk",
+					"tableFrom": "teams",
+					"tableTo": "formats",
+					"columnsFrom": ["format_id"],
+					"columnsTo": ["id"],
+					"onDelete": "restrict",
+					"onUpdate": "no action"
+				}
+			},
+			"compositePrimaryKeys": {},
+			"uniqueConstraints": {},
+			"policies": {},
+			"checkConstraints": {
+				"teams_archived_not_active": {
+					"name": "teams_archived_not_active",
+					"value": "not (\"teams\".\"is_active\" and \"teams\".\"archived_at\" is not null)"
+				},
+				"teams_name_length": {
+					"name": "teams_name_length",
+					"value": "char_length(\"teams\".\"name\") between 1 and 60"
+				}
+			},
+			"isRLSEnabled": false
+		},
+		"public.import_job_replays": {
+			"name": "import_job_replays",
+			"schema": "",
+			"columns": {
+				"job_id": {
+					"name": "job_id",
+					"type": "uuid",
+					"primaryKey": false,
+					"notNull": true
+				},
+				"position": {
+					"name": "position",
+					"type": "integer",
+					"primaryKey": false,
+					"notNull": true
+				},
+				"url": {
+					"name": "url",
+					"type": "text",
+					"primaryKey": false,
+					"notNull": true
+				},
+				"status": {
+					"name": "status",
+					"type": "import_replay_status",
+					"typeSchema": "public",
+					"primaryKey": false,
+					"notNull": true,
+					"default": "'PENDING'"
+				},
+				"error_code": {
+					"name": "error_code",
+					"type": "text",
+					"primaryKey": false,
+					"notNull": false
+				},
+				"error_message": {
+					"name": "error_message",
+					"type": "text",
+					"primaryKey": false,
+					"notNull": false
+				},
+				"processed_at": {
+					"name": "processed_at",
+					"type": "timestamp with time zone",
+					"primaryKey": false,
+					"notNull": false
+				}
+			},
+			"indexes": {
+				"import_job_replays_job_id_status_position_index": {
+					"name": "import_job_replays_job_id_status_position_index",
+					"columns": [
+						{
+							"expression": "job_id",
+							"isExpression": false,
+							"asc": true,
+							"nulls": "last"
+						},
+						{
+							"expression": "status",
+							"isExpression": false,
+							"asc": true,
+							"nulls": "last"
+						},
+						{
+							"expression": "position",
+							"isExpression": false,
+							"asc": true,
+							"nulls": "last"
+						}
+					],
+					"isUnique": false,
+					"concurrently": false,
+					"method": "btree",
+					"with": {}
+				}
+			},
+			"foreignKeys": {
+				"import_job_replays_job_id_import_jobs_id_fk": {
+					"name": "import_job_replays_job_id_import_jobs_id_fk",
+					"tableFrom": "import_job_replays",
+					"tableTo": "import_jobs",
+					"columnsFrom": ["job_id"],
+					"columnsTo": ["id"],
+					"onDelete": "cascade",
+					"onUpdate": "no action"
+				}
+			},
+			"compositePrimaryKeys": {
+				"import_job_replays_job_id_position_pk": {
+					"name": "import_job_replays_job_id_position_pk",
+					"columns": ["job_id", "position"]
+				}
+			},
+			"uniqueConstraints": {},
+			"policies": {},
+			"checkConstraints": {
+				"import_job_replays_error_when_failed": {
+					"name": "import_job_replays_error_when_failed",
+					"value": "(\"import_job_replays\".\"status\" = 'FAILED') = (\"import_job_replays\".\"error_code\" is not null)"
+				}
+			},
+			"isRLSEnabled": false
+		},
+		"public.import_jobs": {
+			"name": "import_jobs",
+			"schema": "",
+			"columns": {
+				"id": {
+					"name": "id",
+					"type": "uuid",
+					"primaryKey": true,
+					"notNull": true,
+					"default": "gen_random_uuid()"
+				},
+				"user_id": {
+					"name": "user_id",
+					"type": "text",
+					"primaryKey": false,
+					"notNull": true
+				},
+				"team_id": {
+					"name": "team_id",
+					"type": "uuid",
+					"primaryKey": false,
+					"notNull": false
+				},
+				"kind": {
+					"name": "kind",
+					"type": "import_job_kind",
+					"typeSchema": "public",
+					"primaryKey": false,
+					"notNull": true
+				},
+				"status": {
+					"name": "status",
+					"type": "import_job_status",
+					"typeSchema": "public",
+					"primaryKey": false,
+					"notNull": true,
+					"default": "'QUEUED'"
+				},
+				"payload": {
+					"name": "payload",
+					"type": "jsonb",
+					"primaryKey": false,
+					"notNull": false
+				},
+				"total": {
+					"name": "total",
+					"type": "integer",
+					"primaryKey": false,
+					"notNull": true,
+					"default": 0
+				},
+				"processed": {
+					"name": "processed",
+					"type": "integer",
+					"primaryKey": false,
+					"notNull": true,
+					"default": 0
+				},
+				"imported": {
+					"name": "imported",
+					"type": "integer",
+					"primaryKey": false,
+					"notNull": true,
+					"default": 0
+				},
+				"skipped": {
+					"name": "skipped",
+					"type": "integer",
+					"primaryKey": false,
+					"notNull": true,
+					"default": 0
+				},
+				"failed": {
+					"name": "failed",
+					"type": "integer",
+					"primaryKey": false,
+					"notNull": true,
+					"default": 0
+				},
+				"error_code": {
+					"name": "error_code",
+					"type": "text",
+					"primaryKey": false,
+					"notNull": false
+				},
+				"error_message": {
+					"name": "error_message",
+					"type": "text",
+					"primaryKey": false,
+					"notNull": false
+				},
+				"created_at": {
+					"name": "created_at",
+					"type": "timestamp with time zone",
+					"primaryKey": false,
+					"notNull": true,
+					"default": "now()"
+				},
+				"started_at": {
+					"name": "started_at",
+					"type": "timestamp with time zone",
+					"primaryKey": false,
+					"notNull": false
+				},
+				"heartbeat_at": {
+					"name": "heartbeat_at",
+					"type": "timestamp with time zone",
+					"primaryKey": false,
+					"notNull": false
+				},
+				"attempts": {
+					"name": "attempts",
+					"type": "smallint",
+					"primaryKey": false,
+					"notNull": true,
+					"default": 0
+				},
+				"finished_at": {
+					"name": "finished_at",
+					"type": "timestamp with time zone",
+					"primaryKey": false,
+					"notNull": false
+				}
+			},
+			"indexes": {
+				"import_jobs_user_id_created_at_index": {
+					"name": "import_jobs_user_id_created_at_index",
+					"columns": [
+						{
+							"expression": "user_id",
+							"isExpression": false,
+							"asc": true,
+							"nulls": "last"
+						},
+						{
+							"expression": "created_at",
+							"isExpression": false,
+							"asc": true,
+							"nulls": "last"
+						}
+					],
+					"isUnique": false,
+					"concurrently": false,
+					"method": "btree",
+					"with": {}
+				},
+				"import_jobs_team_id_index": {
+					"name": "import_jobs_team_id_index",
+					"columns": [
+						{
+							"expression": "team_id",
+							"isExpression": false,
+							"asc": true,
+							"nulls": "last"
+						}
+					],
+					"isUnique": false,
+					"concurrently": false,
+					"method": "btree",
+					"with": {}
+				},
+				"import_jobs_one_running_per_user": {
+					"name": "import_jobs_one_running_per_user",
+					"columns": [
+						{
+							"expression": "user_id",
+							"isExpression": false,
+							"asc": true,
+							"nulls": "last"
+						}
+					],
+					"isUnique": true,
+					"where": "\"import_jobs\".\"status\" = 'RUNNING'",
+					"concurrently": false,
+					"method": "btree",
+					"with": {}
+				},
+				"import_jobs_queued_index": {
+					"name": "import_jobs_queued_index",
+					"columns": [
+						{
+							"expression": "user_id",
+							"isExpression": false,
+							"asc": true,
+							"nulls": "last"
+						},
+						{
+							"expression": "created_at",
+							"isExpression": false,
+							"asc": true,
+							"nulls": "last"
+						}
+					],
+					"isUnique": false,
+					"where": "\"import_jobs\".\"status\" = 'QUEUED'",
+					"concurrently": false,
+					"method": "btree",
+					"with": {}
+				}
+			},
+			"foreignKeys": {
+				"import_jobs_user_id_users_id_fk": {
+					"name": "import_jobs_user_id_users_id_fk",
+					"tableFrom": "import_jobs",
+					"tableTo": "users",
+					"columnsFrom": ["user_id"],
+					"columnsTo": ["id"],
+					"onDelete": "cascade",
+					"onUpdate": "no action"
+				},
+				"import_jobs_team_id_teams_id_fk": {
+					"name": "import_jobs_team_id_teams_id_fk",
+					"tableFrom": "import_jobs",
+					"tableTo": "teams",
+					"columnsFrom": ["team_id"],
+					"columnsTo": ["id"],
+					"onDelete": "cascade",
+					"onUpdate": "no action"
+				}
+			},
+			"compositePrimaryKeys": {},
+			"uniqueConstraints": {},
+			"policies": {},
+			"checkConstraints": {
+				"import_jobs_counts_non_negative": {
+					"name": "import_jobs_counts_non_negative",
+					"value": "least(\"import_jobs\".\"total\", \"import_jobs\".\"processed\", \"import_jobs\".\"imported\", \"import_jobs\".\"skipped\", \"import_jobs\".\"failed\") >= 0"
+				}
+			},
+			"isRLSEnabled": false
+		},
+		"public.replays": {
+			"name": "replays",
+			"schema": "",
+			"columns": {
+				"id": {
+					"name": "id",
+					"type": "text",
+					"primaryKey": true,
+					"notNull": true
+				},
+				"format_id": {
+					"name": "format_id",
+					"type": "text",
+					"primaryKey": false,
+					"notNull": true
+				},
+				"players": {
+					"name": "players",
+					"type": "text[]",
+					"primaryKey": false,
+					"notNull": true
+				},
+				"uploaded_at": {
+					"name": "uploaded_at",
+					"type": "timestamp with time zone",
+					"primaryKey": false,
+					"notNull": true
+				},
+				"rating": {
+					"name": "rating",
+					"type": "integer",
+					"primaryKey": false,
+					"notNull": false
+				},
+				"password": {
+					"name": "password",
+					"type": "text",
+					"primaryKey": false,
+					"notNull": false
+				},
+				"log": {
+					"name": "log",
+					"type": "text",
+					"primaryKey": false,
+					"notNull": true
+				},
+				"raw": {
+					"name": "raw",
+					"type": "jsonb",
+					"primaryKey": false,
+					"notNull": true
+				},
+				"best_of_set_id": {
+					"name": "best_of_set_id",
+					"type": "text",
+					"primaryKey": false,
+					"notNull": false
+				},
+				"parser_version": {
+					"name": "parser_version",
+					"type": "smallint",
+					"primaryKey": false,
+					"notNull": true
+				},
+				"created_at": {
+					"name": "created_at",
+					"type": "timestamp with time zone",
+					"primaryKey": false,
+					"notNull": true,
+					"default": "now()"
+				}
+			},
+			"indexes": {
+				"replays_uploaded_at_index": {
+					"name": "replays_uploaded_at_index",
+					"columns": [
+						{
+							"expression": "uploaded_at",
+							"isExpression": false,
+							"asc": true,
+							"nulls": "last"
+						}
+					],
+					"isUnique": false,
+					"concurrently": false,
+					"method": "btree",
+					"with": {}
+				},
+				"replays_best_of_set_id_index": {
+					"name": "replays_best_of_set_id_index",
+					"columns": [
+						{
+							"expression": "best_of_set_id",
+							"isExpression": false,
+							"asc": true,
+							"nulls": "last"
+						}
+					],
+					"isUnique": false,
+					"concurrently": false,
+					"method": "btree",
+					"with": {}
+				}
+			},
+			"foreignKeys": {},
+			"compositePrimaryKeys": {},
+			"uniqueConstraints": {},
+			"policies": {},
+			"checkConstraints": {},
+			"isRLSEnabled": false
+		},
+		"public.tournament_entries": {
+			"name": "tournament_entries",
+			"schema": "",
+			"columns": {
+				"user_id": {
+					"name": "user_id",
+					"type": "text",
+					"primaryKey": false,
+					"notNull": true
+				},
+				"tournament_id": {
+					"name": "tournament_id",
+					"type": "uuid",
+					"primaryKey": false,
+					"notNull": true
+				},
+				"team_id": {
+					"name": "team_id",
+					"type": "uuid",
+					"primaryKey": false,
+					"notNull": true
+				},
+				"player": {
+					"name": "player",
+					"type": "text",
+					"primaryKey": false,
+					"notNull": true
+				},
+				"player_name": {
+					"name": "player_name",
+					"type": "text",
+					"primaryKey": false,
+					"notNull": true
+				},
+				"followed": {
+					"name": "followed",
+					"type": "boolean",
+					"primaryKey": false,
+					"notNull": true,
+					"default": false
+				},
+				"placing": {
+					"name": "placing",
+					"type": "integer",
+					"primaryKey": false,
+					"notNull": false
+				},
+				"wins": {
+					"name": "wins",
+					"type": "integer",
+					"primaryKey": false,
+					"notNull": true,
+					"default": 0
+				},
+				"losses": {
+					"name": "losses",
+					"type": "integer",
+					"primaryKey": false,
+					"notNull": true,
+					"default": 0
+				},
+				"ties": {
+					"name": "ties",
+					"type": "integer",
+					"primaryKey": false,
+					"notNull": true,
+					"default": 0
+				},
+				"dropped_round": {
+					"name": "dropped_round",
+					"type": "integer",
+					"primaryKey": false,
+					"notNull": false
+				},
+				"synced_at": {
+					"name": "synced_at",
+					"type": "timestamp with time zone",
+					"primaryKey": false,
+					"notNull": false
+				},
+				"created_at": {
+					"name": "created_at",
+					"type": "timestamp with time zone",
+					"primaryKey": false,
+					"notNull": true,
+					"default": "now()"
+				}
+			},
+			"indexes": {
+				"tournament_entries_tournament_id_index": {
+					"name": "tournament_entries_tournament_id_index",
+					"columns": [
+						{
+							"expression": "tournament_id",
+							"isExpression": false,
+							"asc": true,
+							"nulls": "last"
+						}
+					],
+					"isUnique": false,
+					"concurrently": false,
+					"method": "btree",
+					"with": {}
+				},
+				"tournament_entries_team_id_index": {
+					"name": "tournament_entries_team_id_index",
+					"columns": [
+						{
+							"expression": "team_id",
+							"isExpression": false,
+							"asc": true,
+							"nulls": "last"
+						}
+					],
+					"isUnique": false,
+					"concurrently": false,
+					"method": "btree",
+					"with": {}
+				},
+				"tournament_entries_followed_index": {
+					"name": "tournament_entries_followed_index",
+					"columns": [
+						{
+							"expression": "user_id",
+							"isExpression": false,
+							"asc": true,
+							"nulls": "last"
+						}
+					],
+					"isUnique": false,
+					"where": "\"tournament_entries\".\"followed\"",
+					"concurrently": false,
+					"method": "btree",
+					"with": {}
+				}
+			},
+			"foreignKeys": {
+				"tournament_entries_user_id_users_id_fk": {
+					"name": "tournament_entries_user_id_users_id_fk",
+					"tableFrom": "tournament_entries",
+					"tableTo": "users",
+					"columnsFrom": ["user_id"],
+					"columnsTo": ["id"],
+					"onDelete": "cascade",
+					"onUpdate": "no action"
+				},
+				"tournament_entries_tournament_id_tournaments_id_fk": {
+					"name": "tournament_entries_tournament_id_tournaments_id_fk",
+					"tableFrom": "tournament_entries",
+					"tableTo": "tournaments",
+					"columnsFrom": ["tournament_id"],
+					"columnsTo": ["id"],
+					"onDelete": "cascade",
+					"onUpdate": "no action"
+				},
+				"tournament_entries_team_id_teams_id_fk": {
+					"name": "tournament_entries_team_id_teams_id_fk",
+					"tableFrom": "tournament_entries",
+					"tableTo": "teams",
+					"columnsFrom": ["team_id"],
+					"columnsTo": ["id"],
+					"onDelete": "cascade",
+					"onUpdate": "no action"
+				}
+			},
+			"compositePrimaryKeys": {
+				"tournament_entries_user_id_tournament_id_pk": {
+					"name": "tournament_entries_user_id_tournament_id_pk",
+					"columns": ["user_id", "tournament_id"]
+				}
+			},
+			"uniqueConstraints": {},
+			"policies": {},
+			"checkConstraints": {
+				"tournament_entries_record_non_negative": {
+					"name": "tournament_entries_record_non_negative",
+					"value": "least(\"tournament_entries\".\"wins\", \"tournament_entries\".\"losses\", \"tournament_entries\".\"ties\") >= 0"
+				}
+			},
+			"isRLSEnabled": false
+		},
+		"public.tournaments": {
+			"name": "tournaments",
+			"schema": "",
+			"columns": {
+				"id": {
+					"name": "id",
+					"type": "uuid",
+					"primaryKey": true,
+					"notNull": true,
+					"default": "gen_random_uuid()"
+				},
+				"source": {
+					"name": "source",
+					"type": "tournament_source",
+					"typeSchema": "public",
+					"primaryKey": false,
+					"notNull": true
+				},
+				"external_id": {
+					"name": "external_id",
+					"type": "text",
+					"primaryKey": false,
+					"notNull": true
+				},
+				"name": {
+					"name": "name",
+					"type": "text",
+					"primaryKey": false,
+					"notNull": true
+				},
+				"format_id": {
+					"name": "format_id",
+					"type": "text",
+					"primaryKey": false,
+					"notNull": true
+				},
+				"starts_at": {
+					"name": "starts_at",
+					"type": "timestamp with time zone",
+					"primaryKey": false,
+					"notNull": true
+				},
+				"players": {
+					"name": "players",
+					"type": "integer",
+					"primaryKey": false,
+					"notNull": true,
+					"default": 0
+				},
+				"organizer": {
+					"name": "organizer",
+					"type": "text",
+					"primaryKey": false,
+					"notNull": false
+				},
+				"url": {
+					"name": "url",
+					"type": "text",
+					"primaryKey": false,
+					"notNull": true
+				},
+				"phases": {
+					"name": "phases",
+					"type": "jsonb",
+					"primaryKey": false,
+					"notNull": true,
+					"default": "'[]'::jsonb"
+				},
+				"finished_at": {
+					"name": "finished_at",
+					"type": "timestamp with time zone",
+					"primaryKey": false,
+					"notNull": false
+				},
+				"synced_at": {
+					"name": "synced_at",
+					"type": "timestamp with time zone",
+					"primaryKey": false,
+					"notNull": false
+				},
+				"created_at": {
+					"name": "created_at",
+					"type": "timestamp with time zone",
+					"primaryKey": false,
+					"notNull": true,
+					"default": "now()"
+				},
+				"updated_at": {
+					"name": "updated_at",
+					"type": "timestamp with time zone",
+					"primaryKey": false,
+					"notNull": true,
+					"default": "now()"
+				}
+			},
+			"indexes": {
+				"tournaments_source_external_unique": {
+					"name": "tournaments_source_external_unique",
+					"columns": [
+						{
+							"expression": "source",
+							"isExpression": false,
+							"asc": true,
+							"nulls": "last"
+						},
+						{
+							"expression": "external_id",
+							"isExpression": false,
+							"asc": true,
+							"nulls": "last"
+						}
+					],
+					"isUnique": true,
+					"concurrently": false,
+					"method": "btree",
+					"with": {}
+				},
+				"tournaments_starts_at_index": {
+					"name": "tournaments_starts_at_index",
+					"columns": [
+						{
+							"expression": "starts_at",
+							"isExpression": false,
+							"asc": true,
+							"nulls": "last"
+						}
+					],
+					"isUnique": false,
+					"concurrently": false,
+					"method": "btree",
+					"with": {}
+				}
+			},
+			"foreignKeys": {
+				"tournaments_format_id_formats_id_fk": {
+					"name": "tournaments_format_id_formats_id_fk",
+					"tableFrom": "tournaments",
+					"tableTo": "formats",
+					"columnsFrom": ["format_id"],
+					"columnsTo": ["id"],
+					"onDelete": "restrict",
+					"onUpdate": "no action"
+				}
+			},
+			"compositePrimaryKeys": {},
+			"uniqueConstraints": {},
+			"policies": {},
+			"checkConstraints": {},
+			"isRLSEnabled": false
+		},
+		"public.game_picks": {
+			"name": "game_picks",
+			"schema": "",
+			"columns": {
+				"game_id": {
+					"name": "game_id",
+					"type": "uuid",
+					"primaryKey": false,
+					"notNull": true
+				},
+				"side": {
+					"name": "side",
+					"type": "pick_side",
+					"typeSchema": "public",
+					"primaryKey": false,
+					"notNull": true
+				},
+				"pick_order": {
+					"name": "pick_order",
+					"type": "smallint",
+					"primaryKey": false,
+					"notNull": true
+				},
+				"species_id": {
+					"name": "species_id",
+					"type": "text",
+					"primaryKey": false,
+					"notNull": true
+				},
+				"mega_evolved": {
+					"name": "mega_evolved",
+					"type": "boolean",
+					"primaryKey": false,
+					"notNull": true,
+					"default": false
+				},
+				"mega_turn": {
+					"name": "mega_turn",
+					"type": "smallint",
+					"primaryKey": false,
+					"notNull": false
+				}
+			},
+			"indexes": {
+				"game_picks_game_side_species_unique": {
+					"name": "game_picks_game_side_species_unique",
+					"columns": [
+						{
+							"expression": "game_id",
+							"isExpression": false,
+							"asc": true,
+							"nulls": "last"
+						},
+						{
+							"expression": "side",
+							"isExpression": false,
+							"asc": true,
+							"nulls": "last"
+						},
+						{
+							"expression": "species_id",
+							"isExpression": false,
+							"asc": true,
+							"nulls": "last"
+						}
+					],
+					"isUnique": true,
+					"concurrently": false,
+					"method": "btree",
+					"with": {}
+				},
+				"game_picks_one_mega_per_side": {
+					"name": "game_picks_one_mega_per_side",
+					"columns": [
+						{
+							"expression": "game_id",
+							"isExpression": false,
+							"asc": true,
+							"nulls": "last"
+						},
+						{
+							"expression": "side",
+							"isExpression": false,
+							"asc": true,
+							"nulls": "last"
+						}
+					],
+					"isUnique": true,
+					"where": "\"game_picks\".\"mega_evolved\"",
+					"concurrently": false,
+					"method": "btree",
+					"with": {}
+				}
+			},
+			"foreignKeys": {
+				"game_picks_game_id_games_id_fk": {
+					"name": "game_picks_game_id_games_id_fk",
+					"tableFrom": "game_picks",
+					"tableTo": "games",
+					"columnsFrom": ["game_id"],
+					"columnsTo": ["id"],
+					"onDelete": "cascade",
+					"onUpdate": "no action"
+				},
+				"game_picks_species_id_species_id_fk": {
+					"name": "game_picks_species_id_species_id_fk",
+					"tableFrom": "game_picks",
+					"tableTo": "species",
+					"columnsFrom": ["species_id"],
+					"columnsTo": ["id"],
+					"onDelete": "restrict",
+					"onUpdate": "no action"
+				}
+			},
+			"compositePrimaryKeys": {
+				"game_picks_game_id_side_pick_order_pk": {
+					"name": "game_picks_game_id_side_pick_order_pk",
+					"columns": ["game_id", "side", "pick_order"]
+				}
+			},
+			"uniqueConstraints": {},
+			"policies": {},
+			"checkConstraints": {
+				"game_picks_order_range": {
+					"name": "game_picks_order_range",
+					"value": "\"game_picks\".\"pick_order\" between 1 and 4"
+				},
+				"game_picks_mega_turn": {
+					"name": "game_picks_mega_turn",
+					"value": "\"game_picks\".\"mega_turn\" is null or (\"game_picks\".\"mega_evolved\" and \"game_picks\".\"mega_turn\" > 0)"
+				}
+			},
+			"isRLSEnabled": false
+		},
+		"public.games": {
+			"name": "games",
+			"schema": "",
+			"columns": {
+				"id": {
+					"name": "id",
+					"type": "uuid",
+					"primaryKey": true,
+					"notNull": true,
+					"default": "gen_random_uuid()"
+				},
+				"match_id": {
+					"name": "match_id",
+					"type": "uuid",
+					"primaryKey": false,
+					"notNull": true
+				},
+				"user_id": {
+					"name": "user_id",
+					"type": "text",
+					"primaryKey": false,
+					"notNull": true
+				},
+				"game_number": {
+					"name": "game_number",
+					"type": "smallint",
+					"primaryKey": false,
+					"notNull": true
+				},
+				"result": {
+					"name": "result",
+					"type": "match_result",
+					"typeSchema": "public",
+					"primaryKey": false,
+					"notNull": false
+				},
+				"replay_id": {
+					"name": "replay_id",
+					"type": "text",
+					"primaryKey": false,
+					"notNull": false
+				},
+				"played_at": {
+					"name": "played_at",
+					"type": "timestamp with time zone",
+					"primaryKey": false,
+					"notNull": false
+				},
+				"notes": {
+					"name": "notes",
+					"type": "text",
+					"primaryKey": false,
+					"notNull": true,
+					"default": "''"
+				},
+				"reviewed_at": {
+					"name": "reviewed_at",
+					"type": "timestamp with time zone",
+					"primaryKey": false,
+					"notNull": false
+				},
+				"created_at": {
+					"name": "created_at",
+					"type": "timestamp with time zone",
+					"primaryKey": false,
+					"notNull": true,
+					"default": "now()"
+				}
+			},
+			"indexes": {
+				"games_match_number_unique": {
+					"name": "games_match_number_unique",
+					"columns": [
+						{
+							"expression": "match_id",
+							"isExpression": false,
+							"asc": true,
+							"nulls": "last"
+						},
+						{
+							"expression": "game_number",
+							"isExpression": false,
+							"asc": true,
+							"nulls": "last"
+						}
+					],
+					"isUnique": true,
+					"concurrently": false,
+					"method": "btree",
+					"with": {}
+				},
+				"games_user_replay_unique": {
+					"name": "games_user_replay_unique",
+					"columns": [
+						{
+							"expression": "user_id",
+							"isExpression": false,
+							"asc": true,
+							"nulls": "last"
+						},
+						{
+							"expression": "replay_id",
+							"isExpression": false,
+							"asc": true,
+							"nulls": "last"
+						}
+					],
+					"isUnique": true,
+					"concurrently": false,
+					"method": "btree",
+					"with": {}
+				}
+			},
+			"foreignKeys": {
+				"games_replay_id_replays_id_fk": {
+					"name": "games_replay_id_replays_id_fk",
+					"tableFrom": "games",
+					"tableTo": "replays",
+					"columnsFrom": ["replay_id"],
+					"columnsTo": ["id"],
+					"onDelete": "set null",
+					"onUpdate": "no action"
+				},
+				"games_match_id_user_id_matches_id_user_id_fk": {
+					"name": "games_match_id_user_id_matches_id_user_id_fk",
+					"tableFrom": "games",
+					"tableTo": "matches",
+					"columnsFrom": ["match_id", "user_id"],
+					"columnsTo": ["id", "user_id"],
+					"onDelete": "cascade",
+					"onUpdate": "no action"
+				}
+			},
+			"compositePrimaryKeys": {},
+			"uniqueConstraints": {},
+			"policies": {},
+			"checkConstraints": {
+				"games_number_range": {
+					"name": "games_number_range",
+					"value": "\"games\".\"game_number\" between 1 and 3"
+				}
+			},
+			"isRLSEnabled": false
+		},
+		"public.match_revisions": {
+			"name": "match_revisions",
+			"schema": "",
+			"columns": {
+				"match_id": {
+					"name": "match_id",
+					"type": "uuid",
+					"primaryKey": false,
+					"notNull": true
+				},
+				"revision": {
+					"name": "revision",
+					"type": "integer",
+					"primaryKey": false,
+					"notNull": true
+				},
+				"source": {
+					"name": "source",
+					"type": "revision_source",
+					"typeSchema": "public",
+					"primaryKey": false,
+					"notNull": true
+				},
+				"author_id": {
+					"name": "author_id",
+					"type": "text",
+					"primaryKey": false,
+					"notNull": false
+				},
+				"snapshot": {
+					"name": "snapshot",
+					"type": "jsonb",
+					"primaryKey": false,
+					"notNull": true
+				},
+				"diff": {
+					"name": "diff",
+					"type": "jsonb",
+					"primaryKey": false,
+					"notNull": false
+				},
+				"created_at": {
+					"name": "created_at",
+					"type": "timestamp with time zone",
+					"primaryKey": false,
+					"notNull": true,
+					"default": "now()"
+				}
+			},
+			"indexes": {},
+			"foreignKeys": {
+				"match_revisions_match_id_matches_id_fk": {
+					"name": "match_revisions_match_id_matches_id_fk",
+					"tableFrom": "match_revisions",
+					"tableTo": "matches",
+					"columnsFrom": ["match_id"],
+					"columnsTo": ["id"],
+					"onDelete": "cascade",
+					"onUpdate": "no action"
+				},
+				"match_revisions_author_id_users_id_fk": {
+					"name": "match_revisions_author_id_users_id_fk",
+					"tableFrom": "match_revisions",
+					"tableTo": "users",
+					"columnsFrom": ["author_id"],
+					"columnsTo": ["id"],
+					"onDelete": "set null",
+					"onUpdate": "no action"
+				}
+			},
+			"compositePrimaryKeys": {
+				"match_revisions_match_id_revision_pk": {
+					"name": "match_revisions_match_id_revision_pk",
+					"columns": ["match_id", "revision"]
+				}
+			},
+			"uniqueConstraints": {},
+			"policies": {},
+			"checkConstraints": {
+				"match_revisions_revision_positive": {
+					"name": "match_revisions_revision_positive",
+					"value": "\"match_revisions\".\"revision\" > 0"
+				}
+			},
+			"isRLSEnabled": false
+		},
+		"public.matches": {
+			"name": "matches",
+			"schema": "",
+			"columns": {
+				"id": {
+					"name": "id",
+					"type": "uuid",
+					"primaryKey": true,
+					"notNull": true,
+					"default": "gen_random_uuid()"
+				},
+				"user_id": {
+					"name": "user_id",
+					"type": "text",
+					"primaryKey": false,
+					"notNull": true
+				},
+				"team_id": {
+					"name": "team_id",
+					"type": "uuid",
+					"primaryKey": false,
+					"notNull": true
+				},
+				"format_id": {
+					"name": "format_id",
+					"type": "text",
+					"primaryKey": false,
+					"notNull": true
+				},
+				"source": {
+					"name": "source",
+					"type": "match_source",
+					"typeSchema": "public",
+					"primaryKey": false,
+					"notNull": true
+				},
+				"opponent_name": {
+					"name": "opponent_name",
+					"type": "text",
+					"primaryKey": false,
+					"notNull": true
+				},
+				"round_label": {
+					"name": "round_label",
+					"type": "text",
+					"primaryKey": false,
+					"notNull": false
+				},
+				"best_of": {
+					"name": "best_of",
+					"type": "smallint",
+					"primaryKey": false,
+					"notNull": true
+				},
+				"result": {
+					"name": "result",
+					"type": "match_result",
+					"typeSchema": "public",
+					"primaryKey": false,
+					"notNull": false
+				},
+				"played_at": {
+					"name": "played_at",
+					"type": "timestamp with time zone",
+					"primaryKey": false,
+					"notNull": true
+				},
+				"notes": {
+					"name": "notes",
+					"type": "text",
+					"primaryKey": false,
+					"notNull": true,
+					"default": "''"
+				},
+				"filed_by_user": {
+					"name": "filed_by_user",
+					"type": "boolean",
+					"primaryKey": false,
+					"notNull": true,
+					"default": false
+				},
+				"tournament_id": {
+					"name": "tournament_id",
+					"type": "uuid",
+					"primaryKey": false,
+					"notNull": false
+				},
+				"tournament_round_key": {
+					"name": "tournament_round_key",
+					"type": "text",
+					"primaryKey": false,
+					"notNull": false
+				},
+				"source_state": {
+					"name": "source_state",
+					"type": "jsonb",
+					"primaryKey": false,
+					"notNull": false
+				},
+				"source_proposal": {
+					"name": "source_proposal",
+					"type": "jsonb",
+					"primaryKey": false,
+					"notNull": false
+				},
+				"version": {
+					"name": "version",
+					"type": "integer",
+					"primaryKey": false,
+					"notNull": true,
+					"default": 1
+				},
+				"created_at": {
+					"name": "created_at",
+					"type": "timestamp with time zone",
+					"primaryKey": false,
+					"notNull": true,
+					"default": "now()"
+				},
+				"updated_at": {
+					"name": "updated_at",
+					"type": "timestamp with time zone",
+					"primaryKey": false,
+					"notNull": true,
+					"default": "now()"
+				}
+			},
+			"indexes": {
+				"matches_user_id_played_at_index": {
+					"name": "matches_user_id_played_at_index",
+					"columns": [
+						{
+							"expression": "user_id",
+							"isExpression": false,
+							"asc": true,
+							"nulls": "last"
+						},
+						{
+							"expression": "played_at",
+							"isExpression": false,
+							"asc": true,
+							"nulls": "last"
+						}
+					],
+					"isUnique": false,
+					"concurrently": false,
+					"method": "btree",
+					"with": {}
+				},
+				"matches_team_id_index": {
+					"name": "matches_team_id_index",
+					"columns": [
+						{
+							"expression": "team_id",
+							"isExpression": false,
+							"asc": true,
+							"nulls": "last"
+						}
+					],
+					"isUnique": false,
+					"concurrently": false,
+					"method": "btree",
+					"with": {}
+				},
+				"matches_user_tournament_round_unique": {
+					"name": "matches_user_tournament_round_unique",
+					"columns": [
+						{
+							"expression": "user_id",
+							"isExpression": false,
+							"asc": true,
+							"nulls": "last"
+						},
+						{
+							"expression": "tournament_id",
+							"isExpression": false,
+							"asc": true,
+							"nulls": "last"
+						},
+						{
+							"expression": "tournament_round_key",
+							"isExpression": false,
+							"asc": true,
+							"nulls": "last"
+						}
+					],
+					"isUnique": true,
+					"where": "\"matches\".\"tournament_id\" is not null",
+					"concurrently": false,
+					"method": "btree",
+					"with": {}
+				}
+			},
+			"foreignKeys": {
+				"matches_user_id_users_id_fk": {
+					"name": "matches_user_id_users_id_fk",
+					"tableFrom": "matches",
+					"tableTo": "users",
+					"columnsFrom": ["user_id"],
+					"columnsTo": ["id"],
+					"onDelete": "cascade",
+					"onUpdate": "no action"
+				},
+				"matches_team_id_teams_id_fk": {
+					"name": "matches_team_id_teams_id_fk",
+					"tableFrom": "matches",
+					"tableTo": "teams",
+					"columnsFrom": ["team_id"],
+					"columnsTo": ["id"],
+					"onDelete": "restrict",
+					"onUpdate": "no action"
+				},
+				"matches_format_id_formats_id_fk": {
+					"name": "matches_format_id_formats_id_fk",
+					"tableFrom": "matches",
+					"tableTo": "formats",
+					"columnsFrom": ["format_id"],
+					"columnsTo": ["id"],
+					"onDelete": "restrict",
+					"onUpdate": "no action"
+				},
+				"matches_tournament_id_tournaments_id_fk": {
+					"name": "matches_tournament_id_tournaments_id_fk",
+					"tableFrom": "matches",
+					"tableTo": "tournaments",
+					"columnsFrom": ["tournament_id"],
+					"columnsTo": ["id"],
+					"onDelete": "restrict",
+					"onUpdate": "no action"
+				}
+			},
+			"compositePrimaryKeys": {},
+			"uniqueConstraints": {
+				"matches_id_user_unique": {
+					"name": "matches_id_user_unique",
+					"nullsNotDistinct": false,
+					"columns": ["id", "user_id"]
+				}
+			},
+			"policies": {},
+			"checkConstraints": {
+				"matches_best_of": {
+					"name": "matches_best_of",
+					"value": "\"matches\".\"best_of\" in (1, 3)"
+				},
+				"matches_version_positive": {
+					"name": "matches_version_positive",
+					"value": "\"matches\".\"version\" > 0"
+				},
+				"matches_tournament_round_together": {
+					"name": "matches_tournament_round_together",
+					"value": "(\"matches\".\"tournament_id\" is null) = (\"matches\".\"tournament_round_key\" is null)"
+				},
+				"matches_opponent_name_length": {
+					"name": "matches_opponent_name_length",
+					"value": "char_length(\"matches\".\"opponent_name\") between 1 and 100"
+				}
+			},
+			"isRLSEnabled": false
+		},
+		"public.opponent_team_members": {
+			"name": "opponent_team_members",
+			"schema": "",
+			"columns": {
+				"match_id": {
+					"name": "match_id",
+					"type": "uuid",
+					"primaryKey": false,
+					"notNull": true
+				},
+				"slot": {
+					"name": "slot",
+					"type": "smallint",
+					"primaryKey": false,
+					"notNull": true
+				},
+				"species_id": {
+					"name": "species_id",
+					"type": "text",
+					"primaryKey": false,
+					"notNull": true
+				},
+				"item": {
+					"name": "item",
+					"type": "text",
+					"primaryKey": false,
+					"notNull": false
+				},
+				"ability": {
+					"name": "ability",
+					"type": "text",
+					"primaryKey": false,
+					"notNull": false
+				},
+				"nature": {
+					"name": "nature",
+					"type": "text",
+					"primaryKey": false,
+					"notNull": false
+				},
+				"evs": {
+					"name": "evs",
+					"type": "jsonb",
+					"primaryKey": false,
+					"notNull": false
+				},
+				"moves": {
+					"name": "moves",
+					"type": "text[]",
+					"primaryKey": false,
+					"notNull": true,
+					"default": "'{}'::text[]"
+				}
+			},
+			"indexes": {
+				"opponent_team_members_match_species_unique": {
+					"name": "opponent_team_members_match_species_unique",
+					"columns": [
+						{
+							"expression": "match_id",
+							"isExpression": false,
+							"asc": true,
+							"nulls": "last"
+						},
+						{
+							"expression": "species_id",
+							"isExpression": false,
+							"asc": true,
+							"nulls": "last"
+						}
+					],
+					"isUnique": true,
+					"concurrently": false,
+					"method": "btree",
+					"with": {}
+				}
+			},
+			"foreignKeys": {
+				"opponent_team_members_match_id_matches_id_fk": {
+					"name": "opponent_team_members_match_id_matches_id_fk",
+					"tableFrom": "opponent_team_members",
+					"tableTo": "matches",
+					"columnsFrom": ["match_id"],
+					"columnsTo": ["id"],
+					"onDelete": "cascade",
+					"onUpdate": "no action"
+				},
+				"opponent_team_members_species_id_species_id_fk": {
+					"name": "opponent_team_members_species_id_species_id_fk",
+					"tableFrom": "opponent_team_members",
+					"tableTo": "species",
+					"columnsFrom": ["species_id"],
+					"columnsTo": ["id"],
+					"onDelete": "restrict",
+					"onUpdate": "no action"
+				}
+			},
+			"compositePrimaryKeys": {
+				"opponent_team_members_match_id_slot_pk": {
+					"name": "opponent_team_members_match_id_slot_pk",
+					"columns": ["match_id", "slot"]
+				}
+			},
+			"uniqueConstraints": {},
+			"policies": {},
+			"checkConstraints": {
+				"opponent_team_members_slot_range": {
+					"name": "opponent_team_members_slot_range",
+					"value": "\"opponent_team_members\".\"slot\" between 1 and 6"
+				},
+				"opponent_team_members_moves_max_4": {
+					"name": "opponent_team_members_moves_max_4",
+					"value": "coalesce(array_length(\"opponent_team_members\".\"moves\", 1), 0) <= 4"
+				}
+			},
+			"isRLSEnabled": false
+		},
+		"public.archetype_groups": {
+			"name": "archetype_groups",
+			"schema": "",
+			"columns": {
+				"id": {
+					"name": "id",
+					"type": "uuid",
+					"primaryKey": true,
+					"notNull": true,
+					"default": "gen_random_uuid()"
+				},
+				"archetype_id": {
+					"name": "archetype_id",
+					"type": "uuid",
+					"primaryKey": false,
+					"notNull": true
+				},
+				"position": {
+					"name": "position",
+					"type": "smallint",
+					"primaryKey": false,
+					"notNull": true
+				},
+				"weight": {
+					"name": "weight",
+					"type": "smallint",
+					"primaryKey": false,
+					"notNull": true
+				},
+				"required": {
+					"name": "required",
+					"type": "boolean",
+					"primaryKey": false,
+					"notNull": true,
+					"default": false
+				}
+			},
+			"indexes": {},
+			"foreignKeys": {
+				"archetype_groups_archetype_id_archetypes_id_fk": {
+					"name": "archetype_groups_archetype_id_archetypes_id_fk",
+					"tableFrom": "archetype_groups",
+					"tableTo": "archetypes",
+					"columnsFrom": ["archetype_id"],
+					"columnsTo": ["id"],
+					"onDelete": "cascade",
+					"onUpdate": "no action"
+				}
+			},
+			"compositePrimaryKeys": {},
+			"uniqueConstraints": {
+				"archetype_groups_archetype_position_unique": {
+					"name": "archetype_groups_archetype_position_unique",
+					"nullsNotDistinct": false,
+					"columns": ["archetype_id", "position"]
+				},
+				"archetype_groups_id_archetype_unique": {
+					"name": "archetype_groups_id_archetype_unique",
+					"nullsNotDistinct": false,
+					"columns": ["id", "archetype_id"]
+				}
+			},
+			"policies": {},
+			"checkConstraints": {
+				"archetype_groups_weight_range": {
+					"name": "archetype_groups_weight_range",
+					"value": "\"archetype_groups\".\"weight\" between 1 and 10"
+				},
+				"archetype_groups_position": {
+					"name": "archetype_groups_position",
+					"value": "\"archetype_groups\".\"position\" >= 0"
+				}
+			},
+			"isRLSEnabled": false
+		},
+		"public.archetype_species": {
+			"name": "archetype_species",
+			"schema": "",
+			"columns": {
+				"archetype_id": {
+					"name": "archetype_id",
+					"type": "uuid",
+					"primaryKey": false,
+					"notNull": true
+				},
+				"group_id": {
+					"name": "group_id",
+					"type": "uuid",
+					"primaryKey": false,
+					"notNull": true
+				},
+				"species_id": {
+					"name": "species_id",
+					"type": "text",
+					"primaryKey": false,
+					"notNull": true
+				}
+			},
+			"indexes": {
+				"archetype_species_group_id_index": {
+					"name": "archetype_species_group_id_index",
+					"columns": [
+						{
+							"expression": "group_id",
+							"isExpression": false,
+							"asc": true,
+							"nulls": "last"
+						}
+					],
+					"isUnique": false,
+					"concurrently": false,
+					"method": "btree",
+					"with": {}
+				}
+			},
+			"foreignKeys": {
+				"archetype_species_archetype_id_archetypes_id_fk": {
+					"name": "archetype_species_archetype_id_archetypes_id_fk",
+					"tableFrom": "archetype_species",
+					"tableTo": "archetypes",
+					"columnsFrom": ["archetype_id"],
+					"columnsTo": ["id"],
+					"onDelete": "cascade",
+					"onUpdate": "no action"
+				},
+				"archetype_species_species_id_species_id_fk": {
+					"name": "archetype_species_species_id_species_id_fk",
+					"tableFrom": "archetype_species",
+					"tableTo": "species",
+					"columnsFrom": ["species_id"],
+					"columnsTo": ["id"],
+					"onDelete": "restrict",
+					"onUpdate": "no action"
+				},
+				"archetype_species_group_fk": {
+					"name": "archetype_species_group_fk",
+					"tableFrom": "archetype_species",
+					"tableTo": "archetype_groups",
+					"columnsFrom": ["group_id", "archetype_id"],
+					"columnsTo": ["id", "archetype_id"],
+					"onDelete": "cascade",
+					"onUpdate": "no action"
+				}
+			},
+			"compositePrimaryKeys": {
+				"archetype_species_archetype_id_species_id_pk": {
+					"name": "archetype_species_archetype_id_species_id_pk",
+					"columns": ["archetype_id", "species_id"]
+				}
+			},
+			"uniqueConstraints": {},
+			"policies": {},
+			"checkConstraints": {},
+			"isRLSEnabled": false
+		},
+		"public.archetypes": {
+			"name": "archetypes",
+			"schema": "",
+			"columns": {
+				"id": {
+					"name": "id",
+					"type": "uuid",
+					"primaryKey": true,
+					"notNull": true,
+					"default": "gen_random_uuid()"
+				},
+				"user_id": {
+					"name": "user_id",
+					"type": "text",
+					"primaryKey": false,
+					"notNull": false
+				},
+				"format_id": {
+					"name": "format_id",
+					"type": "text",
+					"primaryKey": false,
+					"notNull": true
+				},
+				"name": {
+					"name": "name",
+					"type": "text",
+					"primaryKey": false,
+					"notNull": true
+				},
+				"description": {
+					"name": "description",
+					"type": "text",
+					"primaryKey": false,
+					"notNull": true,
+					"default": "''"
+				},
+				"color": {
+					"name": "color",
+					"type": "palette_color",
+					"typeSchema": "public",
+					"primaryKey": false,
+					"notNull": false
+				},
+				"tag_threshold": {
+					"name": "tag_threshold",
+					"type": "smallint",
+					"primaryKey": false,
+					"notNull": false
+				},
+				"created_at": {
+					"name": "created_at",
+					"type": "timestamp with time zone",
+					"primaryKey": false,
+					"notNull": true,
+					"default": "now()"
+				},
+				"updated_at": {
+					"name": "updated_at",
+					"type": "timestamp with time zone",
+					"primaryKey": false,
+					"notNull": true,
+					"default": "now()"
+				}
+			},
+			"indexes": {
+				"archetypes_user_id_index": {
+					"name": "archetypes_user_id_index",
+					"columns": [
+						{
+							"expression": "user_id",
+							"isExpression": false,
+							"asc": true,
+							"nulls": "last"
+						}
+					],
+					"isUnique": false,
+					"concurrently": false,
+					"method": "btree",
+					"with": {}
+				},
+				"archetypes_format_id_index": {
+					"name": "archetypes_format_id_index",
+					"columns": [
+						{
+							"expression": "format_id",
+							"isExpression": false,
+							"asc": true,
+							"nulls": "last"
+						}
+					],
+					"isUnique": false,
+					"concurrently": false,
+					"method": "btree",
+					"with": {}
+				},
+				"archetypes_owner_format_name_unique": {
+					"name": "archetypes_owner_format_name_unique",
+					"columns": [
+						{
+							"expression": "coalesce(\"user_id\", '')",
+							"asc": true,
+							"isExpression": true,
+							"nulls": "last"
+						},
+						{
+							"expression": "format_id",
+							"isExpression": false,
+							"asc": true,
+							"nulls": "last"
+						},
+						{
+							"expression": "lower(\"name\")",
+							"asc": true,
+							"isExpression": true,
+							"nulls": "last"
+						}
+					],
+					"isUnique": true,
+					"concurrently": false,
+					"method": "btree",
+					"with": {}
+				}
+			},
+			"foreignKeys": {
+				"archetypes_user_id_users_id_fk": {
+					"name": "archetypes_user_id_users_id_fk",
+					"tableFrom": "archetypes",
+					"tableTo": "users",
+					"columnsFrom": ["user_id"],
+					"columnsTo": ["id"],
+					"onDelete": "cascade",
+					"onUpdate": "no action"
+				},
+				"archetypes_format_id_formats_id_fk": {
+					"name": "archetypes_format_id_formats_id_fk",
+					"tableFrom": "archetypes",
+					"tableTo": "formats",
+					"columnsFrom": ["format_id"],
+					"columnsTo": ["id"],
+					"onDelete": "restrict",
+					"onUpdate": "no action"
+				}
+			},
+			"compositePrimaryKeys": {},
+			"uniqueConstraints": {},
+			"policies": {},
+			"checkConstraints": {
+				"archetypes_name_length": {
+					"name": "archetypes_name_length",
+					"value": "char_length(\"archetypes\".\"name\") between 1 and 40"
+				},
+				"archetypes_tag_threshold_positive": {
+					"name": "archetypes_tag_threshold_positive",
+					"value": "\"archetypes\".\"tag_threshold\" is null or \"archetypes\".\"tag_threshold\" > 0"
+				}
+			},
+			"isRLSEnabled": false
+		},
+		"public.match_archetypes": {
+			"name": "match_archetypes",
+			"schema": "",
+			"columns": {
+				"match_id": {
+					"name": "match_id",
+					"type": "uuid",
+					"primaryKey": false,
+					"notNull": true
+				},
+				"archetype_id": {
+					"name": "archetype_id",
+					"type": "uuid",
+					"primaryKey": false,
+					"notNull": true
+				},
+				"assigned_by": {
+					"name": "assigned_by",
+					"type": "archetype_tag_source",
+					"typeSchema": "public",
+					"primaryKey": false,
+					"notNull": true
+				},
+				"score": {
+					"name": "score",
+					"type": "smallint",
+					"primaryKey": false,
+					"notNull": false
+				},
+				"hidden": {
+					"name": "hidden",
+					"type": "boolean",
+					"primaryKey": false,
+					"notNull": true,
+					"default": false
+				},
+				"created_at": {
+					"name": "created_at",
+					"type": "timestamp with time zone",
+					"primaryKey": false,
+					"notNull": true,
+					"default": "now()"
+				}
+			},
+			"indexes": {
+				"match_archetypes_archetype_id_index": {
+					"name": "match_archetypes_archetype_id_index",
+					"columns": [
+						{
+							"expression": "archetype_id",
+							"isExpression": false,
+							"asc": true,
+							"nulls": "last"
+						}
+					],
+					"isUnique": false,
+					"concurrently": false,
+					"method": "btree",
+					"with": {}
+				}
+			},
+			"foreignKeys": {
+				"match_archetypes_match_id_matches_id_fk": {
+					"name": "match_archetypes_match_id_matches_id_fk",
+					"tableFrom": "match_archetypes",
+					"tableTo": "matches",
+					"columnsFrom": ["match_id"],
+					"columnsTo": ["id"],
+					"onDelete": "cascade",
+					"onUpdate": "no action"
+				},
+				"match_archetypes_archetype_id_archetypes_id_fk": {
+					"name": "match_archetypes_archetype_id_archetypes_id_fk",
+					"tableFrom": "match_archetypes",
+					"tableTo": "archetypes",
+					"columnsFrom": ["archetype_id"],
+					"columnsTo": ["id"],
+					"onDelete": "cascade",
+					"onUpdate": "no action"
+				}
+			},
+			"compositePrimaryKeys": {
+				"match_archetypes_match_id_archetype_id_pk": {
+					"name": "match_archetypes_match_id_archetype_id_pk",
+					"columns": ["match_id", "archetype_id"]
+				}
+			},
+			"uniqueConstraints": {},
+			"policies": {},
+			"checkConstraints": {
+				"match_archetypes_hidden_by_user": {
+					"name": "match_archetypes_hidden_by_user",
+					"value": "not \"match_archetypes\".\"hidden\" or \"match_archetypes\".\"assigned_by\" = 'USER'"
+				}
+			},
+			"isRLSEnabled": false
+		},
+		"public.matchup_plans": {
+			"name": "matchup_plans",
+			"schema": "",
+			"columns": {
+				"id": {
+					"name": "id",
+					"type": "uuid",
+					"primaryKey": true,
+					"notNull": true,
+					"default": "gen_random_uuid()"
+				},
+				"planned_opponent_id": {
+					"name": "planned_opponent_id",
+					"type": "uuid",
+					"primaryKey": false,
+					"notNull": true
+				},
+				"position": {
+					"name": "position",
+					"type": "smallint",
+					"primaryKey": false,
+					"notNull": true
+				},
+				"lead_a": {
+					"name": "lead_a",
+					"type": "text",
+					"primaryKey": false,
+					"notNull": true
+				},
+				"lead_b": {
+					"name": "lead_b",
+					"type": "text",
+					"primaryKey": false,
+					"notNull": true
+				},
+				"back_a": {
+					"name": "back_a",
+					"type": "text",
+					"primaryKey": false,
+					"notNull": false
+				},
+				"back_b": {
+					"name": "back_b",
+					"type": "text",
+					"primaryKey": false,
+					"notNull": false
+				},
+				"notes": {
+					"name": "notes",
+					"type": "text",
+					"primaryKey": false,
+					"notNull": true,
+					"default": "''"
+				}
+			},
+			"indexes": {},
+			"foreignKeys": {
+				"matchup_plans_planned_opponent_id_planned_opponents_id_fk": {
+					"name": "matchup_plans_planned_opponent_id_planned_opponents_id_fk",
+					"tableFrom": "matchup_plans",
+					"tableTo": "planned_opponents",
+					"columnsFrom": ["planned_opponent_id"],
+					"columnsTo": ["id"],
+					"onDelete": "cascade",
+					"onUpdate": "no action"
+				},
+				"matchup_plans_lead_a_species_id_fk": {
+					"name": "matchup_plans_lead_a_species_id_fk",
+					"tableFrom": "matchup_plans",
+					"tableTo": "species",
+					"columnsFrom": ["lead_a"],
+					"columnsTo": ["id"],
+					"onDelete": "restrict",
+					"onUpdate": "no action"
+				},
+				"matchup_plans_lead_b_species_id_fk": {
+					"name": "matchup_plans_lead_b_species_id_fk",
+					"tableFrom": "matchup_plans",
+					"tableTo": "species",
+					"columnsFrom": ["lead_b"],
+					"columnsTo": ["id"],
+					"onDelete": "restrict",
+					"onUpdate": "no action"
+				},
+				"matchup_plans_back_a_species_id_fk": {
+					"name": "matchup_plans_back_a_species_id_fk",
+					"tableFrom": "matchup_plans",
+					"tableTo": "species",
+					"columnsFrom": ["back_a"],
+					"columnsTo": ["id"],
+					"onDelete": "restrict",
+					"onUpdate": "no action"
+				},
+				"matchup_plans_back_b_species_id_fk": {
+					"name": "matchup_plans_back_b_species_id_fk",
+					"tableFrom": "matchup_plans",
+					"tableTo": "species",
+					"columnsFrom": ["back_b"],
+					"columnsTo": ["id"],
+					"onDelete": "restrict",
+					"onUpdate": "no action"
+				}
+			},
+			"compositePrimaryKeys": {},
+			"uniqueConstraints": {
+				"matchup_plans_position_unique": {
+					"name": "matchup_plans_position_unique",
+					"nullsNotDistinct": false,
+					"columns": ["planned_opponent_id", "position"]
+				}
+			},
+			"policies": {},
+			"checkConstraints": {
+				"matchup_plans_position": {
+					"name": "matchup_plans_position",
+					"value": "\"matchup_plans\".\"position\" >= 0"
+				},
+				"matchup_plans_leads_differ": {
+					"name": "matchup_plans_leads_differ",
+					"value": "\"matchup_plans\".\"lead_a\" <> \"matchup_plans\".\"lead_b\""
+				},
+				"matchup_plans_back_a_before_b": {
+					"name": "matchup_plans_back_a_before_b",
+					"value": "\"matchup_plans\".\"back_b\" is null or \"matchup_plans\".\"back_a\" is not null"
+				}
+			},
+			"isRLSEnabled": false
+		},
+		"public.planned_opponent_members": {
+			"name": "planned_opponent_members",
+			"schema": "",
+			"columns": {
+				"planned_opponent_id": {
+					"name": "planned_opponent_id",
+					"type": "uuid",
+					"primaryKey": false,
+					"notNull": true
+				},
+				"slot": {
+					"name": "slot",
+					"type": "smallint",
+					"primaryKey": false,
+					"notNull": true
+				},
+				"species_id": {
+					"name": "species_id",
+					"type": "text",
+					"primaryKey": false,
+					"notNull": true
+				},
+				"item": {
+					"name": "item",
+					"type": "text",
+					"primaryKey": false,
+					"notNull": false
+				},
+				"ability": {
+					"name": "ability",
+					"type": "text",
+					"primaryKey": false,
+					"notNull": false
+				},
+				"nature": {
+					"name": "nature",
+					"type": "text",
+					"primaryKey": false,
+					"notNull": false
+				},
+				"evs": {
+					"name": "evs",
+					"type": "jsonb",
+					"primaryKey": false,
+					"notNull": false
+				},
+				"moves": {
+					"name": "moves",
+					"type": "text[]",
+					"primaryKey": false,
+					"notNull": true,
+					"default": "'{}'::text[]"
+				}
+			},
+			"indexes": {
+				"planned_opponent_members_species_unique": {
+					"name": "planned_opponent_members_species_unique",
+					"columns": [
+						{
+							"expression": "planned_opponent_id",
+							"isExpression": false,
+							"asc": true,
+							"nulls": "last"
+						},
+						{
+							"expression": "species_id",
+							"isExpression": false,
+							"asc": true,
+							"nulls": "last"
+						}
+					],
+					"isUnique": true,
+					"concurrently": false,
+					"method": "btree",
+					"with": {}
+				}
+			},
+			"foreignKeys": {
+				"planned_opponent_members_planned_opponent_id_planned_opponents_id_fk": {
+					"name": "planned_opponent_members_planned_opponent_id_planned_opponents_id_fk",
+					"tableFrom": "planned_opponent_members",
+					"tableTo": "planned_opponents",
+					"columnsFrom": ["planned_opponent_id"],
+					"columnsTo": ["id"],
+					"onDelete": "cascade",
+					"onUpdate": "no action"
+				},
+				"planned_opponent_members_species_id_species_id_fk": {
+					"name": "planned_opponent_members_species_id_species_id_fk",
+					"tableFrom": "planned_opponent_members",
+					"tableTo": "species",
+					"columnsFrom": ["species_id"],
+					"columnsTo": ["id"],
+					"onDelete": "restrict",
+					"onUpdate": "no action"
+				}
+			},
+			"compositePrimaryKeys": {
+				"planned_opponent_members_planned_opponent_id_slot_pk": {
+					"name": "planned_opponent_members_planned_opponent_id_slot_pk",
+					"columns": ["planned_opponent_id", "slot"]
+				}
+			},
+			"uniqueConstraints": {},
+			"policies": {},
+			"checkConstraints": {
+				"planned_opponent_members_slot_range": {
+					"name": "planned_opponent_members_slot_range",
+					"value": "\"planned_opponent_members\".\"slot\" between 1 and 6"
+				},
+				"planned_opponent_members_moves_max_4": {
+					"name": "planned_opponent_members_moves_max_4",
+					"value": "coalesce(array_length(\"planned_opponent_members\".\"moves\", 1), 0) <= 4"
+				}
+			},
+			"isRLSEnabled": false
+		},
+		"public.planned_opponents": {
+			"name": "planned_opponents",
+			"schema": "",
+			"columns": {
+				"id": {
+					"name": "id",
+					"type": "uuid",
+					"primaryKey": true,
+					"notNull": true,
+					"default": "gen_random_uuid()"
+				},
+				"user_id": {
+					"name": "user_id",
+					"type": "text",
+					"primaryKey": false,
+					"notNull": true
+				},
+				"team_id": {
+					"name": "team_id",
+					"type": "uuid",
+					"primaryKey": false,
+					"notNull": true
+				},
+				"name": {
+					"name": "name",
+					"type": "text",
+					"primaryKey": false,
+					"notNull": true
+				},
+				"notes": {
+					"name": "notes",
+					"type": "text",
+					"primaryKey": false,
+					"notNull": true,
+					"default": "''"
+				},
+				"color": {
+					"name": "color",
+					"type": "palette_color",
+					"typeSchema": "public",
+					"primaryKey": false,
+					"notNull": false
+				},
+				"position": {
+					"name": "position",
+					"type": "integer",
+					"primaryKey": false,
+					"notNull": true
+				},
+				"source": {
+					"name": "source",
+					"type": "planned_opponent_source",
+					"typeSchema": "public",
+					"primaryKey": false,
+					"notNull": true,
+					"default": "'MANUAL'"
+				},
+				"source_match_id": {
+					"name": "source_match_id",
+					"type": "uuid",
+					"primaryKey": false,
+					"notNull": false
+				},
+				"paste_url": {
+					"name": "paste_url",
+					"type": "text",
+					"primaryKey": false,
+					"notNull": false
+				},
+				"version": {
+					"name": "version",
+					"type": "integer",
+					"primaryKey": false,
+					"notNull": true,
+					"default": 1
+				},
+				"created_at": {
+					"name": "created_at",
+					"type": "timestamp with time zone",
+					"primaryKey": false,
+					"notNull": true,
+					"default": "now()"
+				},
+				"updated_at": {
+					"name": "updated_at",
+					"type": "timestamp with time zone",
+					"primaryKey": false,
+					"notNull": true,
+					"default": "now()"
+				}
+			},
+			"indexes": {
+				"planned_opponents_team_id_position_index": {
+					"name": "planned_opponents_team_id_position_index",
+					"columns": [
+						{
+							"expression": "team_id",
+							"isExpression": false,
+							"asc": true,
+							"nulls": "last"
+						},
+						{
+							"expression": "position",
+							"isExpression": false,
+							"asc": true,
+							"nulls": "last"
+						}
+					],
+					"isUnique": false,
+					"concurrently": false,
+					"method": "btree",
+					"with": {}
+				},
+				"planned_opponents_user_id_index": {
+					"name": "planned_opponents_user_id_index",
+					"columns": [
+						{
+							"expression": "user_id",
+							"isExpression": false,
+							"asc": true,
+							"nulls": "last"
+						}
+					],
+					"isUnique": false,
+					"concurrently": false,
+					"method": "btree",
+					"with": {}
+				},
+				"planned_opponents_source_match_id_index": {
+					"name": "planned_opponents_source_match_id_index",
+					"columns": [
+						{
+							"expression": "source_match_id",
+							"isExpression": false,
+							"asc": true,
+							"nulls": "last"
+						}
+					],
+					"isUnique": false,
+					"concurrently": false,
+					"method": "btree",
+					"with": {}
+				}
+			},
+			"foreignKeys": {
+				"planned_opponents_user_id_users_id_fk": {
+					"name": "planned_opponents_user_id_users_id_fk",
+					"tableFrom": "planned_opponents",
+					"tableTo": "users",
+					"columnsFrom": ["user_id"],
+					"columnsTo": ["id"],
+					"onDelete": "cascade",
+					"onUpdate": "no action"
+				},
+				"planned_opponents_team_id_teams_id_fk": {
+					"name": "planned_opponents_team_id_teams_id_fk",
+					"tableFrom": "planned_opponents",
+					"tableTo": "teams",
+					"columnsFrom": ["team_id"],
+					"columnsTo": ["id"],
+					"onDelete": "cascade",
+					"onUpdate": "no action"
+				},
+				"planned_opponents_source_match_id_matches_id_fk": {
+					"name": "planned_opponents_source_match_id_matches_id_fk",
+					"tableFrom": "planned_opponents",
+					"tableTo": "matches",
+					"columnsFrom": ["source_match_id"],
+					"columnsTo": ["id"],
+					"onDelete": "set null",
+					"onUpdate": "no action"
+				}
+			},
+			"compositePrimaryKeys": {},
+			"uniqueConstraints": {},
+			"policies": {},
+			"checkConstraints": {
+				"planned_opponents_name_length": {
+					"name": "planned_opponents_name_length",
+					"value": "char_length(\"planned_opponents\".\"name\") between 1 and 60"
+				},
+				"planned_opponents_position": {
+					"name": "planned_opponents_position",
+					"value": "\"planned_opponents\".\"position\" >= 0"
+				},
+				"planned_opponents_version_positive": {
+					"name": "planned_opponents_version_positive",
+					"value": "\"planned_opponents\".\"version\" > 0"
+				}
+			},
+			"isRLSEnabled": false
+		}
+	},
+	"enums": {
+		"public.game": {
+			"name": "game",
+			"schema": "public",
+			"values": ["CHAMPIONS", "SCARLET_VIOLET"]
+		},
+		"public.player_platform": {
+			"name": "player_platform",
+			"schema": "public",
+			"values": ["SHOWDOWN", "LIMITLESS", "RK9"]
+		},
+		"public.import_job_kind": {
+			"name": "import_job_kind",
+			"schema": "public",
+			"values": ["SHOWDOWN_REPLAYS", "SHOWDOWN_USER", "LIMITLESS_TOURNAMENT"]
+		},
+		"public.import_job_status": {
+			"name": "import_job_status",
+			"schema": "public",
+			"values": ["QUEUED", "RUNNING", "SUCCEEDED", "FAILED"]
+		},
+		"public.import_replay_status": {
+			"name": "import_replay_status",
+			"schema": "public",
+			"values": ["PENDING", "IMPORTED", "SKIPPED", "FAILED"]
+		},
+		"public.tournament_source": {
+			"name": "tournament_source",
+			"schema": "public",
+			"values": ["LIMITLESS", "POKEDATA"]
+		},
+		"public.match_result": {
+			"name": "match_result",
+			"schema": "public",
+			"values": ["WIN", "LOSS", "TIE"]
+		},
+		"public.match_source": {
+			"name": "match_source",
+			"schema": "public",
+			"values": ["SHOWDOWN", "CHAMPIONS_MANUAL", "LIMITLESS", "POKEDATA"]
+		},
+		"public.pick_side": {
+			"name": "pick_side",
+			"schema": "public",
+			"values": ["SELF", "OPPONENT"]
+		},
+		"public.revision_source": {
+			"name": "revision_source",
+			"schema": "public",
+			"values": ["USER", "IMPORT", "SYNC"]
+		},
+		"public.archetype_tag_source": {
+			"name": "archetype_tag_source",
+			"schema": "public",
+			"values": ["AUTO", "USER"]
+		},
+		"public.palette_color": {
+			"name": "palette_color",
+			"schema": "public",
+			"values": [
+				"ROSE",
+				"ORANGE",
+				"AMBER",
+				"LIME",
+				"TEAL",
+				"SKY",
+				"VIOLET",
+				"PINK",
+				"GREEN",
+				"INDIGO",
+				"FUCHSIA",
+				"SLATE"
+			]
+		},
+		"public.planned_opponent_source": {
+			"name": "planned_opponent_source",
+			"schema": "public",
+			"values": ["MANUAL", "FROM_MATCH", "LIMITLESS", "POKEDATA"]
+		}
+	},
+	"schemas": {},
+	"sequences": {},
+	"roles": {},
+	"policies": {},
+	"views": {},
+	"_meta": {
+		"columns": {},
+		"schemas": {},
+		"tables": {}
+	}
+}

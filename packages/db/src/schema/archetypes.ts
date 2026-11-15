@@ -30,6 +30,10 @@ export const paletteColorEnum = pgEnum('palette_color', [
 	'SKY',
 	'VIOLET',
 	'PINK',
+	'GREEN',
+	'INDIGO',
+	'FUCHSIA',
+	'SLATE',
 ]);
 
 /**

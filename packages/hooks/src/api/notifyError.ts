@@ -8,5 +8,9 @@ export const notifyError = (error: unknown) => {
 	if (isSessionRejected(error)) {
 		return;
 	}
+	if (typeof navigator !== 'undefined' && !navigator.onLine) {
+		toast.error("You're offline, so this was not saved. Try again once you're back online.");
+		return;
+	}
 	toast.error(getErrorMessage(error));
 };

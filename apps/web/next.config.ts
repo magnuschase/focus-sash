@@ -5,14 +5,27 @@ import type { NextConfig } from 'next';
 // which keeps Better Auth cookies same-origin. Rewrites are resolved at build time.
 const apiInternalUrl = process.env.API_INTERNAL_URL ?? 'http://localhost:4000';
 
+// Tells builds apart: data kept for offline use by one build is not read by another, whose shape
+// may differ.
+const buildId = new Date().toISOString();
+
 const nextConfig: NextConfig = {
 	output: 'standalone',
 	// next commands run from apps/web; tracing must include the workspace packages.
 	outputFileTracingRoot: path.resolve(process.cwd(), '../..'),
 	transpilePackages: ['@focus-sash/ui', '@focus-sash/hooks'],
+	env: { NEXT_PUBLIC_BUILD_ID: buildId },
 	images: {
 		remotePatterns: [{ protocol: 'https', hostname: 'play.pokemonshowdown.com' }],
 	},
+	// The service worker is checked for a new version on every visit, never served from a cache.
+	headers: () =>
+		Promise.resolve([
+			{
+				source: '/sw.js',
+				headers: [{ key: 'Cache-Control', value: 'no-cache, no-store, must-revalidate' }],
+			},
+		]),
 	rewrites: () =>
 		Promise.resolve([
 			{

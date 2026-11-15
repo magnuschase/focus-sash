@@ -2,6 +2,7 @@ import { IBM_Plex_Mono, IBM_Plex_Sans, Space_Grotesk } from 'next/font/google';
 import type { Metadata, Viewport } from 'next';
 import type { ReactNode } from 'react';
 import { Providers } from '@/components/providers/Providers';
+import { ServiceWorker } from '@/components/providers/ServiceWorker';
 import './globals.css';
 import { cn } from '@focus-sash/ui';
 
@@ -47,6 +48,7 @@ const RootLayout = ({ children }: { children: ReactNode }) => (
 	>
 		<body>
 			<Providers>{children}</Providers>
+			<ServiceWorker />
 		</body>
 	</html>
 );

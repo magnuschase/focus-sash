@@ -31,6 +31,8 @@ currently juggle separately:
   your active team, with six slots for the opponent's team (import a paste, save and delete Pokémon). Each game of the
   notebook and each planned team open it on that match-up, and a result can be saved to its notes.
 - **Team files**: export and import a team with everything noted about it; VS Recorder's format both ways.
+- **Installable, and offline for what you saw**: add it to a phone's home screen; pages you opened open without a
+  network, with what they showed then (kept on the device until you sign out).
 - **For developers**: a REST API with Zod validation, one error format, `X-Request-Id` and OpenAPI docs (Scalar), and
   Storybook for the UI components.
 

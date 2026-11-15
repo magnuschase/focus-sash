@@ -115,7 +115,7 @@ export class TeamFilesService {
 		);
 		const plannedOpponents = await this.addPlannedOpponents(
 			user.id,
-			team.id,
+			team,
 			file.plannedOpponents,
 			noted.refs,
 			warnings
@@ -323,11 +323,11 @@ export class TeamFilesService {
 
 	/**
 	 * Adds the planned opponents the team has none of by name, pointing at the imported match each
-	 * was taken from.
+	 * was taken from, with the tags given them by hand.
 	 */
 	private async addPlannedOpponents(
 		userId: string,
-		teamId: string,
+		{ id: teamId, formatId }: { id: string; formatId: string },
 		plannedOpponents: TeamFile['plannedOpponents'],
 		refs: Map<string, string>,
 		warnings: string[]
@@ -335,10 +335,10 @@ export class TeamFilesService {
 		const known = await this.teamFilesRepository.findPlannedNames(teamId);
 		let added = 0;
 		const fresh = plannedOpponents.filter((planned) => !known.has(planned.name.toLowerCase()));
-		for (const { sourceMatchRef, source, ...planned } of fresh) {
+		for (const { sourceMatchRef, source, tags, ...planned } of fresh) {
 			try {
 				// eslint-disable-next-line no-await-in-loop -- planned opponents keep the file's order
-				await this.planner.create(
+				const { id } = await this.planner.create(
 					userId,
 					{
 						...planned,
@@ -347,6 +347,10 @@ export class TeamFilesService {
 					},
 					source
 				);
+				if (tags.length) {
+					// eslint-disable-next-line no-await-in-loop -- right after it is added
+					await this.teamFilesRepository.tagPlannedOpponent({ id, userId, formatId }, tags);
+				}
 				added += 1;
 			} catch (error) {
 				if (!(error instanceof AppError)) {

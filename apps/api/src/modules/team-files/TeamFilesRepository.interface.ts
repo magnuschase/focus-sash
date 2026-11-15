@@ -97,6 +97,8 @@ export interface IFilePlannedRecord {
 	sourceMatchId: string | null;
 	opponentTeam: IFileSetRecord[];
 	plans: Array<{ leads: string[]; back: string[]; notes: string }>;
+	/** Tags given by hand, by archetype name; `hidden` for one the user took off. */
+	tags: Array<{ name: string; hidden: boolean }>;
 }
 
 export interface ITeamFilesRepository {
@@ -114,6 +116,14 @@ export interface ITeamFilesRepository {
 	findArchetypeNames(userId: string, formatId: string): Promise<Set<string>>;
 	/** The names of the team's planned opponents, lower case. */
 	findPlannedNames(teamId: string): Promise<Set<string>>;
+	/**
+	 * Tags a planned opponent by hand from a file, by archetype name; a name the format has no
+	 * archetype of becomes a tag given by hand only.
+	 */
+	tagPlannedOpponent(
+		planned: { id: string; userId: string; formatId: string },
+		tags: Array<{ name: string; hidden: boolean }>
+	): Promise<void>;
 	setTeamPasteUrl(teamId: string, pasteUrl: string): Promise<void>;
 	/**
 	 * The tournament's id, storing it from the file when the app does not know it yet (a known one

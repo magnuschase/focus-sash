@@ -149,6 +149,14 @@ export const TeamFileSchema = z.object({
 				sourceMatchRef: z.string().max(100).nullable(),
 				opponentTeam: z.array(OpponentMemberInputSchema).min(1).max(6),
 				plans: z.array(MatchupPlanInputSchema).max(10),
+				/**
+				 * Tags given by hand, by archetype name; `hidden` for one the user took off. Missing in
+				 * files written before planned teams could be tagged by hand.
+				 */
+				tags: z
+					.array(z.object({ name: z.string().trim().min(1).max(40), hidden: z.boolean() }))
+					.max(50)
+					.default([]),
 			})
 		)
 		.max(500),

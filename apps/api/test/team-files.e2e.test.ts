@@ -1,6 +1,7 @@
 import type { Server } from 'node:http';
 import {
 	TeamFileSchema,
+	type PlannedOpponentPage,
 	type PlayerAlias,
 	type Team,
 	type TeamFileImport,
@@ -198,6 +199,11 @@ const file: TeamFileInput = {
 			sourceMatchRef: 'manual-1',
 			opponentTeam: [set('charizard', 'Charizardite Y'), set('torkoal')],
 			plans: [{ leads: ['sneasler', 'garchomp'], back: ['kingambit'], notes: 'Fake Out' }],
+			// Sun taken off the six that fits it, and a tag no archetype has yet.
+			tags: [
+				{ name: 'Sun', hidden: true },
+				{ name: 'Mega Charizard', hidden: false },
+			],
 		},
 	],
 };
@@ -313,7 +319,19 @@ describe('team files (integration)', () => {
 				color: null,
 				source: 'FROM_MATCH',
 				sourceMatchRef: manual?.ref,
+				tags: [
+					{ name: 'Mega Charizard', hidden: false },
+					{ name: 'Sun', hidden: true },
+				],
 			}),
+		]);
+		const planner = (
+			await request(server)
+				.get(`/api/v1/planned-opponents?teamId=${imported.team.id}`)
+				.set('Cookie', red)
+		).body as PlannedOpponentPage;
+		expect(planner.items[0]?.archetypes.map(({ name, assignedBy }) => [name, assignedBy])).toEqual([
+			['Mega Charizard', 'USER'],
 		]);
 	});
 

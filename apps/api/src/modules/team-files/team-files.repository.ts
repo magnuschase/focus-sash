@@ -4,12 +4,14 @@ import { and, asc, eq, inArray, isNotNull, isNull, or } from 'drizzle-orm';
 import {
 	archetypes,
 	findArchetypeGroups,
+	findOrCreateTags,
 	gamePicks,
 	games,
 	matchArchetypes,
 	matches,
 	matchupPlans,
 	opponentTeamMembers,
+	plannedOpponentArchetypes,
 	plannedOpponentMembers,
 	plannedOpponents,
 	playerAliases,
@@ -335,7 +337,22 @@ export class TeamFilesRepository implements ITeamFilesRepository {
 			.from(matchupPlans)
 			.where(and(inArray(matchupPlans.plannedOpponentId, ids), isNotNull(matchupPlans.leadA)))
 			.orderBy(asc(matchupPlans.position));
+		const tagRows = await this.db
+			.select({
+				plannedOpponentId: plannedOpponentArchetypes.plannedOpponentId,
+				name: archetypes.name,
+				hidden: plannedOpponentArchetypes.hidden,
+			})
+			.from(plannedOpponentArchetypes)
+			.innerJoin(archetypes, eq(archetypes.id, plannedOpponentArchetypes.archetypeId))
+			.where(inArray(plannedOpponentArchetypes.plannedOpponentId, ids))
+			.orderBy(asc(archetypes.name));
 		const sets = groupBy(memberRows, (row) => row.plannedOpponentId, toSet);
+		const tags = groupBy(
+			tagRows,
+			(row) => row.plannedOpponentId,
+			({ name, hidden }) => ({ name, hidden })
+		);
 		const plans = groupBy(
 			planRows,
 			(row) => row.plannedOpponentId,
@@ -349,6 +366,7 @@ export class TeamFilesRepository implements ITeamFilesRepository {
 			...planned,
 			opponentTeam: sets.get(id) ?? [],
 			plans: plans.get(id) ?? [],
+			tags: tags.get(id) ?? [],
 		}));
 	}
 
@@ -363,6 +381,31 @@ export class TeamFilesRepository implements ITeamFilesRepository {
 				)
 			);
 		return new Set(rows.map((row) => row.name.toLowerCase()));
+	}
+
+	async tagPlannedOpponent(
+		{ id, userId, formatId }: { id: string; userId: string; formatId: string },
+		tags: Array<{ name: string; hidden: boolean }>
+	) {
+		await this.db.transaction(async (tx) => {
+			for (const hidden of [false, true]) {
+				// eslint-disable-next-line no-await-in-loop -- the shown tags, then those taken off
+				const archetypeIds = await findOrCreateTags(
+					tx,
+					{ userId, formatId },
+					tags.filter((tag) => tag.hidden === hidden).map((tag) => tag.name)
+				);
+				if (archetypeIds.length) {
+					// eslint-disable-next-line no-await-in-loop -- inside the one transaction
+					await tx
+						.insert(plannedOpponentArchetypes)
+						.values(
+							archetypeIds.map((archetypeId) => ({ plannedOpponentId: id, archetypeId, hidden }))
+						)
+						.onConflictDoNothing();
+				}
+			}
+		});
 	}
 
 	async findPlannedNames(teamId: string) {

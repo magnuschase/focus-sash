@@ -1,5 +1,6 @@
 import path from 'node:path';
 import type { NextConfig } from 'next';
+import { PHASE_DEVELOPMENT_SERVER } from 'next/constants';
 
 // Server-side address of the NestJS API. The browser only ever talks to this app: /api/* is rewritten,
 // which keeps Better Auth cookies same-origin. Rewrites are resolved at build time.
@@ -9,7 +10,7 @@ const apiInternalUrl = process.env.API_INTERNAL_URL ?? 'http://localhost:4000';
 // may differ.
 const buildId = new Date().toISOString();
 
-const nextConfig: NextConfig = {
+const nextConfig = (phase: string): NextConfig => ({
 	output: 'standalone',
 	// next commands run from apps/web; tracing must include the workspace packages.
 	outputFileTracingRoot: path.resolve(process.cwd(), '../..'),
@@ -27,12 +28,19 @@ const nextConfig: NextConfig = {
 			},
 		]),
 	rewrites: () =>
-		Promise.resolve([
-			{
-				source: '/api/:path*',
-				destination: `${apiInternalUrl}/api/:path*`,
-			},
-		]),
-};
+		Promise.resolve({
+			// The development server answers with a worker that removes one a production build left on
+			// the same address, which would serve that build's pages and code instead.
+			beforeFiles:
+				phase === PHASE_DEVELOPMENT_SERVER ? [{ source: '/sw.js', destination: '/sw-dev.js' }] : [],
+			afterFiles: [
+				{
+					source: '/api/:path*',
+					destination: `${apiInternalUrl}/api/:path*`,
+				},
+			],
+			fallback: [],
+		}),
+});
 
 export default nextConfig;

@@ -15,6 +15,8 @@ const nextConfig = (phase: string): NextConfig => ({
 	// next commands run from apps/web; tracing must include the workspace packages.
 	outputFileTracingRoot: path.resolve(process.cwd(), '../..'),
 	transpilePackages: ['@focus-sash/ui', '@focus-sash/hooks'],
+	// next dev would write an AGENTS.md for AI coding tools into the app, again on every start.
+	agentRules: false,
 	env: { NEXT_PUBLIC_BUILD_ID: buildId },
 	images: {
 		remotePatterns: [{ protocol: 'https', hostname: 'play.pokemonshowdown.com' }],

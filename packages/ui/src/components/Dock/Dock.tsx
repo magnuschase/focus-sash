@@ -9,11 +9,43 @@ import {
 	type MotionValue,
 	type SpringOptions,
 } from 'motion/react';
-import { useEffect, useMemo, useRef, useState, type KeyboardEvent, type ReactNode } from 'react';
+import {
+	useEffect,
+	useMemo,
+	useRef,
+	useState,
+	useSyncExternalStore,
+	type KeyboardEvent,
+	type ReactNode,
+} from 'react';
 import { cn } from '../../lib/cn';
 
 // TypeScript + Tailwind port of the motion-based React Bits Dock: original springs, sizes and colours,
-// plus an active state for the current route.
+// plus an active state for the current route, and a still dock that fits narrow and touch screens.
+
+/**
+ * Where the dock magnifies: a mouse or trackpad that hovers, with room for the grown items. On a
+ * touch screen a tap would magnify the items and leave them so, and a phone has no room for them.
+ */
+const MAGNIFYING = '(hover: hover) and (pointer: fine) and (min-width: 640px)';
+
+const subscribeToMagnifying = (onChange: () => void) => {
+	const media = window.matchMedia(MAGNIFYING);
+	media.addEventListener('change', onChange);
+	return () => media.removeEventListener('change', onChange);
+};
+
+const isMagnifying = () => window.matchMedia(MAGNIFYING).matches;
+
+// The server cannot tell the screen: the dock starts still, as it is on a phone.
+const isMagnifyingOnServer = () => false;
+
+/**
+ * The gap between the items of a still dock below `sm` (`gap-2`), and the room left around it. From
+ * `sm` it has the magnifying dock's gap, so a page that starts still looks the same.
+ */
+const STILL_GAP = '0.5rem';
+const STILL_ROOM = '2rem';
 
 export interface IDockItem {
 	icon: ReactNode;
@@ -43,6 +75,8 @@ interface IDockItemProps {
 	distance: number;
 	magnification: number;
 	baseItemSize: number;
+	/** The width and height of a still dock's item, which neither grows nor shows its label. */
+	stillSize: string | null;
 }
 
 const DockLabel = ({
@@ -87,6 +121,7 @@ const DockItem = ({
 	distance,
 	magnification,
 	baseItemSize,
+	stillSize,
 }: IDockItemProps) => {
 	const ref = useRef<HTMLDivElement>(null);
 	const isHovered = useMotionValue(0);
@@ -112,7 +147,7 @@ const DockItem = ({
 	return (
 		<motion.div
 			ref={ref}
-			style={{ width: size, height: size }}
+			style={stillSize ? { width: stillSize, height: stillSize } : { width: size, height: size }}
 			onHoverStart={() => isHovered.set(1)}
 			onHoverEnd={() => isHovered.set(0)}
 			onFocus={() => isHovered.set(1)}
@@ -138,7 +173,7 @@ const DockItem = ({
 			>
 				{item.icon}
 			</div>
-			<DockLabel isHovered={isHovered}>{item.label}</DockLabel>
+			{!stillSize && <DockLabel isHovered={isHovered}>{item.label}</DockLabel>}
 		</motion.div>
 	);
 };
@@ -155,6 +190,15 @@ export const Dock = ({
 }: IDockProps) => {
 	const mouseX = useMotionValue(Infinity);
 	const isHovered = useMotionValue(0);
+	const magnifying = useSyncExternalStore(
+		subscribeToMagnifying,
+		isMagnifying,
+		isMagnifyingOnServer
+	);
+	// Still, the items share the screen's width, never wider than their usual size.
+	const stillSize = magnifying
+		? null
+		: `min(${baseItemSize}px, calc((100vw - ${STILL_ROOM} - ${items.length - 1} * ${STILL_GAP}) / ${items.length}))`;
 
 	const maxHeight = useMemo(
 		() => Math.max(dockHeight, magnification + magnification / 2 + 4),
@@ -167,23 +211,26 @@ export const Dock = ({
 		// The outer area grows on hover to make room for magnified items; it ignores pointer events so it
 		// never blocks the page underneath (only the panel itself is interactive).
 		<motion.div
-			style={{ height, scrollbarWidth: 'none' }}
-			className='pointer-events-none fixed bottom-0 z-40 mx-2 flex w-full max-w-full items-center'
+			style={{ height: magnifying ? height : 'auto', scrollbarWidth: 'none' }}
+			className='pointer-events-none fixed inset-x-0 bottom-0 z-40 flex items-center'
 		>
 			<motion.div
 				onMouseMove={({ pageX }) => {
-					isHovered.set(1);
-					mouseX.set(pageX);
+					if (magnifying) {
+						isHovered.set(1);
+						mouseX.set(pageX);
+					}
 				}}
 				onMouseLeave={() => {
 					isHovered.set(0);
 					mouseX.set(Infinity);
 				}}
 				className={cn(
-					'pointer-events-auto absolute bottom-2 left-1/2 flex w-fit -translate-x-1/2 items-end gap-4 rounded-2xl border border-[#222] bg-[#120F17] px-2 pb-2',
+					'pointer-events-auto absolute bottom-2 left-1/2 flex w-fit -translate-x-1/2 items-end rounded-2xl border border-[#222] bg-[#120F17] px-2',
+					magnifying ? 'gap-4 pb-2' : 'gap-2 py-2 sm:gap-4',
 					className
 				)}
-				style={{ height: panelHeight }}
+				style={magnifying ? { height: panelHeight } : undefined}
 				role='toolbar'
 				aria-label='Application dock'
 			>
@@ -196,6 +243,7 @@ export const Dock = ({
 						distance={distance}
 						magnification={magnification}
 						baseItemSize={baseItemSize}
+						stillSize={stillSize}
 					/>
 				))}
 			</motion.div>

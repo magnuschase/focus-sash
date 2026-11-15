@@ -145,6 +145,27 @@ const AboutPage = () => (
 			noted about it, in the Focus Sash or VS Recorder format. Both formats can also be imported.
 		</p>
 
+		<h2>Install it as an app</h2>
+		<p>
+			Focus Sash can sit on your home screen and open like an app, without the browser&apos;s bars.
+			Pages you opened before also open without a network, with what they showed then; saving
+			changes needs a connection.
+		</p>
+		<ul>
+			<li>
+				<strong>iPhone and iPad:</strong> in Safari, tap the Share button, then{' '}
+				<strong>Add to Home Screen</strong>.
+			</li>
+			<li>
+				<strong>Android:</strong> in Chrome, open the ⋮ menu and tap <strong>Install app</strong>{' '}
+				(or <strong>Add to Home screen</strong>).
+			</li>
+			<li>
+				<strong>Computer:</strong> in Chrome or Edge, click the install icon at the right end of the
+				address bar.
+			</li>
+		</ul>
+
 		<h2>Credits and contact</h2>
 		<p>
 			Focus Sash is a free, unofficial fan project. Pokémon data and sprites come from Pokémon

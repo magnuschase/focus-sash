@@ -17,6 +17,7 @@ import { signOutAndLeave } from '@/lib/signOutAndLeave';
 import { LoadError } from '../AppShell/LoadError';
 import { SiteLinks } from '../Public/SiteLinks';
 import { AliasesCard } from './AliasesCard';
+import { CursorEffectCard } from './CursorEffectCard';
 import { DeleteAccountCard } from './DeleteAccountCard';
 
 export const UserProfile = () => {
@@ -77,6 +78,7 @@ export const UserProfile = () => {
 			</Card>
 			<AliasesCard />
 			<DeleteAccountCard me={me} />
+			<CursorEffectCard />
 			<SiteLinks />
 		</div>
 	);

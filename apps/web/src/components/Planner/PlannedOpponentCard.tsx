@@ -7,10 +7,8 @@ import Link from 'next/link';
 import { PALETTE_TINTS } from '@/lib/palette/paletteTints';
 import { InlineDeleteButton } from '../Team/InlineDeleteButton';
 import { MonSprites } from '../Team/MonSprites';
-import { OpponentSets } from './OpponentSets';
-import { PlanList } from './PlanList';
 import { PlannedCalcButton } from './PlannedCalcButton';
-import { PlannedMatches } from './PlannedMatches';
+import { PlannedOpponentSummary } from './PlannedOpponentSummary';
 import { PlannedRecord } from './PlannedRecord';
 
 const badge =
@@ -125,12 +123,7 @@ export const PlannedOpponentCard = ({
 			</header>
 			{expanded && (
 				<div id={contentId} className='flex flex-col gap-5 border-t border-border/70 p-4'>
-					{planned.notes && (
-						<p className='text-sm whitespace-pre-wrap text-muted'>{planned.notes}</p>
-					)}
-					<OpponentSets team={planned.opponentTeam} />
-					<PlanList planned={planned} />
-					<PlannedMatches teamId={planned.teamId} matches={planned.matches} />
+					<PlannedOpponentSummary planned={planned} />
 				</div>
 			)}
 		</article>

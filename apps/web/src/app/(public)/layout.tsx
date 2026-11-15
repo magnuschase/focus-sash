@@ -1,13 +1,14 @@
-import { Button, GridBackground } from '@focus-sash/ui';
+import { Button } from '@focus-sash/ui';
 import Link from 'next/link';
 import type { ReactNode } from 'react';
 import { Logo } from '@/components/AppShell/Logo';
+import { PageBackground } from '@/components/Background/PageBackground';
 import { SiteLinks } from '@/components/Public/SiteLinks';
 
 /** Pages anyone can read, signed in or not. */
 const PublicLayout = ({ children }: { children: ReactNode }) => (
 	<div className='flex min-h-dvh flex-col'>
-		<GridBackground />
+		<PageBackground variant='grid' />
 		<header className='flex items-center justify-between gap-4 px-4 py-4 sm:px-6 md:py-5'>
 			<Logo />
 			<Button asChild variant='secondary' size='sm'>

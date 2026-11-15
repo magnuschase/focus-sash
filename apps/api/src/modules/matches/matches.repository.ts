@@ -69,6 +69,7 @@ import type {
 	IPickRecord,
 	ITeamMemberMoves,
 } from './MatchesRepository.interface';
+import { resultOfGames } from './resultOfGames';
 
 /** A game row as the queries return it, with its replay folded into one field. */
 const toGameRecord = ({
@@ -139,7 +140,7 @@ const refreshMatch = async (tx: DatabaseExecutor, matchId: string, authorId: str
 	await tx
 		.update(matches)
 		.set({
-			result: deriveMatchResult(
+			result: resultOfGames(
 				match?.bestOf ?? 3,
 				setGames.map((game) => game.result)
 			),
@@ -328,7 +329,7 @@ export class MatchesRepository implements IMatchesRepository {
 					opponentName: edit.opponentName,
 					roundLabel: edit.roundLabel,
 					bestOf: edit.bestOf,
-					result: deriveMatchResult(
+					result: resultOfGames(
 						edit.bestOf,
 						edit.games.map((game) => game.result)
 					),

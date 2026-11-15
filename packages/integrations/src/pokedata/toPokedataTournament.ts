@@ -36,8 +36,8 @@ const labelOf = (round: number, swiss: number, lastRound: number) => {
 };
 
 /**
- * A player's finished rounds. Official rounds are Bo3 but Pokedata only has how each one ended, so
- * like a Limitless round without game scores each is one game with that result. Byes, losses
+ * A player's finished rounds. Official rounds are Bo3 sets, but Pokedata only has how each one
+ * ended: the set has that result and one game without one, for the player to note. Byes, losses
  * without an opponent and rounds still being played are left out.
  */
 const toRounds = (
@@ -59,10 +59,10 @@ const toRounds = (
 				round,
 				phase: swiss && round > swiss ? 2 : 1,
 				label: labelOf(round, swiss, lastRound),
-				bestOf: 1,
+				bestOf: 3,
 				opponent: playerKey(opponent),
 				result,
-				games: [result],
+				games: [null],
 			},
 		];
 	});

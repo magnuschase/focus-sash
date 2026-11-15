@@ -8,11 +8,14 @@ export interface ILimitlessRound {
 	phase: number;
 	/** e.g. "Swiss R3", "Top 8", "Finals". */
 	label: string;
-	/** 3 when its game scores decide it as a Bo3; otherwise it is one game with its result. */
+	/**
+	 * 3 when its game scores decide it as a Bo3, or for an official round (a Bo3 set whose games are
+	 * not known); otherwise it is one game with its result.
+	 */
 	bestOf: 1 | 3;
 	/** The opponent's username. */
 	opponent: string;
 	result: LimitlessResult;
-	/** Each game's result in order. */
-	games: LimitlessResult[];
+	/** Each game's result in order; null for a game whose result is not known. */
+	games: Array<LimitlessResult | null>;
 }

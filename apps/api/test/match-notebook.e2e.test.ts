@@ -513,6 +513,39 @@ describe('match notebook (integration)', () => {
 		expect(errorOf(await resolve(true)).code).toBe('NO_SOURCE_PROPOSAL');
 	});
 
+	it("keeps an official round's result until its games decide the set", async () => {
+		const unnoted = { result: null, notes: '', picks: [], opponentPicks: [] };
+		const match = (
+			await create({ ...notes(teamId), opponentName: 'Official Blue', games: [unnoted] })
+		).body as Match;
+		// As a round from Pokedata comes: a won set whose one game has no result yet.
+		await app
+			.get<Database>(DATABASE)
+			.update(matches)
+			.set({
+				result: 'WIN',
+				sourceState: {
+					opponentName: 'Official Blue',
+					roundLabel: 'Swiss R3',
+					bestOf: 3,
+					result: 'WIN',
+					games: [null],
+					opponentTeam: [],
+				},
+			})
+			.where(eq(matches.id, match.id));
+
+		const noted = unchanged(await detail(match.id));
+		noted.notes = 'Their Trick Room came late.';
+		expect(((await update(match.id, noted)).body as MatchDetail).result).toBe('WIN');
+		const played = unchanged(await detail(match.id));
+		played.games = [
+			{ ...unnoted, id: played.games[0]?.id, result: 'LOSS' },
+			{ ...unnoted, result: 'LOSS' },
+		];
+		expect(((await update(match.id, played)).body as MatchDetail).result).toBe('LOSS');
+	});
+
 	it("keeps users to their own teams and checks the body's shape", async () => {
 		const gary = await signUp(server, 'gary@example.com');
 		const foreign = await create(notes(teamId), gary);

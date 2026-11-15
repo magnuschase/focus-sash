@@ -163,7 +163,8 @@ export class TournamentSyncService {
 			players: standings.length,
 			phases: [],
 			finished: isPokedataTournamentFinished(endsAt, now),
-			standings,
+			// Official tournaments know players by name and country, e.g. "Ana Lima [BR]".
+			standings: standings.map((standing) => ({ ...standing, name: standing.player })),
 			rounds: rounds.get(entry.player.toLowerCase()) ?? [],
 		};
 	}

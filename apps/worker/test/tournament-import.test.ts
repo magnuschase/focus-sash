@@ -474,19 +474,26 @@ describe('tournament import (integration)', () => {
 		).toEqual([
 			{
 				source: 'POKEDATA',
-				opponentName: 'Blue Oak',
+				opponentName: 'Blue Oak [DE]',
 				roundLabel: '2027 Test Regional · Swiss R1',
-				bestOf: 1,
+				bestOf: 3,
 				result: 'WIN',
 			},
 			{
 				source: 'POKEDATA',
-				opponentName: 'Blue Oak',
+				opponentName: 'Blue Oak [DE]',
 				roundLabel: '2027 Test Regional · Finals',
-				bestOf: 1,
+				bestOf: 3,
 				result: 'LOSS',
 			},
 		]);
+		// Pokedata has how a round ended, not its games: the set keeps the result, its game has none.
+		expect(
+			await db
+				.select({ result: games.result })
+				.from(games)
+				.where(eq(games.matchId, rounds[0]?.id ?? ''))
+		).toEqual([{ result: null }]);
 		expect(
 			await db
 				.select({

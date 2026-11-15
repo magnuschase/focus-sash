@@ -122,11 +122,11 @@ describe('toPokedataTournament', () => {
 					bestOf,
 				])
 		).toEqual([
-			['1', 'Swiss R1', 'Ben Stone [US]', 'WIN', ['WIN'], 1],
-			['3', 'Swiss R3', 'Cleo Fox [PL]', 'LOSS', ['LOSS'], 1],
-			['4', 'Top 8', 'Ben Stone [US]', 'WIN', ['WIN'], 1],
-			['5', 'Top 4', 'Cleo Fox [PL]', 'WIN', ['WIN'], 1],
-			['6', 'Finals', 'Dan Roe', 'WIN', ['WIN'], 1],
+			['1', 'Swiss R1', 'Ben Stone [US]', 'WIN', [null], 3],
+			['3', 'Swiss R3', 'Cleo Fox [PL]', 'LOSS', [null], 3],
+			['4', 'Top 8', 'Ben Stone [US]', 'WIN', [null], 3],
+			['5', 'Top 4', 'Cleo Fox [PL]', 'WIN', [null], 3],
+			['6', 'Finals', 'Dan Roe', 'WIN', [null], 3],
 		]);
 		expect(tournament.rounds.get('ben stone [us]')?.map(({ result }) => result)).toEqual([
 			'LOSS',

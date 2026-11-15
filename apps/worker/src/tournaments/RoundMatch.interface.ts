@@ -15,7 +15,8 @@ export interface IRoundMatch {
 	opponentName: string;
 	bestOf: 1 | 3;
 	result: LimitlessResult;
-	games: LimitlessResult[];
+	/** Each game's result; null when not known. */
+	games: Array<LimitlessResult | null>;
 	playedAt: Date;
 	/** From their team sheet, with the species the dex has. */
 	opponentTeam: Array<{

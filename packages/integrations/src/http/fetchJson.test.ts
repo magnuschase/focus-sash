@@ -28,13 +28,25 @@ describe('fetchJson', () => {
 		expect(fetchImpl).toHaveBeenCalledTimes(3);
 	});
 
-	it('does not retry client errors', async () => {
-		const fetchImpl = fakeFetch(respond(404));
+	it('does not retry client errors, and keeps what the service said', async () => {
+		const fetchImpl = fakeFetch(respond(400, 'Tournament is not finished yet.'));
 
 		await expect(
 			fetchJson('https://x.test', Schema, { fetchImpl, retryDelayMs: 0 })
-		).rejects.toEqual(new HttpError('https://x.test', 404));
+		).rejects.toEqual(new HttpError('https://x.test', 400, 'Tournament is not finished yet.'));
 		expect(fetchImpl).toHaveBeenCalledTimes(1);
+	});
+
+	it('keeps a plain-text reason, and none for an empty body', async () => {
+		const plain = fakeFetch(new Response('Not Found', { status: 404 }));
+		const empty = fakeFetch(new Response(null, { status: 404 }));
+
+		await expect(
+			fetchJson('https://x.test', Schema, { fetchImpl: plain, retryDelayMs: 0 })
+		).rejects.toMatchObject({ status: 404, reason: 'Not Found' });
+		await expect(
+			fetchJson('https://x.test', Schema, { fetchImpl: empty, retryDelayMs: 0 })
+		).rejects.toMatchObject({ status: 404, reason: null });
 	});
 
 	it('does not retry a response that fails validation', async () => {

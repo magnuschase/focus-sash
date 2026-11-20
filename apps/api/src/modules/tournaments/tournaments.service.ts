@@ -49,15 +49,40 @@ const body = (field: string, message: string) => [
 	{ location: VALIDATION_LOCATION.Body, field, message },
 ];
 
-/** Runs a request to a site; its failures become a 404 (no such tournament) or a 502. */
+/**
+ * What Limitless's 400s mean: it answers so for a tournament it does not know ("Tournament not
+ * found.", "Invalid tournament ID") and for one not over yet ("Tournament is not finished yet."), whose
+ * details, standings and pairings it does not share until then.
+ */
+const limitlessRefusal = (error: HttpError) => {
+	if (error.status !== 400) {
+		return null;
+	}
+	if (/not finished/i.test(error.reason ?? '')) {
+		return new ConflictError(
+			'Limitless shares a tournament only once it is over: import it after its last round.',
+			'TOURNAMENT_NOT_FINISHED'
+		);
+	}
+	return /not found|invalid/i.test(error.reason ?? '') ? notFound() : null;
+};
+
+/**
+ * Runs a request to a site; its failures become a 404 (no such tournament), what `refusal` makes of
+ * them, or a 502.
+ */
 const fromSite =
-	(site: string, unavailable: string) =>
+	(site: string, unavailable: string, refusal: (error: HttpError) => Error | null = () => null) =>
 	async <T>(request: () => Promise<T>): Promise<T> => {
 		try {
 			return await request();
 		} catch (error) {
 			if (error instanceof HttpError && error.status === 404) {
 				throw notFound();
+			}
+			const refused = error instanceof HttpError ? refusal(error) : null;
+			if (refused) {
+				throw refused;
 			}
 			throw new BadGatewayError(
 				error instanceof HttpError
@@ -68,7 +93,7 @@ const fromSite =
 		}
 	};
 
-const fromLimitless = fromSite('Limitless', 'LIMITLESS_UNAVAILABLE');
+const fromLimitless = fromSite('Limitless', 'LIMITLESS_UNAVAILABLE', limitlessRefusal);
 const fromPokedata = fromSite('Pokedata', 'POKEDATA_UNAVAILABLE');
 
 /**

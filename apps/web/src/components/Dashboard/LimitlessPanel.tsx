@@ -13,7 +13,7 @@ export const LimitlessPanel = () => (
 				<span className='size-3 rounded-full bg-accent-soft' />
 			</span>
 			<span className='text-sm text-foreground'>limitless-import.ts</span>
-			<MonoLabel className='text-accent-soft'>● live sync</MonoLabel>
+			<MonoLabel className='text-accent-soft'>● after the final</MonoLabel>
 		</header>
 		<div className='flex flex-1 flex-col gap-6 px-6 pb-6 sm:px-8 sm:pb-8'>
 			<h3 className='font-heading text-2xl font-semibold tracking-tight'>Limitless Tour Import</h3>

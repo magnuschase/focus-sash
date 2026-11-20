@@ -1,6 +1,6 @@
 'use client';
 
-import { usePokedataTournaments, useTournamentStandings } from '@focus-sash/hooks';
+import { getErrorMessage, usePokedataTournaments, useTournamentStandings } from '@focus-sash/hooks';
 import {
 	Button,
 	Dialog,
@@ -90,7 +90,7 @@ export const FromTournamentDialog = ({ teamId }: { teamId: string }) => {
 						</div>
 						{standings.isPending && <Spinner className='mx-auto size-6' />}
 						{standings.isError && (
-							<p className='text-sm text-muted'>This tournament could not be read.</p>
+							<p className='text-sm text-muted'>{getErrorMessage(standings.error)}</p>
 						)}
 						<ul className='flex flex-col gap-1.5'>
 							{standings.data?.items.map((standing) => (

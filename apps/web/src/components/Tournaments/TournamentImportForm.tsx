@@ -113,7 +113,7 @@ export const TournamentImportForm = ({ initialLink = '' }: { initialLink?: strin
 					<SwitchFormFieldRHF<TournamentImportFormValues>
 						name='follow'
 						label='Follow while it runs'
-						description='New rounds are imported every 3 minutes until the final (at most 3 tournaments at once).'
+						description='Official tournaments on Pokedata: new rounds are imported every 3 minutes until the final (at most 3 at once). Limitless shares a tournament only once it is over.'
 					/>
 				</div>
 				<div className='flex flex-wrap items-center justify-between gap-3'>

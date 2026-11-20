@@ -25,8 +25,8 @@ currently juggle separately:
 - **Archetypes and the Matchup Planner**: automatic and hand-given tags, suggestions from the opponents you met,
   colours, the team-against-archetype matrix, and opposing teams to prepare for with lead and back plans (one at a
   time, or many at once from pokepast.es links).
-- **Tournaments from Limitless and Pokedata**: import your rounds, follow a running tournament with live sync, and decide
-  what to do when the site changes a round you edited.
+- **Tournaments from Limitless and Pokedata**: import your rounds, follow a running official tournament with live sync,
+  and decide what to do when the site changes a round you edited.
 - **Damage calculator** for Pokémon Champions: Stat Points, mega evolutions, sample sets and the field, started from
   your active team, with six slots for the opponent's team (import a paste, save and delete Pokémon). Each game of the
   notebook and each planned team open it on that match-up, and a result can be saved to its notes.

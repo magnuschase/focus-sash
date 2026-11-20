@@ -64,8 +64,12 @@ export class TournamentsController {
 		return this.tournamentsService.pokedataStandings(externalId, query);
 	}
 
-	/** A Limitless tournament's standings with every player's team sheet, best placing first. */
+	/**
+	 * A Limitless tournament's standings with every player's team sheet, best placing first;
+	 * `409 TOURNAMENT_NOT_FINISHED` while it runs, as Limitless shares it only once it is over.
+	 */
 	@Get('limitless/:externalId/standings')
+	@ApiConflict('TOURNAMENT_NOT_FINISHED')
 	@ApiOkResponse({ type: LimitlessStandingPageDto })
 	limitlessStandings(
 		@Param() { externalId }: LimitlessTournamentParamDto,
@@ -82,7 +86,8 @@ export class TournamentsController {
 
 	/**
 	 * Imports the user's rounds of a Limitless or Pokedata tournament into the team they played (or
-	 * the one given), `202` with the queued import.
+	 * the one given), `202` with the queued import. A Limitless tournament can be imported only once
+	 * it is over (`409 TOURNAMENT_NOT_FINISHED`); a Pokedata one also while it runs.
 	 */
 	@Post('import')
 	@ApiConflict(
@@ -90,6 +95,7 @@ export class TournamentsController {
 		'NO_RK9_ALIAS',
 		'TEAM_ARCHIVED',
 		'TOURNAMENT_FINISHED',
+		'TOURNAMENT_NOT_FINISHED',
 		'FOLLOW_LIMIT'
 	)
 	@HttpCode(202)

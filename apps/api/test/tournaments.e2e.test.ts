@@ -39,6 +39,7 @@ const SUNDAY = 'aaaaaaaaaaaaaaaaaaaaaaaa';
 const CUSTOM = 'bbbbbbbbbbbbbbbbbbbbbbbb';
 const MISSING = 'cccccccccccccccccccccccc';
 const DOWN = 'dddddddddddddddddddddddd';
+const RUNNING = '9999999999999999999999aa';
 
 const sheet = (names: string[]) =>
 	names.map((name) => ({
@@ -69,8 +70,14 @@ const limitless: ILimitlessSource = {
 	tournaments: () => Promise.resolve(latest.slice(0, 2)),
 	latestTournaments: () => Promise.resolve(latest),
 	details: (id) => {
+		// Limitless answers 400 for a tournament it does not know, and for one not over yet.
 		if (id === MISSING) {
-			return Promise.reject(new HttpError(`limitless/${id}`, 404));
+			return Promise.reject(new HttpError(`limitless/${id}`, 400, 'Tournament not found.'));
+		}
+		if (id === RUNNING) {
+			return Promise.reject(
+				new HttpError(`limitless/${id}`, 400, 'Tournament is not finished yet.')
+			);
 		}
 		if (id === DOWN) {
 			return Promise.reject(new HttpError(`limitless/${id}`, 503));
@@ -268,6 +275,12 @@ describe('tournaments (integration)', () => {
 			'INVALID_TOURNAMENT_LINK'
 		);
 		expect(await code({ tournament: MISSING })).toBe('TOURNAMENT_NOT_FOUND');
+		// Limitless shares a tournament only once it is over.
+		const running = await importTournament(red, { tournament: RUNNING });
+		expect([running.status, errorOf(running).code]).toEqual([409, 'TOURNAMENT_NOT_FINISHED']);
+		expect(errorOf(running).message).toBe(
+			'Limitless shares a tournament only once it is over: import it after its last round.'
+		);
 		const down = await importTournament(red, { tournament: DOWN });
 		expect([down.status, errorOf(down).code]).toEqual([502, 'LIMITLESS_UNAVAILABLE']);
 		expect(await code({ tournament: CUSTOM })).toBe('UNSUPPORTED_FORMAT');

@@ -18,6 +18,26 @@ const isRetryable = (error: unknown) =>
 
 const isValidationError = (error: unknown) => error instanceof Error && error.name === 'ZodError';
 
+/** How much of an error's body is kept as its reason. */
+const MAX_REASON_LENGTH = 300;
+
+/**
+ * What a service says about a failed request: its body, or the string a JSON body holds (Limitless
+ * answers `"Tournament is not finished yet."`); null when it says nothing.
+ */
+const reasonOf = async (response: Response) => {
+	const text = (await response.text().catch(() => '')).trim();
+	try {
+		const parsed: unknown = JSON.parse(text);
+		if (typeof parsed === 'string') {
+			return parsed.slice(0, MAX_REASON_LENGTH) || null;
+		}
+	} catch {
+		// Not JSON: the text itself.
+	}
+	return text.slice(0, MAX_REASON_LENGTH) || null;
+};
+
 const wait = (ms: number) =>
 	new Promise<void>((resolve) => {
 		setTimeout(resolve, ms);
@@ -46,7 +66,8 @@ const fetchWithRetry = async <T>(
 				signal: AbortSignal.timeout(timeoutMs),
 			});
 			if (!response.ok) {
-				throw new HttpError(url, response.status);
+				// eslint-disable-next-line no-await-in-loop -- the body of this attempt's answer
+				throw new HttpError(url, response.status, await reasonOf(response));
 			}
 			// eslint-disable-next-line no-await-in-loop -- attempts are sequential by design
 			return await read(response);

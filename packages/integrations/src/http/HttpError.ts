@@ -3,9 +3,10 @@ export class HttpError extends Error {
 	constructor(
 		readonly url: string,
 		readonly status: number,
-		message = `HTTP ${status} for ${url}`
+		/** What the service said about it, e.g. Limitless's "Tournament is not finished yet." */
+		readonly reason: string | null = null
 	) {
-		super(message);
+		super(`HTTP ${status} for ${url}${reason ? `: ${reason}` : ''}`);
 		this.name = 'HttpError';
 	}
 }

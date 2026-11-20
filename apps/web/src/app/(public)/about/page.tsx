@@ -126,9 +126,10 @@ const AboutPage = () => (
 		<p>
 			On the <Link href='/tours'>Tournaments page</Link>, paste a Limitless or Pokedata link or
 			search for a tournament, then choose the team to file the rounds under and the name you played
-			as (for official tournaments on Pokedata, your full name as on RK9). Turn on{' '}
-			<strong>Follow while it runs</strong> for live updates. If the site later changes a round you
-			edited, you choose between its version and yours.
+			as (for official tournaments on Pokedata, your full name as on RK9). For an official
+			tournament, turn on <strong>Follow while it runs</strong> for live updates; Limitless shares a
+			tournament only once it is over, so import it after its last round. If the site later changes
+			a round you edited, you choose between its version and yours.
 		</p>
 
 		<h2>Calculate damage</h2>

@@ -19,7 +19,13 @@ const toApiRequestError = async (response: Response) => {
 		const { code, message, requestId, details } = parsed.data.error;
 		return new ApiRequestError(response.status, code, message, requestId, details);
 	}
-	return new ApiRequestError(response.status, `HTTP_${response.status}`, response.statusText);
+	// Not the API's own answer, e.g. a page of Cloudflare's or of the web server: only its status
+	// tells what happened (its status text is empty over HTTP/2).
+	return new ApiRequestError(
+		response.status,
+		`HTTP_${response.status}`,
+		`The server answered with HTTP ${response.status} instead of the app's answer. Try again in a moment.`
+	);
 };
 
 export const apiRequest = async <TResponse>(

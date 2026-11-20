@@ -21,4 +21,21 @@ describe('getErrorMessage', () => {
 
 		expect(getErrorMessage(error)).toBe('Unknown species: Fakemon');
 	});
+
+	it('names the request of a server error, to find it in the logs', () => {
+		const error = new ApiRequestError(
+			500,
+			'INTERNAL_ERROR',
+			'Internal server error',
+			'82d904c4-3100-4e5b-8401-ae8a572ad1af'
+		);
+
+		expect(getErrorMessage(error)).toBe('Internal server error (request 82d904c4)');
+	});
+
+	it('says when the server could not be reached at all', () => {
+		expect(getErrorMessage(new TypeError('Failed to fetch'))).toBe(
+			'The server could not be reached. Check your connection and try again.'
+		);
+	});
 });

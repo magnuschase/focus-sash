@@ -43,6 +43,9 @@ import { VsRecorderModule } from './modules/vs-recorder/vs-recorder.module';
 					level: config.get('LOG_LEVEL', { infer: true }),
 					// The id is assigned by requestIdMiddleware, which runs before Nest.
 					genReqId: (req) => (req as IAppRequest).id,
+					// The container's health check asks every few seconds: logging it would push everything
+					// else out of the size-limited logs within days.
+					autoLogging: { ignore: (req) => req.url === '/api/v1/health' },
 					redact: ['req.headers.cookie', 'req.headers.authorization', 'res.headers["set-cookie"]'],
 					transport:
 						config.get('NODE_ENV', { infer: true }) === 'development'

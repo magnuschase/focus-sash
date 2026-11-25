@@ -52,6 +52,29 @@ describe('describeRevisionChanges', () => {
 		expect(describeRevisionChanges(snapshot(), after, nameOf)).toEqual(['Sneasler: Stat Points']);
 	});
 
+	it('says when a game’s video is added, changed or removed', () => {
+		const withVideos = (first?: string, second?: string) => {
+			const next = snapshot();
+			next.games = [
+				{ ...game(1), ...(first ? { videoUrl: first } : {}) },
+				{ ...game(2), ...(second ? { videoUrl: second } : {}) },
+			];
+			return next;
+		};
+		const before = withVideos(undefined, 'https://youtu.be/a');
+
+		expect(
+			describeRevisionChanges(
+				before,
+				withVideos('https://youtu.be/b', 'https://youtu.be/c'),
+				nameOf
+			)
+		).toEqual(['Game 1: video added', 'Game 2: video changed']);
+		expect(describeRevisionChanges(before, withVideos(), nameOf)).toEqual([
+			'Game 2: video removed',
+		]);
+	});
+
 	it('says nothing for the first revision or one without visible changes', () => {
 		expect(describeRevisionChanges(null, snapshot(), nameOf)).toEqual([]);
 		expect(describeRevisionChanges(snapshot(), snapshot(), nameOf)).toEqual([]);

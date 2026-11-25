@@ -63,14 +63,16 @@ const notes = (teamId: string): CreateMatch => ({
 			notes: '',
 			picks: [pick('charizard', true), pick('venusaur'), pick('garchomp'), pick('kingambit')],
 			opponentPicks: [pick('incineroar'), pick('amoonguss'), pick('gholdengo')],
+			videoUrl: null,
 		},
 		{
 			result: 'WIN',
 			notes: 'Led Pelipper into their Trick Room.',
 			picks: [pick('pelipper'), pick('kingambit'), pick('garchomp'), pick('sneasler')],
 			opponentPicks: [],
+			videoUrl: null,
 		},
-		{ result: 'WIN', notes: '', picks: [], opponentPicks: [] },
+		{ result: 'WIN', notes: '', picks: [], opponentPicks: [], videoUrl: null },
 	],
 });
 
@@ -103,6 +105,7 @@ describe('match notebook (integration)', () => {
 			id: game.id,
 			result: game.result,
 			notes: game.notes,
+			videoUrl: game.videoUrl,
 			picks: game.picks.map(({ speciesId, megaEvolved, megaTurn }) => ({
 				speciesId,
 				megaEvolved,
@@ -232,9 +235,9 @@ describe('match notebook (integration)', () => {
 
 		const decided = notes(teamId);
 		decided.games = [
-			{ result: 'WIN', notes: '', picks: [], opponentPicks: [] },
-			{ result: 'WIN', notes: '', picks: [], opponentPicks: [] },
-			{ result: 'LOSS', notes: '', picks: [], opponentPicks: [] },
+			{ result: 'WIN', notes: '', picks: [], opponentPicks: [], videoUrl: null },
+			{ result: 'WIN', notes: '', picks: [], opponentPicks: [], videoUrl: null },
+			{ result: 'LOSS', notes: '', picks: [], opponentPicks: [], videoUrl: null },
 		];
 		const afterDecided = await create(decided);
 		expect(afterDecided.status).toBe(409);
@@ -266,6 +269,41 @@ describe('match notebook (integration)', () => {
 			.set('Cookie', red)
 			.send({ version: after.version });
 		expect((restored.body as MatchDetail).opponentTeam[0]?.evs).toBeNull();
+	});
+
+	it('keeps a video of a game through an edit, its history and a restore', async () => {
+		const video = 'https://www.youtube.com/watch?v=abc123&t=754s';
+		const created = (await create(notes(teamId))).body as Match;
+		let after = await detail(created.id);
+		const withVideo = (videoUrl: string) => {
+			const edit = unchanged(after);
+			edit.games = edit.games.map((game, index) => (index === 1 ? { ...game, videoUrl } : game));
+			return edit;
+		};
+
+		expect((await update(created.id, withVideo(` ${video} `))).status).toBe(200);
+		after = await detail(created.id);
+		expect(after.games.map((game) => game.videoUrl)).toEqual([null, video, null]);
+		const list = await request(server).get(`/api/v1/matches?teamId=${teamId}`).set('Cookie', red);
+		const listed = (list.body as MatchPage).items.find((item) => item.id === created.id);
+		expect(listed?.games.map((game) => game.videoUrl)).toEqual([null, video, null]);
+		const notLink = await update(created.id, withVideo('ftp://videos.example.com/1'));
+		expect(notLink.status).toBe(400);
+		expect(errorOf(notLink).code).toBe('VALIDATION_ERROR');
+
+		const history = await request(server)
+			.get(`/api/v1/matches/${created.id}/revisions`)
+			.set('Cookie', red);
+		expect(JSON.stringify(history.body)).toContain('Game 2: video added');
+		const restored = await request(server)
+			.post(`/api/v1/matches/${created.id}/revisions/1/restore`)
+			.set('Cookie', red)
+			.send({ version: after.version });
+		expect((restored.body as MatchDetail).games.map((game) => game.videoUrl)).toEqual([
+			null,
+			null,
+			null,
+		]);
 	});
 
 	it('reads a match with all its notes and edits it from the version it was read at', async () => {
@@ -317,7 +355,7 @@ describe('match notebook (integration)', () => {
 
 		// A new game 3 decides the set.
 		const added = unchanged(after);
-		added.games.push({ result: 'WIN', notes: '', picks: [], opponentPicks: [] });
+		added.games.push({ result: 'WIN', notes: '', picks: [], opponentPicks: [], videoUrl: null });
 		const third = (await update(match.id, added)).body as MatchDetail;
 		expect(third).toMatchObject({ version: 3, result: 'WIN' });
 		expect(third.games.map((game) => game.gameNumber)).toEqual([1, 2, 3]);
@@ -514,7 +552,7 @@ describe('match notebook (integration)', () => {
 	});
 
 	it("keeps an official round's result until its games decide the set", async () => {
-		const unnoted = { result: null, notes: '', picks: [], opponentPicks: [] };
+		const unnoted = { result: null, notes: '', picks: [], opponentPicks: [], videoUrl: null };
 		const match = (
 			await create({ ...notes(teamId), opponentName: 'Official Blue', games: [unnoted] })
 		).body as Match;

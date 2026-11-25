@@ -27,6 +27,8 @@ export interface IMatchSnapshot {
 		gameNumber: number;
 		result: string | null;
 		replayId: string | null;
+		/** Only when set: revisions from before games had video links have none. */
+		videoUrl?: string;
 		playedAt: string | null;
 		notes: string;
 		picks: Array<{

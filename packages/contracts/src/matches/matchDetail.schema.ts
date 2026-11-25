@@ -41,6 +41,8 @@ export const MatchDetailSchema = MatchSchema.extend({
 			result: z.enum(MATCH_RESULT).nullable(),
 			notes: z.string(),
 			replayUrl: z.string().nullable(),
+			/** A recording of the game the user linked, e.g. on YouTube. */
+			videoUrl: z.string().nullable(),
 			picks: z.array(DetailPickSchema),
 			opponentPicks: z.array(DetailPickSchema),
 		})

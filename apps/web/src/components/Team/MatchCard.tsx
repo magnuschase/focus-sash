@@ -1,6 +1,6 @@
 import type { Match } from '@focus-sash/contracts';
 import { Button, MonoLabel } from '@focus-sash/ui';
-import { ExternalLink, Pencil } from 'lucide-react';
+import { ExternalLink, MonitorPlay, Pencil } from 'lucide-react';
 import Link from 'next/link';
 import { formatPlayedAt } from '@/lib/formatPlayedAt';
 import { FitBadge } from './FitBadge';
@@ -102,6 +102,17 @@ export const MatchCard = ({
 												className='text-link hover:underline'
 											>
 												<ExternalLink aria-hidden className='size-3.5' />
+											</a>
+										)}
+										{game.videoUrl && (
+											<a
+												href={game.videoUrl}
+												target='_blank'
+												rel='noreferrer'
+												aria-label={`Video of game ${number}`}
+												className='text-link hover:underline'
+											>
+												<MonitorPlay aria-hidden className='size-3.5' />
 											</a>
 										)}
 									</span>

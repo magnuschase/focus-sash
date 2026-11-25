@@ -122,6 +122,8 @@ const file: TeamFileInput = {
 					playedAt: '2026-11-02T10:05:00.000Z',
 					notes: 'Led Sneasler Garchomp',
 					replayUrl: null,
+					// Game 2 has none, as in files written before games had videos.
+					videoUrl: 'https://youtu.be/abc123?t=754',
 					picks: [pick('sneasler'), pick('garchomp'), pick('kingambit'), pick('gholdengo')],
 					opponentPicks: [pick('charizard', true), pick('torkoal')],
 				},
@@ -297,9 +299,11 @@ describe('team files (integration)', () => {
 				{ name: 'Sun', hidden: false },
 			],
 		});
-		expect(manual?.games.map((game) => [game.result, game.playedAt, game.notes])).toEqual([
-			['WIN', '2026-11-02T10:05:00.000Z', 'Led Sneasler Garchomp'],
-			['WIN', null, ''],
+		expect(
+			manual?.games.map((game) => [game.result, game.playedAt, game.notes, game.videoUrl])
+		).toEqual([
+			['WIN', '2026-11-02T10:05:00.000Z', 'Led Sneasler Garchomp', 'https://youtu.be/abc123?t=754'],
+			['WIN', null, '', null],
 		]);
 		expect(manual?.games[0]?.opponentPicks[0]).toEqual(pick('charizard', true));
 		expect(manual?.opponentTeam[0]).toEqual(set('charizard', 'Charizardite Y'));

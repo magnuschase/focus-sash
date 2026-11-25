@@ -23,8 +23,8 @@ currently juggle separately:
   progress; each game lands in the team that played it.
 - **Team workspace over every source**: games, matches, usage, lead pairs, matchups and move usage, with filters and a
   mark for the games you have reviewed.
-- **Match Notebook** for Pokémon Champions: the opposing team, Bo3 picks and leads, mega evolutions, notes and a full
-  revision history.
+- **Match Notebook** for Pokémon Champions: the opposing team, Bo3 picks and leads, mega evolutions, notes, each game's
+  replay (or a video of it, e.g. on YouTube) and a full revision history.
 - **Archetypes and the Matchup Planner**: automatic and hand-given tags, suggestions from the opponents you met,
   colours, the team-against-archetype matrix, and opposing teams to prepare for with lead and back plans (one at a
   time, or many at once from pokepast.es links), each plan with the replays and videos of the matchup to open from it.
@@ -387,6 +387,7 @@ erDiagram
     smallint game_number "1-3"
     match_result result
     text replay_id FK
+    text video_url "a recording the user linked, max 500"
     text notes
     timestamptz reviewed_at "marked as gone through"
   }

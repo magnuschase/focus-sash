@@ -233,6 +233,9 @@ export const MatchNotebookForm = ({
 							teamSix={teamSix}
 							theirSix={theirSix}
 							canMegaEvolve={canMegaEvolve}
+							replayUrl={
+								match?.games.find((game) => game.id === games[index]?.id)?.replayUrl ?? null
+							}
 						/>
 					))}
 				</section>

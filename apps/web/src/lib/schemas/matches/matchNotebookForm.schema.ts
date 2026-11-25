@@ -1,3 +1,4 @@
+import { HttpUrlSchema } from '@focus-sash/contracts';
 import { z } from 'zod';
 import { OpponentTeamFormSchema } from './opponentTeamForm.schema';
 
@@ -20,8 +21,15 @@ const SideSchema = z
 		}
 	});
 
-const isPlayed = (game: { result: string; notes: string; self: { slots: string[] } }) =>
-	Boolean(game.result || game.notes.trim() || game.self.slots.some(Boolean));
+const isPlayed = (game: {
+	result: string;
+	notes: string;
+	videoUrl: string;
+	self: { slots: string[] };
+}) =>
+	Boolean(
+		game.result || game.notes.trim() || game.videoUrl.trim() || game.self.slots.some(Boolean)
+	);
 
 /**
  * The notebook form: a title and opponent, their six (each with its set), and three game panels;
@@ -45,6 +53,14 @@ export const MatchNotebookFormSchema = z.object({
 				/** Empty while it has none; a tie stays as it was imported but is not offered. */
 				result: z.enum(['WIN', 'LOSS', 'TIE', '']),
 				notes: z.string().max(10_000),
+				/** A recording of the game, e.g. on YouTube, for a game without a replay; empty for none. */
+				videoUrl: z
+					.string()
+					.trim()
+					.refine(
+						(link) => !link || HttpUrlSchema.safeParse(link).success,
+						'Paste a link starting with https://'
+					),
 				self: SideSchema,
 				opponent: SideSchema,
 			})

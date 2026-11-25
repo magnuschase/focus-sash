@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { HttpUrlSchema } from '../common/httpUrl.schema';
 import { ARCHETYPE_MAX_GROUPS, ARCHETYPE_MAX_SPECIES } from '../archetypes/saveArchetype.schema';
 import { PLAYER_PLATFORM } from '../aliases/PlayerPlatform.enum';
 import { GamePickInputSchema } from '../matches/gamePickInput.schema';
@@ -116,6 +117,8 @@ export const TeamFileSchema = z.object({
 							notes: z.string().max(10_000),
 							/** The Showdown replay it was imported from. */
 							replayUrl: z.string().max(300).nullable(),
+							/** A recording of it; missing in files written before games had one. */
+							videoUrl: HttpUrlSchema.nullable().default(null),
 							picks: z.array(GamePickInputSchema).max(4),
 							opponentPicks: z.array(GamePickInputSchema).max(4),
 						})

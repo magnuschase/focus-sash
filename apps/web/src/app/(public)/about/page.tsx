@@ -112,8 +112,9 @@ const AboutPage = () => (
 		<h2>Note a match</h2>
 		<p>
 			In the matches tab of a team, add a note for a set you played. Record the opposing six, what
-			each side brought and led with in every game, who mega evolved, and your own notes. Every
-			change is kept, and any earlier version can be brought back.
+			each side brought and led with in every game, who mega evolved, and your own notes. A game
+			imported from Showdown links its replay; any other can link a recording of it instead, e.g. on
+			YouTube. Every change is kept, and any earlier version can be brought back.
 		</p>
 
 		<h2>Tag opponents with archetypes</h2>

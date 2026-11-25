@@ -19,6 +19,7 @@ const toSide = (picks: Picks) => {
 const emptyGame = (): MatchNotebookFormValues['games'][number] => ({
 	result: '',
 	notes: '',
+	videoUrl: '',
 	self: toSide([]),
 	opponent: toSide([]),
 });
@@ -41,6 +42,7 @@ export const toNotebookValues = (
 					id: game.id,
 					result: game.result ?? '',
 					notes: game.notes,
+					videoUrl: game.videoUrl ?? '',
 					self: toSide(game.picks),
 					opponent: toSide(game.opponentPicks),
 				}

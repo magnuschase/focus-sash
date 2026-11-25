@@ -17,9 +17,15 @@ export const notebookDrafts = {
 		try {
 			const raw = window.localStorage.getItem(PREFIX + key);
 			const draft = raw ? (JSON.parse(raw) as Partial<INotebookDraft>) : null;
-			return draft?.savedAt && Array.isArray(draft.values?.games)
-				? (draft as INotebookDraft)
-				: null;
+			if (!draft?.savedAt || !draft.values || !Array.isArray(draft.values.games)) {
+				return null;
+			}
+			// Drafts from before games had a video link have none.
+			const games = draft.values.games.map((game) => ({
+				...game,
+				videoUrl: (game as { videoUrl?: string }).videoUrl ?? '',
+			}));
+			return { savedAt: draft.savedAt, values: { ...draft.values, games } };
 		} catch {
 			return null;
 		}

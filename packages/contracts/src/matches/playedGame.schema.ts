@@ -35,6 +35,8 @@ export const PlayedGameSchema = z.object({
 	playedAt: z.iso.datetime(),
 	/** The Showdown replay; private replays keep their password. */
 	replayUrl: z.string().nullable(),
+	/** A recording of the game the user linked, e.g. on YouTube. */
+	videoUrl: z.string().nullable(),
 	/** How the user's six in team preview fits their teams; null without a replay to tell. */
 	fit: z.enum(TEAM_FIT).nullable(),
 	/** The team that six belongs to when it is another one. */

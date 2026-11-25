@@ -91,6 +91,11 @@ export const describeRevisionChanges = (
 			if (a.replayId !== b.replayId) {
 				changes.push(`Game ${number}: another replay`);
 			}
+			if (!a.videoUrl !== !b.videoUrl) {
+				changes.push(`Game ${number}: video ${b.videoUrl ? 'added' : 'removed'}`);
+			} else if (a.videoUrl !== b.videoUrl) {
+				changes.push(`Game ${number}: video changed`);
+			}
 			if (!same(picksOf(a, 'SELF'), picksOf(b, 'SELF'))) {
 				changes.push(`Game ${number}: your picks changed`);
 			}

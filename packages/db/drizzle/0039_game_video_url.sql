@@ -1,0 +1,2 @@
+ALTER TABLE "games" ADD COLUMN "video_url" text;--> statement-breakpoint
+ALTER TABLE "games" ADD CONSTRAINT "games_video_url_length" CHECK ("games"."video_url" is null or char_length("games"."video_url") between 1 and 500);

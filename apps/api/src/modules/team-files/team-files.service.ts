@@ -223,11 +223,12 @@ export class TeamFilesService {
 				playedAt: match.playedAt,
 				notes: match.notes,
 				opponentTeam: match.opponentTeam,
-				games: games.map(({ result, notes: gameNotes, picks, opponentPicks }) => ({
+				games: games.map(({ result, notes: gameNotes, picks, opponentPicks, videoUrl }) => ({
 					result,
 					notes: gameNotes,
 					picks,
 					opponentPicks,
+					videoUrl,
 				})),
 			};
 			const tournamentId = match.tournament

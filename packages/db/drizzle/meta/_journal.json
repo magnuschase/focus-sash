@@ -274,6 +274,13 @@
 			"when": 1795622206099,
 			"tag": "0038_plan_links",
 			"breakpoints": true
+		},
+		{
+			"idx": 39,
+			"version": "7",
+			"when": 1795623787525,
+			"tag": "0039_game_video_url",
+			"breakpoints": true
 		}
 	]
 }

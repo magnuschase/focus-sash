@@ -12,7 +12,9 @@ const toPicks = ({ slots, mega, megaTurn }: Game['self']) =>
 	}));
 
 const isPlayed = (game: Game) =>
-	Boolean(game.result || game.notes.trim() || game.self.slots.some(Boolean));
+	Boolean(
+		game.result || game.notes.trim() || game.videoUrl.trim() || game.self.slots.some(Boolean)
+	);
 
 /**
  * What the API takes from the notebook form: the filled slots of their six, and the games up to the
@@ -34,6 +36,7 @@ export const toMatchNotes = (values: MatchNotebookFormValues): Omit<UpdateMatch,
 			id: game.id,
 			result: game.result || null,
 			notes: game.notes,
+			videoUrl: game.videoUrl.trim() || null,
 			picks: toPicks(game.self),
 			opponentPicks: toPicks(game.opponent),
 		})),

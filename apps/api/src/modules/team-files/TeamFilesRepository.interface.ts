@@ -50,6 +50,7 @@ export interface IFileMatchRecord {
 		result: MatchResult | null;
 		playedAt: Date | null;
 		notes: string;
+		videoUrl: string | null;
 		replay: { id: string; password: string | null } | null;
 		picks: IFilePickRecord[];
 		opponentPicks: IFilePickRecord[];

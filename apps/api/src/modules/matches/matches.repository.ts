@@ -85,6 +85,7 @@ const toGameRecord = ({
 	result: IGameRecord['result'];
 	playedAt: string;
 	notes: string;
+	videoUrl: string | null;
 	reviewedAt: Date | null;
 	source: IGameRecord['source'];
 	opponentName: string;
@@ -222,6 +223,7 @@ export class MatchesRepository implements IMatchesRepository {
 							gameNumber: index + 1,
 							result: game.result,
 							notes: game.notes,
+							videoUrl: game.videoUrl,
 							playedAt: imported?.gamePlayedAt[index] ?? null,
 						}))
 					)
@@ -365,7 +367,12 @@ export class MatchesRepository implements IMatchesRepository {
 			}
 			// Kept games come first and in order, so each takes a number no higher than its own.
 			for (const [index, game] of edit.games.entries()) {
-				const values = { gameNumber: index + 1, result: game.result, notes: game.notes };
+				const values = {
+					gameNumber: index + 1,
+					result: game.result,
+					notes: game.notes,
+					videoUrl: game.videoUrl,
+				};
 				let gameId = game.id;
 				if (gameId) {
 					// eslint-disable-next-line no-await-in-loop -- in order, so numbers stay unique
@@ -478,6 +485,7 @@ export class MatchesRepository implements IMatchesRepository {
 							gameNumber: game.gameNumber,
 							result: game.result as MatchRecord['result'],
 							replayId: game.replayId,
+							videoUrl: game.videoUrl ?? null,
 							playedAt: game.playedAt ? new Date(game.playedAt) : null,
 							notes: game.notes,
 						}))
@@ -1037,6 +1045,7 @@ export class MatchesRepository implements IMatchesRepository {
 				result: games.result,
 				playedAt: sql<string>`coalesce(${games.playedAt}, ${matches.playedAt})`,
 				notes: games.notes,
+				videoUrl: games.videoUrl,
 				reviewedAt: games.reviewedAt,
 				source: matches.source,
 				opponentName: matches.opponentName,

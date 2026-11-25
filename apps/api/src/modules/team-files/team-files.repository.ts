@@ -150,6 +150,7 @@ export class TeamFilesRepository implements ITeamFilesRepository {
 				result: games.result,
 				playedAt: games.playedAt,
 				notes: games.notes,
+				videoUrl: games.videoUrl,
 				replayId: replays.id,
 				replayPassword: replays.password,
 			})
@@ -206,6 +207,7 @@ export class TeamFilesRepository implements ITeamFilesRepository {
 				result: game.result,
 				playedAt: game.playedAt,
 				notes: game.notes,
+				videoUrl: game.videoUrl,
 				replay: game.replayId ? { id: game.replayId, password: game.replayPassword } : null,
 				picks: picks.get(`${game.id}:SELF`) ?? [],
 				opponentPicks: picks.get(`${game.id}:OPPONENT`) ?? [],

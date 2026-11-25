@@ -58,6 +58,7 @@ export const loadMatchSnapshot = async (
 			gameNumber: game.gameNumber,
 			result: game.result,
 			replayId: game.replayId,
+			...(game.videoUrl ? { videoUrl: game.videoUrl } : {}),
 			playedAt: game.playedAt?.toISOString() ?? null,
 			notes: game.notes,
 			picks: picks

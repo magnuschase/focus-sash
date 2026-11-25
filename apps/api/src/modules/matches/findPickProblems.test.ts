@@ -26,6 +26,7 @@ const game = (self: string[], opponent: string[] = []): GameInput => ({
 	notes: '',
 	picks: picks(...self),
 	opponentPicks: picks(...opponent),
+	videoUrl: null,
 });
 const notes = (games: GameInput[], six = SIX): Pick<MatchNotes, 'games' | 'opponentTeam'> => ({
 	games,

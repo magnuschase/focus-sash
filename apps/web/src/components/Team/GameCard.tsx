@@ -1,6 +1,6 @@
 import type { EloChange, PlayedGame } from '@focus-sash/contracts';
 import { MonoLabel, Toggle } from '@focus-sash/ui';
-import { Check, ExternalLink } from 'lucide-react';
+import { Check, ExternalLink, MonitorPlay } from 'lucide-react';
 import { formatPlayedAt } from '@/lib/formatPlayedAt';
 import { FitBadge } from './FitBadge';
 import { InlineDeleteButton } from './InlineDeleteButton';
@@ -95,6 +95,17 @@ export const GameCard = ({
 						>
 							<ExternalLink aria-hidden className='size-3' />
 							replay
+						</a>
+					)}
+					{game.videoUrl && (
+						<a
+							href={game.videoUrl}
+							target='_blank'
+							rel='noreferrer'
+							className='inline-flex items-center gap-1 text-xs text-link hover:underline'
+						>
+							<MonitorPlay aria-hidden className='size-3' />
+							video
 						</a>
 					)}
 				</span>

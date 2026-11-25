@@ -149,6 +149,8 @@ export const games = pgTable(
 		gameNumber: smallint().notNull(),
 		result: matchResultEnum(),
 		replayId: text().references(() => replays.id, { onDelete: 'set null' }),
+		/** A recording of the game the user linked, e.g. on YouTube (for games without a replay). */
+		videoUrl: text(),
 		playedAt: timestamp({ withTimezone: true }),
 		notes: text().notNull().default(''),
 		/** When the user marked the game as gone through (e.g. its replay watched again). */
@@ -163,6 +165,10 @@ export const games = pgTable(
 		uniqueIndex('games_match_number_unique').on(table.matchId, table.gameNumber),
 		uniqueIndex('games_user_replay_unique').on(table.userId, table.replayId),
 		check('games_number_range', sql`${table.gameNumber} between 1 and 3`),
+		check(
+			'games_video_url_length',
+			sql`${table.videoUrl} is null or char_length(${table.videoUrl}) between 1 and 500`
+		),
 	]
 );
 

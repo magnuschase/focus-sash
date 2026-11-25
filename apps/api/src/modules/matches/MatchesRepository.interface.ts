@@ -22,6 +22,8 @@ export interface IGameRecord {
 	/** The game's own time, or else its match's. */
 	playedAt: Date;
 	notes: string;
+	/** A recording of it the user linked, e.g. on YouTube. */
+	videoUrl: string | null;
 	/** When the user marked it as reviewed. */
 	reviewedAt: Date | null;
 	source: MatchRecord['source'];

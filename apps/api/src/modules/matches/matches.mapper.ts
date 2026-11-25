@@ -69,6 +69,7 @@ export const toPlayedGameResponse = (game: IGameRecord, lookups: IMatchesLookups
 		result: game.result,
 		playedAt: game.playedAt.toISOString(),
 		replayUrl: toReplayUrl(game),
+		videoUrl: game.videoUrl,
 		...toFit(game.matchId, lookups),
 		opponentSix: lookups.sixOf(game.matchId).map(lookups.mon),
 		picks: toPickMons(picks.self, lookups),
@@ -117,6 +118,7 @@ export const toMatchResponse = (
 			gameNumber: game.gameNumber,
 			result: game.result,
 			replayUrl: toReplayUrl(game),
+			videoUrl: game.videoUrl,
 			picks: toPickMons(picks.self, lookups),
 			opponentPicks: toPickMons(picks.opponent, lookups),
 		};
@@ -158,6 +160,7 @@ export const toMatchDetailResponse = (
 				result: game.result,
 				notes: game.notes,
 				replayUrl: toReplayUrl(game),
+				videoUrl: game.videoUrl,
 				picks: detailPicks(picks.self),
 				opponentPicks: detailPicks(picks.opponent),
 			};

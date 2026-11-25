@@ -38,6 +38,8 @@ export const MatchSchema = z.object({
 			gameNumber: z.number().int(),
 			result: z.enum(MATCH_RESULT).nullable(),
 			replayUrl: z.string().nullable(),
+			/** A recording of the game the user linked, e.g. on YouTube. */
+			videoUrl: z.string().nullable(),
 			picks: z.array(PickMonSchema),
 			opponentPicks: z.array(PickMonSchema),
 		})

@@ -1,5 +1,6 @@
 import { HttpError, type Pokepaste } from '@focus-sash/integrations';
 import { describe, expect, it, vi } from 'vitest';
+import type { PasteUploader } from './PasteUploader.type';
 import { TeamsService } from './teams.service';
 import type {
 	INewTeam,
@@ -44,6 +45,25 @@ const DEX = [
 	},
 ];
 
+/** A member as the repository reads it back. */
+const toStoredMember = (
+	teamId: string,
+	entry: NewTeamMember
+): ITeamWithMembers['members'][number] => ({
+	teamId,
+	slot: entry.slot,
+	speciesId: entry.speciesId,
+	nickname: entry.nickname ?? null,
+	item: entry.item ?? null,
+	itemSpriteNum: null,
+	ability: entry.ability ?? null,
+	nature: entry.nature ?? null,
+	evs: entry.evs ?? null,
+	ivs: entry.ivs ?? null,
+	moves: entry.moves ?? [],
+	species: DEX.find((record) => record.id === entry.speciesId) as SpeciesRecord,
+});
+
 /** In-memory repository holding one user's teams; `matchCounts` by team id. */
 const createRepository = (dex: SpeciesRecord[] = DEX, matchCounts = new Map<string, number>()) => {
 	const stored: ITeamWithMembers[] = [];
@@ -59,24 +79,26 @@ const createRepository = (dex: SpeciesRecord[] = DEX, matchCounts = new Map<stri
 			const id = `00000000-0000-4000-8000-00000000000${stored.length + 1}`;
 			stored.push({
 				team: { ...team, id, archivedAt: null, createdAt: NOW, updatedAt: NOW },
-				members: members.map((entry) => ({
-					teamId: id,
-					slot: entry.slot,
-					speciesId: entry.speciesId,
-					nickname: entry.nickname ?? null,
-					item: entry.item ?? null,
-					itemSpriteNum: null,
-					ability: entry.ability ?? null,
-					nature: entry.nature ?? null,
-					evs: entry.evs ?? null,
-					ivs: entry.ivs ?? null,
-					moves: entry.moves ?? [],
-					species: DEX.find((record) => record.id === entry.speciesId) as SpeciesRecord,
-				})),
+				members: members.map((entry) => toStoredMember(id, entry)),
 			});
 			return Promise.resolve(id);
 		},
 		update: () => Promise.resolve(true),
+		setPaste: (teamId, change) => {
+			const found = stored.find(({ team }) => team.id === teamId);
+			if (found) {
+				Object.assign(found.team, change);
+			}
+			return Promise.resolve();
+		},
+		replaceMembers: (teamId, members, change) => {
+			const found = stored.find(({ team }) => team.id === teamId);
+			if (found) {
+				Object.assign(found.team, change);
+				found.members = members.map((entry) => toStoredMember(teamId, entry));
+			}
+			return Promise.resolve();
+		},
 		updateMember: (teamId, slot, change, pasteText) => {
 			const found = stored.find(({ team }) => team.id === teamId);
 			const member = found?.members.find((entry) => entry.slot === slot);
@@ -113,8 +135,9 @@ const createRepository = (dex: SpeciesRecord[] = DEX, matchCounts = new Map<stri
 
 const createService = (
 	pasteSource = vi.fn<(id: string) => Promise<Pokepaste>>(),
-	repository = createRepository()
-) => new TeamsService(repository, pasteSource, { now: () => NOW });
+	repository = createRepository(),
+	pasteUploader = vi.fn<PasteUploader>()
+) => new TeamsService(repository, pasteSource, pasteUploader, { now: () => NOW });
 
 const paste = (...species: string[]) =>
 	species.map((name) => `${name}\nAbility: Intimidate\n- Protect\n`).join('\n');
@@ -252,6 +275,127 @@ describe('TeamsService.updateMember', () => {
 		});
 		await expect(
 			service.updateMember('u1', '00000000-0000-4000-8000-000000000009', 1, { nature: 'Bold' })
+		).rejects.toMatchObject({ code: 'TEAM_NOT_FOUND' });
+	});
+});
+
+describe('TeamsService.uploadPaste', () => {
+	const SET =
+		'Incineroar @ Sitrus Berry\nAbility: Intimidate\nEVs: 32 HP / 32 SpD\nCareful Nature\n- Fake Out\n';
+	const NEW_PASTE = 'https://pokepast.es/00000000000000ff';
+
+	it('uploads a closed team sheet with every set and makes it the team’s link', async () => {
+		const pasteUploader = vi.fn<PasteUploader>(() => Promise.resolve(NEW_PASTE));
+		const service = createService(undefined, undefined, pasteUploader);
+		const team = await service.import('u1', { name: 'Sun', formatId: FORMAT, pasteText: SET });
+
+		await expect(service.uploadPaste('u1', team.id, { sheet: 'closed' })).resolves.toEqual({
+			url: NEW_PASTE,
+		});
+
+		expect(pasteUploader).toHaveBeenCalledWith({
+			paste: SET,
+			title: 'Sun',
+			author: undefined,
+			notes: `Format: ${FORMAT}`,
+		});
+		expect((await service.get('u1', team.id)).pasteUrl).toBe(NEW_PASTE);
+	});
+
+	it('uploads an open team sheet without spreads and keeps the team’s link', async () => {
+		const pasteUploader = vi.fn<PasteUploader>(() => Promise.resolve(NEW_PASTE));
+		const service = createService(undefined, undefined, pasteUploader);
+		const team = await service.import('u1', { name: 'Sun', formatId: FORMAT, pasteText: SET });
+
+		await service.uploadPaste('u1', team.id, { sheet: 'open', author: 'ash' });
+
+		const upload = pasteUploader.mock.calls[0]?.[0];
+		expect(upload).toMatchObject({ title: 'Sun (OTS)', author: 'ash' });
+		expect(upload?.paste).toContain('Incineroar @ Sitrus Berry');
+		expect(upload?.paste).not.toMatch(/EVs:|Nature/);
+		expect((await service.get('u1', team.id)).pasteUrl).toBeNull();
+	});
+
+	it('answers 502 when pokepast.es does not take the paste, and 404 for another team', async () => {
+		const pasteUploader = vi.fn<PasteUploader>(() =>
+			Promise.reject(new HttpError('https://pokepast.es/create', 500))
+		);
+		const service = createService(undefined, undefined, pasteUploader);
+		const team = await service.import('u1', { formatId: FORMAT, pasteText: SET });
+
+		await expect(service.uploadPaste('u1', team.id, { sheet: 'closed' })).rejects.toMatchObject({
+			code: 'UPSTREAM_UNAVAILABLE',
+			statusCode: 502,
+		});
+		expect((await service.get('u1', team.id)).pasteUrl).toBeNull();
+		await expect(
+			service.uploadPaste('u1', '00000000-0000-4000-8000-000000000009', { sheet: 'open' })
+		).rejects.toMatchObject({ code: 'TEAM_NOT_FOUND' });
+	});
+});
+
+describe('TeamsService paste link', () => {
+	const LINK = 'https://pokepast.es/0000000000000001';
+	const OTHER_LINK = 'https://pokepast.es/0000000000000002';
+	const pasteSource = vi.fn<(id: string) => Promise<Pokepaste>>((id) =>
+		Promise.resolve({
+			title: 'Sun Room',
+			author: '',
+			notes: '',
+			paste: id.endsWith('1') ? paste('Incineroar', 'Rillaboom') : paste('Raichu'),
+		})
+	);
+
+	it('shows a linked team as changed once a set changes, until it is uploaded again', async () => {
+		const pasteUploader = vi.fn<PasteUploader>(() => Promise.resolve(OTHER_LINK));
+		const service = createService(pasteSource, undefined, pasteUploader);
+		const team = await service.import('u1', { formatId: FORMAT, pasteUrl: LINK });
+		expect(team).toMatchObject({ pasteUrl: LINK, pasteChanged: false });
+
+		const changed = await service.updateMember('u1', team.id, 1, { nature: 'Careful' });
+		expect(changed).toMatchObject({ pasteUrl: LINK, pasteChanged: true });
+		expect(changed.pasteText).toContain('Careful Nature');
+
+		await service.uploadPaste('u1', team.id, { sheet: 'closed' });
+		expect(await service.get('u1', team.id)).toMatchObject({
+			pasteUrl: OTHER_LINK,
+			pasteChanged: false,
+		});
+	});
+
+	it('never shows a team without a link as changed', async () => {
+		const service = createService();
+		const team = await service.import('u1', { formatId: FORMAT, pasteText: paste('Incineroar') });
+
+		const changed = await service.updateMember('u1', team.id, 1, { nature: 'Careful' });
+		expect(changed).toMatchObject({ pasteUrl: null, pasteChanged: false });
+	});
+
+	it('replaces the six from another link, which becomes the team’s link', async () => {
+		const service = createService(pasteSource);
+		const team = await service.import('u1', { name: 'Mine', formatId: FORMAT, pasteUrl: LINK });
+
+		const replaced = await service.replacePaste('u1', team.id, { pasteUrl: OTHER_LINK });
+
+		expect(replaced).toMatchObject({ name: 'Mine', pasteUrl: OTHER_LINK, pasteChanged: false });
+		expect(replaced.members.map((member) => member.species.id)).toEqual(['raichu']);
+	});
+
+	it('replaces the six from export text and keeps the link, now changed', async () => {
+		const service = createService(pasteSource);
+		const team = await service.import('u1', { formatId: FORMAT, pasteUrl: LINK });
+
+		const replaced = await service.replacePaste('u1', team.id, { pasteText: paste('Raichu') });
+
+		expect(replaced).toMatchObject({ pasteUrl: LINK, pasteChanged: true });
+		expect(replaced.members.map((member) => member.species.id)).toEqual(['raichu']);
+		await expect(
+			service.replacePaste('u1', team.id, {
+				pasteText: paste('Ogerpon-Wellspring', 'Ogerpon-Hearthflame'),
+			})
+		).rejects.toMatchObject({ code: 'SPECIES_CLAUSE' });
+		await expect(
+			service.replacePaste('u1', '00000000-0000-4000-8000-000000000009', { pasteText: 'Raichu' })
 		).rejects.toMatchObject({ code: 'TEAM_NOT_FOUND' });
 	});
 });

@@ -99,6 +99,15 @@ const AboutPage = () => (
 				and Stat Points.
 			</li>
 		</ul>
+		<p>
+			Under the members, the team&apos;s settings keep its paste. Save another pokepast.es link to
+			take the six from that paste, or use <strong>Import from text</strong> to change the team as
+			Showdown export text or paste another one over it; <strong>Copy team</strong> copies it in
+			that format. Once you change a set, the settings say the team has changed since its paste, and
+			one click uploads the sets as a new paste that becomes the team&apos;s link.{' '}
+			<strong>Upload to PokePaste</strong> also makes an open team sheet, without natures, Stat
+			Points or IVs, for your opponents.
+		</p>
 
 		<h2>Note a match</h2>
 		<p>

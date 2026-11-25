@@ -1,10 +1,10 @@
 import type { Server } from 'node:http';
 import type { ParsedPaste, Team, TeamPage } from '@focus-sash/contracts';
-import { HttpError, type Pokepaste } from '@focus-sash/integrations';
+import { HttpError, type IPokepasteUpload, type Pokepaste } from '@focus-sash/integrations';
 import type { NestExpressApplication } from '@nestjs/platform-express';
 import request from 'supertest';
-import { afterAll, beforeAll, describe, expect, it } from 'vitest';
-import { PASTE_SOURCE } from '../src/modules/teams/teams.tokens';
+import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
+import { PASTE_SOURCE, PASTE_UPLOADER } from '../src/modules/teams/teams.tokens';
 import { errorOf } from './apiError';
 import { signUp } from './auth';
 import { createTestApp } from './createTestApp';
@@ -13,6 +13,7 @@ import { seedSpecies } from './seedSpecies';
 
 const FORMAT = 'gen9championsvgc2026regmc';
 const SUN_PASTE_ID = '00000000000000aa';
+const UPLOADED_PASTE = 'https://pokepast.es/00000000000000ff';
 
 const paste = (...species: string[]) =>
 	species
@@ -33,6 +34,9 @@ const pasteSource = (id: string): Promise<Pokepaste> => {
 	return Promise.reject(new HttpError(`https://pokepast.es/${id}/json`, 404));
 };
 
+/** Never reaches pokepast.es: answers every upload with the same link. */
+const pasteUploader = vi.fn((_upload: IPokepasteUpload) => Promise.resolve(UPLOADED_PASTE));
+
 describe('teams (integration)', () => {
 	let app: NestExpressApplication;
 	let server: Server;
@@ -44,7 +48,12 @@ describe('teams (integration)', () => {
 
 	beforeAll(async () => {
 		app = await createTestApp({
-			override: (builder) => builder.overrideProvider(PASTE_SOURCE).useValue(pasteSource),
+			override: (builder) =>
+				builder
+					.overrideProvider(PASTE_SOURCE)
+					.useValue(pasteSource)
+					.overrideProvider(PASTE_UPLOADER)
+					.useValue(pasteUploader),
 		});
 		server = app.getHttpServer();
 		await seedSpecies(app, [
@@ -281,5 +290,89 @@ describe('teams (integration)', () => {
 		const foreign = await editMember(gary, 1, { nature: 'Bold' });
 		expect(foreign.status).toBe(404);
 		expect(errorOf(foreign).code).toBe('TEAM_NOT_FOUND');
+	});
+
+	it('uploads a team to pokepast.es as an open or closed team sheet', async () => {
+		const list = (await request(server).get('/api/v1/teams').set('Cookie', ash)).body as TeamPage;
+		const goodstuffs = list.items.find((team) => team.name === 'Goodstuffs') as Team;
+		const upload = (cookie: string, body: Record<string, unknown>) =>
+			request(server)
+				.post(`/api/v1/teams/${goodstuffs.id}/pokepaste`)
+				.set('Cookie', cookie)
+				.send(body);
+
+		const open = await upload(ash, { sheet: 'open', author: 'ash' });
+		expect(open.status).toBe(200);
+		expect(open.body).toEqual({ url: UPLOADED_PASTE });
+		const sheet = pasteUploader.mock.calls.at(-1)?.[0];
+		expect(sheet).toMatchObject({
+			title: 'Goodstuffs (OTS)',
+			author: 'ash',
+			notes: `Format: ${FORMAT}`,
+		});
+		expect(sheet?.paste).toContain('Rillaboom @ Sitrus Berry');
+		expect(sheet?.paste).not.toMatch(/EVs:|Nature/);
+		const unchanged = await request(server)
+			.get(`/api/v1/teams/${goodstuffs.id}`)
+			.set('Cookie', ash);
+		expect((unchanged.body as Team).pasteUrl).toBeNull();
+
+		const closed = await upload(ash, { sheet: 'closed', title: 'Goodstuffs v2' });
+		expect(closed.status).toBe(200);
+		expect(pasteUploader.mock.calls.at(-1)?.[0]).toMatchObject({
+			title: 'Goodstuffs v2',
+			paste: expect.stringContaining('EVs: 32 HP / 32 Atk / 2 Spe') as string,
+		});
+		const linked = await request(server).get(`/api/v1/teams/${goodstuffs.id}`).set('Cookie', ash);
+		expect((linked.body as Team).pasteUrl).toBe(UPLOADED_PASTE);
+
+		pasteUploader.mockRejectedValueOnce(new HttpError('https://pokepast.es/create', 500));
+		const down = await upload(ash, { sheet: 'open' });
+		expect(down.status).toBe(502);
+		expect(errorOf(down).code).toBe('UPSTREAM_UNAVAILABLE');
+		const unknownSheet = await upload(ash, { sheet: 'half' });
+		expect(unknownSheet.status).toBe(400);
+		const foreign = await upload(gary, { sheet: 'closed' });
+		expect(foreign.status).toBe(404);
+		expect(errorOf(foreign).code).toBe('TEAM_NOT_FOUND');
+	});
+
+	it('reads a team’s six again from a link or text, and tells when it changed since its paste', async () => {
+		const link = `https://pokepast.es/${SUN_PASTE_ID}`;
+		const imported = await importTeam(ash, { name: 'Relinked', formatId: FORMAT, pasteUrl: link });
+		const team = imported.body as Team;
+		expect(team).toMatchObject({ pasteUrl: link, pasteChanged: false });
+		expect(team.pasteText).toContain('Torkoal @ Sitrus Berry');
+		const edited = await request(server)
+			.patch(`/api/v1/teams/${team.id}/members/1`)
+			.set('Cookie', ash)
+			.send({ nature: 'Quiet' });
+		expect((edited.body as Team).pasteChanged).toBe(true);
+
+		const replace = (cookie: string, body: Record<string, unknown>) =>
+			request(server).put(`/api/v1/teams/${team.id}/paste`).set('Cookie', cookie).send(body);
+		const speciesOf = (body: unknown) => (body as Team).members.map((member) => member.species.id);
+
+		const fromText = await replace(ash, { pasteText: paste('Incineroar', 'Rillaboom') });
+		expect(fromText.status).toBe(200);
+		expect(fromText.body).toMatchObject({ name: 'Relinked', pasteUrl: link, pasteChanged: true });
+		expect(speciesOf(fromText.body)).toEqual(['incineroar', 'rillaboom']);
+		const fromLink = await replace(ash, { pasteUrl: link });
+		expect(fromLink.status).toBe(200);
+		expect(fromLink.body).toMatchObject({ pasteUrl: link, pasteChanged: false });
+		expect(speciesOf(fromLink.body)).toEqual(['torkoal', 'lilligant']);
+
+		const both = await replace(ash, { pasteUrl: link, pasteText: paste('Torkoal') });
+		expect(both.status).toBe(400);
+		const clause = await replace(ash, {
+			pasteText: paste('Ogerpon-Wellspring', 'Ogerpon-Hearthflame'),
+		});
+		expect(errorOf(clause).code).toBe('SPECIES_CLAUSE');
+		const missing = await replace(ash, { pasteUrl: 'https://pokepast.es/00000000000000bb' });
+		expect(errorOf(missing).code).toBe('PASTE_NOT_FOUND');
+		const kept = await request(server).get(`/api/v1/teams/${team.id}`).set('Cookie', ash);
+		expect(speciesOf(kept.body)).toEqual(['torkoal', 'lilligant']);
+		const foreign = await replace(gary, { pasteText: paste('Torkoal') });
+		expect(foreign.status).toBe(404);
 	});
 });

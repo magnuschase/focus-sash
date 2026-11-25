@@ -27,6 +27,10 @@ export const TeamSchema = z.object({
 	name: z.string(),
 	formatId: z.string(),
 	pasteUrl: z.string().nullable(),
+	/** The six in Showdown's export format, with every change made to their sets. */
+	pasteText: z.string().nullable(),
+	/** Whether the sets changed since the paste at `pasteUrl` (false without a link). */
+	pasteChanged: z.boolean(),
 	isActive: z.boolean(),
 	archivedAt: z.iso.datetime().nullable(),
 	createdAt: z.iso.datetime(),

@@ -1,14 +1,18 @@
 import { Inject, Injectable } from '@nestjs/common';
-import type {
-	DeleteTeamQuery,
-	ImportTeam,
-	ParsedPaste,
-	ParsePaste,
-	Team,
-	TeamPage,
-	TeamsQuery,
-	UpdateTeam,
-	UpdateTeamMember,
+import {
+	TEAM_SHEET,
+	type DeleteTeamQuery,
+	type ImportTeam,
+	type ParsedPaste,
+	type ParsePaste,
+	type PokepasteUpload,
+	type ReplaceTeamPaste,
+	type Team,
+	type TeamPage,
+	type TeamsQuery,
+	type UpdateTeam,
+	type UpdateTeamMember,
+	type UploadPokepaste,
 } from '@focus-sash/contracts';
 import {
 	HttpError,
@@ -16,6 +20,7 @@ import {
 	parseTeamPaste,
 	PasteParseError,
 	rewritePasteSet,
+	toOpenTeamSheet,
 	type IParsedTeamMember,
 	type Pokepaste,
 } from '@focus-sash/integrations';
@@ -28,6 +33,7 @@ import { NotFoundError } from '../../common/errors/NotFoundError';
 import { ServiceUnavailableError } from '../../common/errors/ServiceUnavailableError';
 import { ValidationError } from '../../common/errors/ValidationError';
 import type { PasteSource } from './PasteSource.type';
+import type { PasteUploader } from './PasteUploader.type';
 import { toTeamResponse } from './teams.mapper';
 import {
 	findSpeciesClauseViolations,
@@ -35,14 +41,15 @@ import {
 	resolveTeamName,
 	toStoredSpread,
 } from './teams.rules';
-import { PASTE_SOURCE, TEAMS_REPOSITORY } from './teams.tokens';
-import type { ITeamsRepository } from './TeamsRepository.interface';
+import { PASTE_SOURCE, PASTE_UPLOADER, TEAMS_REPOSITORY } from './teams.tokens';
+import type { ITeamsRepository, NewTeamMember } from './TeamsRepository.interface';
 
 @Injectable()
 export class TeamsService {
 	constructor(
 		@Inject(TEAMS_REPOSITORY) private readonly teamsRepository: ITeamsRepository,
 		@Inject(PASTE_SOURCE) private readonly pasteSource: PasteSource,
+		@Inject(PASTE_UPLOADER) private readonly pasteUploader: PasteUploader,
 		@Inject(CLOCK) private readonly clock: IClock
 	) {}
 
@@ -68,12 +75,7 @@ export class TeamsService {
 
 		const paste = input.pasteUrl ? await this.fetchPaste(input.pasteUrl) : null;
 		const pasteText = paste?.paste ?? input.pasteText ?? '';
-		const members = await this.outOfBattle(this.parse(pasteText));
-		const known = await this.knownSpecies(members);
-		const clashes = findSpeciesClauseViolations(known, members);
-		if (clashes.length) {
-			throw new BadRequestError(clashes.join('; '), 'SPECIES_CLAUSE');
-		}
+		const members = await this.readSix(pasteText);
 
 		const teamId = await this.teamsRepository.create(
 			{
@@ -82,9 +84,31 @@ export class TeamsService {
 				name: resolveTeamName(input.name, paste?.title),
 				pasteUrl: input.pasteUrl ?? null,
 				pasteText,
+				linkedPasteText: paste?.paste ?? null,
 				isActive: !(await this.teamsRepository.hasActiveTeam(userId)),
 			},
-			members.map(({ speciesName: _speciesName, ...member }) => member)
+			members
+		);
+		return this.get(userId, teamId);
+	}
+
+	/**
+	 * Reads the team's six again from another paste, by the rules of an import. From a pokepast.es
+	 * link, which becomes the team's link; from export text, the link stays and the team shows as
+	 * changed since it. Matches stay under the team; the ones whose six it no longer is are left out
+	 * of its statistics, as for any team.
+	 */
+	async replacePaste(userId: string, teamId: string, input: ReplaceTeamPaste): Promise<Team> {
+		await this.get(userId, teamId);
+		const paste = input.pasteUrl ? await this.fetchPaste(input.pasteUrl) : null;
+		const pasteText = paste?.paste ?? input.pasteText ?? '';
+		const members = await this.readSix(pasteText);
+		await this.teamsRepository.replaceMembers(
+			teamId,
+			members,
+			paste
+				? { pasteUrl: input.pasteUrl ?? null, pasteText, linkedPasteText: pasteText }
+				: { pasteText }
 		);
 		return this.get(userId, teamId);
 	}
@@ -161,6 +185,40 @@ export class TeamsService {
 		return this.get(userId, teamId);
 	}
 
+	/**
+	 * Uploads the team's paste to pokepast.es. A closed team sheet has every set as it is now and
+	 * becomes the team's link, so the VS Recorder export carries the changed sets too. An open one,
+	 * without natures, Stat Points and IVs, is for opponents and leaves the team's link as it was.
+	 */
+	async uploadPaste(
+		userId: string,
+		teamId: string,
+		{ sheet, title, author }: UploadPokepaste
+	): Promise<PokepasteUpload> {
+		const found = await this.teamsRepository.findById(userId, teamId);
+		if (!found) {
+			throw new NotFoundError('Team not found', 'TEAM_NOT_FOUND');
+		}
+		const { name, formatId, pasteText } = found.team;
+		if (!pasteText) {
+			throw new ConflictError('The team has no paste to upload', 'TEAM_HAS_NO_PASTE');
+		}
+		const isOpen = sheet === TEAM_SHEET.Open;
+		const url = await this.pasteUploader({
+			paste: isOpen ? toOpenTeamSheet(pasteText) : pasteText,
+			title: title ?? (isOpen ? `${name} (OTS)` : name),
+			author,
+			// As Showdown's teambuilder notes it: pokepast.es shows it under the author.
+			notes: `Format: ${formatId}`,
+		}).catch(() => {
+			throw new BadGatewayError('pokepast.es did not take the paste. Try again later.');
+		});
+		if (!isOpen) {
+			await this.teamsRepository.setPaste(teamId, { pasteUrl: url, linkedPasteText: pasteText });
+		}
+		return { url };
+	}
+
 	/** Business rule: archived teams cannot be the active team. */
 	async activate(userId: string, teamId: string): Promise<Team> {
 		const team = await this.get(userId, teamId);
@@ -225,6 +283,20 @@ export class TeamsService {
 			}
 			throw new BadGatewayError('pokepast.es is not reachable right now');
 		}
+	}
+
+	/**
+	 * The paste's six as a team keeps them. Business rules: every species is in the dex and the
+	 * species clause holds.
+	 */
+	private async readSix(pasteText: string): Promise<NewTeamMember[]> {
+		const members = await this.outOfBattle(this.parse(pasteText));
+		const known = await this.knownSpecies(members);
+		const clashes = findSpeciesClauseViolations(known, members);
+		if (clashes.length) {
+			throw new BadRequestError(clashes.join('; '), 'SPECIES_CLAUSE');
+		}
+		return members.map(({ speciesName: _speciesName, ...member }) => member);
 	}
 
 	/**

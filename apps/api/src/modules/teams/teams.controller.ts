@@ -7,6 +7,7 @@ import {
 	Param,
 	Patch,
 	Post,
+	Put,
 	Query,
 	Res,
 } from '@nestjs/common';
@@ -26,6 +27,8 @@ import {
 	ImportTeamDto,
 	ParsedPasteDto,
 	ParsePasteDto,
+	PokepasteUploadDto,
+	ReplaceTeamPasteDto,
 	TeamDto,
 	TeamIdParamDto,
 	TeamMemberParamDto,
@@ -33,6 +36,7 @@ import {
 	TeamsQueryDto,
 	UpdateTeamDto,
 	UpdateTeamMemberDto,
+	UploadPokepasteDto,
 } from './teams.dto';
 import { TeamsService } from './teams.service';
 
@@ -100,6 +104,37 @@ export class TeamsController {
 		@Body() body: UpdateTeamMemberDto
 	) {
 		return this.teamsService.updateMember(user.id, id, slot, body);
+	}
+
+	/**
+	 * Reads the team's six again from a pokepast.es link (it becomes the team's link) or Showdown
+	 * export text, by the rules of an import. Matches stay under the team.
+	 */
+	@Put(':id/paste')
+	@ApiOkResponse({ type: TeamDto })
+	replacePaste(
+		@CurrentUser() user: ISessionUser,
+		@Param() { id }: TeamIdParamDto,
+		@Body() body: ReplaceTeamPasteDto
+	) {
+		return this.teamsService.replacePaste(user.id, id, body);
+	}
+
+	/**
+	 * Uploads the team's paste to pokepast.es as a closed team sheet (every set in full; it becomes
+	 * the team's link) or an open one (without natures, Stat Points and IVs). 502 when pokepast.es
+	 * does not take it.
+	 */
+	@Post(':id/pokepaste')
+	@ApiConflict('TEAM_HAS_NO_PASTE')
+	@HttpCode(200)
+	@ApiOkResponse({ type: PokepasteUploadDto })
+	uploadPaste(
+		@CurrentUser() user: ISessionUser,
+		@Param() { id }: TeamIdParamDto,
+		@Body() body: UploadPokepasteDto
+	) {
+		return this.teamsService.uploadPaste(user.id, id, body);
 	}
 
 	@Post(':id/activate')

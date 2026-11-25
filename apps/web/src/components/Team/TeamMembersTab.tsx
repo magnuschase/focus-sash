@@ -2,14 +2,14 @@
 
 import { useTeam } from '@focus-sash/hooks';
 import { Card, CardHeader, CardTitle } from '@focus-sash/ui';
-import { ExternalLink } from 'lucide-react';
 import { TeamActions } from '../Teams/TeamActions';
 import { TeamMemberCard } from '../Teams/TeamMemberCard';
+import { TeamPasteSettings } from '../Teams/TeamPasteSettings';
 import { TeamSettingsForm } from '../Teams/TeamSettingsForm';
 
 /**
- * The six from the paste in detail (their sets can be changed), plus the team's settings and
- * actions.
+ * The six from the paste in detail (their sets can be changed), plus the team's settings, its
+ * paste and its actions.
  */
 export const TeamMembersTab = ({ teamId }: { teamId: string }) => {
 	const { data: team } = useTeam(teamId);
@@ -30,17 +30,7 @@ export const TeamMembersTab = ({ teamId }: { teamId: string }) => {
 					<TeamActions team={team} />
 				</CardHeader>
 				<TeamSettingsForm team={team} />
-				{team.pasteUrl && (
-					<a
-						href={team.pasteUrl}
-						target='_blank'
-						rel='noreferrer'
-						className='mt-5 inline-flex items-center gap-1.5 text-sm text-link hover:underline'
-					>
-						<ExternalLink aria-hidden className='size-4' />
-						{team.pasteUrl}
-					</a>
-				)}
+				<TeamPasteSettings team={team} />
 			</Card>
 		</div>
 	);

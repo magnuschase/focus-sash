@@ -417,7 +417,11 @@ export class TeamFilesRepository implements ITeamFilesRepository {
 	}
 
 	async setTeamPasteUrl(teamId: string, pasteUrl: string) {
-		await this.db.update(teams).set({ pasteUrl }).where(eq(teams.id, teamId));
+		// A team file does not say whether its paste changed since it was linked: taken as not.
+		await this.db
+			.update(teams)
+			.set({ pasteUrl, linkedPasteText: teams.pasteText })
+			.where(eq(teams.id, teamId));
 	}
 
 	async saveTournament({

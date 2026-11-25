@@ -58,6 +58,8 @@ export * from './mutations/useImportTeam';
 export * from './mutations/useParsePaste';
 export * from './mutations/useUpdateTeam';
 export * from './mutations/useUpdateTeamMember';
+export * from './mutations/useUploadPokepaste';
+export * from './mutations/useReplaceTeamPaste';
 export * from './mutations/useTeamAction';
 export * from './mutations/useDeleteTeam';
 export * from './mutations/useCreateAlias';

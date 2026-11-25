@@ -51,8 +51,10 @@ export const teams = pgTable(
 			.references(() => formats.id, { onDelete: 'restrict' }),
 		name: text().notNull(),
 		pasteUrl: text(),
-		/** The paste exactly as imported, so the team can be exported again. */
+		/** The team's paste: as imported, then as its sets were changed, so it can be exported again. */
 		pasteText: text(),
+		/** The paste at `pasteUrl` as it was linked, to tell whether the team has changed since. */
+		linkedPasteText: text(),
 		isActive: boolean().notNull().default(false),
 		archivedAt: timestamp({ withTimezone: true }),
 		createdAt: timestamp({ withTimezone: true }).notNull().defaultNow(),

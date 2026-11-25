@@ -1,4 +1,5 @@
 import type { Team } from '@focus-sash/contracts';
+import { hasPasteChanged } from './teams.rules';
 import type { ITeamWithMembers } from './TeamsRepository.interface';
 
 export const toTeamResponse = ({ team, members }: ITeamWithMembers): Team => ({
@@ -6,6 +7,8 @@ export const toTeamResponse = ({ team, members }: ITeamWithMembers): Team => ({
 	name: team.name,
 	formatId: team.formatId,
 	pasteUrl: team.pasteUrl,
+	pasteText: team.pasteText,
+	pasteChanged: hasPasteChanged(team),
 	isActive: team.isActive,
 	archivedAt: team.archivedAt?.toISOString() ?? null,
 	createdAt: team.createdAt.toISOString(),

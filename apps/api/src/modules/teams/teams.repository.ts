@@ -18,6 +18,7 @@ import type {
 	ITeamWithMembers,
 	NewTeamMember,
 	TeamMemberSetChange,
+	TeamPasteChange,
 	TeamRecord,
 } from './TeamsRepository.interface';
 
@@ -155,6 +156,18 @@ export class TeamsRepository implements ITeamsRepository {
 			if (pasteText !== null) {
 				await tx.update(teams).set({ pasteText }).where(eq(teams.id, teamId));
 			}
+		});
+	}
+
+	async setPaste(teamId: string, change: TeamPasteChange) {
+		await this.db.update(teams).set(change).where(eq(teams.id, teamId));
+	}
+
+	async replaceMembers(teamId: string, members: NewTeamMember[], change: TeamPasteChange) {
+		await this.db.transaction(async (tx) => {
+			await tx.delete(teamMembers).where(eq(teamMembers.teamId, teamId));
+			await tx.insert(teamMembers).values(members.map((member) => ({ ...member, teamId })));
+			await tx.update(teams).set(change).where(eq(teams.id, teamId));
 		});
 	}
 

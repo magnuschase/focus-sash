@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { POKEPASTE_LINK } from '@/lib/pokepasteLink';
 
 export const IMPORT_SOURCE = {
 	Link: 'link',
@@ -6,8 +7,6 @@ export const IMPORT_SOURCE = {
 } as const;
 
 export type ImportSource = (typeof IMPORT_SOURCE)[keyof typeof IMPORT_SOURCE];
-
-const POKEPASTE_LINK = /pokepast\.es\/[0-9a-f]{8,32}/i;
 
 /** Only the field of the selected source is required; the API re-validates everything. */
 export const createImportTeamFormSchema = (source: ImportSource) =>

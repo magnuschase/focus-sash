@@ -79,7 +79,7 @@ const VsRecorderSummary = ({ data }: { data: VsRecorderExport }) => (
 		{!data.team.pokepaste && (
 			<p role='alert' className='rounded-lg border border-danger/40 bg-danger/10 px-4 py-3'>
 				VS Recorder only imports a team with its pokepaste link, and this one was imported from
-				text. Import it again from its pokepast.es link first.
+				text. Upload it to PokePaste first, from the settings in its members tab.
 			</p>
 		)}
 		<p className='text-muted'>

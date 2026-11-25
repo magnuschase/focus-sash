@@ -1,5 +1,10 @@
-import type { IParsedTeamMember, StatName, StatSpread } from '@focus-sash/integrations';
-import type { SpeciesRecord } from './TeamsRepository.interface';
+import {
+	isSamePaste,
+	type IParsedTeamMember,
+	type StatName,
+	type StatSpread,
+} from '@focus-sash/integrations';
+import type { SpeciesRecord, TeamRecord } from './TeamsRepository.interface';
 
 export const DEFAULT_TEAM_NAME = 'Untitled team';
 
@@ -39,6 +44,17 @@ export const toStoredSpread = (points: Record<StatName, number>): StatSpread | n
 	const entries = Object.entries(points).filter(([, value]) => value > 0);
 	return entries.length ? Object.fromEntries(entries) : null;
 };
+
+/** Whether the team's sets changed since the paste it links to; false without a link. */
+export const hasPasteChanged = ({
+	pasteUrl,
+	pasteText,
+	linkedPasteText,
+}: Pick<TeamRecord, 'pasteUrl' | 'pasteText' | 'linkedPasteText'>) =>
+	pasteUrl !== null &&
+	pasteText !== null &&
+	linkedPasteText !== null &&
+	!isSamePaste(pasteText, linkedPasteText);
 
 /** Explicit name, else the pokepaste title, else a placeholder; always within the 60-char limit. */
 export const resolveTeamName = (name: string | undefined, pasteTitle: string | undefined) =>

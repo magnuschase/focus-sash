@@ -20,15 +20,12 @@ import {
 	ToggleGroupFormField,
 	toast,
 } from '@focus-sash/ui';
-import { ChevronsDownUp, ChevronsUpDown, Plus } from 'lucide-react';
-import Link from 'next/link';
+import { ChevronsDownUp, ChevronsUpDown } from 'lucide-react';
 import { useState } from 'react';
 import { ColorDot } from '../Palette/ColorDot';
-import { FromMatchDialog } from './FromMatchDialog';
-import { FromPastesDialog } from './FromPastesDialog';
-import { FromTournamentDialog } from './FromTournamentDialog';
 import { LeadGroups } from './LeadGroups';
 import { PlannedOpponentCard } from './PlannedOpponentCard';
+import { PlannerActions } from './PlannerActions';
 import { PLANNER_VIEW, type PlannerView } from './PlannerView.enum';
 import { TeamPlans } from './TeamPlans';
 import { useCollapsedOpponents } from './useCollapsedOpponents';
@@ -107,15 +104,7 @@ export const MatchupPlanner = ({ teamId }: { teamId: string }) => {
 				</span>
 				<span className='flex flex-wrap items-center gap-2'>
 					{shown.isFetching && <Spinner />}
-					<FromMatchDialog teamId={teamId} />
-					<FromTournamentDialog teamId={teamId} />
-					<FromPastesDialog teamId={teamId} />
-					<Button asChild variant='primary'>
-						<Link href={`/teams/${teamId}/planner/new`}>
-							<Plus aria-hidden />
-							Add an opponent team
-						</Link>
-					</Button>
+					<PlannerActions teamId={teamId} />
 				</span>
 			</CardHeader>
 

@@ -2,18 +2,15 @@
 
 import { useDebounceValue, useMatches } from '@focus-sash/hooks';
 import {
-	Button,
 	Dialog,
 	DialogContent,
 	DialogDescription,
 	DialogHeader,
 	DialogTitle,
-	DialogTrigger,
 	InputFormField,
 	Pager,
 	Spinner,
 } from '@focus-sash/ui';
-import { History } from 'lucide-react';
 import Link from 'next/link';
 import { useState } from 'react';
 import { formatPlayedAt } from '@/lib/formatPlayedAt';
@@ -23,8 +20,15 @@ const PAGE_SIZE = 8;
 const TYPING_DELAY_MS = 300;
 
 /** Picks one of the team's matches whose opponent team starts a new entry of the planner. */
-export const FromMatchDialog = ({ teamId }: { teamId: string }) => {
-	const [open, setOpen] = useState(false);
+export const FromMatchDialog = ({
+	teamId,
+	open,
+	onOpenChange,
+}: {
+	teamId: string;
+	open: boolean;
+	onOpenChange: (open: boolean) => void;
+}) => {
 	const [opponent, setOpponent] = useState('');
 	const typed = useDebounceValue(opponent, TYPING_DELAY_MS);
 	const [page, setPage] = useState(1);
@@ -36,13 +40,7 @@ export const FromMatchDialog = ({ teamId }: { teamId: string }) => {
 	});
 
 	return (
-		<Dialog open={open} onOpenChange={setOpen}>
-			<DialogTrigger asChild>
-				<Button variant='outline'>
-					<History aria-hidden />
-					From a match
-				</Button>
-			</DialogTrigger>
+		<Dialog open={open} onOpenChange={onOpenChange}>
 			<DialogContent className='sm:max-w-xl'>
 				<DialogHeader>
 					<DialogTitle>Take a team from a match</DialogTitle>
@@ -69,7 +67,7 @@ export const FromMatchDialog = ({ teamId }: { teamId: string }) => {
 							{match.opponentSix.length ? (
 								<Link
 									href={`/teams/${teamId}/planner/new?fromMatch=${match.id}`}
-									onClick={() => setOpen(false)}
+									onClick={() => onOpenChange(false)}
 									className='flex flex-wrap items-center gap-x-3 gap-y-1 rounded-lg border border-border/70 px-3 py-2 text-sm hover:border-accent/60'
 								>
 									<span className='min-w-0 flex-1 truncate'>{`vs ${match.opponentName}`}</span>

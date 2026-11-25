@@ -8,12 +8,11 @@ import {
 	DialogDescription,
 	DialogHeader,
 	DialogTitle,
-	DialogTrigger,
 	InputFormField,
 	Pager,
 	Spinner,
 } from '@focus-sash/ui';
-import { ArrowLeft, Trophy } from 'lucide-react';
+import { ArrowLeft } from 'lucide-react';
 import Link from 'next/link';
 import { useState } from 'react';
 import { formatDay } from '@/lib/formatDay';
@@ -28,8 +27,15 @@ const LATEST = 8;
  * Picks a player of a tournament (one of the latest official ones on Pokedata, or any from its
  * Pokedata or Limitless link): their team sheet starts a new entry of the planner.
  */
-export const FromTournamentDialog = ({ teamId }: { teamId: string }) => {
-	const [open, setOpen] = useState(false);
+export const FromTournamentDialog = ({
+	teamId,
+	open,
+	onOpenChange,
+}: {
+	teamId: string;
+	open: boolean;
+	onOpenChange: (open: boolean) => void;
+}) => {
 	const [link, setLink] = useState('');
 	const [externalId, setExternalId] = useState<string | null>(null);
 	const [page, setPage] = useState(1);
@@ -48,19 +54,13 @@ export const FromTournamentDialog = ({ teamId }: { teamId: string }) => {
 		<Dialog
 			open={open}
 			onOpenChange={(next) => {
-				setOpen(next);
+				onOpenChange(next);
 				if (!next) {
 					setExternalId(null);
 					setLink('');
 				}
 			}}
 		>
-			<DialogTrigger asChild>
-				<Button variant='outline'>
-					<Trophy aria-hidden />
-					From a tournament
-				</Button>
-			</DialogTrigger>
 			<DialogContent className='sm:max-w-2xl'>
 				<DialogHeader>
 					<DialogTitle>Take a team from a tournament</DialogTitle>
@@ -97,7 +97,7 @@ export const FromTournamentDialog = ({ teamId }: { teamId: string }) => {
 								<li key={standing.player}>
 									<Link
 										href={`/teams/${teamId}/planner/new?fromTournament=${externalId}&player=${encodeURIComponent(standing.player)}`}
-										onClick={() => setOpen(false)}
+										onClick={() => onOpenChange(false)}
 										aria-disabled={!standing.team.length}
 										className='flex flex-wrap items-center gap-x-3 gap-y-1 rounded-lg border border-border/70 px-3 py-2 text-sm hover:border-accent/60 aria-disabled:pointer-events-none aria-disabled:opacity-50'
 									>

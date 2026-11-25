@@ -11,13 +11,11 @@ import {
 	DialogFooter,
 	DialogHeader,
 	DialogTitle,
-	DialogTrigger,
 	Spinner,
 	TextareaFormFieldRHF,
 	toast,
 } from '@focus-sash/ui';
 import { zodResolver } from '@hookform/resolvers/zod';
-import { ClipboardList } from 'lucide-react';
 import { useState } from 'react';
 import { FormProvider, useForm, useWatch } from 'react-hook-form';
 import {
@@ -35,8 +33,15 @@ const teamCount = (count: number) => `${count} ${count === 1 ? 'team' : 'teams'}
  * line or anywhere in a text (e.g. a column of a tournament's team list). The links it left out
  * are listed with why.
  */
-export const FromPastesDialog = ({ teamId }: { teamId: string }) => {
-	const [open, setOpen] = useState(false);
+export const FromPastesDialog = ({
+	teamId,
+	open,
+	onOpenChange,
+}: {
+	teamId: string;
+	open: boolean;
+	onOpenChange: (open: boolean) => void;
+}) => {
 	const [skipped, setSkipped] = useState<PlannedOpponentsImport['skipped']>([]);
 	const importPastes = useImportPlannedOpponents();
 	const form = useForm<PasteImportFormValues>({
@@ -60,7 +65,7 @@ export const FromPastesDialog = ({ teamId }: { teamId: string }) => {
 			if (result.skipped.length) {
 				setSkipped(result.skipped);
 			} else {
-				setOpen(false);
+				onOpenChange(false);
 			}
 		} catch {
 			// useImportPlannedOpponents shows the error.
@@ -71,19 +76,13 @@ export const FromPastesDialog = ({ teamId }: { teamId: string }) => {
 		<Dialog
 			open={open}
 			onOpenChange={(next) => {
-				setOpen(next);
+				onOpenChange(next);
 				if (!next) {
 					setSkipped([]);
 					form.reset(DEFAULT_VALUES);
 				}
 			}}
 		>
-			<DialogTrigger asChild>
-				<Button variant='outline'>
-					<ClipboardList aria-hidden />
-					From pokepastes
-				</Button>
-			</DialogTrigger>
 			<DialogContent className='sm:max-w-xl'>
 				<DialogHeader>
 					<DialogTitle>Add teams from pokepastes</DialogTitle>

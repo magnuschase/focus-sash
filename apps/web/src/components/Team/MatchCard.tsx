@@ -35,17 +35,32 @@ export const MatchCard = ({
 	return (
 		<article className='flex flex-col gap-4 rounded-xl border border-border/70 bg-background/60 p-4'>
 			<header className='flex flex-wrap items-center justify-between gap-3'>
-				<span className='flex flex-wrap items-center gap-3'>
+				{/* One line: the title gives way first, then the opponent's name, both cut short. */}
+				<span className='flex min-w-0 flex-1 basis-72 items-center gap-3'>
 					<SelectCheckbox
 						checked={selected}
 						onChange={onToggle}
 						label={`Select the match against ${match.opponentName}`}
 					/>
-					<ResultPill result={match.result} score={match.bestOf === 3 ? match.score : undefined} />
-					<span className='font-heading text-lg'>{`vs ${match.opponentName}`}</span>
-					{match.roundLabel && <span className='text-sm text-muted'>{match.roundLabel}</span>}
+					<span className='shrink-0 whitespace-nowrap'>
+						<ResultPill
+							result={match.result}
+							score={match.bestOf === 3 ? match.score : undefined}
+						/>
+					</span>
+					<span className='min-w-0 truncate font-heading text-lg' title={match.opponentName}>
+						{`vs ${match.opponentName}`}
+					</span>
+					{match.roundLabel && (
+						<span
+							className='min-w-0 flex-1 basis-0 truncate text-sm text-muted'
+							title={match.roundLabel}
+						>
+							{match.roundLabel}
+						</span>
+					)}
 					{filedUnder && (
-						<span className='text-sm text-muted'>
+						<span className='shrink-0 text-sm whitespace-nowrap text-muted'>
 							{'in '}
 							<Link href={`/teams/${filedUnder.id}/matches`} className='text-link hover:underline'>
 								{filedUnder.name}

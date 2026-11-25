@@ -6,7 +6,7 @@ import { ArrowDown, ArrowUp, ChevronDown, Pencil } from 'lucide-react';
 import Link from 'next/link';
 import { PALETTE_TINTS } from '@/lib/palette/paletteTints';
 import { InlineDeleteButton } from '../Team/InlineDeleteButton';
-import { MonSprites } from '../Team/MonSprites';
+import { OpponentSprites } from './OpponentSprites';
 import { PlannedCalcButton } from './PlannedCalcButton';
 import { PlannedOpponentSummary } from './PlannedOpponentSummary';
 import { PlannedRecord } from './PlannedRecord';
@@ -79,7 +79,7 @@ export const PlannedOpponentCard = ({
 						</span>
 					</span>
 				</button>
-				<MonSprites mons={planned.opponentTeam.map((member) => member.mon)} size={36} />
+				<OpponentSprites planned={planned} size={36} />
 				<span className='flex items-center gap-1'>
 					{onMove && (
 						<>

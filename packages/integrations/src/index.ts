@@ -43,6 +43,8 @@ export * from './teams/PasteSetChange.interface';
 export * from './teams/rewritePasteSet';
 export * from './teams/toOpenTeamSheet';
 export * from './teams/isSamePaste';
+export * from './teams/ExportedSet.interface';
+export * from './teams/exportShowdownTeam';
 export * from './pokepaste/pokepaste.schema';
 export * from './pokepaste/fetchPokepaste';
 export * from './pokepaste/findPokepasteLinks';

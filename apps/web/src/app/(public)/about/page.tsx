@@ -130,7 +130,9 @@ const AboutPage = () => (
 			In the planner tab of a team, use <strong>Add an opponent team</strong>, take one from a match
 			or a tournament, or add many at once from their pokepast.es links. Write lead and back plans
 			with notes, note the Stat Points of the opposing Pokémon, and see the games you played against
-			that team. From there, the damage calculator opens on that matchup.
+			that team. From there, the damage calculator opens on that matchup. A team&apos;s sprites open
+			its pokepaste when it has one, and <strong>Copy team</strong> copies it in Showdown&apos;s
+			format, as it does in a match&apos;s notes.
 		</p>
 		<p>
 			Each plan keeps the replays and videos of the matchup, yours or anyone&apos;s: a Showdown

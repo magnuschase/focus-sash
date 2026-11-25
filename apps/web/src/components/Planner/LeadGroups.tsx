@@ -3,6 +3,7 @@ import { MonoLabel } from '@focus-sash/ui';
 import Link from 'next/link';
 import { ColorDot } from '../Palette/ColorDot';
 import { MonSprites } from '../Team/MonSprites';
+import { OpponentSprites } from './OpponentSprites';
 import { PlanNotes } from './PlanNotes';
 
 interface ILeadGroup {
@@ -72,7 +73,7 @@ export const LeadGroups = ({ items }: { items: PlannedOpponent[] }) => {
 											{planned.name}
 										</Link>
 									</span>
-									<MonSprites mons={planned.opponentTeam.map((member) => member.mon)} size={24} />
+									<OpponentSprites planned={planned} size={24} />
 								</span>
 								<span className='flex flex-col gap-1'>
 									<MonoLabel>Back</MonoLabel>

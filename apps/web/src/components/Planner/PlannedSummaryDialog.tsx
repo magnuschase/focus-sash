@@ -11,15 +11,17 @@ import {
 	DialogTrigger,
 	cn,
 } from '@focus-sash/ui';
-import { Eye, Pencil } from 'lucide-react';
+import { ExternalLink, Eye, Pencil } from 'lucide-react';
 import Link from 'next/link';
 import { PALETTE_TINTS } from '@/lib/palette/paletteTints';
+import { CopyTeamButton } from '../Notebook/CopyTeamButton';
 import { PlannedOpponentSummary } from './PlannedOpponentSummary';
 import { PlannedRecord } from './PlannedRecord';
 
 /**
  * An eye button that shows everything noted on an opposing team without leaving the page: its
- * notes, sets, plans and the matches against it, with a way to edit it.
+ * notes, sets, plans and the matches against it, with ways to copy the team, open its pokepaste
+ * and edit it.
  */
 export const PlannedSummaryDialog = ({ planned }: { planned: PlannedOpponent }) => (
 	<Dialog>
@@ -47,12 +49,23 @@ export const PlannedSummaryDialog = ({ planned }: { planned: PlannedOpponent }) 
 						<PlannedRecord games={planned.games} />
 					</DialogDescription>
 				</span>
-				<Button asChild size='sm' variant='outline'>
-					<Link href={`/teams/${planned.teamId}/planner/${planned.id}`}>
-						<Pencil aria-hidden />
-						Edit
-					</Link>
-				</Button>
+				<span className='flex flex-wrap items-center gap-2'>
+					<CopyTeamButton getTeam={() => planned.opponentTeam} />
+					{planned.pasteUrl && (
+						<Button asChild size='sm' variant='outline'>
+							<a href={planned.pasteUrl} target='_blank' rel='noreferrer'>
+								<ExternalLink aria-hidden />
+								Pokepaste
+							</a>
+						</Button>
+					)}
+					<Button asChild size='sm' variant='outline'>
+						<Link href={`/teams/${planned.teamId}/planner/${planned.id}`}>
+							<Pencil aria-hidden />
+							Edit
+						</Link>
+					</Button>
+				</span>
 			</DialogHeader>
 			<PlannedOpponentSummary planned={planned} />
 		</DialogContent>

@@ -32,6 +32,7 @@ import { toPlannerErrorPath } from '@/lib/toPlannerErrorPath';
 import { toSavePlannedOpponent } from '@/lib/toSavePlannedOpponent';
 import { CalcDialog } from '../Calc/CalcDialog';
 import { PaletteColorField } from '../Palette/PaletteColorField';
+import { CopyTeamButton } from '../Notebook/CopyTeamButton';
 import type { INotebookMon } from '../Notebook/NotebookMon.interface';
 import { OpponentTeamGrid } from '../Notebook/OpponentTeamGrid';
 import { PasteImportButton } from '../Notebook/PasteImportButton';
@@ -162,27 +163,32 @@ export const PlannedOpponentForm = ({
 				{planned && <PlannedArchetypesField planned={planned} formatId={team?.formatId} />}
 
 				<section className='flex flex-col gap-3'>
-					<div className='flex items-center justify-between gap-3'>
+					<div className='flex flex-wrap items-center justify-between gap-3'>
 						<MonoLabel>Opponent Team</MonoLabel>
-						<CalcDialog
-							teamId={teamId}
-							buttonLabel='Damage calc against this team'
-							title='calc against this team'
-							description='Your team against the six above. Results you add go to the notes below; save the form to keep them.'
-							saveLabel='Add to team notes'
-							getStart={() => ({
-								opponentMembers: form
-									.getValues('opponentTeam')
-									.flatMap((slot) => (slot.mon ? [toCalcMember({ ...slot, mon: slot.mon })] : [])),
-								firstRight: 0,
-							})}
-							onSaveResult={(summary) => {
-								form.setValue('notes', appendNoteLine(form.getValues('notes'), summary), {
-									shouldDirty: true,
-								});
-								toast.success('Added to the notes on this team');
-							}}
-						/>
+						<span className='flex items-center gap-2'>
+							<CopyTeamButton getTeam={() => form.getValues('opponentTeam')} />
+							<CalcDialog
+								teamId={teamId}
+								buttonLabel='Damage calc against this team'
+								title='calc against this team'
+								description='Your team against the six above. Results you add go to the notes below; save the form to keep them.'
+								saveLabel='Add to team notes'
+								getStart={() => ({
+									opponentMembers: form
+										.getValues('opponentTeam')
+										.flatMap((slot) =>
+											slot.mon ? [toCalcMember({ ...slot, mon: slot.mon })] : []
+										),
+									firstRight: 0,
+								})}
+								onSaveResult={(summary) => {
+									form.setValue('notes', appendNoteLine(form.getValues('notes'), summary), {
+										shouldDirty: true,
+									});
+									toast.success('Added to the notes on this team');
+								}}
+							/>
+						</span>
 					</div>
 					<OpponentTeamGrid />
 				</section>

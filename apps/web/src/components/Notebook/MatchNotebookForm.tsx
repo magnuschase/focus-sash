@@ -32,6 +32,7 @@ import {
 import { toMatchNotes } from '@/lib/toMatchNotes';
 import { toNotebookErrorPath } from '@/lib/toNotebookErrorPath';
 import { toNotebookValues } from '@/lib/toNotebookValues';
+import { CopyTeamButton } from './CopyTeamButton';
 import { GameRow } from './GameRow';
 import { MatchTagsField, NewMatchTagsField } from './MatchTagsField';
 import type { INotebookMon } from './NotebookMon.interface';
@@ -215,7 +216,10 @@ export const MatchNotebookForm = ({
 				)}
 
 				<section className='flex flex-col gap-3'>
-					<MonoLabel>Opponent Team</MonoLabel>
+					<div className='flex flex-wrap items-center justify-between gap-3'>
+						<MonoLabel>Opponent Team</MonoLabel>
+						<CopyTeamButton getTeam={() => form.getValues('opponentTeam')} />
+					</div>
 					{match?.opponentSheetFromReplay && (
 						<p role='status' className='text-sm text-muted'>
 							Their sets come from the open team sheet in the replay; saving keeps them.

@@ -72,7 +72,7 @@ const PasteLinkField = ({
 				onClick={apply}
 			>
 				{pending && <Spinner />}
-				{removing ? 'Remove the link' : 'Load the six'}
+				{removing ? 'Remove the link' : 'Load'}
 			</Button>
 		</div>
 	);
@@ -100,7 +100,7 @@ export const PlannedPasteSettings = ({ teamId }: { teamId: string }) => {
 			setValue('opponentTeam', opponentTeamFromPaste(paste), { shouldDirty: true });
 			setValue('pasteUrl', link, { shouldDirty: true });
 			toast.success(
-				`Took the six from the paste (${paste.members.length} Pokémon): save to keep it`
+				`Took the team from the paste (${paste.members.length} Pokémon): save to keep it`
 			);
 		} catch {
 			// useParsePaste shows the error.
@@ -136,14 +136,14 @@ export const PlannedPasteSettings = ({ teamId }: { teamId: string }) => {
 
 	const status = () => {
 		if (!pasteUrl) {
-			return 'No pokepast.es link yet: upload their six to get one, or load the six from a link.';
+			return 'No pokepast.es link yet: upload their team to get one, or load the team from a link.';
 		}
 		if (linked.isPending) {
 			return 'Reading the paste…';
 		}
 		return linked.isError
-			? 'The paste could not be read, so whether the six changed since it is not known.'
-			: 'The six match this paste.';
+			? 'The paste could not be read, so its unknown whether the team changed since then.'
+			: 'The mons match this paste.';
 	};
 
 	return (

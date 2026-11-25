@@ -136,7 +136,9 @@ export const MatchCard = ({
 					)}
 				</div>
 			</div>
-			{match.notes && <p className='text-sm whitespace-pre-wrap text-muted'>{match.notes}</p>}
+			{match.notes && (
+				<p className='text-sm wrap-anywhere whitespace-pre-wrap text-muted'>{match.notes}</p>
+			)}
 		</article>
 	);
 };

@@ -79,7 +79,7 @@ export const TeamPlans = ({ items }: { items: PlannedOpponent[] }) => (
 									</span>
 									<span className='col-span-2 flex min-w-0 flex-col gap-1 md:col-span-1'>
 										<MonoLabel>Plan</MonoLabel>
-										<p className='text-sm whitespace-pre-wrap text-muted'>
+										<p className='text-sm wrap-anywhere whitespace-pre-wrap text-muted'>
 											{plan.notes || 'No notes.'}
 										</p>
 									</span>

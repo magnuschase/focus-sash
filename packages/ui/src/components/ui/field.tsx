@@ -47,7 +47,7 @@ export const FieldGroup = ({ className, ...props }: ComponentProps<'div'>) => (
 	/>
 );
 
-const fieldVariants = cva('group/field flex w-full gap-3 data-[invalid=true]:text-danger', {
+const fieldVariants = cva('group/field flex w-full min-w-0 gap-3 data-[invalid=true]:text-danger', {
 	variants: {
 		orientation: {
 			vertical: ['flex-col [&>*]:w-full [&>.sr-only]:w-auto'],

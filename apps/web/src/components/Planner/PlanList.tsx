@@ -26,7 +26,9 @@ export const PlanList = ({ planned }: { planned: PlannedOpponent }) => (
 							</span>
 							<MonSprites mons={plan.back} size={36} />
 						</span>
-						<p className='text-sm whitespace-pre-wrap text-muted'>{plan.notes || 'No notes.'}</p>
+						<p className='text-sm wrap-anywhere whitespace-pre-wrap text-muted'>
+							{plan.notes || 'No notes.'}
+						</p>
 					</li>
 				))}
 			</ol>

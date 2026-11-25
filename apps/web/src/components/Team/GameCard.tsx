@@ -143,7 +143,9 @@ export const GameCard = ({
 				</div>
 			)}
 			{game.notes && (
-				<p className='col-span-full text-sm whitespace-pre-wrap text-muted'>{game.notes}</p>
+				<p className='col-span-full text-sm wrap-anywhere whitespace-pre-wrap text-muted'>
+					{game.notes}
+				</p>
 			)}
 		</article>
 	);

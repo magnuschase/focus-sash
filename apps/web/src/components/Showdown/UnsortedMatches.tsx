@@ -140,6 +140,7 @@ export const UnsortedMatches = () => {
 						name='fit'
 						label='Your six fits'
 						options={FIT_OPTIONS}
+						resetValue={ALL}
 						value={fit}
 						onChange={filtered((value: string) =>
 							setFit(OUTSIDE.find((candidate) => candidate === value) ?? ALL)
@@ -150,6 +151,7 @@ export const UnsortedMatches = () => {
 						name='teamId'
 						label='Filed under'
 						options={teamOptions}
+						resetValue={ALL}
 						value={teamId}
 						onChange={filtered(setTeamId)}
 						error={null}

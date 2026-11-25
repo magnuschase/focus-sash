@@ -144,4 +144,17 @@ describe('MultiCombobox', () => {
 		);
 		expect(screen.getByTestId('trigger')).toHaveTextContent('Kin+Inc');
 	});
+
+	it('clears every pick at once with the button in place of its chevron', () => {
+		render(<Picker />);
+		expect(screen.queryByRole('button', { name: 'Clear' })).not.toBeInTheDocument();
+
+		open();
+		fireEvent.click(listbox().getByText('Sneasler'));
+		fireEvent.click(listbox().getByText('Kingambit'));
+		fireEvent.click(screen.getByRole('button', { name: 'Clear' }));
+
+		expect(screen.getByRole('status')).toBeEmptyDOMElement();
+		expect(screen.queryByRole('button', { name: 'Clear' })).not.toBeInTheDocument();
+	});
 });

@@ -37,3 +37,11 @@ type Story = StoryObj<typeof meta>;
 export const Empty: Story = {};
 export const Picked: Story = { args: { value: 'regmc' } };
 export const WithError: Story = { args: { error: 'Pick a format' } };
+/** A filter: a clear button in place of the chevron takes it back to its first option. */
+export const WithResetValue: Story = {
+	args: {
+		options: [{ value: 'all', label: 'Every format' }, ...FORMATS],
+		resetValue: 'all',
+		value: 'regmb',
+	},
+};

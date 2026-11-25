@@ -58,6 +58,7 @@ export const GameFilters = ({
 				name='result'
 				label='Result'
 				options={RESULT_OPTIONS}
+				resetValue={ALL}
 				value={values.result ?? ALL}
 				onChange={(value) => set({ result: value === ALL ? null : (value as MatchResult) })}
 				error={null}
@@ -66,6 +67,7 @@ export const GameFilters = ({
 				name='bestOf'
 				label='Best of'
 				options={BEST_OF_OPTIONS}
+				resetValue={ALL}
 				value={values.bestOf ? String(values.bestOf) : ALL}
 				onChange={(value) => set({ bestOf: value === ALL ? null : (Number(value) as 1 | 3) })}
 				error={null}
@@ -74,6 +76,7 @@ export const GameFilters = ({
 				name='source'
 				label='Source'
 				options={SOURCE_OPTIONS}
+				resetValue={ALL}
 				value={values.source ?? ALL}
 				onChange={(value) => set({ source: value === ALL ? null : (value as MatchSource) })}
 				error={null}

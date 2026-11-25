@@ -3,6 +3,7 @@
 import { CheckIcon, ChevronsUpDownIcon, PlusIcon, XIcon } from 'lucide-react';
 import { useId, useState, type ReactNode } from 'react';
 import { cn } from '../../lib/cn';
+import { ClearButton } from './clear-button';
 import {
 	allComboOptions,
 	ComboboxList,
@@ -85,6 +86,7 @@ export const MultiCombobox = ({
 		typed &&
 		!full &&
 		![...byValue.values()].some((option) => option.label.toLowerCase() === typed.toLowerCase());
+	const clearable = value.length > 0 && !disabled;
 	const summary =
 		selected.length && !showSelectedAsPills
 			? selected.map((option) => option.label).join(', ')
@@ -102,37 +104,45 @@ export const MultiCombobox = ({
 					}
 				}}
 			>
-				<PopoverTrigger asChild>
-					<button
-						type='button'
-						id={id}
-						aria-label={ariaLabel}
-						role='combobox'
-						aria-expanded={open}
-						aria-controls={listId}
-						aria-invalid={invalid || undefined}
-						data-size={size}
-						disabled={disabled}
-						data-testid={dataTestId}
-						className={cn(comboboxTriggerClassName, className)}
-					>
-						{renderValue && selected.length > 0 && !showSelectedAsPills ? (
-							<span className='flex min-w-0 items-center gap-1 overflow-hidden'>
-								{renderValue(selected)}
-							</span>
-						) : (
-							<span
-								className={cn(
-									'min-w-0 truncate',
-									(!selected.length || showSelectedAsPills) && 'text-subtle'
-								)}
-							>
-								{summary}
-							</span>
-						)}
-						<ChevronsUpDownIcon aria-hidden className='size-4 text-muted' />
-					</button>
-				</PopoverTrigger>
+				{/* The clear button sits next to the trigger, not in it: a button cannot hold another. */}
+				<div className='relative w-full min-w-0'>
+					<PopoverTrigger asChild>
+						<button
+							type='button'
+							id={id}
+							aria-label={ariaLabel}
+							role='combobox'
+							aria-expanded={open}
+							aria-controls={listId}
+							aria-invalid={invalid || undefined}
+							data-size={size}
+							disabled={disabled}
+							data-testid={dataTestId}
+							className={cn(
+								comboboxTriggerClassName,
+								clearable && 'pr-9 data-[size=sm]:pr-7',
+								className
+							)}
+						>
+							{renderValue && selected.length > 0 && !showSelectedAsPills ? (
+								<span className='flex min-w-0 items-center gap-1 overflow-hidden'>
+									{renderValue(selected)}
+								</span>
+							) : (
+								<span
+									className={cn(
+										'min-w-0 truncate',
+										(!selected.length || showSelectedAsPills) && 'text-subtle'
+									)}
+								>
+									{summary}
+								</span>
+							)}
+							{!clearable && <ChevronsUpDownIcon aria-hidden className='size-4 text-muted' />}
+						</button>
+					</PopoverTrigger>
+					{clearable && <ClearButton size={size} onClick={() => onChange([])} />}
+				</div>
 				<PopoverContent
 					id={listId}
 					align='start'

@@ -22,10 +22,13 @@ export const SelectValue = (props: ComponentProps<typeof SelectPrimitive.Value>)
 export const SelectTrigger = ({
 	className,
 	size = 'default',
+	hideIcon = false,
 	children,
 	...props
 }: ComponentProps<typeof SelectPrimitive.Trigger> & {
 	size?: 'sm' | 'default';
+	/** Leaves out the chevron, e.g. for a clear button in its place. */
+	hideIcon?: boolean;
 }) => (
 	<SelectPrimitive.Trigger
 		data-slot='select-trigger'
@@ -42,9 +45,11 @@ export const SelectTrigger = ({
 		{...props}
 	>
 		{children}
-		<SelectPrimitive.Icon asChild>
-			<ChevronDownIcon className='size-4 opacity-50' />
-		</SelectPrimitive.Icon>
+		{!hideIcon && (
+			<SelectPrimitive.Icon asChild>
+				<ChevronDownIcon className='size-4 opacity-50' />
+			</SelectPrimitive.Icon>
+		)}
 	</SelectPrimitive.Trigger>
 );
 

@@ -1,20 +1,20 @@
 import type { PlanLink } from '@focus-sash/contracts';
 import { describeLink, LINK_KIND, type LinkKind } from '@focus-sash/integrations';
-import { ExternalLink, Link2, MonitorPlay, Swords, type LucideIcon } from 'lucide-react';
+import { CirclePlay, Link2, MonitorPlay, type LucideIcon } from 'lucide-react';
 
 const ICONS: Record<LinkKind, LucideIcon> = {
-	[LINK_KIND.ShowdownReplay]: Swords,
+	[LINK_KIND.ShowdownReplay]: CirclePlay,
 	[LINK_KIND.Video]: MonitorPlay,
 	[LINK_KIND.Web]: Link2,
 };
 
 /**
- * A plan's replays and videos as rows big enough to tap in a tournament: what to look at in each
- * (else what it is), and what it is under the note.
+ * A plan's replays and videos as links, one a line: an icon for what each is, and what to look at
+ * in it (else what it is). What it is shows on hover too.
  */
 export const PlanLinks = ({ links }: { links: PlanLink[] }) =>
 	links.length ? (
-		<ul aria-label='Replays and videos' className='flex flex-col gap-1.5'>
+		<ul aria-label='Replays and videos' className='flex flex-col gap-1'>
 			{links.map(({ url, note }, index) => {
 				const { kind, label } = describeLink(url);
 				const Icon = ICONS[kind];
@@ -24,18 +24,11 @@ export const PlanLinks = ({ links }: { links: PlanLink[] }) =>
 							href={url}
 							target='_blank'
 							rel='noreferrer'
-							className='flex min-h-11 items-center gap-3 rounded-lg border border-border/70 bg-background/60 px-3 py-2 text-sm transition-colors hover:bg-surface-raised focus-visible:ring-[3px] focus-visible:ring-accent/25 focus-visible:outline-none'
+							title={note ? `${label}: ${note}` : label}
+							className='inline-flex max-w-full items-start gap-1.5 py-0.5 text-sm text-link hover:underline'
 						>
-							<Icon aria-hidden className='size-4 shrink-0 text-muted' />
-							<span className='flex min-w-0 flex-1 flex-col'>
-								<span className='wrap-anywhere text-foreground'>{note || label}</span>
-								{note && (
-									<span className='truncate font-mono text-[0.65rem] tracking-wider text-subtle uppercase'>
-										{label}
-									</span>
-								)}
-							</span>
-							<ExternalLink aria-hidden className='size-3.5 shrink-0 text-subtle' />
+							<Icon aria-hidden className='mt-0.5 size-4 shrink-0' />
+							<span className='min-w-0 wrap-anywhere'>{note || label}</span>
 						</a>
 					</li>
 				);

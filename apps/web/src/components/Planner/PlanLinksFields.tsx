@@ -57,7 +57,7 @@ export const PlanLinksFields = ({ index }: { index: number }) => {
 					</Button>
 				</span>
 			</div>
-			{links.fields.length ? (
+			{links.fields.length > 0 && (
 				<ol className='flex flex-col gap-3'>
 					{links.fields.map((link, at) => (
 						<li
@@ -92,11 +92,6 @@ export const PlanLinksFields = ({ index }: { index: number }) => {
 						</li>
 					))}
 				</ol>
-			) : (
-				<p className='text-xs text-subtle'>
-					Showdown replays or recordings of this matchup, yours or anyone&apos;s, to open from the
-					plan.
-				</p>
 			)}
 		</div>
 	);

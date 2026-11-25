@@ -96,7 +96,12 @@ export interface IFilePlannedRecord {
 	pasteUrl: string | null;
 	sourceMatchId: string | null;
 	opponentTeam: IFileSetRecord[];
-	plans: Array<{ leads: string[]; back: string[]; notes: string }>;
+	plans: Array<{
+		leads: string[];
+		back: string[];
+		notes: string;
+		links: Array<{ url: string; note: string }>;
+	}>;
 	/** Tags given by hand, by archetype name; `hidden` for one the user took off. */
 	tags: Array<{ name: string; hidden: boolean }>;
 }

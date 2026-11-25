@@ -8,10 +8,11 @@ export const toSavePlannedOpponent = (values: PlannedOpponentFormValues): SavePl
 	notes: values.notes,
 	color: values.color,
 	opponentTeam: toOpponentTeamInput(values.opponentTeam),
-	plans: values.plans.map(({ slots, notes }) => ({
+	plans: values.plans.map(({ slots, notes, links }) => ({
 		leads: slots.slice(0, 2),
 		back: slots.slice(2).filter(Boolean),
 		notes,
+		links,
 	})),
 	pasteUrl: values.pasteUrl,
 });

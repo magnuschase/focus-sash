@@ -28,7 +28,7 @@ const opponent = (
 		evs: null,
 		moves: [],
 	})),
-	plans: plans.map(([leads, back]) => ({ leads, back, notes: '' })),
+	plans: plans.map(([leads, back]) => ({ leads, back, notes: '', links: [] })),
 });
 const fields = (problems: ReturnType<typeof findPlanProblems>) => problems.map((p) => p.field);
 

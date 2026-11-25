@@ -30,7 +30,7 @@ export const toPlannedOpponentInput = (
 			leads.every(Boolean) &&
 			new Set(picked).size === picked.length &&
 			picked.every((speciesId) => teamSpecies.includes(speciesId));
-		return fits ? [{ leads, back, notes: composition.notes?.trim() ?? '' }] : [];
+		return fits ? [{ leads, back, notes: composition.notes?.trim() ?? '', links: [] }] : [];
 	});
 	return {
 		input: {

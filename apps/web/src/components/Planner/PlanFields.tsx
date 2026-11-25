@@ -6,11 +6,15 @@ import { useController, useFormContext } from 'react-hook-form';
 import type { PlannedOpponentFormValues } from '@/lib/schemas/planner/plannedOpponentForm.schema';
 import { MonSlot } from '../Notebook/MonSlot';
 import type { INotebookMon } from '../Notebook/NotebookMon.interface';
+import { PlanLinksFields } from './PlanLinksFields';
 
 const LEADS = [0, 1] as const;
 const BACK = [2, 3] as const;
 
-/** One plan against the opposing team: two leads and two in the back from the team, and notes. */
+/**
+ * One plan against the opposing team: two leads and two in the back from the team, notes, and
+ * replays and videos of the matchup.
+ */
 export const PlanFields = ({
 	index,
 	teamSix,
@@ -85,6 +89,7 @@ export const PlanFields = ({
 					rows={3}
 				/>
 			</div>
+			<PlanLinksFields index={index} />
 		</fieldset>
 	);
 };

@@ -2,8 +2,9 @@ import type { PlannedOpponent } from '@focus-sash/contracts';
 import { MonoLabel } from '@focus-sash/ui';
 import Link from 'next/link';
 import { MonSprites } from '../Team/MonSprites';
+import { PlanNotes } from './PlanNotes';
 
-/** The plans against an opposing team: leads, back and notes of each. */
+/** The plans against an opposing team: leads, back, notes and links of each. */
 export const PlanList = ({ planned }: { planned: PlannedOpponent }) => (
 	<section className='flex flex-col gap-2'>
 		<MonoLabel>Plans</MonoLabel>
@@ -26,9 +27,7 @@ export const PlanList = ({ planned }: { planned: PlannedOpponent }) => (
 							</span>
 							<MonSprites mons={plan.back} size={36} />
 						</span>
-						<p className='text-sm wrap-anywhere whitespace-pre-wrap text-muted'>
-							{plan.notes || 'No notes.'}
-						</p>
+						<PlanNotes plan={plan} />
 					</li>
 				))}
 			</ol>

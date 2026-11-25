@@ -38,7 +38,7 @@ import { PasteImportButton } from '../Notebook/PasteImportButton';
 import { PlanFields } from './PlanFields';
 import { PlannedArchetypesField } from './PlannedArchetypesField';
 
-const EMPTY_PLAN = { slots: ['', '', '', ''], notes: '' };
+const EMPTY_PLAN = { slots: ['', '', '', ''], notes: '', links: [] };
 
 /**
  * The planner form for an opposing team: its name, its six with each set, the plans against it

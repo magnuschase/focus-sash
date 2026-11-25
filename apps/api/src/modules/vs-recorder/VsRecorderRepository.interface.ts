@@ -30,7 +30,12 @@ export interface IExportPlanRecord {
 	name: string;
 	notes: string;
 	pasteUrl: string;
-	plans: Array<{ leads: string[]; back: string[]; notes: string }>;
+	plans: Array<{
+		leads: string[];
+		back: string[];
+		notes: string;
+		links: Array<{ url: string; note: string }>;
+	}>;
 }
 
 export interface IVsRecorderRepository {

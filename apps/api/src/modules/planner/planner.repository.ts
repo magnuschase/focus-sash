@@ -29,6 +29,7 @@ import {
 	findOrCreateTags,
 	games,
 	matches,
+	matchupPlanLinks,
 	matchupPlans,
 	opponentTeamMembers,
 	plannedOpponentArchetypes,
@@ -418,8 +419,12 @@ export class PlannerRepository implements IPlannerRepository {
 				moves: member.moves,
 			}))
 		);
-		if (plans.length) {
-			await tx.insert(matchupPlans).values(
+		if (!plans.length) {
+			return;
+		}
+		const stored = await tx
+			.insert(matchupPlans)
+			.values(
 				plans.map((plan, position) => ({
 					plannedOpponentId,
 					position,
@@ -429,7 +434,18 @@ export class PlannerRepository implements IPlannerRepository {
 					backB: plan.back[1] ?? null,
 					notes: plan.notes,
 				}))
-			);
+			)
+			.returning({ id: matchupPlans.id, position: matchupPlans.position });
+		const links = stored.flatMap(({ id, position: planPosition }) =>
+			(plans[planPosition]?.links ?? []).map((link, position) => ({
+				planId: id,
+				position,
+				url: link.url,
+				note: link.note,
+			}))
+		);
+		if (links.length) {
+			await tx.insert(matchupPlanLinks).values(links);
 		}
 	}
 
@@ -460,7 +476,7 @@ export class PlannerRepository implements IPlannerRepository {
 			return [];
 		}
 		const ids = rows.map((row) => row.id);
-		const [memberRows, planRows] = await Promise.all([
+		const [memberRows, planRows, linkRows] = await Promise.all([
 			this.db
 				.select()
 				.from(plannedOpponentMembers)
@@ -471,6 +487,16 @@ export class PlannerRepository implements IPlannerRepository {
 				.from(matchupPlans)
 				.where(inArray(matchupPlans.plannedOpponentId, ids))
 				.orderBy(asc(matchupPlans.position)),
+			this.db
+				.select({
+					planId: matchupPlanLinks.planId,
+					url: matchupPlanLinks.url,
+					note: matchupPlanLinks.note,
+				})
+				.from(matchupPlanLinks)
+				.innerJoin(matchupPlans, eq(matchupPlans.id, matchupPlanLinks.planId))
+				.where(inArray(matchupPlans.plannedOpponentId, ids))
+				.orderBy(asc(matchupPlanLinks.position)),
 		]);
 		return rows.map((row) => ({
 			...row,
@@ -493,6 +519,9 @@ export class PlannerRepository implements IPlannerRepository {
 					backA,
 					backB,
 					notes,
+					links: linkRows
+						.filter((link) => link.planId === id)
+						.map(({ url, note }) => ({ url, note })),
 				})),
 		}));
 	}

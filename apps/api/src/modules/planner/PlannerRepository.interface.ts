@@ -38,6 +38,8 @@ export interface IPlannedOpponentRecord {
 		backA: string | null;
 		backB: string | null;
 		notes: string;
+		/** In order. */
+		links: Array<{ url: string; note: string }>;
 	}>;
 }
 

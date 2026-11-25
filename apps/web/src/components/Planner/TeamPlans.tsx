@@ -4,6 +4,7 @@ import { Pencil } from 'lucide-react';
 import Link from 'next/link';
 import { PALETTE_TINTS } from '@/lib/palette/paletteTints';
 import { MonSprites } from '../Team/MonSprites';
+import { PlanNotes } from './PlanNotes';
 import { PlannedCalcButton } from './PlannedCalcButton';
 import { PlannedRecord } from './PlannedRecord';
 import { PlannedSummaryDialog } from './PlannedSummaryDialog';
@@ -77,12 +78,10 @@ export const TeamPlans = ({ items }: { items: PlannedOpponent[] }) => (
 											<span className='text-xs text-subtle'>not set</span>
 										)}
 									</span>
-									<span className='col-span-2 flex min-w-0 flex-col gap-1 md:col-span-1'>
+									<div className='col-span-2 flex min-w-0 flex-col gap-1 md:col-span-1'>
 										<MonoLabel>Plan</MonoLabel>
-										<p className='text-sm wrap-anywhere whitespace-pre-wrap text-muted'>
-											{plan.notes || 'No notes.'}
-										</p>
-									</span>
+										<PlanNotes plan={plan} />
+									</div>
 								</li>
 							))}
 						</ol>

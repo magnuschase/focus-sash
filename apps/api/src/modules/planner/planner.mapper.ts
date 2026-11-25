@@ -29,6 +29,7 @@ export const toPlannedOpponentResponse = (
 		leads: [plan.leadA, plan.leadB].map(mon),
 		back: [plan.backA, plan.backB].filter((speciesId) => speciesId !== null).map(mon),
 		notes: plan.notes,
+		links: plan.links,
 	})),
 	archetypes,
 	games,

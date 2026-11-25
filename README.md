@@ -27,7 +27,7 @@ currently juggle separately:
   revision history.
 - **Archetypes and the Matchup Planner**: automatic and hand-given tags, suggestions from the opponents you met,
   colours, the team-against-archetype matrix, and opposing teams to prepare for with lead and back plans (one at a
-  time, or many at once from pokepast.es links).
+  time, or many at once from pokepast.es links), each plan with the replays and videos of the matchup to open from it.
 - **Tournaments from Limitless and Pokedata**: import your rounds, follow a running official tournament with live sync,
   and decide what to do when the site changes a round you edited.
 - **Damage calculator** for Pokémon Champions: Stat Points, mega evolutions, sample sets and the field, started from
@@ -266,6 +266,7 @@ erDiagram
   species ||--o{ planned_opponent_members : "is"
   planned_opponents ||--o{ matchup_plans : "plans in order"
   species ||--o{ matchup_plans : "leads and back"
+  matchup_plans ||--o{ matchup_plan_links : "replays and videos in order"
   users {
     text id PK
     text name
@@ -462,6 +463,12 @@ erDiagram
     text back_a FK
     text back_b FK
     text notes
+  }
+  matchup_plan_links {
+    uuid plan_id PK, FK
+    smallint position PK "0-9"
+    text url "a replay or a video, max 500"
+    text note "what to look at, max 200"
   }
   tournaments {
     uuid id PK

@@ -34,6 +34,10 @@ const joinNotes = (...notes: string[]) =>
 		.filter(Boolean)
 		.join('\n\n');
 
+/** A plan's links as lines of its notes, which are all a composition has. */
+const linkLines = (links: Array<{ url: string; note: string }>) =>
+	links.map(({ url, note }) => (note ? `- ${url} (${note})` : `- ${url}`)).join('\n');
+
 /**
  * A team in VS Recorder's export format. Its replays carry their battle logs; Bo3 sets become its
  * matches (notes and tags), while a Bo1's notes go to its replay. Matches without replays (noted by
@@ -98,12 +102,12 @@ export const toVsRecorderExport = ({
 			pokepaste: plan.pasteUrl,
 			// VS Recorder names a plan by its paste: the name goes first in the notes.
 			notes: joinNotes(plan.name, plan.notes),
-			compositions: plan.plans.map(({ leads, back, notes }) => ({
+			compositions: plan.plans.map(({ leads, back, notes, links }) => ({
 				lead1: leads[0] ?? '',
 				lead2: leads[1] ?? '',
 				back1: back[0] ?? '',
 				back2: back[1] ?? '',
-				notes,
+				notes: joinNotes(notes, linkLines(links)),
 			})),
 		})),
 	};

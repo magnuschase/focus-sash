@@ -58,6 +58,8 @@ export const PlannedOpponentSchema = z.object({
 			leads: z.array(StatsMonSchema),
 			back: z.array(StatsMonSchema),
 			notes: z.string(),
+			/** Replays and videos of the matchup, each with what to look at in it. */
+			links: z.array(z.object({ url: z.string(), note: z.string() })),
 		})
 	),
 	/**

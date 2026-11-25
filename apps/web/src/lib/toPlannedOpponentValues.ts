@@ -18,6 +18,7 @@ export const toPlannedOpponentValues = (
 			plan.back[1]?.speciesId ?? '',
 		],
 		notes: plan.notes,
+		links: plan.links.map(({ url, note }) => ({ url, note })),
 	})),
 	pasteUrl: planned?.pasteUrl ?? null,
 });

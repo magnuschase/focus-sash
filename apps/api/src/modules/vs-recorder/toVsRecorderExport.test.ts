@@ -52,7 +52,17 @@ const exported = toVsRecorderExport({
 			name: "Wolfe's Sun",
 			notes: 'Torkoal sets sun',
 			pasteUrl: 'https://pokepast.es/0123456789abcdef',
-			plans: [{ leads: ['Sneasler', 'Garchomp'], back: ['Kingambit'], notes: 'Fake Out Torkoal' }],
+			plans: [
+				{
+					leads: ['Sneasler', 'Garchomp'],
+					back: ['Kingambit'],
+					notes: 'Fake Out Torkoal',
+					links: [
+						{ url: 'https://replay.pokemonshowdown.com/gen9championsvgc2026regmc-1', note: '' },
+						{ url: 'https://youtu.be/abc123', note: 'from the regional' },
+					],
+				},
+			],
 		},
 	],
 	exportedAt: new Date('2026-11-05T12:00:00.000Z'),
@@ -98,7 +108,7 @@ describe('toVsRecorderExport', () => {
 		]);
 	});
 
-	it('exports a pasted planned opponent with its name in the notes', () => {
+	it('exports a pasted planned opponent with its name in the notes, and its plans’ links', () => {
 		expect(exported.opponentPlans).toEqual([
 			{
 				pokepaste: 'https://pokepast.es/0123456789abcdef',
@@ -109,7 +119,12 @@ describe('toVsRecorderExport', () => {
 						lead2: 'Garchomp',
 						back1: 'Kingambit',
 						back2: '',
-						notes: 'Fake Out Torkoal',
+						notes: [
+							'Fake Out Torkoal',
+							'',
+							'- https://replay.pokemonshowdown.com/gen9championsvgc2026regmc-1',
+							'- https://youtu.be/abc123 (from the regional)',
+						].join('\n'),
 					},
 				],
 			},

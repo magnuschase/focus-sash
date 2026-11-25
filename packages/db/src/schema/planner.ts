@@ -142,6 +142,29 @@ export const matchupPlans = pgTable(
 );
 
 /**
+ * A link kept with a plan: a replay or a video of the matchup, the user's or anyone's, with what
+ * to look at in it.
+ */
+export const matchupPlanLinks = pgTable(
+	'matchup_plan_links',
+	{
+		planId: uuid()
+			.notNull()
+			.references(() => matchupPlans.id, { onDelete: 'cascade' }),
+		/** Its place among the plan's links, from 0. */
+		position: smallint().notNull(),
+		url: text().notNull(),
+		note: text().notNull().default(''),
+	},
+	(table) => [
+		primaryKey({ columns: [table.planId, table.position] }),
+		check('matchup_plan_links_position', sql`${table.position} between 0 and 9`),
+		check('matchup_plan_links_url_length', sql`char_length(${table.url}) between 1 and 500`),
+		check('matchup_plan_links_note_length', sql`char_length(${table.note}) <= 200`),
+	]
+);
+
+/**
  * The archetypes the user gave a planned opponent by hand, and those they took off it (`hidden`).
  * The others it fits are tagged automatically (business rule 7), worked out whenever it is read; a
  * tag taken off stays off whatever its six fits.

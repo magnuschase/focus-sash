@@ -198,7 +198,14 @@ const file: TeamFileInput = {
 			pasteUrl: null,
 			sourceMatchRef: 'manual-1',
 			opponentTeam: [set('charizard', 'Charizardite Y'), set('torkoal')],
-			plans: [{ leads: ['sneasler', 'garchomp'], back: ['kingambit'], notes: 'Fake Out' }],
+			plans: [
+				{
+					leads: ['sneasler', 'garchomp'],
+					back: ['kingambit'],
+					notes: 'Fake Out',
+					links: [{ url: 'https://youtu.be/abc123?t=754', note: 'from Worlds' }],
+				},
+			],
 			// Sun taken off the six that fits it, and a tag no archetype has yet.
 			tags: [
 				{ name: 'Sun', hidden: true },
@@ -319,6 +326,14 @@ describe('team files (integration)', () => {
 				color: null,
 				source: 'FROM_MATCH',
 				sourceMatchRef: manual?.ref,
+				plans: [
+					{
+						leads: ['sneasler', 'garchomp'],
+						back: ['kingambit'],
+						notes: 'Fake Out',
+						links: [{ url: 'https://youtu.be/abc123?t=754', note: 'from Worlds' }],
+					},
+				],
 				tags: [
 					{ name: 'Mega Charizard', hidden: false },
 					{ name: 'Sun', hidden: true },

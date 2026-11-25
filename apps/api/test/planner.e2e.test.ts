@@ -270,6 +270,56 @@ describe('matchup planner (integration)', () => {
 		await request(server).delete(`/api/v1/planned-opponents/${body.id}`).set('Cookie', red);
 	});
 
+	it('keeps replays and videos with each plan, in order, and refuses what is not a link', async () => {
+		const replay = 'https://replay.pokemonshowdown.com/gen9championsvgc2026regmcbo3-2715760937';
+		const video = 'https://www.youtube.com/watch?v=abc123&t=754s';
+		const plan = (links: object[]) => ({
+			leads: ['gholdengo', 'garchomp'],
+			back: ['kingambit'],
+			links,
+		});
+		const created = await create(red, {
+			name: 'Linked',
+			opponentTeam: SUN.map(member),
+			plans: [
+				plan([{ url: ` ${replay} `, note: ' no switch, went great ' }, { url: video }]),
+				plan([]),
+			],
+		});
+
+		expect(created.status).toBe(201);
+		const body = created.body as PlannedOpponent;
+		expect(body.plans.map((entry) => entry.links)).toEqual([
+			[
+				{ url: replay, note: 'no switch, went great' },
+				{ url: video, note: '' },
+			],
+			[],
+		]);
+		const edited = await request(server)
+			.patch(`/api/v1/planned-opponents/${body.id}`)
+			.set('Cookie', red)
+			.send({
+				version: body.version,
+				name: 'Linked',
+				opponentTeam: SUN.map(member),
+				plans: [plan([{ url: video, note: 'from the regional' }])],
+			});
+		expect((edited.body as PlannedOpponent).plans.map((entry) => entry.links)).toEqual([
+			[{ url: video, note: 'from the regional' }],
+		]);
+
+		const withPlan = (links: object[]) =>
+			create(red, { name: 'Bad', opponentTeam: SUN.map(member), plans: [plan(links)] });
+		const notLink = await withPlan([{ url: 'ftp://replays.example.com/1' }]);
+		expect(notLink.status).toBe(400);
+		expect(errorOf(notLink).code).toBe('VALIDATION_ERROR');
+		expect((await withPlan(Array.from({ length: 11 }, () => ({ url: replay })))).status).toBe(400);
+		expect((await withPlan([{ url: replay, note: 'x'.repeat(201) }])).status).toBe(400);
+		// The tests after this one count the planner's teams.
+		await request(server).delete(`/api/v1/planned-opponents/${body.id}`).set('Cookie', red);
+	});
+
 	it('keeps plans to the team and opponent teams to one of each Pokémon (rule 8)', async () => {
 		const offTeam = await create(red, {
 			name: 'Rain',

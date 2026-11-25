@@ -131,6 +131,12 @@ const AboutPage = () => (
 			with notes, note the Stat Points of the opposing Pokémon, and see the games you played against
 			that team. From there, the damage calculator opens on that matchup.
 		</p>
+		<p>
+			Each plan keeps the replays and videos of the matchup, yours or anyone&apos;s: a Showdown
+			replay or a recording on YouTube, with what to look at in it. They show as links under the
+			plan, easy to open on a phone between rounds. Links you wrote in a plan&apos;s notes move to
+			links of their own with <strong>Take links from the notes</strong>.
+		</p>
 
 		<h2>Follow tournaments</h2>
 		<p>

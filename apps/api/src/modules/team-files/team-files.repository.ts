@@ -9,6 +9,7 @@ import {
 	games,
 	matchArchetypes,
 	matches,
+	matchupPlanLinks,
 	matchupPlans,
 	opponentTeamMembers,
 	plannedOpponentArchetypes,
@@ -327,6 +328,7 @@ export class TeamFilesRepository implements ITeamFilesRepository {
 			.orderBy(asc(plannedOpponentMembers.slot));
 		const planRows = await this.db
 			.select({
+				id: matchupPlans.id,
 				plannedOpponentId: matchupPlans.plannedOpponentId,
 				leadA: matchupPlans.leadA,
 				leadB: matchupPlans.leadB,
@@ -337,6 +339,21 @@ export class TeamFilesRepository implements ITeamFilesRepository {
 			.from(matchupPlans)
 			.where(and(inArray(matchupPlans.plannedOpponentId, ids), isNotNull(matchupPlans.leadA)))
 			.orderBy(asc(matchupPlans.position));
+		const linkRows = await this.db
+			.select({
+				planId: matchupPlanLinks.planId,
+				url: matchupPlanLinks.url,
+				note: matchupPlanLinks.note,
+			})
+			.from(matchupPlanLinks)
+			.innerJoin(matchupPlans, eq(matchupPlans.id, matchupPlanLinks.planId))
+			.where(inArray(matchupPlans.plannedOpponentId, ids))
+			.orderBy(asc(matchupPlanLinks.position));
+		const links = groupBy(
+			linkRows,
+			(row) => row.planId,
+			({ url, note }) => ({ url, note })
+		);
 		const tagRows = await this.db
 			.select({
 				plannedOpponentId: plannedOpponentArchetypes.plannedOpponentId,
@@ -360,6 +377,7 @@ export class TeamFilesRepository implements ITeamFilesRepository {
 				leads: [plan.leadA, plan.leadB],
 				back: [plan.backA, plan.backB].filter((speciesId) => speciesId !== null),
 				notes: plan.notes,
+				links: links.get(plan.id) ?? [],
 			})
 		);
 		return rows.map(({ id, ...planned }) => ({

@@ -1,17 +1,30 @@
-import { PALETTE_COLOR } from '@focus-sash/contracts';
+import { PALETTE_COLOR, PlanLinkSchema } from '@focus-sash/contracts';
 import { z } from 'zod';
 import { OpponentTeamFormSchema } from '../matches/opponentTeamForm.schema';
 
 /** The most plans one opposing team can have. */
 export const MAX_PLANS = 10;
 
-/** A plan in the form: lead, lead, back, back as species ids, empty where none, and its notes. */
+/** The most replays and videos one plan can have. */
+export const MAX_PLAN_LINKS = 10;
+
+/** A replay or video of the matchup kept with a plan, and what to look at in it. */
+const PlanLinkFormSchema = z.object({
+	url: z.string().trim().min(1, 'Paste a link').pipe(PlanLinkSchema.shape.url),
+	note: z.string().trim().max(200, 'At most 200 characters'),
+});
+
+/**
+ * A plan in the form: lead, lead, back, back as species ids, empty where none, its notes, and the
+ * replays and videos kept with it.
+ */
 const PlanSchema = z.object({
 	slots: z
 		.array(z.string())
 		.length(4)
 		.refine((slots) => Boolean(slots[0] && slots[1]), 'Pick both leads'),
 	notes: z.string().max(5000, 'At most 5,000 characters'),
+	links: z.array(PlanLinkFormSchema).max(MAX_PLAN_LINKS),
 });
 
 /**

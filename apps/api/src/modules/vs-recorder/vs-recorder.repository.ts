@@ -7,6 +7,7 @@ import {
 	games,
 	matchArchetypes,
 	matches,
+	matchupPlanLinks,
 	matchupPlans,
 	plannedOpponents,
 	playerAliases,
@@ -123,6 +124,7 @@ export class VsRecorderRepository implements IVsRecorderRepository {
 		}
 		const planRows = await this.db
 			.select({
+				id: matchupPlans.id,
 				plannedOpponentId: matchupPlans.plannedOpponentId,
 				leadA: leadA.name,
 				leadB: leadB.name,
@@ -142,6 +144,22 @@ export class VsRecorderRepository implements IVsRecorderRepository {
 				)
 			)
 			.orderBy(asc(matchupPlans.position));
+		const linkRows = planRows.length
+			? await this.db
+					.select({
+						planId: matchupPlanLinks.planId,
+						url: matchupPlanLinks.url,
+						note: matchupPlanLinks.note,
+					})
+					.from(matchupPlanLinks)
+					.where(
+						inArray(
+							matchupPlanLinks.planId,
+							planRows.map((plan) => plan.id)
+						)
+					)
+					.orderBy(asc(matchupPlanLinks.position))
+			: [];
 		return opponents.map(({ id, name, notes, pasteUrl }) => ({
 			name,
 			notes,
@@ -152,6 +170,9 @@ export class VsRecorderRepository implements IVsRecorderRepository {
 					leads: [plan.leadA, plan.leadB],
 					back: [plan.backA, plan.backB].filter((back) => back !== null),
 					notes: plan.notes,
+					links: linkRows
+						.filter((link) => link.planId === plan.id)
+						.map(({ url, note }) => ({ url, note })),
 				})),
 		}));
 	}

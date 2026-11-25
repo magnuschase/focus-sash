@@ -10,9 +10,17 @@ export interface IShownMon {
  * A row of sprites, e.g. picks or an opponent's six; a mega evolution gets an accent ring, a species
  * without a sprite shows its name.
  */
-export const MonSprites = ({ mons, size = 36 }: { mons: IShownMon[]; size?: number }) =>
+export const MonSprites = ({
+	mons,
+	size = 36,
+	className,
+}: {
+	mons: IShownMon[];
+	size?: number;
+	className?: string;
+}) =>
 	mons.length ? (
-		<span className='inline-flex flex-wrap items-center gap-1'>
+		<span className={cn('inline-flex flex-wrap items-center gap-1', className)}>
 			{mons.map((mon, index) => (
 				<span
 					// A species can show up twice (e.g. both sides' picks in one row); position keeps keys unique.

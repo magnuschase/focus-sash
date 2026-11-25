@@ -1,5 +1,5 @@
 import type { Match } from '@focus-sash/contracts';
-import { Button, MonoLabel } from '@focus-sash/ui';
+import { Button, MonoLabel, Tooltip, TooltipContent, TooltipTrigger } from '@focus-sash/ui';
 import { ExternalLink, MonitorPlay, Pencil } from 'lucide-react';
 import Link from 'next/link';
 import { formatPlayedAt } from '@/lib/formatPlayedAt';
@@ -35,8 +35,11 @@ export const MatchCard = ({
 	return (
 		<article className='flex flex-col gap-4 rounded-xl border border-border/70 bg-background/60 p-4'>
 			<header className='flex flex-wrap items-center justify-between gap-3'>
-				{/* One line: the title gives way first, then the opponent's name, both cut short. */}
-				<span className='flex min-w-0 flex-1 basis-72 items-center gap-3'>
+				{/*
+				 * From sm up, one line: the title gives way first (whole in its tooltip), then the
+				 * opponent's name. On a phone, the title has a line of its own.
+				 */}
+				<span className='flex min-w-0 flex-1 basis-72 flex-wrap items-center gap-x-3 gap-y-1 sm:flex-nowrap'>
 					<SelectCheckbox
 						checked={selected}
 						onChange={onToggle}
@@ -52,12 +55,14 @@ export const MatchCard = ({
 						{`vs ${match.opponentName}`}
 					</span>
 					{match.roundLabel && (
-						<span
-							className='min-w-0 flex-1 basis-0 truncate text-sm text-muted'
-							title={match.roundLabel}
-						>
-							{match.roundLabel}
-						</span>
+						<Tooltip>
+							<TooltipTrigger asChild>
+								<span className='basis-full text-sm wrap-anywhere text-muted sm:min-w-0 sm:flex-1 sm:basis-0 sm:truncate'>
+									{match.roundLabel}
+								</span>
+							</TooltipTrigger>
+							<TooltipContent>{match.roundLabel}</TooltipContent>
+						</Tooltip>
 					)}
 					{filedUnder && (
 						<span className='shrink-0 text-sm whitespace-nowrap text-muted'>
@@ -102,7 +107,7 @@ export const MatchCard = ({
 						return game ? (
 							<li
 								key={number}
-								className='grid gap-3 rounded-lg bg-surface-raised px-3 py-2.5 sm:grid-cols-[7rem_minmax(0,1fr)_minmax(0,1fr)]'
+								className='grid grid-cols-[auto_minmax(0,1fr)_minmax(0,1fr)] items-start gap-3 rounded-lg bg-surface-raised px-3 py-2.5 sm:grid-cols-[7rem_minmax(0,1fr)_minmax(0,1fr)]'
 							>
 								<span className='flex flex-col items-start gap-1'>
 									<span className='text-sm'>{`Game ${number}`}</span>
@@ -134,11 +139,11 @@ export const MatchCard = ({
 								</span>
 								<span className='flex flex-col gap-1'>
 									<MonoLabel>You</MonoLabel>
-									<PickRow picks={game.picks} size={28} />
+									<PickRow picks={game.picks} size={28} stacked />
 								</span>
 								<span className='flex flex-col gap-1'>
 									<MonoLabel>Them</MonoLabel>
-									<PickRow picks={game.opponentPicks} size={28} />
+									<PickRow picks={game.opponentPicks} size={28} stacked />
 								</span>
 							</li>
 						) : (

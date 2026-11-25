@@ -76,7 +76,7 @@ export const Dashboard = () => (
 			<FeaturePanel
 				icon={Gamepad2}
 				label='showdown'
-				badge='live'
+				badge='replays'
 				title='Import replays'
 				description='Paste any number of Showdown replay links (or a name): each game lands in the team that played it, with leads, brings, megas and Bo3 sets.'
 				href='/import'
@@ -87,7 +87,7 @@ export const Dashboard = () => (
 			<FeaturePanel
 				icon={NotebookPen}
 				label='notes'
-				badge='live'
+				badge='champions'
 				title='Match Notes & Notebook'
 				description='Log the opponent team, what both sides brought and led with and who mega evolved, with your own notes on key turns and calcs — made for Pokémon Champions.'
 				href='/team/matches/new'

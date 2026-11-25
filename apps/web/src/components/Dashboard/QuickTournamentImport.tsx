@@ -51,7 +51,7 @@ export const QuickTournamentImport = () => {
 						jobId ? (
 							<TournamentImportStatus jobId={jobId} />
 						) : (
-							'Press Enter: your rounds land in the team whose six your team sheet shows.'
+							'Press Enter: your rounds are auto-matched with one of your teams'
 						)
 					}
 					autocomplete={false}

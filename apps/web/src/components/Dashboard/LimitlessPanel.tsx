@@ -12,14 +12,14 @@ export const LimitlessPanel = () => (
 				<span className='size-3 rounded-full bg-[#4a86a8]' />
 				<span className='size-3 rounded-full bg-accent-soft' />
 			</span>
-			<span className='text-sm text-foreground'>limitless-import.ts</span>
-			<MonoLabel className='text-accent-soft'>● after the final</MonoLabel>
+			<span className='text-sm text-foreground'>tournament-import.ts</span>
+			<MonoLabel className='text-accent-soft'>● live</MonoLabel>
 		</header>
 		<div className='flex flex-1 flex-col gap-6 px-6 pb-6 sm:px-8 sm:pb-8'>
 			<h3 className='font-heading text-2xl font-semibold tracking-tight'>Limitless Tour Import</h3>
 			<p className='text-sm leading-relaxed text-muted'>
-				Fetches swiss rounds &amp; top cut, opponent pairings and open team sheets directly into
-				match notes for manual bring/lead verification.
+				Fetches round pairings and OTS directly into match notes for manual bring/lead verification.
+				Official tournaments can be tracked live.
 			</p>
 			<QuickTournamentImport />
 			<Link

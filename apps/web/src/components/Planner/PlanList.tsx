@@ -13,7 +13,7 @@ export const PlanList = ({ planned }: { planned: PlannedOpponent }) => (
 				{planned.plans.map((plan, index) => (
 					<li
 						key={plan.id}
-						className='grid items-start gap-3 rounded-lg border border-border/70 p-3 sm:grid-cols-[auto_auto_minmax(0,1fr)]'
+						className='grid grid-cols-[auto_auto] items-start justify-start gap-x-6 gap-y-3 rounded-lg border border-border/70 p-3 sm:grid-cols-[auto_auto_minmax(0,1fr)]'
 					>
 						<span className='flex flex-col gap-1'>
 							<span className='font-mono text-[0.65rem] tracking-wider text-subtle uppercase'>
@@ -27,7 +27,10 @@ export const PlanList = ({ planned }: { planned: PlannedOpponent }) => (
 							</span>
 							<MonSprites mons={plan.back} size={36} />
 						</span>
-						<PlanNotes plan={plan} />
+						{/* Under the lead and the back on a phone, beside them from sm up. */}
+						<div className='col-span-2 min-w-0 sm:col-span-1'>
+							<PlanNotes plan={plan} />
+						</div>
 					</li>
 				))}
 			</ol>

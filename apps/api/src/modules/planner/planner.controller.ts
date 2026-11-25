@@ -31,7 +31,9 @@ import {
 	ReorderPlannedOpponentsDto,
 	SetPlannedArchetypesDto,
 	UpdatePlannedOpponentDto,
+	UploadPlannedPasteDto,
 } from './planner.dto';
+import { PokepasteUploadDto } from '../teams/teams.dto';
 import { PlannerService } from './planner.service';
 
 @ApiTags('planner')
@@ -67,6 +69,17 @@ export class PlannerController {
 	@ApiCreatedResponse({ type: PlannedOpponentsImportDto })
 	importPastes(@CurrentUser() user: ISessionUser, @Body() body: ImportPlannedOpponentsDto) {
 		return this.plannerService.importPastes(user.id, body);
+	}
+
+	/**
+	 * Uploads an opposing team to pokepast.es as the editor holds it (saved or not), titled by its
+	 * name, and returns the link for the editor to keep. `502` when pokepast.es does not take it.
+	 */
+	@Post('pokepaste')
+	@HttpCode(200)
+	@ApiOkResponse({ type: PokepasteUploadDto })
+	uploadPaste(@CurrentUser() user: ISessionUser, @Body() body: UploadPlannedPasteDto) {
+		return this.plannerService.uploadPaste(user.id, body);
 	}
 
 	/** Puts a team's planned opponents in a new order, `204`. */

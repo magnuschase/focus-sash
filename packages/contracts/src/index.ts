@@ -104,6 +104,7 @@ export * from './planner/PlannedOpponentSource.enum';
 export * from './planner/MatchConfidence.enum';
 export * from './planner/matchupPlanInput.schema';
 export * from './planner/planLink.schema';
+export * from './planner/uploadPlannedPaste.schema';
 export * from './common/httpUrl.schema';
 export * from './planner/savePlannedOpponent.schema';
 export * from './planner/createPlannedOpponent.schema';

@@ -14,12 +14,14 @@ import {
 	type PlannedOpponentPage,
 	type PlannedOpponentsImport,
 	type PlannedOpponentsQuery,
+	type PokepasteUpload,
 	type ReorderPlannedOpponents,
 	type SavePlannedOpponent,
 	type SetMatchTags,
 	type UpdatePlannedOpponent,
+	type UploadPlannedPaste,
 } from '@focus-sash/contracts';
-import { parsePokepasteId, replayUrl } from '@focus-sash/integrations';
+import { exportShowdownTeam, parsePokepasteId, replayUrl } from '@focus-sash/integrations';
 import { AppError } from '../../common/errors/AppError';
 import { BadRequestError } from '../../common/errors/BadRequestError';
 import { ConflictError } from '../../common/errors/ConflictError';
@@ -109,6 +111,34 @@ export class PlannerService {
 
 	getOne(userId: string, plannedOpponentId: string): Promise<PlannedOpponent> {
 		return this.get(userId, plannedOpponentId);
+	}
+
+	/**
+	 * Uploads an opposing team to pokepast.es as the editor holds it: what is known of each set,
+	 * titled by its name and noted with the team's format, as Showdown's teambuilder notes it.
+	 */
+	async uploadPaste(
+		userId: string,
+		{ teamId, name, author, opponentTeam }: UploadPlannedPaste
+	): Promise<PokepasteUpload> {
+		const formatId = await this.ownTeamFormat(userId, teamId);
+		const names = await this.speciesNames(opponentTeam.map((member) => member.speciesId));
+		const url = await this.teams.createPaste({
+			paste: exportShowdownTeam(
+				opponentTeam.map(({ speciesId, item, ability, nature, evs, moves }) => ({
+					species: names.get(speciesId) ?? speciesId,
+					item,
+					ability,
+					nature,
+					evs,
+					moves,
+				}))
+			),
+			title: name,
+			author,
+			notes: `Format: ${formatId}`,
+		});
+		return { url };
 	}
 
 	/** `source` says where its six came from, when it is not told by the input (e.g. an import). */
@@ -332,17 +362,9 @@ export class PlannerService {
 		return formatId;
 	}
 
-	/** Every species exists, and rule 8 holds for the team's six. */
-	private async assertValid(input: SavePlannedOpponent, teamId: string) {
-		const speciesIds = [
-			...input.opponentTeam.map((member) => member.speciesId),
-			...input.plans.flatMap((plan) => [...plan.leads, ...plan.back]),
-		];
-		const [teamSpecies, known, baseSpecies] = await Promise.all([
-			this.plannerRepository.findTeamSpecies(teamId),
-			this.plannerRepository.findSpecies(speciesIds),
-			this.plannerRepository.findBaseSpecies(),
-		]);
+	/** The dex names of the species; `400 UNKNOWN_SPECIES` for any the dex does not have. */
+	private async speciesNames(speciesIds: string[]) {
+		const known = await this.plannerRepository.findSpecies(speciesIds);
 		const names = new Map(known.map((record) => [record.id, record.name]));
 		const unknown = [...new Set(speciesIds)].filter((speciesId) => !names.has(speciesId));
 		if (unknown.length) {
@@ -356,6 +378,20 @@ export class PlannerService {
 				}))
 			);
 		}
+		return names;
+	}
+
+	/** Every species exists, and rule 8 holds for the team's six. */
+	private async assertValid(input: SavePlannedOpponent, teamId: string) {
+		const speciesIds = [
+			...input.opponentTeam.map((member) => member.speciesId),
+			...input.plans.flatMap((plan) => [...plan.leads, ...plan.back]),
+		];
+		const [teamSpecies, names, baseSpecies] = await Promise.all([
+			this.plannerRepository.findTeamSpecies(teamId),
+			this.speciesNames(speciesIds),
+			this.plannerRepository.findBaseSpecies(),
+		]);
 		const problems = findPlanProblems(input, {
 			teamSpecies,
 			baseOf: (speciesId) => baseSpecies.get(speciesId) ?? speciesId,

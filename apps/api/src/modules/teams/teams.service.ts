@@ -22,6 +22,7 @@ import {
 	rewritePasteSet,
 	toOpenTeamSheet,
 	type IParsedTeamMember,
+	type IPokepasteUpload,
 	type Pokepaste,
 } from '@focus-sash/integrations';
 import type { IClock } from '../../common/clock/Clock.interface';
@@ -204,19 +205,24 @@ export class TeamsService {
 			throw new ConflictError('The team has no paste to upload', 'TEAM_HAS_NO_PASTE');
 		}
 		const isOpen = sheet === TEAM_SHEET.Open;
-		const url = await this.pasteUploader({
+		const url = await this.createPaste({
 			paste: isOpen ? toOpenTeamSheet(pasteText) : pasteText,
 			title: title ?? (isOpen ? `${name} (OTS)` : name),
 			author,
 			// As Showdown's teambuilder notes it: pokepast.es shows it under the author.
 			notes: `Format: ${formatId}`,
-		}).catch(() => {
-			throw new BadGatewayError('pokepast.es did not take the paste. Try again later.');
 		});
 		if (!isOpen) {
 			await this.teamsRepository.setPaste(teamId, { pasteUrl: url, linkedPasteText: pasteText });
 		}
 		return { url };
+	}
+
+	/** Creates a paste on pokepast.es and returns its link; 502 when pokepast.es does not take it. */
+	createPaste(upload: IPokepasteUpload): Promise<string> {
+		return this.pasteUploader(upload).catch(() => {
+			throw new BadGatewayError('pokepast.es did not take the paste. Try again later.');
+		});
 	}
 
 	/** Business rule: archived teams cannot be the active team. */

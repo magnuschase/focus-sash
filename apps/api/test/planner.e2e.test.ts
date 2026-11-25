@@ -5,13 +5,13 @@ import type {
 	PlannedOpponentsImport,
 } from '@focus-sash/contracts';
 import { games, replays, type Database } from '@focus-sash/db';
-import { HttpError, type Pokepaste } from '@focus-sash/integrations';
+import { HttpError, type IPokepasteUpload, type Pokepaste } from '@focus-sash/integrations';
 import type { NestExpressApplication } from '@nestjs/platform-express';
 import { and, eq } from 'drizzle-orm';
 import request from 'supertest';
-import { afterAll, beforeAll, describe, expect, it } from 'vitest';
+import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
 import { DATABASE } from '../src/database/database.tokens';
-import { PASTE_SOURCE } from '../src/modules/teams/teams.tokens';
+import { PASTE_SOURCE, PASTE_UPLOADER } from '../src/modules/teams/teams.tokens';
 import { errorOf } from './apiError';
 import { signUp } from './auth';
 import { createTestApp } from './createTestApp';
@@ -22,6 +22,11 @@ const TEAM = ['Garchomp', 'Kingambit', 'Sneasler', 'Amoonguss', 'Basculegion', '
 const SUN = ['charizard', 'torkoal', 'venusaur', 'pelipper', 'archaludon', 'incineroar'];
 
 const member = (speciesId: string) => ({ speciesId });
+
+/** Never reaches pokepast.es: answers every upload with the same link. */
+const pasteUploader = vi.fn((_upload: IPokepasteUpload) =>
+	Promise.resolve('https://pokepast.es/00000000000000ff')
+);
 
 const sheet = (...species: string[]) =>
 	species.map((name) => `${name} @ Sitrus Berry\nAbility: Drought\n- Protect\n`).join('\n');
@@ -82,7 +87,12 @@ describe('matchup planner (integration)', () => {
 
 	beforeAll(async () => {
 		app = await createTestApp({
-			override: (builder) => builder.overrideProvider(PASTE_SOURCE).useValue(pasteSource),
+			override: (builder) =>
+				builder
+					.overrideProvider(PASTE_SOURCE)
+					.useValue(pasteSource)
+					.overrideProvider(PASTE_UPLOADER)
+					.useValue(pasteUploader),
 		});
 		server = app.getHttpServer();
 		await seedSpecies(app, [
@@ -318,6 +328,55 @@ describe('matchup planner (integration)', () => {
 		expect((await withPlan([{ url: replay, note: 'x'.repeat(201) }])).status).toBe(400);
 		// The tests after this one count the planner's teams.
 		await request(server).delete(`/api/v1/planned-opponents/${body.id}`).set('Cookie', red);
+	});
+
+	it('uploads an opposing team as the editor holds it, without saving it', async () => {
+		const upload = (cookie: string, body: object) =>
+			request(server)
+				.post('/api/v1/planned-opponents/pokepaste')
+				.set('Cookie', cookie)
+				.send({ teamId, name: "Wolfe's Sun", ...body });
+
+		const uploaded = await upload(red, {
+			author: 'red',
+			opponentTeam: [
+				{
+					speciesId: 'charizard',
+					item: 'Charizardite Y',
+					nature: 'Timid',
+					evs: { spa: 32, spe: 32 },
+					moves: ['Heat Wave', 'Protect'],
+				},
+				member('torkoal'),
+			],
+		});
+		expect(uploaded.status).toBe(200);
+		expect(uploaded.body).toEqual({ url: 'https://pokepast.es/00000000000000ff' });
+		const sent = pasteUploader.mock.calls.at(-1)?.[0];
+		expect(sent).toMatchObject({ title: "Wolfe's Sun", author: 'red', notes: `Format: ${FORMAT}` });
+		expect(sent?.paste).toBe(
+			[
+				'Charizard @ Charizardite Y',
+				'Level: 50',
+				'EVs: 32 SpA / 32 Spe',
+				'Timid Nature',
+				'- Heat Wave',
+				'- Protect',
+				'',
+				'Torkoal',
+				'Level: 50',
+			].join('\n')
+		);
+
+		const unknown = await upload(red, { opponentTeam: [member('missingno')] });
+		expect(errorOf(unknown).code).toBe('UNKNOWN_SPECIES');
+		expect((await upload(red, { opponentTeam: [] })).status).toBe(400);
+		expect(errorOf(await upload(blue, { opponentTeam: [member('torkoal')] })).code).toBe(
+			'TEAM_NOT_FOUND'
+		);
+		pasteUploader.mockRejectedValueOnce(new HttpError('https://pokepast.es/create', 500));
+		const down = await upload(red, { opponentTeam: [member('torkoal')] });
+		expect(down.status).toBe(502);
 	});
 
 	it('keeps plans to the team and opponent teams to one of each Pokémon (rule 8)', async () => {

@@ -135,6 +135,11 @@ const AboutPage = () => (
 			format, as it does in a match&apos;s notes.
 		</p>
 		<p>
+			An opposing team keeps its pokepaste in sync as your own teams do: loading a link fills its
+			six from that paste, the editor says when their sets have changed since it, and one click
+			uploads them as a new paste that becomes its link.
+		</p>
+		<p>
 			Each plan keeps the replays and videos of the matchup, yours or anyone&apos;s: a Showdown
 			replay or a recording on YouTube, with what to look at in it. They show as links under the
 			plan, easy to open on a phone between rounds. Links you wrote in a plan&apos;s notes move to

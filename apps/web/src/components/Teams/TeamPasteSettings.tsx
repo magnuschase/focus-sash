@@ -11,12 +11,10 @@ import {
 	PasteLinkFormSchema,
 	type PasteLinkFormValues,
 } from '@/lib/schemas/teams/pasteLinkForm.schema';
+import { withHttps } from '@/lib/withHttps';
 import { ImportFromTextDialog } from './ImportFromTextDialog';
 import { PokepasteUploadDialog } from './PokepasteUploadDialog';
 import { useShowdownName } from './useShowdownName';
-
-/** The link as the API takes it, with its protocol. */
-const withProtocol = (link: string) => (/^https?:\/\//i.test(link) ? link : `https://${link}`);
 
 /**
  * The team's paste in its settings: its pokepast.es link (saving another reads the six from it),
@@ -36,7 +34,7 @@ export const TeamPasteSettings = ({ team }: { team: Team }) => {
 		try {
 			await replacePaste.mutateAsync({
 				teamId: team.id,
-				paste: { pasteUrl: withProtocol(pasteUrl) },
+				paste: { pasteUrl: withHttps(pasteUrl) },
 			});
 			toast.success(`${team.name} now has the six of this paste`);
 		} catch {

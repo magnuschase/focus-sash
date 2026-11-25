@@ -98,6 +98,12 @@ export const plannerKeys = {
 	detail: (plannedOpponentId: string) => [...plannerKeys.all, 'detail', plannedOpponentId] as const,
 };
 
+/** A pokepast.es paste never changes once made: read once, it stays read. */
+export const pasteKeys = {
+	all: ['pastes'] as const,
+	detail: (pasteUrl: string) => [...pasteKeys.all, pasteUrl] as const,
+};
+
 export const teamFileKeys = {
 	all: ['teamFiles'] as const,
 	export: (teamId: string) => [...teamFileKeys.all, 'export', teamId] as const,

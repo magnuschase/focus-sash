@@ -1,4 +1,4 @@
-import type { IParsedTeamMember } from '@focus-sash/integrations';
+import type { IParsedTeamMember, StatName, StatSpread } from '@focus-sash/integrations';
 import type { SpeciesRecord } from './TeamsRepository.interface';
 
 export const DEFAULT_TEAM_NAME = 'Untitled team';
@@ -29,6 +29,15 @@ export const findSpeciesClauseViolations = (
 	return [...namesByNum.entries()]
 		.filter(([, names]) => names.length > 1)
 		.map(([num, names]) => `${names.join(' and ')} are the same Pokémon (#${num})`);
+};
+
+/**
+ * Stat Points as a member keeps them, like a paste's spread: only the stats that have some, and
+ * null when none has.
+ */
+export const toStoredSpread = (points: Record<StatName, number>): StatSpread | null => {
+	const entries = Object.entries(points).filter(([, value]) => value > 0);
+	return entries.length ? Object.fromEntries(entries) : null;
 };
 
 /** Explicit name, else the pokepaste title, else a placeholder; always within the 60-char limit. */

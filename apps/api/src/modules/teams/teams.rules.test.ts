@@ -1,6 +1,11 @@
 import type { IParsedTeamMember } from '@focus-sash/integrations';
 import { describe, expect, it } from 'vitest';
-import { findSpeciesClauseViolations, findUnknownSpecies, resolveTeamName } from './teams.rules';
+import {
+	findSpeciesClauseViolations,
+	findUnknownSpecies,
+	resolveTeamName,
+	toStoredSpread,
+} from './teams.rules';
 import type { SpeciesRecord } from './TeamsRepository.interface';
 
 const speciesRecord = (id: string, name: string, num: number): SpeciesRecord => ({
@@ -66,5 +71,14 @@ describe('teams rules', () => {
 		expect(resolveTeamName(undefined, 'Paste title')).toBe('Paste title');
 		expect(resolveTeamName(undefined, '  ')).toBe('Untitled team');
 		expect(resolveTeamName('x'.repeat(80), undefined)).toHaveLength(60);
+	});
+
+	it('keeps only the stats that have Stat Points, and none when no stat has', () => {
+		expect(toStoredSpread({ hp: 32, atk: 0, def: 2, spa: 0, spd: 0, spe: 32 })).toEqual({
+			hp: 32,
+			def: 2,
+			spe: 32,
+		});
+		expect(toStoredSpread({ hp: 0, atk: 0, def: 0, spa: 0, spd: 0, spe: 0 })).toBeNull();
 	});
 });

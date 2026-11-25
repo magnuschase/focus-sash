@@ -7,7 +7,10 @@ import { TeamActions } from '../Teams/TeamActions';
 import { TeamMemberCard } from '../Teams/TeamMemberCard';
 import { TeamSettingsForm } from '../Teams/TeamSettingsForm';
 
-/** The six from the paste in detail, plus the team's settings and actions. */
+/**
+ * The six from the paste in detail (their sets can be changed), plus the team's settings and
+ * actions.
+ */
 export const TeamMembersTab = ({ teamId }: { teamId: string }) => {
 	const { data: team } = useTeam(teamId);
 	if (!team) {
@@ -18,7 +21,7 @@ export const TeamMembersTab = ({ teamId }: { teamId: string }) => {
 		<div className='flex flex-col gap-6'>
 			<section className='grid gap-4 sm:grid-cols-2 xl:grid-cols-3' aria-label='Team members'>
 				{team.members.map((member) => (
-					<TeamMemberCard key={member.slot} member={member} />
+					<TeamMemberCard key={member.slot} teamId={team.id} member={member} />
 				))}
 			</section>
 			<Card>

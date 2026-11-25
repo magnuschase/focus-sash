@@ -28,9 +28,11 @@ import {
 	ParsePasteDto,
 	TeamDto,
 	TeamIdParamDto,
+	TeamMemberParamDto,
 	TeamPageDto,
 	TeamsQueryDto,
 	UpdateTeamDto,
+	UpdateTeamMemberDto,
 } from './teams.dto';
 import { TeamsService } from './teams.service';
 
@@ -84,6 +86,20 @@ export class TeamsController {
 		@Body() body: UpdateTeamDto
 	) {
 		return this.teamsService.update(user.id, id, body);
+	}
+
+	/**
+	 * Changes the stat alignment or Stat Points of one Pokémon of the team (`slot` 1–6, in paste
+	 * order); the team's paste is rewritten with it.
+	 */
+	@Patch(':id/members/:slot')
+	@ApiOkResponse({ type: TeamDto })
+	updateMember(
+		@CurrentUser() user: ISessionUser,
+		@Param() { id, slot }: TeamMemberParamDto,
+		@Body() body: UpdateTeamMemberDto
+	) {
+		return this.teamsService.updateMember(user.id, id, slot, body);
 	}
 
 	@Post(':id/activate')

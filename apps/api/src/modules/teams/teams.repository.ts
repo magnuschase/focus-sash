@@ -17,6 +17,7 @@ import type {
 	ITeamsRepository,
 	ITeamWithMembers,
 	NewTeamMember,
+	TeamMemberSetChange,
 	TeamRecord,
 } from './TeamsRepository.interface';
 
@@ -138,6 +139,23 @@ export class TeamsRepository implements ITeamsRepository {
 			.where(this.ownedBy(userId, teamId))
 			.returning({ id: teams.id });
 		return updated.length > 0;
+	}
+
+	async updateMember(
+		teamId: string,
+		slot: number,
+		change: TeamMemberSetChange,
+		pasteText: string | null
+	) {
+		await this.db.transaction(async (tx) => {
+			await tx
+				.update(teamMembers)
+				.set(change)
+				.where(and(eq(teamMembers.teamId, teamId), eq(teamMembers.slot, slot)));
+			if (pasteText !== null) {
+				await tx.update(teams).set({ pasteText }).where(eq(teams.id, teamId));
+			}
+		});
 	}
 
 	async activate(userId: string, teamId: string) {

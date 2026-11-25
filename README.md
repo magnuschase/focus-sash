@@ -16,8 +16,8 @@ currently juggle separately:
 
 - **Accounts**: e-mail and password or Discord, `USER` and `ADMIN` roles, and an admin panel to search users, change
   their roles and deactivate accounts. Anyone can delete their own account.
-- **Teams**: import from a pokepast.es link or Showdown export text, your player names on each platform, and a
-  database of species, items and moves synced from Pokémon Showdown.
+- **Teams**: import from a pokepast.es link or Showdown export text, change natures and Stat Points later, your
+  player names on each platform, and a database of species, items and moves synced from Pokémon Showdown.
 - **Showdown replays**: import any number of links or every public replay of a name through the queue, with live
   progress; each game lands in the team that played it.
 - **Team workspace over every source**: games, matches, usage, lead pairs, matchups and move usage, with filters and a
@@ -551,6 +551,7 @@ format above, and a `409` names the business rules it can break.
 | `POST`                     | `/api/v1/teams/parse`                                    | signed in | read a pokepast.es link or export text without saving a team (an opponent's sheet for match notes)                              |
 | `POST`                     | `/api/v1/teams`                                          | signed in | import a team from a pokepast.es link or Showdown export text (rules: known species, species clause; first team becomes active) |
 | `GET` / `PATCH` / `DELETE` | `/api/v1/teams/:id?withMatches`                          | owner     | read, rename / change format, delete (one with matches: `409 TEAM_HAS_MATCHES` unless `withMatches`)                            |
+| `PATCH`                    | `/api/v1/teams/:id/members/:slot`                        | owner     | change a Pokémon's nature or Stat Points (at most 32 in one stat, 66 in all); the team's paste changes with them                |
 | `POST`                     | `/api/v1/teams/:id/activate` · `/archive` · `/restore`   | owner     | switch the active team; archived teams cannot be active                                                                         |
 | `GET` / `POST`             | `/api/v1/me/aliases`                                     | signed in | Showdown / Limitless / RK9 names (max 10 per platform, no duplicates)                                                           |
 | `DELETE`                   | `/api/v1/me/aliases/:id`                                 | owner     | remove a name                                                                                                                   |

@@ -32,6 +32,8 @@ export * from './teams/deleteTeamQuery.schema';
 export * from './teams/importTeam.schema';
 export * from './teams/parsePaste.schema';
 export * from './teams/updateTeam.schema';
+export * from './teams/updateTeamMember.schema';
+export * from './teams/statPoints';
 export * from './aliases/PlayerPlatform.enum';
 export * from './aliases/playerAlias.schema';
 export * from './imports/ImportJobKind.enum';

@@ -95,7 +95,8 @@ const AboutPage = () => (
 				<strong>moves:</strong> which moves you used, from replays only.
 			</li>
 			<li>
-				<strong>members:</strong> the Pokémon on the team.
+				<strong>members:</strong> the Pokémon on the team. The pencil on each one changes its nature
+				and Stat Points.
 			</li>
 		</ul>
 

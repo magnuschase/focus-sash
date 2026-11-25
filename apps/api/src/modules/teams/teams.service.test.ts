@@ -77,6 +77,15 @@ const createRepository = (dex: SpeciesRecord[] = DEX, matchCounts = new Map<stri
 			return Promise.resolve(id);
 		},
 		update: () => Promise.resolve(true),
+		updateMember: (teamId, slot, change, pasteText) => {
+			const found = stored.find(({ team }) => team.id === teamId);
+			const member = found?.members.find((entry) => entry.slot === slot);
+			if (found && member) {
+				Object.assign(member, change);
+				found.team.pasteText = pasteText ?? found.team.pasteText;
+			}
+			return Promise.resolve();
+		},
 		activate: (_userId, teamId) => {
 			stored.forEach(({ team }) => {
 				// eslint-disable-next-line no-param-reassign -- test double mutating its own storage
@@ -206,6 +215,44 @@ describe('TeamsService.import', () => {
 		).rejects.toMatchObject({
 			code: 'INVALID_PASTE',
 		});
+	});
+});
+
+describe('TeamsService.updateMember', () => {
+	it('changes the nature and Stat Points of one Pokémon, and the team’s paste with it', async () => {
+		const repository = createRepository();
+		const service = createService(undefined, repository);
+		const team = await service.import('u1', {
+			formatId: FORMAT,
+			pasteText: paste('Incineroar', 'Rillaboom'),
+		});
+
+		const updated = await service.updateMember('u1', team.id, 2, {
+			nature: 'Adamant',
+			evs: { hp: 32, atk: 32, def: 0, spa: 0, spd: 0, spe: 2 },
+		});
+
+		expect(updated.members[1]).toMatchObject({
+			nature: 'Adamant',
+			evs: { hp: 32, atk: 32, spe: 2 },
+		});
+		expect(updated.members[0]).toMatchObject({ nature: null, evs: null });
+		const pasteText = (await repository.findById('u1', team.id))?.team.pasteText;
+		expect(pasteText).toContain('Adamant Nature');
+		expect(pasteText).toContain('EVs: 32 HP / 32 Atk / 2 Spe');
+	});
+
+	it('refuses a team or a Pokémon the user does not have', async () => {
+		const service = createService();
+		const team = await service.import('u1', { formatId: FORMAT, pasteText: paste('Incineroar') });
+
+		await expect(service.updateMember('u1', team.id, 2, { nature: 'Bold' })).rejects.toMatchObject({
+			code: 'TEAM_MEMBER_NOT_FOUND',
+			statusCode: 404,
+		});
+		await expect(
+			service.updateMember('u1', '00000000-0000-4000-8000-000000000009', 1, { nature: 'Bold' })
+		).rejects.toMatchObject({ code: 'TEAM_NOT_FOUND' });
 	});
 });
 

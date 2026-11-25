@@ -1,8 +1,10 @@
 import type { TeamMember } from '@focus-sash/contracts';
 import { ItemIcon, MonoLabel, PokemonSprite, TypeBadge } from '@focus-sash/ui';
 import { formatStatSpread } from '@/lib/formatStatSpread';
+import { MemberSetDialog } from './MemberSetDialog';
 
-export const TeamMemberCard = ({ member }: { member: TeamMember }) => {
+/** One Pokémon of a team with its set; its nature and Stat Points can be changed. */
+export const TeamMemberCard = ({ teamId, member }: { teamId: string; member: TeamMember }) => {
 	const evs = formatStatSpread(member.evs);
 	const ivs = formatStatSpread(member.ivs);
 
@@ -10,7 +12,7 @@ export const TeamMemberCard = ({ member }: { member: TeamMember }) => {
 		<article className='flex flex-col gap-4 rounded-xl border border-border/70 bg-background/60 p-5'>
 			<header className='flex items-center gap-3'>
 				<PokemonSprite spriteId={member.species.spriteId} name={member.species.name} size={64} />
-				<div className='flex flex-col'>
+				<div className='flex min-w-0 flex-1 flex-col'>
 					<span className='font-heading text-lg'>{member.nickname ?? member.species.name}</span>
 					{member.nickname && <span className='text-xs text-muted'>{member.species.name}</span>}
 					<div className='mt-1.5 flex flex-wrap gap-1.5'>
@@ -19,6 +21,9 @@ export const TeamMemberCard = ({ member }: { member: TeamMember }) => {
 						))}
 					</div>
 				</div>
+				<span className='self-start'>
+					<MemberSetDialog teamId={teamId} member={member} />
+				</span>
 			</header>
 			<dl className='grid grid-cols-[auto_1fr] items-center gap-x-4 gap-y-1.5 text-sm'>
 				<MonoLabel>Item</MonoLabel>
@@ -37,7 +42,7 @@ export const TeamMemberCard = ({ member }: { member: TeamMember }) => {
 				<dd>{member.nature ?? '—'}</dd>
 				{evs && (
 					<>
-						<MonoLabel>EVs</MonoLabel>
+						<MonoLabel>SPs</MonoLabel>
 						<dd>{evs}</dd>
 					</>
 				)}

@@ -242,4 +242,44 @@ describe('teams (integration)', () => {
 		const gone = await request(server).get(`/api/v1/teams/${sun.id}`).set('Cookie', ash);
 		expect(gone.status).toBe(404);
 	});
+
+	it('changes the nature and Stat Points of a member within their limits, and the paste with them', async () => {
+		const list = (await request(server).get('/api/v1/teams').set('Cookie', ash)).body as TeamPage;
+		const goodstuffs = list.items.find((team) => team.name === 'Goodstuffs') as Team;
+		const editMember = (cookie: string, slot: number, body: Record<string, unknown>) =>
+			request(server)
+				.patch(`/api/v1/teams/${goodstuffs.id}/members/${slot}`)
+				.set('Cookie', cookie)
+				.send(body);
+		const spread = { hp: 32, atk: 32, def: 0, spa: 0, spd: 0, spe: 2 };
+
+		const updated = await editMember(ash, 2, { nature: 'Adamant', evs: spread });
+		expect(updated.status).toBe(200);
+		expect((updated.body as Team).members[1]).toMatchObject({
+			species: { id: 'rillaboom' },
+			nature: 'Adamant',
+			evs: { hp: 32, atk: 32, spe: 2 },
+			moves: ['Protect', 'Fake Out'],
+		});
+		const exported = await request(server)
+			.get(`/api/v1/team-files/${goodstuffs.id}`)
+			.set('Cookie', ash);
+		const { pasteText } = (exported.body as { team: { pasteText: string } }).team;
+		expect(pasteText).toContain('Adamant Nature');
+		expect(pasteText).toContain('EVs: 32 HP / 32 Atk / 2 Spe');
+
+		const tooMany = await editMember(ash, 2, { evs: { ...spread, def: 32 } });
+		expect(tooMany.status).toBe(400);
+		expect(errorOf(tooMany).code).toBe('VALIDATION_ERROR');
+		const overStat = await editMember(ash, 2, { evs: { ...spread, hp: 33, atk: 0 } });
+		expect(overStat.status).toBe(400);
+		const unknownNature = await editMember(ash, 2, { nature: 'Sleepy' });
+		expect(unknownNature.status).toBe(400);
+		const missing = await editMember(ash, 3, { nature: 'Bold' });
+		expect(missing.status).toBe(404);
+		expect(errorOf(missing).code).toBe('TEAM_MEMBER_NOT_FOUND');
+		const foreign = await editMember(gary, 1, { nature: 'Bold' });
+		expect(foreign.status).toBe(404);
+		expect(errorOf(foreign).code).toBe('TEAM_NOT_FOUND');
+	});
 });

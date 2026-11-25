@@ -39,6 +39,8 @@ export * from './teams/StatSpread.type';
 export * from './teams/ParsedTeamMember.interface';
 export * from './teams/PasteParseError';
 export * from './teams/parseTeamPaste';
+export * from './teams/PasteSetChange.interface';
+export * from './teams/rewritePasteSet';
 export * from './pokepaste/pokepaste.schema';
 export * from './pokepaste/fetchPokepaste';
 export * from './pokepaste/findPokepasteLinks';

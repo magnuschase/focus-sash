@@ -8,12 +8,14 @@ import type {
 	TeamPage,
 	TeamsQuery,
 	UpdateTeam,
+	UpdateTeamMember,
 } from '@focus-sash/contracts';
 import {
 	HttpError,
 	parsePokepasteId,
 	parseTeamPaste,
 	PasteParseError,
+	rewritePasteSet,
 	type IParsedTeamMember,
 	type Pokepaste,
 } from '@focus-sash/integrations';
@@ -27,7 +29,12 @@ import { ServiceUnavailableError } from '../../common/errors/ServiceUnavailableE
 import { ValidationError } from '../../common/errors/ValidationError';
 import type { PasteSource } from './PasteSource.type';
 import { toTeamResponse } from './teams.mapper';
-import { findSpeciesClauseViolations, findUnknownSpecies, resolveTeamName } from './teams.rules';
+import {
+	findSpeciesClauseViolations,
+	findUnknownSpecies,
+	resolveTeamName,
+	toStoredSpread,
+} from './teams.rules';
 import { PASTE_SOURCE, TEAMS_REPOSITORY } from './teams.tokens';
 import type { ITeamsRepository } from './TeamsRepository.interface';
 
@@ -119,6 +126,38 @@ export class TeamsService {
 		if (!(await this.teamsRepository.update(userId, teamId, patch))) {
 			throw new NotFoundError('Team not found', 'TEAM_NOT_FOUND');
 		}
+		return this.get(userId, teamId);
+	}
+
+	/**
+	 * Changes the stat alignment or Stat Points of one Pokémon (their limits are checked by the
+	 * schema). The paste the team was imported from changes with it, so exports and the replay
+	 * analysis read the new set too.
+	 */
+	async updateMember(
+		userId: string,
+		teamId: string,
+		slot: number,
+		input: UpdateTeamMember
+	): Promise<Team> {
+		const found = await this.teamsRepository.findById(userId, teamId);
+		if (!found) {
+			throw new NotFoundError('Team not found', 'TEAM_NOT_FOUND');
+		}
+		if (!found.members.some((member) => member.slot === slot)) {
+			throw new NotFoundError(`The team has no Pokémon #${slot}`, 'TEAM_MEMBER_NOT_FOUND');
+		}
+		const change = {
+			...(input.nature !== undefined && { nature: input.nature }),
+			...(input.evs !== undefined && { evs: toStoredSpread(input.evs) }),
+		};
+		const { pasteText } = found.team;
+		await this.teamsRepository.updateMember(
+			teamId,
+			slot,
+			change,
+			pasteText ? rewritePasteSet(pasteText, slot, change) : null
+		);
 		return this.get(userId, teamId);
 	}
 

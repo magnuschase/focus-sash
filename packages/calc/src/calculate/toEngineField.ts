@@ -34,6 +34,8 @@ export const toEngineField = ({
 	const curse = both((side) => side.curse);
 	const binding = both((side) => side.binding);
 	const aquaRing = both((side) => side.aquaRing);
+	const flashFireBoost = opposite((side) => side.flashFireBoost);
+	const singleTarget = both((side) => side.singleTarget);
 
 	return {
 		getNeutralGas: () => neutralizingGas,
@@ -82,8 +84,8 @@ export const toEngineField = ({
 				binding[index],
 				aquaRing[index],
 				NEITHER[index],
-				NEITHER[index],
-				NEITHER[index]
+				flashFireBoost[index],
+				singleTarget[index]
 			) as unknown as { isLeechSeed: boolean },
 	};
 };

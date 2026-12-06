@@ -27,7 +27,7 @@ const WEATHERS = [
 ];
 /** A toggle group can have nothing pressed; this stands for "None", which is a choice here. */
 const NONE_VALUE = 'none';
-const SIDE_TOGGLES: Array<{ key: keyof ICalcSideField; label: string }> = [
+const SIDE_TOGGLES: Array<{ key: keyof ICalcSideField; label: string; hint?: string }> = [
 	{ key: 'protect', label: 'Protect' },
 	{ key: 'helpingHand', label: 'Helping Hand' },
 	{ key: 'auroraVeil', label: 'Aurora Veil' },
@@ -35,8 +35,18 @@ const SIDE_TOGGLES: Array<{ key: keyof ICalcSideField; label: string }> = [
 	{ key: 'lightScreen', label: 'Light Screen' },
 	{ key: 'tailwind', label: 'Tailwind' },
 	{ key: 'friendGuard', label: 'Friend Guard' },
+	{
+		key: 'singleTarget',
+		label: 'Single Target',
+		hint: "The only Pokémon the other's spread moves hit: they do full damage",
+	},
 	{ key: 'steelySpirit', label: 'Steely Spirit' },
 	{ key: 'charge', label: 'Charge' },
+	{
+		key: 'flashFireBoost',
+		label: 'Flash Fire Boost',
+		hint: 'Its Flash Fire went off: the boost stays after it mega evolves or loses the ability',
+	},
 	{ key: 'stealthRock', label: 'Stealth Rock' },
 	{ key: 'leechSeed', label: 'Leech Seed' },
 	{ key: 'saltCure', label: 'Salt Cure' },
@@ -142,11 +152,12 @@ export const FieldPanel = ({
 						{name}
 					</MonoLabel>
 				))}
-				{SIDE_TOGGLES.flatMap(({ key, label }) =>
+				{SIDE_TOGGLES.flatMap(({ key, label, hint }) =>
 					field.sides.map((side, index) => (
 						<CalcToggle
 							key={`${key}${SIDE_NAMES[index]}`}
 							label={`${label} (${SIDE_NAMES[index]})`}
+							hint={hint}
 							pressed={Boolean(side[key])}
 							className='w-full'
 							onChange={(pressed) => changeSide(index, { [key]: pressed })}

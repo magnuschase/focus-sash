@@ -17,4 +17,8 @@ export interface ICalcSideField {
 	binding: boolean;
 	charge: boolean;
 	aquaRing: boolean;
+	/** Its Flash Fire went off: Fire moves keep the boost after it loses the ability (a mega). */
+	flashFireBoost: boolean;
+	/** It is the only one the other's spread moves hit, so they do full damage. */
+	singleTarget: boolean;
 }

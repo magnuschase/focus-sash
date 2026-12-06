@@ -105,4 +105,32 @@ describe('calculateDamage', () => {
 
 		expect(left).toBe(right * 2);
 	});
+
+	it('keeps the Flash Fire boost of a mega that lost the ability', () => {
+		const heatran = pokemonFromSet('Heatran', { item: 'Heatranite', moves: ['Heat Wave'] });
+		const target = pokemonFromSet('Garchomp', null);
+		const field = createField();
+		const plain = calculateDamage(heatran, target, field).moves[0][0];
+		field.sides[0].flashFireBoost = true;
+
+		const boosted = calculateDamage(heatran, target, field).moves[0][0];
+
+		expect(heatran.ability).toBe('Water Compaction');
+		expect(boosted?.maxDamage).toBeGreaterThan(plain?.maxDamage ?? Infinity);
+		expect(boosted?.summary).toContain('Flash Fire Boost');
+	});
+
+	it('does full damage with a spread move to a single target', () => {
+		const heatran = pokemonFromSet('Heatran', { moves: ['Heat Wave'] });
+		const target = pokemonFromSet('Garchomp', null);
+		const field = createField();
+		const spread = calculateDamage(heatran, target, field).moves[0][0];
+		field.sides[1].singleTarget = true;
+
+		const single = calculateDamage(heatran, target, field).moves[0][0];
+		const singles = calculateDamage(heatran, target, { ...createField(), format: 'Singles' });
+
+		expect(single?.maxDamage).toBeGreaterThan(spread?.maxDamage ?? Infinity);
+		expect(single?.maxDamage).toBe(singles.moves[0][0]?.maxDamage);
+	});
 });

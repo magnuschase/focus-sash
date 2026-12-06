@@ -19,5 +19,6 @@ export const createSideField = (): ICalcSideField => ({
 	charge: false,
 	aquaRing: false,
 	flashFireBoost: false,
+	commander: false,
 	singleTarget: false,
 });

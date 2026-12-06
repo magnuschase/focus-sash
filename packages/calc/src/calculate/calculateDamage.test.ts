@@ -120,6 +120,22 @@ describe('calculateDamage', () => {
 		expect(boosted?.summary).toContain('Flash Fire Boost');
 	});
 
+	it('raises every stat of a Pokémon with a Tatsugiri in its mouth', () => {
+		const dondozo = pokemonFromSet('Dondozo', { moves: ['Wave Crash'] });
+		const target = pokemonFromSet('Garchomp', null);
+		const field = createField();
+		const plain = calculateDamage(dondozo, target, field);
+		field.sides[0].commander = true;
+
+		const commanded = calculateDamage(dondozo, target, field);
+
+		expect(commanded.speeds[0]).toBe(plain.speeds[0] * 2);
+		expect(commanded.speeds[1]).toBe(plain.speeds[1]);
+		expect(commanded.moves[0][0]?.maxDamage).toBeGreaterThan(
+			plain.moves[0][0]?.maxDamage ?? Infinity
+		);
+	});
+
 	it('does full damage with a spread move to a single target', () => {
 		const heatran = pokemonFromSet('Heatran', { moves: ['Heat Wave'] });
 		const target = pokemonFromSet('Garchomp', null);

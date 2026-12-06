@@ -47,6 +47,11 @@ const SIDE_TOGGLES: Array<{ key: keyof ICalcSideField; label: string; hint?: str
 		label: 'Flash Fire Boost',
 		hint: 'Its Flash Fire went off: the boost stays after it mega evolves or loses the ability',
 	},
+	{
+		key: 'commander',
+		label: 'Commander',
+		hint: 'It has a Tatsugiri in its mouth: +2 to every stat',
+	},
 	{ key: 'stealthRock', label: 'Stealth Rock' },
 	{ key: 'leechSeed', label: 'Leech Seed' },
 	{ key: 'saltCure', label: 'Salt Cure' },

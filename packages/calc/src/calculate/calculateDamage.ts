@@ -19,6 +19,8 @@ export const calculateDamage = (
 		...(field.fairyAura ? ['fairy-aura'] : []),
 		...(field.darkAura ? ['dark-aura'] : []),
 		...(field.auraBreak ? ['aura-break'] : []),
+		...(field.sides[0].commander ? ['tatsuL'] : []),
+		...(field.sides[1].commander ? ['tatsuR'] : []),
 	]);
 	const p1 = toEnginePokemon(left);
 	const p2 = toEnginePokemon(right);

@@ -2457,6 +2457,13 @@
 		"ab": "Tough Claws",
 		"isAlternateForme": true
 	},
+	"Toxtricity-Low-Key": {
+		"t1": "Electric",
+		"t2": "Poison",
+		"bs": { "hp": 75, "at": 98, "df": 70, "sa": 114, "sd": 70, "sp": 75 },
+		"w": 40,
+		"ab": "Punk Rock"
+	},
 	"Indeedee-F": {
 		"t1": "Psychic",
 		"t2": "Normal",
@@ -2464,12 +2471,233 @@
 		"w": 28,
 		"ab": "Psychic Surge"
 	},
+	"Squawkabilly-Blue": {
+		"t1": "Normal",
+		"t2": "Flying",
+		"bs": { "hp": 82, "at": 96, "df": 51, "sa": 45, "sd": 51, "sp": 92 },
+		"w": 2.4,
+		"ab": "Intimidate"
+	},
+	"Squawkabilly-Yellow": {
+		"t1": "Normal",
+		"t2": "Flying",
+		"bs": { "hp": 82, "at": 96, "df": 51, "sa": 45, "sd": 51, "sp": 92 },
+		"w": 2.4,
+		"ab": "Intimidate"
+	},
+	"Squawkabilly-White": {
+		"t1": "Normal",
+		"t2": "Flying",
+		"bs": { "hp": 82, "at": 96, "df": 51, "sa": 45, "sd": 51, "sp": 92 },
+		"w": 2.4,
+		"ab": "Intimidate"
+	},
 	"Mega Baxcalibur": {
 		"t1": "Dragon",
 		"t2": "Ice",
 		"bs": { "hp": 115, "at": 175, "df": 117, "sa": 105, "sd": 101, "sp": 87 },
 		"w": 315,
 		"ab": "Thermal Exchange",
+		"isAlternateForme": true
+	},
+	"Grumpig": {
+		"t1": "Psychic",
+		"bs": { "hp": 80, "at": 45, "df": 65, "sa": 90, "sd": 110, "sp": 80 },
+		"w": 71.5,
+		"ab": "Thick Fat"
+	},
+	"Flygon": {
+		"t1": "Ground",
+		"t2": "Dragon",
+		"bs": { "hp": 80, "at": 100, "df": 80, "sa": 80, "sd": 80, "sp": 100 },
+		"w": 82,
+		"ab": "Levitate"
+	},
+	"Zangoose": {
+		"t1": "Normal",
+		"bs": { "hp": 73, "at": 115, "df": 60, "sa": 60, "sd": 60, "sp": 90 },
+		"w": 40.3,
+		"ab": "Toxic Boost"
+	},
+	"Seviper": {
+		"t1": "Poison",
+		"bs": { "hp": 73, "at": 100, "df": 60, "sa": 100, "sd": 60, "sp": 65 },
+		"w": 52.5,
+		"ab": "Shed Skin"
+	},
+	"Kecleon": {
+		"t1": "Normal",
+		"bs": { "hp": 60, "at": 90, "df": 70, "sa": 60, "sd": 120, "sp": 40 },
+		"w": 22,
+		"ab": "Protean"
+	},
+	"Regirock": {
+		"t1": "Rock",
+		"bs": { "hp": 80, "at": 100, "df": 200, "sa": 50, "sd": 100, "sp": 50 },
+		"w": 230,
+		"ab": "Clear Body"
+	},
+	"Regice": {
+		"t1": "Ice",
+		"bs": { "hp": 80, "at": 50, "df": 100, "sa": 100, "sd": 200, "sp": 50 },
+		"w": 175,
+		"ab": "Clear Body"
+	},
+	"Registeel": {
+		"t1": "Steel",
+		"bs": { "hp": 80, "at": 75, "df": 150, "sa": 75, "sd": 150, "sp": 50 },
+		"w": 205,
+		"ab": "Clear Body"
+	},
+	"Latias": {
+		"t1": "Dragon",
+		"t2": "Psychic",
+		"bs": { "hp": 80, "at": 80, "df": 90, "sa": 110, "sd": 130, "sp": 110 },
+		"w": 40,
+		"ab": "Levitate",
+		"formes": ["Latias", "Mega Latias"]
+	},
+	"Latios": {
+		"t1": "Dragon",
+		"t2": "Psychic",
+		"bs": { "hp": 80, "at": 90, "df": 80, "sa": 130, "sd": 110, "sp": 110 },
+		"w": 60,
+		"ab": "Levitate",
+		"formes": ["Latios", "Mega Latios"]
+	},
+	"Porygon-Z": {
+		"t1": "Normal",
+		"bs": { "hp": 85, "at": 80, "df": 70, "sa": 135, "sd": 75, "sp": 90 },
+		"w": 34,
+		"ab": "Adaptability"
+	},
+	"Heatran": {
+		"t1": "Fire",
+		"t2": "Steel",
+		"bs": { "hp": 91, "at": 90, "df": 106, "sa": 130, "sd": 106, "sp": 77 },
+		"w": 430,
+		"ab": "Flash Fire",
+		"formes": ["Heatran", "Mega Heatran"]
+	},
+	"Regigigas": {
+		"t1": "Normal",
+		"bs": { "hp": 110, "at": 160, "df": 110, "sa": 80, "sd": 110, "sp": 100 },
+		"w": 420,
+		"ab": "Slow Start"
+	},
+	"Cryogonal": {
+		"t1": "Ice",
+		"bs": { "hp": 80, "at": 50, "df": 50, "sa": 95, "sd": 135, "sp": 105 },
+		"w": 148,
+		"ab": "Levitate"
+	},
+	"Cobalion": {
+		"t1": "Steel",
+		"t2": "Fighting",
+		"bs": { "hp": 91, "at": 90, "df": 129, "sa": 90, "sd": 72, "sp": 108 },
+		"w": 250,
+		"ab": "Justified"
+	},
+	"Terrakion": {
+		"t1": "Rock",
+		"t2": "Fighting",
+		"bs": { "hp": 91, "at": 129, "df": 90, "sa": 72, "sd": 90, "sp": 108 },
+		"w": 260,
+		"ab": "Justified"
+	},
+	"Virizion": {
+		"t1": "Grass",
+		"t2": "Fighting",
+		"bs": { "hp": 91, "at": 90, "df": 72, "sa": 90, "sd": 129, "sp": 108 },
+		"w": 200,
+		"ab": "Justified"
+	},
+	"Regieleki": {
+		"t1": "Electric",
+		"bs": { "hp": 80, "at": 100, "df": 50, "sa": 100, "sd": 50, "sp": 200 },
+		"w": 145,
+		"ab": "Transistor"
+	},
+	"Regidrago": {
+		"t1": "Dragon",
+		"bs": { "hp": 200, "at": 100, "df": 50, "sa": 100, "sd": 50, "sp": 80 },
+		"w": 200,
+		"ab": "Dragon's Maw"
+	},
+	"Grafaiai": {
+		"t1": "Poison",
+		"t2": "Normal",
+		"bs": { "hp": 63, "at": 95, "df": 65, "sa": 80, "sd": 72, "sp": 110 },
+		"w": 27.2,
+		"ab": "Prankster"
+	},
+	"Flamigo": {
+		"t1": "Flying",
+		"t2": "Fighting",
+		"bs": { "hp": 82, "at": 115, "df": 74, "sa": 75, "sd": 64, "sp": 90 },
+		"w": 37,
+		"ab": "Scrappy"
+	},
+	"Dondozo": {
+		"t1": "Water",
+		"bs": { "hp": 150, "at": 100, "df": 115, "sa": 65, "sd": 65, "sp": 35 },
+		"w": 220,
+		"ab": "Unaware"
+	},
+	"Tatsugiri-Curly": {
+		"t1": "Dragon",
+		"t2": "Water",
+		"bs": { "hp": 68, "at": 50, "df": 60, "sa": 120, "sd": 95, "sp": 82 },
+		"w": 8,
+		"ab": "Commander",
+		"formes": ["Tatsugiri-Curly", "Mega Tatsugiri"]
+	},
+	"Mega Latias": {
+		"t1": "Dragon",
+		"t2": "Psychic",
+		"bs": { "hp": 80, "at": 100, "df": 120, "sa": 140, "sd": 150, "sp": 110 },
+		"w": 52,
+		"ab": "Levitate",
+		"isAlternateForme": true
+	},
+	"Mega Latios": {
+		"t1": "Dragon",
+		"t2": "Psychic",
+		"bs": { "hp": 80, "at": 130, "df": 100, "sa": 160, "sd": 120, "sp": 110 },
+		"w": 70,
+		"ab": "Levitate",
+		"isAlternateForme": true
+	},
+	"Mega Heatran": {
+		"t1": "Fire",
+		"t2": "Steel",
+		"bs": { "hp": 91, "at": 120, "df": 106, "sa": 175, "sd": 141, "sp": 67 },
+		"w": 570,
+		"ab": "Water Compaction",
+		"isAlternateForme": true
+	},
+	"Tatsugiri-Droopy": {
+		"t1": "Dragon",
+		"t2": "Water",
+		"bs": { "hp": 68, "at": 50, "df": 60, "sa": 120, "sd": 95, "sp": 82 },
+		"w": 8,
+		"ab": "Commander",
+		"formes": ["Tatsugiri-Droopy", "Mega Tatsugiri"]
+	},
+	"Tatsugiri-Stretchy": {
+		"t1": "Dragon",
+		"t2": "Water",
+		"bs": { "hp": 68, "at": 50, "df": 60, "sa": 120, "sd": 95, "sp": 82 },
+		"w": 8,
+		"ab": "Commander",
+		"formes": ["Tatsugiri-Stretchy", "Mega Tatsugiri"]
+	},
+	"Mega Tatsugiri": {
+		"t1": "Dragon",
+		"t2": "Water",
+		"bs": { "hp": 68, "at": 65, "df": 90, "sa": 135, "sd": 125, "sp": 92 },
+		"w": 24,
+		"ab": "Special Order",
 		"isAlternateForme": true
 	}
 }

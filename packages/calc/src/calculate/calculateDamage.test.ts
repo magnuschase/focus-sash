@@ -6,14 +6,17 @@ import { createField } from '../field/createField';
 import type { ICalcField } from '../model/CalcField.interface';
 import type { CalcMove } from '../model/CalcMoves.type';
 import type { ICalcPokemon } from '../model/CalcPokemon.interface';
+import type { ICalcSet } from '../model/CalcSet.interface';
 import { getSetOptions } from '../pokemon/getSetOptions';
 import { pokemonFromSet } from '../pokemon/pokemonFromSet';
 import { withForme } from '../pokemon/withForme';
 import { calculateDamage } from './calculateDamage';
 
+/** A side as it was recorded: its sample set by name, and the set as the sample sets had it then. */
 interface IGoldenPokemon {
 	species: string;
 	setName: string;
+	set: ICalcSet;
 	boosts: ICalcPokemon['boosts'];
 	status: string;
 	crit: boolean;
@@ -21,7 +24,7 @@ interface IGoldenPokemon {
 }
 
 const build = (input: IGoldenPokemon): ICalcPokemon => {
-	const pokemon = pokemonFromSet(input.species, SETS[input.species]?.[input.setName] ?? null);
+	const pokemon = pokemonFromSet(input.species, input.set);
 	return {
 		...pokemon,
 		boosts: input.boosts,

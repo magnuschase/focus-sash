@@ -3,6 +3,12 @@
 		"left": {
 			"species": "Kangaskhan",
 			"setName": "Fast Mega",
+			"set": {
+				"sps": { "hp": 2, "at": 32, "df": 0, "sa": 0, "sd": 0, "sp": 32 },
+				"nature": "Jolly",
+				"item": "Kangaskhanite",
+				"moves": ["Fake Out", "Double-Edge", "Sucker Punch", "Drain Punch"]
+			},
 			"boosts": { "at": -6, "df": 0, "sa": 0, "sd": 0, "sp": 0 },
 			"status": "Paralyzed",
 			"crit": false,
@@ -11,6 +17,12 @@
 		"right": {
 			"species": "Camerupt",
 			"setName": "TR Offense Mega",
+			"set": {
+				"sps": { "hp": 32, "at": 0, "df": 2, "sa": 32, "sd": 0, "sp": 0 },
+				"nature": "Quiet",
+				"item": "Cameruptite",
+				"moves": ["Earth Power", "Heat Wave", "Eruption", "Ancient Power"]
+			},
 			"boosts": { "at": 2, "df": 0, "sa": 0, "sd": 3, "sp": 0 },
 			"status": "Burned",
 			"crit": false,
@@ -114,6 +126,12 @@
 		"left": {
 			"species": "Indeedee",
 			"setName": "Sash Imprison Trick Room",
+			"set": {
+				"sps": { "hp": 0, "at": 0, "df": 2, "sa": 32, "sd": 0, "sp": 32 },
+				"nature": "Modest",
+				"item": "Focus Sash",
+				"moves": ["Expanding Force", "Hyper Voice", "Imprison", "Trick Room"]
+			},
 			"boosts": { "at": -3, "df": 0, "sa": 0, "sd": 0, "sp": 0 },
 			"status": "Badly Poisoned",
 			"crit": false,
@@ -122,6 +140,12 @@
 		"right": {
 			"species": "Indeedee-F",
 			"setName": "Psychic Seed Support",
+			"set": {
+				"sps": { "hp": 32, "at": 0, "df": 32, "sa": 0, "sd": 2, "sp": 0 },
+				"nature": "Relaxed",
+				"item": "Psychic Seed",
+				"moves": ["Psychic", "Terrain Pulse", "Mystical Fire", "Follow Me"]
+			},
 			"boosts": { "at": 0, "df": 0, "sa": 0, "sd": 0, "sp": 0 },
 			"status": "Poisoned",
 			"crit": true,
@@ -225,6 +249,12 @@
 		"left": {
 			"species": "Gardevoir",
 			"setName": "Bulky TR Mega",
+			"set": {
+				"sps": { "hp": 32, "at": 0, "df": 2, "sa": 32, "sd": 0, "sp": 0 },
+				"nature": "Modest",
+				"item": "Gardevoirite",
+				"moves": ["Hyper Voice", "Psyshock", "Expanding Force", "Trick Room"]
+			},
 			"boosts": { "at": 0, "df": 0, "sa": 0, "sd": 0, "sp": 0 },
 			"status": "Badly Poisoned",
 			"crit": false,
@@ -233,6 +263,12 @@
 		"right": {
 			"species": "Basculegion",
 			"setName": "Life Orb Swift Swim",
+			"set": {
+				"sps": { "hp": 2, "at": 32, "df": 0, "sa": 0, "sd": 0, "sp": 32 },
+				"nature": "Adamant",
+				"item": "Life Orb",
+				"moves": ["Last Respects", "Wave Crash", "Flip Turn", "Aqua Jet"]
+			},
 			"boosts": { "at": 0, "df": 0, "sa": 0, "sd": 0, "sp": 0 },
 			"status": "Healthy",
 			"crit": false,
@@ -336,6 +372,12 @@
 		"left": {
 			"species": "Floette-Eternal",
 			"setName": "Max Speed Mega Attacker",
+			"set": {
+				"sps": { "hp": 2, "at": 0, "df": 0, "sa": 32, "sd": 0, "sp": 32 },
+				"nature": "Timid",
+				"item": "Floettite",
+				"moves": ["Moonblast", "Dazzling Gleam", "Light of Ruin", "Protect"]
+			},
 			"boosts": { "at": 1, "df": 0, "sa": 0, "sd": 0, "sp": -5 },
 			"status": "Frozen",
 			"crit": false,
@@ -344,6 +386,12 @@
 		"right": {
 			"species": "Aegislash",
 			"setName": "Spell Tag Physical",
+			"set": {
+				"sps": { "hp": 32, "at": 32, "df": 0, "sa": 0, "sd": 2, "sp": 0 },
+				"nature": "Brave",
+				"item": "Spell Tag",
+				"moves": ["Poltergeist", "Shadow Sneak", "Iron Head", "Sacred Sword"]
+			},
 			"boosts": { "at": 0, "df": 0, "sa": 0, "sd": 0, "sp": 0 },
 			"status": "Frozen",
 			"crit": false,
@@ -447,6 +495,12 @@
 		"left": {
 			"species": "Annihilape",
 			"setName": "Scarf Offense",
+			"set": {
+				"sps": { "hp": 2, "at": 32, "df": 0, "sa": 0, "sd": 0, "sp": 32 },
+				"nature": "Jolly",
+				"item": "Choice Scarf",
+				"moves": ["Shadow Claw", "Close Combat", "U-turn", "Rock Slide"]
+			},
 			"boosts": { "at": 0, "df": 0, "sa": 0, "sd": 0, "sp": 0 },
 			"status": "Healthy",
 			"crit": false,
@@ -455,6 +509,12 @@
 		"right": {
 			"species": "Floette-Eternal",
 			"setName": "Max Speed Mega Attacker",
+			"set": {
+				"sps": { "hp": 2, "at": 0, "df": 0, "sa": 32, "sd": 0, "sp": 32 },
+				"nature": "Timid",
+				"item": "Floettite",
+				"moves": ["Moonblast", "Dazzling Gleam", "Light of Ruin", "Protect"]
+			},
 			"boosts": { "at": -5, "df": 6, "sa": 0, "sd": 1, "sp": 0 },
 			"status": "Frozen",
 			"crit": false,
@@ -558,6 +618,12 @@
 		"left": {
 			"species": "Sceptile",
 			"setName": "Offense Mega",
+			"set": {
+				"sps": { "hp": 2, "at": 0, "df": 0, "sa": 32, "sd": 0, "sp": 32 },
+				"nature": "Timid",
+				"item": "Sceptilite",
+				"moves": ["Leaf Storm", "Dragon Pulse", "Earth Power", "Energy Ball"]
+			},
 			"boosts": { "at": 1, "df": 0, "sa": 0, "sd": 0, "sp": 0 },
 			"status": "Poisoned",
 			"crit": false,
@@ -566,6 +632,12 @@
 		"right": {
 			"species": "Armarouge",
 			"setName": "Psyspam Trick Room",
+			"set": {
+				"sps": { "hp": 29, "at": 0, "df": 0, "sa": 32, "sd": 5, "sp": 0 },
+				"nature": "Quiet",
+				"item": "Life Orb",
+				"moves": ["Armor Cannon", "Expanding Force", "Heat Wave", "Trick Room"]
+			},
 			"boosts": { "at": 0, "df": 0, "sa": 0, "sd": 0, "sp": 0 },
 			"status": "Paralyzed",
 			"crit": true,
@@ -669,6 +741,12 @@
 		"left": {
 			"species": "Tyranitar",
 			"setName": "DD Max Speed Mega",
+			"set": {
+				"sps": { "hp": 2, "at": 32, "df": 0, "sa": 0, "sd": 0, "sp": 32 },
+				"nature": "Jolly",
+				"item": "Tyranitarite",
+				"moves": ["Rock Slide", "Knock Off", "Dragon Dance", "Protect"]
+			},
 			"boosts": { "at": 0, "df": 0, "sa": -4, "sd": 0, "sp": 4 },
 			"status": "Badly Poisoned",
 			"crit": false,
@@ -677,6 +755,12 @@
 		"right": {
 			"species": "Samurott-Hisui",
 			"setName": "Jolly Scarf",
+			"set": {
+				"sps": { "hp": 2, "at": 32, "df": 0, "sa": 0, "sd": 0, "sp": 32 },
+				"nature": "Jolly",
+				"item": "Choice Scarf",
+				"moves": ["Sacred Sword", "Aqua Cutter", "Night Slash", "Flip Turn"]
+			},
 			"boosts": { "at": 0, "df": 0, "sa": 0, "sd": 0, "sp": 0 },
 			"status": "Healthy",
 			"crit": false,
@@ -780,6 +864,13 @@
 		"left": {
 			"species": "Arcanine-Hisui",
 			"setName": "Jolly Sash Rock Head",
+			"set": {
+				"sps": { "hp": 1, "at": 32, "df": 0, "sa": 0, "sd": 1, "sp": 32 },
+				"nature": "Jolly",
+				"ability": "Rock Head",
+				"item": "Focus Sash",
+				"moves": ["Flare Blitz", "Rock Slide", "Extreme Speed", "Head Smash"]
+			},
 			"boosts": { "at": 0, "df": 0, "sa": 0, "sd": 0, "sp": 0 },
 			"status": "Frozen",
 			"crit": false,
@@ -788,6 +879,13 @@
 		"right": {
 			"species": "Absol",
 			"setName": "Mega Z Offense",
+			"set": {
+				"sps": { "hp": 2, "at": 32, "df": 0, "sa": 0, "sd": 0, "sp": 32 },
+				"nature": "Jolly",
+				"ability": "Justified",
+				"item": "Absolite Z",
+				"moves": ["Night Slash", "Shadow Claw", "Close Combat", "Psycho Cut"]
+			},
 			"boosts": { "at": 0, "df": 0, "sa": 0, "sd": 0, "sp": 0 },
 			"status": "Frozen",
 			"crit": false,
@@ -891,6 +989,12 @@
 		"left": {
 			"species": "Tyranitar",
 			"setName": "DD Max Speed Mega",
+			"set": {
+				"sps": { "hp": 2, "at": 32, "df": 0, "sa": 0, "sd": 0, "sp": 32 },
+				"nature": "Jolly",
+				"item": "Tyranitarite",
+				"moves": ["Rock Slide", "Knock Off", "Dragon Dance", "Protect"]
+			},
 			"boosts": { "at": 0, "df": 0, "sa": 0, "sd": 0, "sp": 6 },
 			"status": "Poisoned",
 			"crit": false,
@@ -899,6 +1003,12 @@
 		"right": {
 			"species": "Meganium",
 			"setName": "Bulky Offense Mega",
+			"set": {
+				"sps": { "hp": 32, "at": 0, "df": 0, "sa": 32, "sd": 0, "sp": 2 },
+				"nature": "Modest",
+				"item": "Meganiumite",
+				"moves": ["Solar Beam", "Dazzling Gleam", "Weather Ball", "Earth Power"]
+			},
 			"boosts": { "at": 0, "df": 0, "sa": 0, "sd": 0, "sp": 0 },
 			"status": "Badly Poisoned",
 			"crit": false,
@@ -1002,6 +1112,13 @@
 		"left": {
 			"species": "Sneasler",
 			"setName": "Poison Touch Sash",
+			"set": {
+				"sps": { "hp": 2, "at": 32, "df": 0, "sa": 0, "sd": 0, "sp": 32 },
+				"nature": "Jolly",
+				"ability": "Poison Touch",
+				"item": "Focus Sash",
+				"moves": ["Close Combat", "Poison Jab", "Fake Out", "Feint"]
+			},
 			"boosts": { "at": 0, "df": 0, "sa": 0, "sd": 0, "sp": 0 },
 			"status": "Burned",
 			"crit": false,
@@ -1010,6 +1127,12 @@
 		"right": {
 			"species": "Aerodactyl",
 			"setName": "Sash Tailwind Support",
+			"set": {
+				"sps": { "hp": 2, "at": 32, "df": 0, "sa": 0, "sd": 0, "sp": 32 },
+				"nature": "Jolly",
+				"item": "Focus Sash",
+				"moves": ["Rock Slide", "Dual Wingbeat", "Tailwind", "Taunt"]
+			},
 			"boosts": { "at": 0, "df": 0, "sa": 4, "sd": 0, "sp": 0 },
 			"status": "Healthy",
 			"crit": false,
@@ -1113,6 +1236,12 @@
 		"left": {
 			"species": "Grimmsnarl",
 			"setName": "Screens Clay Support",
+			"set": {
+				"sps": { "hp": 32, "at": 0, "df": 13, "sa": 0, "sd": 21, "sp": 0 },
+				"nature": "Careful",
+				"item": "Light Clay",
+				"moves": ["Reflect", "Light Screen", "Spirit Break", "Foul Play"]
+			},
 			"boosts": { "at": 0, "df": 0, "sa": 0, "sd": 0, "sp": 0 },
 			"status": "Healthy",
 			"crit": false,
@@ -1121,6 +1250,13 @@
 		"right": {
 			"species": "Basculegion",
 			"setName": "shinde_klefki's PJCS Top 8 Sitrus",
+			"set": {
+				"sps": { "hp": 6, "at": 8, "df": 11, "sa": 0, "sd": 23, "sp": 18 },
+				"nature": "Adamant",
+				"ability": "Adaptability",
+				"item": "Sitrus Berry",
+				"moves": ["Wave Crash", "Last Respects", "Aqua Jet", "Protect"]
+			},
 			"boosts": { "at": 0, "df": 0, "sa": 0, "sd": 0, "sp": 2 },
 			"status": "Burned",
 			"crit": false,
@@ -1224,6 +1360,12 @@
 		"left": {
 			"species": "Aerodactyl",
 			"setName": "Sash Tailwind Support",
+			"set": {
+				"sps": { "hp": 2, "at": 32, "df": 0, "sa": 0, "sd": 0, "sp": 32 },
+				"nature": "Jolly",
+				"item": "Focus Sash",
+				"moves": ["Rock Slide", "Dual Wingbeat", "Tailwind", "Taunt"]
+			},
 			"boosts": { "at": 0, "df": 0, "sa": 0, "sd": 0, "sp": 3 },
 			"status": "Poisoned",
 			"crit": false,
@@ -1232,6 +1374,12 @@
 		"right": {
 			"species": "Palafin",
 			"setName": "Mystic Water Offense",
+			"set": {
+				"sps": { "hp": 32, "at": 32, "df": 0, "sa": 0, "sd": 0, "sp": 2 },
+				"nature": "Adamant",
+				"item": "Mystic Water",
+				"moves": ["Wave Crash", "Jet Punch", "Flip Turn", "Close Combat"]
+			},
 			"boosts": { "at": 0, "df": -6, "sa": 0, "sd": 6, "sp": -5 },
 			"status": "Poisoned",
 			"crit": true,
@@ -1335,6 +1483,12 @@
 		"left": {
 			"species": "Gyarados",
 			"setName": "Max Speed DD Mega",
+			"set": {
+				"sps": { "hp": 2, "at": 32, "df": 0, "sa": 0, "sd": 0, "sp": 32 },
+				"nature": "Jolly",
+				"item": "Gyaradosite",
+				"moves": ["Waterfall", "Lash Out", "Earthquake", "Dragon Dance"]
+			},
 			"boosts": { "at": 0, "df": -5, "sa": 5, "sd": 6, "sp": -3 },
 			"status": "Healthy",
 			"crit": false,
@@ -1343,6 +1497,13 @@
 		"right": {
 			"species": "Blastoise",
 			"setName": "Fast Mega Attacker",
+			"set": {
+				"sps": { "hp": 2, "at": 0, "df": 0, "sa": 32, "sd": 0, "sp": 32 },
+				"nature": "Modest",
+				"ability": "Rain Dish",
+				"item": "Blastoisinite",
+				"moves": ["Water Spout", "Dark Pulse", "Aura Sphere", "Ice Beam"]
+			},
 			"boosts": { "at": 0, "df": 0, "sa": 0, "sd": 1, "sp": 6 },
 			"status": "Asleep",
 			"crit": false,
@@ -1446,6 +1607,12 @@
 		"left": {
 			"species": "Swampert",
 			"setName": "Rain Offense Mega",
+			"set": {
+				"sps": { "hp": 2, "at": 32, "df": 0, "sa": 0, "sd": 0, "sp": 32 },
+				"nature": "Adamant",
+				"item": "Swampertite",
+				"moves": ["Wave Crash", "High Horsepower", "Ice Punch", "Earthquake"]
+			},
 			"boosts": { "at": 0, "df": 0, "sa": 0, "sd": 0, "sp": 0 },
 			"status": "Frozen",
 			"crit": false,
@@ -1454,6 +1621,12 @@
 		"right": {
 			"species": "Staraptor",
 			"setName": "Jolly STABs Roost Mega",
+			"set": {
+				"sps": { "hp": 0, "at": 32, "df": 0, "sa": 0, "sd": 2, "sp": 32 },
+				"nature": "Jolly",
+				"item": "Staraptite",
+				"moves": ["Close Combat", "Brave Bird", "Dual Wingbeat", "Roost"]
+			},
 			"boosts": { "at": 3, "df": 0, "sa": 0, "sd": 0, "sp": -5 },
 			"status": "Asleep",
 			"crit": false,
@@ -1557,6 +1730,12 @@
 		"left": {
 			"species": "Tyranitar",
 			"setName": "Scarf Offense",
+			"set": {
+				"sps": { "hp": 2, "at": 32, "df": 0, "sa": 0, "sd": 0, "sp": 32 },
+				"nature": "Jolly",
+				"item": "Choice Scarf",
+				"moves": ["Rock Slide", "Knock Off", "Ice Punch", "Low Kick"]
+			},
 			"boosts": { "at": 0, "df": 0, "sa": 0, "sd": 3, "sp": 0 },
 			"status": "Healthy",
 			"crit": false,
@@ -1565,6 +1744,13 @@
 		"right": {
 			"species": "Mawile",
 			"setName": "Tailwind Offense Mega",
+			"set": {
+				"sps": { "hp": 19, "at": 32, "df": 0, "sa": 0, "sd": 0, "sp": 15 },
+				"nature": "Adamant",
+				"ability": "Hyper Cutter",
+				"item": "Mawilite",
+				"moves": ["Play Rough", "Sucker Punch", "Iron Head", "Brick Break"]
+			},
 			"boosts": { "at": 0, "df": 0, "sa": 0, "sd": -4, "sp": 0 },
 			"status": "Frozen",
 			"crit": false,
@@ -1668,6 +1854,12 @@
 		"left": {
 			"species": "Kingambit",
 			"setName": "natsumewato's Worlds 1st Chople",
+			"set": {
+				"sps": { "hp": 32, "at": 15, "df": 0, "sa": 0, "sd": 19, "sp": 0 },
+				"nature": "Adamant",
+				"item": "Chople Berry",
+				"moves": ["Kowtow Cleave", "Iron Head", "Sucker Punch", "Low Kick"]
+			},
 			"boosts": { "at": 1, "df": 0, "sa": 0, "sd": 0, "sp": 0 },
 			"status": "Burned",
 			"crit": false,
@@ -1676,6 +1868,12 @@
 		"right": {
 			"species": "Gallade",
 			"setName": "Sash TR Offense",
+			"set": {
+				"sps": { "hp": 32, "at": 32, "df": 2, "sa": 0, "sd": 0, "sp": 0 },
+				"nature": "Brave",
+				"item": "Focus Sash",
+				"moves": ["Sacred Sword", "Psycho Cut", "Wide Guard", "Trick Room"]
+			},
 			"boosts": { "at": 2, "df": 0, "sa": 0, "sd": 0, "sp": 0 },
 			"status": "Badly Poisoned",
 			"crit": false,
@@ -1779,6 +1977,12 @@
 		"left": {
 			"species": "Pawmot",
 			"setName": "Life Orb Offense",
+			"set": {
+				"sps": { "hp": 2, "at": 32, "df": 0, "sa": 0, "sd": 0, "sp": 32 },
+				"nature": "Jolly",
+				"item": "Life Orb",
+				"moves": ["Double Shock", "Close Combat", "Ice Punch", "Fake Out"]
+			},
 			"boosts": { "at": 0, "df": 0, "sa": 0, "sd": -1, "sp": 0 },
 			"status": "Paralyzed",
 			"crit": false,
@@ -1787,6 +1991,12 @@
 		"right": {
 			"species": "Tyranitar",
 			"setName": "Bulky Max Attack Mega",
+			"set": {
+				"sps": { "hp": 32, "at": 32, "df": 0, "sa": 0, "sd": 2, "sp": 0 },
+				"nature": "Adamant",
+				"item": "Tyranitarite",
+				"moves": ["Rock Slide", "Knock Off", "High Horsepower", "Low Kick"]
+			},
 			"boosts": { "at": 0, "df": 0, "sa": 6, "sd": -5, "sp": 0 },
 			"status": "Healthy",
 			"crit": false,
@@ -1890,6 +2100,12 @@
 		"left": {
 			"species": "Corviknight",
 			"setName": "Full Bulk TW Support",
+			"set": {
+				"sps": { "hp": 32, "at": 0, "df": 32, "sa": 0, "sd": 2, "sp": 0 },
+				"nature": "Impish",
+				"item": "Leftovers",
+				"moves": ["Brave Bird", "Body Press", "Roost", "Tailwind"]
+			},
 			"boosts": { "at": 0, "df": 0, "sa": 0, "sd": 0, "sp": 5 },
 			"status": "Frozen",
 			"crit": true,
@@ -1898,6 +2114,12 @@
 		"right": {
 			"species": "Sneasler",
 			"setName": "Psychic Seed Offense",
+			"set": {
+				"sps": { "hp": 0, "at": 27, "df": 0, "sa": 0, "sd": 7, "sp": 32 },
+				"nature": "Jolly",
+				"item": "Psychic Seed",
+				"moves": ["Dire Claw", "Close Combat", "Throat Chop", "Rock Slide"]
+			},
 			"boosts": { "at": 0, "df": 4, "sa": 0, "sd": 0, "sp": 0 },
 			"status": "Healthy",
 			"crit": true,
@@ -2001,6 +2223,12 @@
 		"left": {
 			"species": "Typhlosion-Hisui",
 			"setName": "Scarf Eruption",
+			"set": {
+				"sps": { "hp": 1, "at": 0, "df": 1, "sa": 32, "sd": 0, "sp": 32 },
+				"nature": "Modest",
+				"item": "Choice Scarf",
+				"moves": ["Eruption", "Shadow Ball", "Heat Wave", "Overheat"]
+			},
 			"boosts": { "at": 0, "df": 0, "sa": 0, "sd": 0, "sp": 0 },
 			"status": "Healthy",
 			"crit": false,
@@ -2009,6 +2237,12 @@
 		"right": {
 			"species": "Corviknight",
 			"setName": "Bulk Up Sitrus",
+			"set": {
+				"sps": { "hp": 20, "at": 24, "df": 3, "sa": 0, "sd": 1, "sp": 18 },
+				"nature": "Adamant",
+				"item": "Sitrus Berry",
+				"moves": ["Brave Bird", "Body Press", "Iron Head", "Bulk Up"]
+			},
 			"boosts": { "at": 0, "df": 0, "sa": 0, "sd": 0, "sp": 3 },
 			"status": "Badly Poisoned",
 			"crit": false,
@@ -2112,6 +2346,12 @@
 		"left": {
 			"species": "Excadrill",
 			"setName": "Max Speed Mega Option",
+			"set": {
+				"sps": { "hp": 0, "at": 32, "df": 2, "sa": 0, "sd": 0, "sp": 32 },
+				"nature": "Jolly",
+				"item": "Excadrite",
+				"moves": ["High Horsepower", "Iron Head", "Rock Slide", "Earthquake"]
+			},
 			"boosts": { "at": 0, "df": 0, "sa": 0, "sd": 0, "sp": 0 },
 			"status": "Burned",
 			"crit": false,
@@ -2120,6 +2360,12 @@
 		"right": {
 			"species": "Ninetales-Alola",
 			"setName": "Sash Veil Encore",
+			"set": {
+				"sps": { "hp": 1, "at": 0, "df": 1, "sa": 32, "sd": 0, "sp": 32 },
+				"nature": "Timid",
+				"item": "Focus Sash",
+				"moves": ["Blizzard", "Icy Wind", "Aurora Veil", "Encore"]
+			},
 			"boosts": { "at": 0, "df": 0, "sa": 0, "sd": 0, "sp": 0 },
 			"status": "Healthy",
 			"crit": false,
@@ -2223,6 +2469,12 @@
 		"left": {
 			"species": "Lycanroc-Dusk",
 			"setName": "Adamant Sash",
+			"set": {
+				"sps": { "hp": 1, "at": 32, "df": 1, "sa": 0, "sd": 0, "sp": 32 },
+				"nature": "Adamant",
+				"item": "Focus Sash",
+				"moves": ["Rock Slide", "Close Combat", "Accelerock", "Psychic Fangs"]
+			},
 			"boosts": { "at": 0, "df": 0, "sa": 0, "sd": 0, "sp": 0 },
 			"status": "Healthy",
 			"crit": false,
@@ -2231,6 +2483,12 @@
 		"right": {
 			"species": "Pidgeot",
 			"setName": "Offense Tailwind Mega",
+			"set": {
+				"sps": { "hp": 1, "at": 0, "df": 0, "sa": 32, "sd": 1, "sp": 32 },
+				"nature": "Timid",
+				"item": "Pidgeotite",
+				"moves": ["Hurricane", "Heat Wave", "Hyper Beam", "Tailwind"]
+			},
 			"boosts": { "at": 0, "df": 0, "sa": 0, "sd": 0, "sp": -4 },
 			"status": "Paralyzed",
 			"crit": false,
@@ -2334,6 +2592,13 @@
 		"left": {
 			"species": "Basculegion",
 			"setName": "Scarf Adaptability",
+			"set": {
+				"sps": { "hp": 2, "at": 32, "df": 0, "sa": 0, "sd": 0, "sp": 32 },
+				"nature": "Jolly",
+				"ability": "Adaptability",
+				"item": "Choice Scarf",
+				"moves": ["Last Respects", "Wave Crash", "Flip Turn", "Aqua Jet"]
+			},
 			"boosts": { "at": 0, "df": -6, "sa": 0, "sd": 0, "sp": 0 },
 			"status": "Healthy",
 			"crit": false,
@@ -2342,6 +2607,13 @@
 		"right": {
 			"species": "Farigiraf",
 			"setName": "Bulky Colbur",
+			"set": {
+				"sps": { "hp": 32, "at": 0, "df": 22, "sa": 0, "sd": 12, "sp": 0 },
+				"nature": "Bold",
+				"ability": "Armor Tail",
+				"item": "Colbur Berry",
+				"moves": ["Psychic", "Thunderbolt", "Twin Beam", "Trick Room"]
+			},
 			"boosts": { "at": 0, "df": 0, "sa": 0, "sd": 0, "sp": 0 },
 			"status": "Poisoned",
 			"crit": false,
@@ -2445,6 +2717,13 @@
 		"left": {
 			"species": "Farigiraf",
 			"setName": "Offensive TR Sitrus",
+			"set": {
+				"sps": { "hp": 32, "at": 0, "df": 2, "sa": 32, "sd": 0, "sp": 0 },
+				"nature": "Quiet",
+				"ability": "Armor Tail",
+				"item": "Sitrus Berry",
+				"moves": ["Psychic", "Twin Beam", "Thunderbolt", "Trick Room"]
+			},
 			"boosts": { "at": 0, "df": 0, "sa": 0, "sd": 2, "sp": 0 },
 			"status": "Poisoned",
 			"crit": false,
@@ -2453,6 +2732,12 @@
 		"right": {
 			"species": "Kleavor",
 			"setName": "Scarf Offense",
+			"set": {
+				"sps": { "hp": 2, "at": 32, "df": 0, "sa": 0, "sd": 0, "sp": 32 },
+				"nature": "Jolly",
+				"item": "Choice Scarf",
+				"moves": ["Stone Axe", "Close Combat", "Rock Slide", "U-turn"]
+			},
 			"boosts": { "at": 0, "df": 6, "sa": 0, "sd": 0, "sp": 0 },
 			"status": "Healthy",
 			"crit": true,
@@ -2556,6 +2841,12 @@
 		"left": {
 			"species": "Torkoal",
 			"setName": "TR Sun Offense",
+			"set": {
+				"sps": { "hp": 32, "at": 0, "df": 0, "sa": 32, "sd": 2, "sp": 0 },
+				"nature": "Quiet",
+				"item": "Charcoal",
+				"moves": ["Eruption", "Heat Wave", "Weather Ball", "Earth Power"]
+			},
 			"boosts": { "at": 0, "df": -1, "sa": -1, "sd": 0, "sp": 0 },
 			"status": "Asleep",
 			"crit": false,
@@ -2564,6 +2855,12 @@
 		"right": {
 			"species": "Baxcalibur",
 			"setName": "Basic Mega Offense",
+			"set": {
+				"sps": { "hp": 32, "at": 32, "df": 0, "sa": 0, "sd": 2, "sp": 0 },
+				"nature": "Adamant",
+				"item": "Baxcalibrite",
+				"moves": ["Glaive Rush", "Icicle Crash", "Ice Shard", "High Horsepower"]
+			},
 			"boosts": { "at": 0, "df": 0, "sa": 0, "sd": 0, "sp": 0 },
 			"status": "Healthy",
 			"crit": false,
@@ -2667,6 +2964,12 @@
 		"left": {
 			"species": "Lucario",
 			"setName": "Mega Z Calm Mind Bulk",
+			"set": {
+				"sps": { "hp": 31, "at": 0, "df": 2, "sa": 8, "sd": 6, "sp": 19 },
+				"nature": "Timid",
+				"item": "Lucarionite Z",
+				"moves": ["Dark Pulse", "Aura Sphere", "Flash Cannon", "Calm Mind"]
+			},
 			"boosts": { "at": 0, "df": 0, "sa": 0, "sd": 0, "sp": 0 },
 			"status": "Healthy",
 			"crit": false,
@@ -2675,6 +2978,12 @@
 		"right": {
 			"species": "Milotic",
 			"setName": "Lefties Bulk",
+			"set": {
+				"sps": { "hp": 32, "at": 0, "df": 32, "sa": 0, "sd": 2, "sp": 0 },
+				"nature": "Bold",
+				"item": "Leftovers",
+				"moves": ["Scald", "Icy Wind", "Ice Beam", "Recover"]
+			},
 			"boosts": { "at": 0, "df": 0, "sa": 0, "sd": 0, "sp": 0 },
 			"status": "Badly Poisoned",
 			"crit": true,
@@ -2778,6 +3087,13 @@
 		"left": {
 			"species": "Blastoise",
 			"setName": "Trick Room Mega Offense",
+			"set": {
+				"sps": { "hp": 32, "at": 0, "df": 0, "sa": 32, "sd": 2, "sp": 0 },
+				"nature": "Quiet",
+				"ability": "Rain Dish",
+				"item": "Blastoisinite",
+				"moves": ["Water Spout", "Dark Pulse", "Ice Beam", "Fake Out"]
+			},
 			"boosts": { "at": -5, "df": 0, "sa": 0, "sd": 0, "sp": 0 },
 			"status": "Burned",
 			"crit": false,
@@ -2786,6 +3102,12 @@
 		"right": {
 			"species": "Gholdengo",
 			"setName": "Life Orb Modest",
+			"set": {
+				"sps": { "hp": 7, "at": 0, "df": 0, "sa": 27, "sd": 0, "sp": 32 },
+				"nature": "Modest",
+				"item": "Life Orb",
+				"moves": ["Make It Rain", "Shadow Ball", "Thunderbolt", "Nasty Plot"]
+			},
 			"boosts": { "at": 0, "df": 0, "sa": 0, "sd": 0, "sp": 3 },
 			"status": "Asleep",
 			"crit": false,
@@ -2889,6 +3211,12 @@
 		"left": {
 			"species": "Camerupt",
 			"setName": "TR Offense Mega",
+			"set": {
+				"sps": { "hp": 32, "at": 0, "df": 2, "sa": 32, "sd": 0, "sp": 0 },
+				"nature": "Quiet",
+				"item": "Cameruptite",
+				"moves": ["Earth Power", "Heat Wave", "Eruption", "Ancient Power"]
+			},
 			"boosts": { "at": 0, "df": -2, "sa": 0, "sd": -3, "sp": 0 },
 			"status": "Asleep",
 			"crit": false,
@@ -2897,6 +3225,12 @@
 		"right": {
 			"species": "Raichu",
 			"setName": "Rising Voltage Mega X",
+			"set": {
+				"sps": { "hp": 30, "at": 0, "df": 1, "sa": 10, "sd": 0, "sp": 25 },
+				"nature": "Timid",
+				"item": "Raichunite X",
+				"moves": ["Rising Voltage", "Volt Tackle", "Fake Out", "Volt Switch"]
+			},
 			"boosts": { "at": 0, "df": -1, "sa": 0, "sd": 0, "sp": 0 },
 			"status": "Frozen",
 			"crit": false,
@@ -3000,6 +3334,12 @@
 		"left": {
 			"species": "Glimmora",
 			"setName": "Modest Sash",
+			"set": {
+				"sps": { "hp": 1, "at": 0, "df": 0, "sa": 32, "sd": 1, "sp": 32 },
+				"nature": "Modest",
+				"item": "Focus Sash",
+				"moves": ["Power Gem", "Sludge Bomb", "Earth Power", "Energy Ball"]
+			},
 			"boosts": { "at": 0, "df": 0, "sa": 0, "sd": -3, "sp": 0 },
 			"status": "Healthy",
 			"crit": false,
@@ -3008,6 +3348,12 @@
 		"right": {
 			"species": "Garchomp",
 			"setName": "Mega for Both Offense and Bulk",
+			"set": {
+				"sps": { "hp": 22, "at": 21, "df": 3, "sa": 0, "sd": 1, "sp": 19 },
+				"nature": "Adamant",
+				"item": "Garchompite",
+				"moves": ["Earthquake", "Dragon Claw", "Rock Slide", "Stomping Tantrum"]
+			},
 			"boosts": { "at": 0, "df": 0, "sa": -1, "sd": 0, "sp": -2 },
 			"status": "Burned",
 			"crit": true,
@@ -3111,6 +3457,12 @@
 		"left": {
 			"species": "Corviknight",
 			"setName": "Bulk Up Sitrus",
+			"set": {
+				"sps": { "hp": 20, "at": 24, "df": 3, "sa": 0, "sd": 1, "sp": 18 },
+				"nature": "Adamant",
+				"item": "Sitrus Berry",
+				"moves": ["Brave Bird", "Body Press", "Iron Head", "Bulk Up"]
+			},
 			"boosts": { "at": 0, "df": 0, "sa": 0, "sd": 0, "sp": 0 },
 			"status": "Healthy",
 			"crit": false,
@@ -3119,6 +3471,12 @@
 		"right": {
 			"species": "Pidgeot",
 			"setName": "Offense Tailwind Mega",
+			"set": {
+				"sps": { "hp": 1, "at": 0, "df": 0, "sa": 32, "sd": 1, "sp": 32 },
+				"nature": "Timid",
+				"item": "Pidgeotite",
+				"moves": ["Hurricane", "Heat Wave", "Hyper Beam", "Tailwind"]
+			},
 			"boosts": { "at": 0, "df": 0, "sa": 0, "sd": 0, "sp": 0 },
 			"status": "Healthy",
 			"crit": false,
@@ -3222,6 +3580,12 @@
 		"left": {
 			"species": "Annihilape",
 			"setName": "Scarf Offense",
+			"set": {
+				"sps": { "hp": 2, "at": 32, "df": 0, "sa": 0, "sd": 0, "sp": 32 },
+				"nature": "Jolly",
+				"item": "Choice Scarf",
+				"moves": ["Shadow Claw", "Close Combat", "U-turn", "Rock Slide"]
+			},
 			"boosts": { "at": 4, "df": 0, "sa": 0, "sd": 0, "sp": -5 },
 			"status": "Paralyzed",
 			"crit": true,
@@ -3230,6 +3594,12 @@
 		"right": {
 			"species": "Garchomp",
 			"setName": "Mega for Both Offense and Bulk",
+			"set": {
+				"sps": { "hp": 22, "at": 21, "df": 3, "sa": 0, "sd": 1, "sp": 19 },
+				"nature": "Adamant",
+				"item": "Garchompite",
+				"moves": ["Earthquake", "Dragon Claw", "Rock Slide", "Stomping Tantrum"]
+			},
 			"boosts": { "at": 0, "df": 0, "sa": 0, "sd": 0, "sp": 0 },
 			"status": "Frozen",
 			"crit": false,
@@ -3333,6 +3703,12 @@
 		"left": {
 			"species": "Sneasler",
 			"setName": "Offensive White Herb Unburden",
+			"set": {
+				"sps": { "hp": 2, "at": 32, "df": 0, "sa": 0, "sd": 0, "sp": 32 },
+				"nature": "Jolly",
+				"item": "White Herb",
+				"moves": ["Close Combat", "Dire Claw", "Fake Out", "Rock Slide"]
+			},
 			"boosts": { "at": 0, "df": 0, "sa": 0, "sd": 0, "sp": 0 },
 			"status": "Frozen",
 			"crit": true,
@@ -3341,6 +3717,12 @@
 		"right": {
 			"species": "Garchomp",
 			"setName": "Max Speed LOrb",
+			"set": {
+				"sps": { "hp": 2, "at": 32, "df": 0, "sa": 0, "sd": 0, "sp": 32 },
+				"nature": "Jolly",
+				"item": "Life Orb",
+				"moves": ["Earthquake", "Dragon Claw", "Rock Slide", "Stomping Tantrum"]
+			},
 			"boosts": { "at": 6, "df": 0, "sa": 0, "sd": 0, "sp": 0 },
 			"status": "Healthy",
 			"crit": true,
@@ -3444,6 +3826,12 @@
 		"left": {
 			"species": "Gyarados",
 			"setName": "Max Speed DD Mega",
+			"set": {
+				"sps": { "hp": 2, "at": 32, "df": 0, "sa": 0, "sd": 0, "sp": 32 },
+				"nature": "Jolly",
+				"item": "Gyaradosite",
+				"moves": ["Waterfall", "Lash Out", "Earthquake", "Dragon Dance"]
+			},
 			"boosts": { "at": 0, "df": -4, "sa": 0, "sd": 0, "sp": 0 },
 			"status": "Healthy",
 			"crit": true,
@@ -3452,6 +3840,12 @@
 		"right": {
 			"species": "Sceptile",
 			"setName": "Offense Mega",
+			"set": {
+				"sps": { "hp": 2, "at": 0, "df": 0, "sa": 32, "sd": 0, "sp": 32 },
+				"nature": "Timid",
+				"item": "Sceptilite",
+				"moves": ["Leaf Storm", "Dragon Pulse", "Earth Power", "Energy Ball"]
+			},
 			"boosts": { "at": 0, "df": 0, "sa": 0, "sd": 0, "sp": 0 },
 			"status": "Frozen",
 			"crit": false,

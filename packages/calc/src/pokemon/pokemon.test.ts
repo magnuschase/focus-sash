@@ -22,6 +22,18 @@ describe('pokemonFromSet', () => {
 		expect(pokemon.base.sa).toBe(159);
 	});
 
+	it('mega evolves the Pokémon of Regulation M-D', () => {
+		expect(pokemonFromSet('Heatran', { item: 'Heatranite' })).toMatchObject({
+			forme: 'Mega Heatran',
+			ability: 'Water Compaction',
+		});
+		expect(pokemonFromSet('Tatsugiri-Droopy', { item: 'Tatsugirinite' })).toMatchObject({
+			forme: 'Mega Tatsugiri',
+			ability: 'Special Order',
+			item: 'Tatsugirinite',
+		});
+	});
+
 	it('leaves out what the format does not have', () => {
 		const pokemon = pokemonFromSet('Garchomp', {
 			item: 'Not An Item',
@@ -52,6 +64,9 @@ describe('findSpecies', () => {
 		['Sirfetch’d', "Sirfetch'd"],
 		['Palafin-Hero', 'Palafin'],
 		['Ninetales-Alola', 'Ninetales-Alola'],
+		['Heatran-Mega', 'Heatran'],
+		['Tatsugiri', 'Tatsugiri-Curly'],
+		['Tatsugiri-Droopy-Mega', 'Tatsugiri-Droopy'],
 	])('finds %s', (name, species) => {
 		expect(findSpecies(name)).toBe(species);
 	});
@@ -73,8 +88,17 @@ describe('spriteIdOf', () => {
 		['Lycanroc-Midday', 'lycanroc'],
 		['Aegislash-Shield', 'aegislash'],
 		['Mega Meowstic', 'meowstic-mmega'],
+		['Porygon-Z', 'porygonz'],
+		['Tatsugiri-Curly', 'tatsugiri'],
 	])('names the sprite of %s', (forme, spriteId) => {
 		expect(spriteIdOf(forme)).toBe(spriteId);
+	});
+
+	it.each([
+		['Mega Tatsugiri', 'Tatsugiri-Droopy', 'tatsugiri-droopymega'],
+		['Mega Meowstic', 'Meowstic-F', 'meowstic-fmega'],
+	])('names the sprite of %s from %s', (forme, species, spriteId) => {
+		expect(spriteIdOf(forme, species)).toBe(spriteId);
 	});
 });
 

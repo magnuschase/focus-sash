@@ -81,6 +81,8 @@ export const toEngineField = ({
 				curse[index],
 				binding[index],
 				aquaRing[index],
+				NEITHER[index],
+				NEITHER[index],
 				NEITHER[index]
 			) as unknown as { isLeechSeed: boolean },
 	};

@@ -91,6 +91,6 @@
 	"Magearnite": "Magearna",
 	"Scovillainite": "Scovillain",
 	"Baxcalibrite": "Baxcalibur",
-	"Tatsugirinite": "Tatsugiri",
+	"Tatsugirinite": ["Tatsugiri-Curly", "Tatsugiri-Droopy", "Tatsugiri-Stretchy", "Tatsugiri"],
 	"Glimmoranite": "Glimmora"
 }

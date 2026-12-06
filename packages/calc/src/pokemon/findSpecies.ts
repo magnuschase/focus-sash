@@ -4,6 +4,7 @@ import { POKEDEX } from '../dex/POKEDEX';
 const ALIASES: Record<string, string> = {
 	Gourgeist: 'Gourgeist-Average',
 	Lycanroc: 'Lycanroc-Midday',
+	Tatsugiri: 'Tatsugiri-Curly',
 };
 
 /** The species for a name from the app's dex, or null when Champions does not have it. */

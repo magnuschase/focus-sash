@@ -114,6 +114,9 @@ function buildDescription(description) {
     if (description.isFlowerGiftAtk) {
         output += "Flower Gift ";
     }
+    if (description.isFlashFireChamps) {
+        output += "Flash Fire Boost ";
+    }
     if (description.meFirst) {
         output += "Me First ";
     }
@@ -367,7 +370,7 @@ function getFinalSpeed(pokemon, weather, tailwind, swamp, terrain) {
     {
         otherSpeedMods *= 1.5;
     } //e. Slow Start
-    else if (pokemon.ability === "Slow Start")
+    else if (pokemon.ability === "Slow Start" && pokemon.abilityOn)
     {
         otherSpeedMods *= 0.5;
     } //f. 2x Abilities
@@ -593,7 +596,7 @@ function checkSupersweetSyrup(source, target) {
             target.boosts[AT] = Math.min(6, target.boosts[AT] + 2);
         }
         else if (target.ability === "Competitive") {
-            target.boosts[AT] = Math.min(6, target.boosts[SA] + 2);
+            target.boosts[SA] = Math.min(6, target.boosts[SA] + 2);
         }
     }
 }
@@ -639,6 +642,9 @@ function checkSwordShield(pokemon) {
     }
     else if (pokemon.ability === "Dauntless Shield" && (gen !== 9 || pokemon.abilityOn)) {
         pokemon.boosts[DF] = Math.min(6, pokemon.boosts[DF] + 1);
+    }
+    else if (pokemon.ability === "Special Order") {
+        pokemon.boosts[SA] = Math.min(6, pokemon.boosts[SA] + 1);
     }
 }
 
@@ -723,7 +729,7 @@ function checkEmbodyAspect(pokemon) {
 
 //If we play VGC on a game with Ash Greninja I should just delete this function
 function checkBattleBond(pokemon) {
-    if (pokemon.ability === 'Battle Bond' && pokemon.abilityOn && gen == 9) {
+    if (pokemon.ability === 'Battle Bond' && pokemon.abilityOn && gen >= 9) {
         pokemon.boosts[AT] = Math.min(6, pokemon.boosts[AT] + 1);
         pokemon.boosts[SA] = Math.min(6, pokemon.boosts[SA] + 1);
         pokemon.boosts[SP] = Math.min(6, pokemon.boosts[SP] + 1);
@@ -1189,7 +1195,7 @@ function immunityChecks(move, attacker, defender, field, description, defAbility
         description.defenderAbility = defAbility;
         return { "damage": [0], "description": buildDescription(description) };
     }
-    if (move.name === "Fling" && cantFlingItem(attacker.item, attacker.name, defAbility)) {
+    if (move.name === "Fling" && cantFlingItem(attacker.item, attacker.name, defAbility, attacker.ability)) {
         description.attackerItem = attacker.item;
         return { "damage": [0], "description": buildDescription(description) };
     }
@@ -1408,11 +1414,11 @@ function basePowerFunc(move, description, turnOrder, attacker, defender, field, 
         //c.iii. Crush Grip, Wring Out, Hard Press
         case "Crush Grip":
         case "Wring Out":
-            basePower = Math.floor(pokeRound(120 * 100 * Math.floor(defender.curHP * 0x1000 / defender.maxHP) / 0x1000) / 100);
+            basePower = Math.max(1, Math.floor(pokeRound(120 * 100 * Math.floor(defender.curHP * 0x1000 / defender.maxHP) / 0x1000) / 100));
             description.moveBP = basePower;
             break;
         case "Hard Press":
-            basePower = Math.floor(pokeRound(100 * 100 * Math.floor(defender.curHP * 0x1000 / defender.maxHP) / 0x1000) / 100);
+            basePower = Math.max(1, Math.floor(pokeRound(100 * 100 * Math.floor(defender.curHP * 0x1000 / defender.maxHP) / 0x1000) / 100));
             description.moveBP = basePower;
             break;
 
@@ -1712,11 +1718,16 @@ function calcBPMods(attacker, defender, field, move, description, ateIzeBoosted,
     //g. 1.5x Abilities (Technician, Flare Boost, Toxic Boost, Strong Jaw, Mega Launcher, Steely Spirit)
     if ((attacker.ability === "Technician" && tempBP <= 60) ||
         (attacker.ability === "Flare Boost" && attacker.status === "Burned" && move.category === "Special") ||
-        (attacker.ability === "Toxic Boost" && (attacker.status === "Poisoned" || attacker.status === "Badly Poisoned") && move.category === "Physical") ||
+        (attacker.ability === "Toxic Boost" && (attacker.status === "Poisoned" || attacker.status === "Badly Poisoned") && move.category === "Physical" && gen < 10) ||
         (attacker.ability === "Mega Launcher" && move.isPulse) ||
         (attacker.ability === "Strong Jaw" && move.isBite) ||
         (attacker.ability === "Steely Spirit" && move.type === "Steel")) {
         bpMods.push(0x1800);
+        description.attackerAbility = attacker.ability;
+    }
+    //g.i. 2x Abilities (Toxic Boost Champions)
+    if (attacker.ability === "Toxic Boost" && (attacker.status === "Poisoned" || attacker.status === "Badly Poisoned") && move.category === "Physical" && gen == 10) {
+        bpMods.push(0x2000);
         description.attackerAbility = attacker.ability;
     }
 
@@ -1915,6 +1926,9 @@ function calcAttack(move, attacker, defender, description, isCritical, defAbilit
         attack = attackSource.rawStats[attackStat];
         description.defenderAbility = defAbility;
         description.attackBoost = attackSource.boosts[attackStat];
+        if (isMidMoveAtkBoost) {
+            attacker.boosts[attackStat] -= (1 * isContrary);
+        }
     }
     else if (isMidMoveAtkBoost) {
         description.attackBoost = attacker.boosts[attackStat];
@@ -1987,6 +2001,11 @@ function calcAtMods(move, attacker, defAbility, description, field) {
         description.isFlowerGiftAtk = true;
         description.weather = field.weather;
     }
+    //d.i. Flash Fire (Champions)
+    if (gen == 10 && field.isFlashFireChamps && !(attacker.ability === "Flash Fire" && attacker.abilityOn) && move.type === "Fire") {
+        atMods.push(0x1800);
+        description.isFlashFireChamps = true;
+    }
     //d. 1.5x Offensive Abilities
     if ((attacker.ability === "Guts" && attacker.status !== "Healthy" && move.category === "Physical")
         || (attacker.ability === "Overgrow" && attacker.curHP <= attacker.maxHP / 3 && move.type === "Grass")
@@ -2042,7 +2061,7 @@ function calcAtMods(move, attacker, defAbility, description, field) {
     //i. 2.0x Items
     if ((attacker.item === "Thick Club" && (attacker.name === "Cubone" || attacker.name === "Marowak" || attacker.name === "Marowak-Alola") && move.category === "Physical") ||
         (attacker.item === "Deep Sea Tooth" && attacker.name === "Clamperl" && move.category === "Special") ||
-        (attacker.item === "Light Ball" && (attacker.name === "Pikachu" || attacker.name === "Pikachu-Gmax"))) {
+        (attacker.item === "Light Ball" && attacker.name.includes('Pikachu'))) {
         atMods.push(0x2000);
         description.attackerItem = attacker.item;
     } //j. 1.5x Items
@@ -2203,8 +2222,9 @@ function calcBaseDamage(attacker, basePower, attack, defense) {
 //8. General Damage Mods
 function calcGeneralMods(baseDamage, move, attacker, defender, defAbility, field, description, isCritical, typeEffectiveness, isQuarteredByProtect, hitsPhysical) {
     //a. Spread Move mod
-    if (field.format !== "Singles" && move.isSpread) {
+    if (field.format !== "Singles" && move.isSpread && !field.isSingleTarget) {
         baseDamage = pokeRound(baseDamage * 0xC00 / 0x1000);
+        //description.isSingleTarget = field.isSingleTarget;
     }
     //b. Parental Bond mod
     var childMod = gen >= 7 ? 0x0400 : 0x0800;
@@ -2505,7 +2525,7 @@ function checkAddCalcQualifications(attacker, defender, move, field, hitsPhysica
         resistBerry: false,
         multiscale: false,
         weakArmor: false,
-        parentalBond: attacker.ability === "Parental Bond" && move.hits === 1 && !move.hitRange && (field.format === "Singles" || !move.isSpread),
+        parentalBond: attacker.ability === "Parental Bond" && move.hits === 1 && !move.hitRange && (field.format === "Singles" || !move.isSpread || field.isSingleTarget),
         gooey: false,
         kee: false,
         maranga: false,
@@ -3785,7 +3805,7 @@ function getFlingPower(item) {
         (item === 'Iron Ball' || (item === 'Big Nugget' && gen >= 8) || (gen == 4 && item === 'Klutz Iron Ball') ? 130
             : ['Hard Stone', 'Room Service'].indexOf(item) !== -1 ? 100
                 : item.indexOf('Plate') !== -1 || ['Deep Sea Tooth', 'Thick Club', 'Grip Claw'].indexOf(item) !== -1 ? 90
-                    : (item.indexOf('ite') !== -1 && item == 'Eviolite') || ['Assault Vest', 'Weakness Policy', 'Blunder Policy',
+                    : Object.keys(MEGA_STONE_USER_LOOKUP).includes(item) || ['Assault Vest', 'Weakness Policy', 'Blunder Policy',
                         'Heavy-Duty Boots', 'Quick Claw', 'Razor Claw', 'Safety Goggles'].indexOf(item) !== -1 ? 80
                         : ['Poison Barb', 'Dragon Fang', 'Power Anklet', 'Power Band', 'Power Belt', 'Power Bracer', 'Power Lens',
                             'Power Weight', 'Burn Drive', 'Chill Drive', 'Douse Drive', 'Shock Drive'].indexOf(item) !== -1 ? 70
@@ -3798,7 +3818,7 @@ function getFlingPower(item) {
                                             'Razor Fang', 'Soul Dew', 'Spell Tag', 'Toxic Orb', 'Twisted Spoon', 'Absorb Bulb', 'Adrenaline Orb',
                                             'Berry Juice', 'Binding Band', 'Eject Button', 'Float Stone', 'Light Clay', 'Luminous Moss',
                                             'Metronome', 'Protective Pads', 'Shell Bell', 'Throat Spray', 'Covert Cloak', 'Loaded Dice',
-                                            'Ability Shield', 'Booster Energy', 'Clear Amulet', 'Punching Glove', 'Big Nugget'].indexOf(item) !== -1 ? 30
+                                            'Ability Shield', 'Booster Energy', 'Clear Amulet', 'Mirror Herb', 'Punching Glove', 'Big Nugget'].indexOf(item) !== -1 ? 30
                                             : 10)
         : isInt;
 }
@@ -3929,7 +3949,8 @@ function getZType(item) {
 }
 
 function canMega(item, species) {
-    return item in MEGA_STONE_USER_LOOKUP && MEGA_STONE_USER_LOOKUP[item].includes(species);
+    return item in MEGA_STONE_USER_LOOKUP && (MEGA_STONE_USER_LOOKUP[item] == species
+        || (Array.isArray(MEGA_STONE_USER_LOOKUP[item]) && MEGA_STONE_USER_LOOKUP[item].includes(species)));
 }
 
 function getSignatureZMove(item, species, move) {
@@ -3939,21 +3960,23 @@ function getSignatureZMove(item, species, move) {
 }
 
 function cantRemoveItem(defItem, defSpecies, terrain) {
-    return defItem === null || defItem === "" || defItem.indexOf("ium Z") !== -1
+    return defItem === null || defItem === "" || defItem.indexOf("ium Z") !== -1 || canMega(defItem, defSpecies)
         || LOCK_ITEM_LOOKUP[defSpecies] === defItem
         || (defSpecies === "Arceus" && defItem.indexOf(" Plate") !== -1)
         || (defSpecies === "Genesect" && defItem.indexOf(" Drive") !== -1)
-        || (defSpecies === "Silvally" && defItem.indexOf(" Memory") !== -1);
+        || (defSpecies === "Silvally" && defItem.indexOf(" Memory") !== -1)
+        || (defSpecies === 'Giratina-Origin' && gen >= 9 && defItem === "Griseous Core");
 }
 
-function cantFlingItem(atItem, atSpecies, defAbility) {
-    return atItem === "" || atItem === 'Klutz' || atItem.indexOf(" Gem") !== -1 || atItem.indexOf(" ium Z") !== -1 || ["Red Orb", "Blue Orb", "Rusted Sword", "Rusted Shield"].indexOf(atItem) !== -1
-        || (atSpecies === 'Giratina-Origin' && atItem === "Griseous Orb")
+function cantFlingItem(atItem, atSpecies, defAbility, atAbility) {
+    return atItem === "" || atItem === 'Klutz' || atItem.indexOf(" Gem") !== -1 || atItem.indexOf("ium Z") !== -1 || (atSpecies in LOCK_ITEM_LOOKUP && atItem == LOCK_ITEM_LOOKUP[atSpecies])
+        || (atSpecies === 'Giratina-Origin' && gen >= 9 && atItem === "Griseous Core")
         || (atSpecies === 'Arceus' && atItem.indexOf(" Plate") !== -1)
         || (atSpecies === 'Genesect' && atItem.indexOf(" Drive") !== -1)
         || (atSpecies === 'Silvally' && atItem.indexOf(" Memory") !== -1)
         || canMega(atItem, atSpecies)
-        || (["As One", "Unnerve"].indexOf(defAbility) !== -1 && atItem.indexOf(" Berry") !== -1);
+        || (["As One", "Unnerve"].indexOf(defAbility) !== -1 && atItem.indexOf(" Berry") !== -1)
+        || (['Protosynthesis', 'Quark Drive'].includes(atAbility) && atItem == 'Booster Energy');
 }
 
 // From the page: what the results need.
@@ -3966,7 +3989,7 @@ var setHasTypeFunc = function (...types) {
     return false;
 };
 
-function Side(format, terrain, weather, isGravity, isSR, spikes, isReflect, isLightScreen, isForesight, isHelpingHand, isFriendGuard, isBattery, isProtect, isPowerSpot, isSteelySpirit, isNeutralizingGas, isGmaxField, isFlowerGiftSpD, isFlowerGiftAtk, isTailwind, isSaltCure, isAuroraVeil, isSwamp, isSeaFire, isRedItem, isBlueItem, isCharge, isLeechSeed, isIngrain, isCurse, isBinding, isAquaRing, isNightmare) {
+function Side(format, terrain, weather, isGravity, isSR, spikes, isReflect, isLightScreen, isForesight, isHelpingHand, isFriendGuard, isBattery, isProtect, isPowerSpot, isSteelySpirit, isNeutralizingGas, isGmaxField, isFlowerGiftSpD, isFlowerGiftAtk, isTailwind, isSaltCure, isAuroraVeil, isSwamp, isSeaFire, isRedItem, isBlueItem, isCharge, isLeechSeed, isIngrain, isCurse, isBinding, isAquaRing, isNightmare, isFlashFireChamps, isSingleTarget) {
     this.format = format;
     this.terrain = terrain;
     this.weather = weather;
@@ -4000,6 +4023,8 @@ function Side(format, terrain, weather, isGravity, isSR, spikes, isReflect, isLi
     this.isBinding = isBinding;
     this.isAquaRing = isAquaRing;
     this.isNightmare = isNightmare;
+    this.isFlashFireChamps = isFlashFireChamps;
+    this.isSingleTarget = isSingleTarget;
 }
 
 function calcMinMaxDamage(damage, hits) {
@@ -4130,7 +4155,7 @@ function calcUserHP(move, user, target, minDamage, maxDamage, isLeechSeed) {
                 userMaxDamage -= Math.max(1, Math.floor(usedMax / (8 * dynamaxHP)));
             }
         }
-        else if (userItem == "Life Orb" && move.category != "Status") {
+        else if (userItem == "Life Orb" && move.category != "Status" && user.ability != "Magic Guard") {
             userMinDamage += Math.max(1, Math.floor(user.maxHP / (10 * dynamaxHP)));
             userMaxDamage += Math.max(1, Math.floor(user.maxHP / (10 * dynamaxHP)));
         }

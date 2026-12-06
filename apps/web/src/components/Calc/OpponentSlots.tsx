@@ -41,7 +41,7 @@ export const OpponentSlots = ({
 						onClick={() => onPick(value)}
 					>
 						<PokemonSprite
-							spriteId={spriteIdOf(pokemon.forme)}
+							spriteId={spriteIdOf(pokemon.forme, pokemon.species)}
 							name={pokemon.forme}
 							size={SPRITE_SIZE}
 						/>

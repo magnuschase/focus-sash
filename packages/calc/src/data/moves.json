@@ -1746,5 +1746,32 @@
 		"category": "Physical",
 		"makesContact": true,
 		"isPunch": true
-	}
+	},
+	"Conversion": { "type": "Normal", "category": "Status" },
+	"Conversion 2": { "type": "Normal", "category": "Status" },
+	"Luster Purge": {
+		"bp": 95,
+		"type": "Psychic",
+		"category": "Special",
+		"hasSecondaryEffect": true
+	},
+	"Mist Ball": {
+		"bp": 95,
+		"type": "Psychic",
+		"category": "Special",
+		"hasSecondaryEffect": true,
+		"isBullet": true
+	},
+	"Crush Grip": {
+		"bp": 1,
+		"type": "Normal",
+		"category": "Physical",
+		"makesContact": true,
+		"zp": 190
+	},
+	"Magma Storm": { "bp": 100, "type": "Fire", "category": "Special" },
+	"Thunder Cage": { "bp": 80, "type": "Electric", "category": "Special" },
+	"Dragon Energy": { "bp": 150, "type": "Dragon", "category": "Special", "isSpread": true },
+	"Order Up": { "bp": 80, "type": "Dragon", "category": "Physical", "hasSecondaryEffect": true },
+	"Doodle": { "type": "Normal", "category": "Status" }
 }

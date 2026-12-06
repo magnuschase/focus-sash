@@ -193,7 +193,7 @@ export const ShowdownImportForm = ({ onQueued }: { onQueued: (jobId: string) => 
 									? `${formatReplayCount(foundLinks.length)} found. Private replays need the full link, including the password.`
 									: 'Paste as many as you like: a list of links, a chat log or a page. Private replays need the full link, including the password.'
 							}
-							placeholder='https://replay.pokemonshowdown.com/gen9championsvgc2026regmcbo3-…'
+							placeholder='https://replay.pokemonshowdown.com/gen9championsvgc2026regmdbo3-…'
 							rows={8}
 						/>
 					) : (

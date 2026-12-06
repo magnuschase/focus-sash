@@ -4,8 +4,8 @@
 
 **Demo video:** [youtu.be/0XtotGf4Wpg](https://youtu.be/0XtotGf4Wpg), a walk through the main features.
 
-Focus Sash brings together the tools competitive Pokémon VGC players (Pokémon Champions, **Regulation M-C**)
-currently juggle separately:
+Focus Sash brings together the tools competitive Pokémon VGC players (Pokémon Champions, **Regulation M-D**, and
+M-C before it) currently juggle separately:
 
 - Pokémon Showdown replay analysis (a port of the **PASRS** spreadsheet);
 - game notes for Pokémon Champions;
@@ -555,7 +555,7 @@ format above, and a `409` names the business rules it can break.
 | `GET`                      | `/api/v1/species/:id`                                    | signed in | one species with its abilities, `404 SPECIES_NOT_FOUND`                                                                             |
 | `GET`                      | `/api/v1/items?page&pageSize&q&megaStone&champions`      | signed in | held items by name (prefix matches first), with the mega form a stone unlocks; `champions` for those Pokémon Champions has          |
 | `GET`                      | `/api/v1/moves?page&pageSize&q`                          | signed in | moves by name (prefix matches first), with type and category                                                                        |
-| `GET`                      | `/api/v1/formats`                                        | signed in | one format per regulation (Reg M-C, Reg M-B) with its Showdown ladders                                                              |
+| `GET`                      | `/api/v1/formats`                                        | signed in | one format per regulation, newest first (Reg M-D, M-C, M-B), with its Showdown ladders                                              |
 | `POST`                     | `/api/v1/admin/dex/sync`                                 | ADMIN     | re-imports species, held items and moves from Pokémon Showdown (the worker also does it weekly)                                     |
 | `GET`                      | `/api/v1/teams?page&pageSize&q&formatId&includeArchived` | signed in | the user's teams (active first) with members, sprites and item icons                                                                |
 | `POST`                     | `/api/v1/teams/parse`                                    | signed in | read a pokepast.es link or export text without saving a team (an opponent's sheet for match notes)                                  |

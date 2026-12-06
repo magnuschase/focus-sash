@@ -124,12 +124,18 @@ describe('dex (integration)', () => {
 		await app?.close();
 	});
 
-	it('lists one format per regulation, with its Showdown ladders', async () => {
+	it('lists one format per regulation, newest first, with its Showdown ladders', async () => {
 		const response = await request(server).get('/api/v1/formats').set('Cookie', userCookie);
 
 		expect(response.status).toBe(200);
 		const formats = response.body as Format[];
-		expect(formats.map((format) => format.regulation).sort()).toEqual(['M-B', 'M-C']);
+		expect(formats.map((format) => format.regulation)).toEqual(['M-D', 'M-C', 'M-B']);
+		expect(formats.find((format) => format.regulation === 'M-D')).toMatchObject({
+			id: 'gen9championsvgc2026regmd',
+			name: '[Gen 9 Champions] VGC 2026 Reg M-D',
+			showdownIds: ['gen9championsvgc2026regmd', 'gen9championsvgc2026regmdbo3'],
+			isActive: true,
+		});
 		expect(formats.find((format) => format.regulation === 'M-C')).toMatchObject({
 			id: 'gen9championsvgc2026regmc',
 			showdownIds: ['gen9championsvgc2026regmc', 'gen9championsvgc2026regmcbo3'],

@@ -99,8 +99,12 @@ export class DexRepository implements IDexRepository {
 		return { items: rows, total: totals[0]?.total ?? 0 };
 	}
 
+	/** Active ones first, each lot newest regulation first, so pickers start with the current one. */
 	findFormats() {
-		return this.db.select().from(formats).orderBy(desc(formats.isActive), asc(formats.name));
+		return this.db
+			.select()
+			.from(formats)
+			.orderBy(desc(formats.isActive), desc(formats.regulation), asc(formats.name));
 	}
 
 	async countSpecies() {

@@ -122,8 +122,8 @@ export class TeamsController {
 
 	/**
 	 * Uploads the team's paste to pokepast.es as a closed team sheet (every set in full; it becomes
-	 * the team's link) or an open one (without natures, Stat Points and IVs). 502 when pokepast.es
-	 * does not take it.
+	 * the team's link) or an open one (without Stat Points and IVs). 502 when pokepast.es does not
+	 * take it.
 	 */
 	@Post(':id/pokepaste')
 	@ApiConflict('TEAM_HAS_NO_PASTE')

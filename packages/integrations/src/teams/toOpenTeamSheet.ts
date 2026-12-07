@@ -6,8 +6,8 @@ const MAX_IVS = { hp: 31, atk: 31, def: 31, spa: 31, spd: 31, spe: 31 };
 
 /**
  * The paste as an open team sheet, what an opponent may see of it: every Pokémon keeps its item,
- * ability, level and moves, and loses its nature, Stat Points (EVs) and IVs. It comes back in
- * Showdown's export format.
+ * ability, level, nature (its stat alignment, which Champions shows) and moves, and loses its Stat
+ * Points (EVs) and IVs. It comes back in Showdown's export format.
  */
 export const toOpenTeamSheet = (text: string): string => {
 	const team = Teams.importTeam(text);
@@ -15,8 +15,8 @@ export const toOpenTeamSheet = (text: string): string => {
 		throw new PasteParseError('The paste has no Pokémon');
 	}
 	team.team.forEach((set) => {
-		// Empty lines are left out of the export.
-		Object.assign(set, { nature: '', evs: { ...NO_EVS }, ivs: { ...MAX_IVS } });
+		// The export leaves out the line of an empty spread and of perfect IVs.
+		Object.assign(set, { evs: { ...NO_EVS }, ivs: { ...MAX_IVS } });
 	});
 	return team.export();
 };

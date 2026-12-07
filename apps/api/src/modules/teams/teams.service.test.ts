@@ -312,7 +312,8 @@ describe('TeamsService.uploadPaste', () => {
 		const upload = pasteUploader.mock.calls[0]?.[0];
 		expect(upload).toMatchObject({ title: 'Sun (OTS)', author: 'ash' });
 		expect(upload?.paste).toContain('Incineroar @ Sitrus Berry');
-		expect(upload?.paste).not.toMatch(/EVs:|Nature/);
+		expect(upload?.paste).toContain('Careful Nature');
+		expect(upload?.paste).not.toContain('EVs:');
 		expect((await service.get('u1', team.id)).pasteUrl).toBeNull();
 	});
 

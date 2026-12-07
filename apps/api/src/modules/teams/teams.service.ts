@@ -189,7 +189,7 @@ export class TeamsService {
 	/**
 	 * Uploads the team's paste to pokepast.es. A closed team sheet has every set as it is now and
 	 * becomes the team's link, so the VS Recorder export carries the changed sets too. An open one,
-	 * without natures, Stat Points and IVs, is for opponents and leaves the team's link as it was.
+	 * without Stat Points and IVs, is for opponents and leaves the team's link as it was.
 	 */
 	async uploadPaste(
 		userId: string,

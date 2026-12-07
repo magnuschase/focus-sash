@@ -1,6 +1,6 @@
 /**
  * How much of a team a paste shows: a closed team sheet has every set in full, an open one leaves
- * out natures, Stat Points and IVs (what an opponent may see at an event).
+ * out Stat Points and IVs (an opponent may see the rest at an event, stat alignments included).
  */
 export const TEAM_SHEET = {
 	Closed: 'closed',

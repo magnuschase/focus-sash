@@ -105,8 +105,8 @@ const AboutPage = () => (
 			Showdown export text or paste another one over it; <strong>Copy team</strong> copies it in
 			that format. Once you change a set, the settings say the team has changed since its paste, and
 			one click uploads the sets as a new paste that becomes the team&apos;s link.{' '}
-			<strong>Upload to PokePaste</strong> also makes an open team sheet, without natures, Stat
-			Points or IVs, for your opponents.
+			<strong>Upload to PokePaste</strong> also makes an open team sheet, without Stat Points or
+			IVs, for your opponents.
 		</p>
 
 		<h2>Note a match</h2>

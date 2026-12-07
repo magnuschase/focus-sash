@@ -311,7 +311,8 @@ describe('teams (integration)', () => {
 			notes: `Format: ${FORMAT}`,
 		});
 		expect(sheet?.paste).toContain('Rillaboom @ Sitrus Berry');
-		expect(sheet?.paste).not.toMatch(/EVs:|Nature/);
+		expect(sheet?.paste).toContain('Adamant Nature');
+		expect(sheet?.paste).not.toContain('EVs:');
 		const unchanged = await request(server)
 			.get(`/api/v1/teams/${goodstuffs.id}`)
 			.set('Cookie', ash);

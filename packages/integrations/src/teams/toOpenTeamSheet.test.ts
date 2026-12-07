@@ -22,21 +22,25 @@ const PASTE = [
 ].join('\n');
 
 describe('toOpenTeamSheet', () => {
-	it('hides every nature, spread and IV, and keeps the rest of each set', () => {
+	it('hides every spread and IV, and keeps the rest of each set with its nature', () => {
 		const text = toOpenTeamSheet(PASTE);
 
-		expect(text).not.toMatch(/EVs:|IVs:|Nature/);
+		expect(text).not.toMatch(/EVs:|IVs:/);
 		const [glimmora, incineroar] = parseTeamPaste(text);
 		expect(glimmora).toMatchObject({
 			nickname: 'Glimmy',
 			item: 'Focus Sash',
 			ability: 'Toxic Debris',
-			nature: null,
+			nature: 'Timid',
 			evs: null,
 			ivs: null,
 			moves: ['Power Gem', 'Sludge Bomb'],
 		});
-		expect(incineroar).toMatchObject({ item: 'Sitrus Berry', moves: ['Fake Out', 'Parting Shot'] });
+		expect(incineroar).toMatchObject({
+			item: 'Sitrus Berry',
+			nature: 'Careful',
+			moves: ['Fake Out', 'Parting Shot'],
+		});
 		expect(text).toContain('Level: 50');
 	});
 

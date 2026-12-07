@@ -39,7 +39,7 @@ const SHEET_OPTIONS = [
 const SHEET_DESCRIPTION: Record<TeamSheet, string> = {
 	closed:
 		'Every set in full, with natures, Stat Points and IVs. The team will link to the new paste, and so will its VS Recorder export.',
-	open: 'What opponents may see: items, abilities and moves, without natures, Stat Points or IVs. The team keeps its link.',
+	open: 'What opponents may see: items, abilities, natures and moves, without Stat Points or IVs. The team keeps its link.',
 };
 
 /** The paste an upload made, and which sheet it is. */

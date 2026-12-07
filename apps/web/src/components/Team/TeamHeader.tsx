@@ -3,7 +3,7 @@
 import { PLAYER_PLATFORM, TEAM_FIT, type Team } from '@focus-sash/contracts';
 import { useAliases, useFormats, useMatches, useTeamOverview } from '@focus-sash/hooks';
 import { Button, Card, CardTitle, TeamStrip } from '@focus-sash/ui';
-import { FileDown, NotebookPen, Plus } from 'lucide-react';
+import { FileDown, NotebookPen, Plus, Printer } from 'lucide-react';
 import Link from 'next/link';
 import { formatGameCount } from '@/lib/formatGameCount';
 import { formatPercent } from '@/lib/formatPercent';
@@ -53,6 +53,12 @@ export const TeamHeader = ({ team }: { team: Team }) => {
 						<Link href={`/teams/${team.id}/matches/new`}>
 							<NotebookPen aria-hidden />
 							Add a note
+						</Link>
+					</Button>
+					<Button asChild variant='outline' size='sm'>
+						<Link href={`/teamsheet?teamId=${team.id}`}>
+							<Printer aria-hidden />
+							Team sheet
 						</Link>
 					</Button>
 					<TeamExportDialog team={team}>

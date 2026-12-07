@@ -33,6 +33,8 @@ M-C before it) currently juggle separately:
 - **Damage calculator** for Pokémon Champions: Stat Points, mega evolutions, sample sets and the field, started from
   your active team, with six slots for the opponent's team (import a paste, save and delete Pokémon). Each game of the
   notebook and each planned team open it on that match-up, and a result can be saved to its notes.
+- **Team sheets for paper tournaments**: the official Play! Pokémon team list as a PDF, filled in from a team or a
+  paste with its stats worked out, one page for staff and one for opponents.
 - **Team files**: export and import a team with everything noted about it; VS Recorder's format both ways.
 - **Installable, and offline for what you saw**: add it to a phone's home screen; pages you opened open without a
   network, with what they showed then (kept on the device until you sign out).

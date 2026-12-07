@@ -109,6 +109,14 @@ const AboutPage = () => (
 			IVs, for your opponents.
 		</p>
 
+		<h2>Print a team sheet</h2>
+		<p>
+			For a tournament on paper, <strong>Team sheet</strong> at the top of a team fills in the
+			official Play! Pokémon team list as a PDF: a page for staff, with every stat, and one for your
+			opponents. The <Link href='/teamsheet'>team sheet page</Link> takes a pasted team too. Check
+			the sheet against your team in the game before you hand it in.
+		</p>
+
 		<h2>Note a match</h2>
 		<p>
 			In the matches tab of a team, add a note for a set you played. Record the opposing six, what

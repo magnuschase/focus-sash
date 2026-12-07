@@ -90,6 +90,12 @@ const PrivacyPage = () => (
 				background follows your mouse. These stay on your device.
 			</li>
 			<li>
+				Once you download a team sheet, local storage also keeps the player details you put on it
+				(such as your name, Player ID and date of birth) for the next one. The sheet is made in your
+				browser, so they are never sent to us, and they are deleted when you sign out, when your
+				session ends and when the sign-in page opens.
+			</li>
+			<li>
 				So that it opens without a network, your browser keeps a copy of what you last saw while
 				signed in (in IndexedDB) and of the pages you opened (in the cache of the site&apos;s
 				service worker). This copy is never sent anywhere. It is deleted when you sign out, when

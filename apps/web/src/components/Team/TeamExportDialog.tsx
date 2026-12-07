@@ -23,6 +23,7 @@ import {
 import { Copy, Download } from 'lucide-react';
 import { useState, type ReactNode } from 'react';
 import { MATCH_SOURCE_LABEL } from '@/lib/matchSourceLabel';
+import { saveFile } from '@/lib/saveFile';
 
 const FORMAT = { App: 'focus-sash', VsRecorder: 'vs-recorder' } as const;
 type ExportFormat = (typeof FORMAT)[keyof typeof FORMAT];
@@ -33,16 +34,6 @@ const FORMAT_OPTIONS = [
 ];
 
 const plural = (count: number, one: string, many: string) => `${count} ${count === 1 ? one : many}`;
-
-/** Saves text as a file in the browser's downloads. */
-const saveFile = (name: string, text: string) => {
-	const url = URL.createObjectURL(new Blob([text], { type: 'application/json' }));
-	const link = document.createElement('a');
-	link.href = url;
-	link.download = name;
-	link.click();
-	URL.revokeObjectURL(url);
-};
 
 /** What a team file holds: its matches by source, tournaments, planned teams and archetypes. */
 const TeamFileSummary = ({ file }: { file: TeamFile }) => (
@@ -157,7 +148,9 @@ export const TeamExportDialog = ({ team, children }: { team: Team; children: Rea
 					<Button
 						variant='primary'
 						disabled={!json}
-						onClick={() => json && saveFile(fileName, json)}
+						onClick={() =>
+							json && saveFile(fileName, new Blob([json], { type: 'application/json' }))
+						}
 					>
 						<Download aria-hidden />
 						Download

@@ -16,17 +16,22 @@ import { useState } from 'react';
 const PASTE_LINK = /^https?:\/\/pokepast\.es\/\S+$/;
 
 /**
- * Fills their six from a pokepast.es link or Showdown export text (e.g. their open team sheet):
- * species, items, abilities, natures and moves. `onImport` also gets the link, if it was one.
+ * Reads a six from a pokepast.es link or Showdown export text, by default the opponent's (e.g.
+ * their open team sheet): species, items, abilities, natures and moves. `onImport` also gets the
+ * link, if it was one.
  */
 export const PasteImportButton = ({
 	id,
 	label = 'Import pokepaste',
+	textLabel = 'Their team: a pokepast.es link or the export text',
+	submitLabel = 'Fill the opponent team',
 	size,
 	onImport,
 }: {
 	id?: string;
 	label?: string;
+	textLabel?: string;
+	submitLabel?: string;
 	size?: 'sm';
 	onImport: (paste: ParsedPaste, pasteUrl: string | null) => void;
 }) => {
@@ -55,7 +60,7 @@ export const PasteImportButton = ({
 				<TextareaFormField
 					// Its own id: the button may carry the field's, for the label beside it.
 					name={`${id ?? 'opponentPaste'}Text`}
-					label='Their team: a pokepast.es link or the export text'
+					label={textLabel}
 					rows={6}
 					value={text}
 					onChange={setText}
@@ -72,7 +77,7 @@ export const PasteImportButton = ({
 					}}
 				>
 					{parsePaste.isPending && <Spinner className='text-white' />}
-					Fill the opponent team
+					{submitLabel}
 				</Button>
 			</PopoverContent>
 		</Popover>

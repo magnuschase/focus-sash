@@ -9,7 +9,7 @@ export const metadata: Metadata = {
 };
 
 const PrivacyPage = () => (
-	<PublicDocument title='Privacy Policy' updated='15 November 2026'>
+	<PublicDocument title='Privacy Policy' updated='7 December 2026'>
 		<p>
 			This page explains what personal data Focus Sash handles, why, who else receives it and what
 			you can do about it.

@@ -45,7 +45,9 @@ const AboutPage = () => (
 		<h2>Get started</h2>
 		<ol>
 			<li>
-				<Link href='/login'>Create an account</Link> with an e-mail address or Discord.
+				<Link href='/login'>Create an account</Link> with an e-mail address or Discord. An e-mail
+				address has to be confirmed first: open the link we send to it, then sign in. If you forget
+				your password, choose <strong>Forgot password?</strong> when signing in.
 			</li>
 			<li>
 				On the <Link href='/teams'>Teams page</Link>, use <strong>import a team</strong> with a

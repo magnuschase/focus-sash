@@ -53,17 +53,18 @@ Everything below runs on the server, in `~/focus-sash`.
 chmod 600 .env
 ```
 
-| Variable                                     | Value                                                                            |
-| -------------------------------------------- | -------------------------------------------------------------------------------- |
-| `COMPOSE_FILE`                               | `docker-compose.yml:docker-compose.prod.yml` (uncomment it)                      |
-| `IMAGE_REPOSITORY`                           | `ghcr.io/<owner>/<repo>`, in lowercase                                           |
-| `IMAGE_TAG`                                  | `latest`, or a tag from the rollback section                                     |
-| `WEB_PUBLISH`                                | `80` behind the Cloudflare proxy; leave it out for a tunnel                      |
-| `COMPOSE_PROFILES`, `TUNNEL_TOKEN`           | for a tunnel only: `tunnel`, and the token from step 2                           |
-| `POSTGRES_PASSWORD`, `RABBITMQ_PASSWORD`     | `openssl rand -hex 24` (hex, because they go into connection URLs)               |
-| `BETTER_AUTH_SECRET`                         | `openssl rand -base64 32`                                                        |
-| `BETTER_AUTH_URL`, `WEB_ORIGIN`              | `https://focus.example.com`                                                      |
-| `DISCORD_CLIENT_ID`, `DISCORD_CLIENT_SECRET` | optional; add the redirect `https://focus.example.com/api/auth/callback/discord` |
+| Variable                                               | Value                                                                            |
+| ------------------------------------------------------ | -------------------------------------------------------------------------------- |
+| `COMPOSE_FILE`                                         | `docker-compose.yml:docker-compose.prod.yml` (uncomment it)                      |
+| `IMAGE_REPOSITORY`                                     | `ghcr.io/<owner>/<repo>`, in lowercase                                           |
+| `IMAGE_TAG`                                            | `latest`, or a tag from the rollback section                                     |
+| `WEB_PUBLISH`                                          | `80` behind the Cloudflare proxy; leave it out for a tunnel                      |
+| `COMPOSE_PROFILES`, `TUNNEL_TOKEN`                     | for a tunnel only: `tunnel`, and the token from step 2                           |
+| `POSTGRES_PASSWORD`, `RABBITMQ_PASSWORD`               | `openssl rand -hex 24` (hex, because they go into connection URLs)               |
+| `BETTER_AUTH_SECRET`                                   | `openssl rand -base64 32`                                                        |
+| `BETTER_AUTH_URL`, `WEB_ORIGIN`                        | `https://focus.example.com`                                                      |
+| `SMTP_HOST`, `SMTP_USER`, `SMTP_PASSWORD`, `MAIL_FROM` | the mail server, see [E-mail](#e-mail)                                           |
+| `DISCORD_CLIENT_ID`, `DISCORD_CLIENT_SECRET`           | optional; add the redirect `https://focus.example.com/api/auth/callback/discord` |
 
 The API and worker get their `DATABASE_URL` and `RABBITMQ_URL` from Compose, so those two lines can stay as they are.
 
@@ -87,7 +88,7 @@ docker compose up -d --no-build
 docker compose ps
 ```
 
-**7. Create the first admin:** sign up on the site, then run:
+**7. Create the first admin:** sign up on the site, open the link in the confirmation e-mail, then run:
 
 ```bash
 docker compose exec api node dist/scripts/promoteAdmin.js you@example.com
@@ -95,6 +96,29 @@ docker compose exec api node dist/scripts/promoteAdmin.js you@example.com
 
 Then check that you can sign in, that signing out and opening `/teams` lands on `/login` on your domain, and that an
 import's progress updates live. Anyone who finds the site can sign up.
+
+## E-mail
+
+New accounts and password resets need e-mail, so `docker compose` refuses every command without the four settings, the
+backup below included. Any SMTP server with a login works, on port 587 with STARTTLS or, with `SMTP_PORT=465`, TLS from
+the start.
+
+| Variable        | Value                                                                   |
+| --------------- | ----------------------------------------------------------------------- |
+| `SMTP_HOST`     | the server's name, as in its TLS certificate                            |
+| `SMTP_USER`     | the login, usually the whole address                                    |
+| `SMTP_PASSWORD` | in single quotes if it has a `$` or a `#`                               |
+| `MAIL_FROM`     | `Focus Sash <no-reply@focus.example.com>`, an address the login may use |
+
+Check that the server can reach it (this prints `open`):
+
+```bash
+timeout 5 bash -c '</dev/tcp/<smtp-host>/587' && echo open
+```
+
+The sender's domain needs SPF and DKIM records for that mail server, or the e-mails end up in spam. A domain can have
+only one SPF record, so add the mail server to the one it has. The
+[privacy policy](<../apps/web/src/app/(public)/privacy/page.tsx>) names who sends the e-mails.
 
 ## Updating
 
@@ -180,6 +204,12 @@ docker compose up -d --no-build
 
 ## Notes for Mikrus
 
+- Outsider, which comes with the paid plans, can send the e-mails. Activate it in the Mikrus panel, then in its own panel
+  (`https://outsider.mikr.us:2222`) add your domain, create the mailbox, turn on DKIM and copy the DKIM record to your
+  DNS. Use `SMTP_HOST=outsider.mikr.us` with the mailbox's address and password.
+- To keep receiving mail elsewhere (e.g. Cloudflare Email Routing), leave the domain's MX records alone and only add
+  `include:outsider.mikr.us` to its SPF record. Also turn off local mail delivery for the domain in Outsider's panel, or
+  e-mails the app sends to addresses of that domain stay on Outsider.
 - Pick Ubuntu 22.04 or newer. The `chce_dockera.sh` script from Mikrus's NOOBS scripts installs Docker and Compose.
 - The SSH port is 10000 plus the machine's ID.
 - Port 80 is reachable only over IPv6, which is how the Cloudflare proxy connects to the server.

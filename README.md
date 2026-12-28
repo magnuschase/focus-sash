@@ -14,8 +14,9 @@ M-C before it) currently juggle separately:
 
 ## Features
 
-- **Accounts**: e-mail and password or Discord, `USER` and `ADMIN` roles, and an admin panel to search users, change
-  their roles and deactivate accounts. Anyone can delete their own account.
+- **Accounts**: e-mail and password (a confirmed address, password resets by e-mail) or Discord, `USER` and `ADMIN`
+  roles, and an admin panel to search users, change their roles and deactivate accounts. Anyone can delete their own
+  account.
 - **Teams**: import from a pokepast.es link or Showdown export text, change natures and Stat Points later, see what
   changed since the team's paste and upload it again (or as an open team sheet), swap its paste for another link or
   text, your player names on each platform, and a database of species, items and moves synced from Pokémon Showdown.
@@ -168,10 +169,11 @@ docker compose up --build
 - app: http://localhost:3000
 - API docs (Scalar): http://localhost:4000/api/docs, raw document: http://localhost:4000/api/openapi.json
 - RabbitMQ management: http://localhost:15672 (credentials from `.env`)
+- every e-mail the app sends (Mailpit): http://localhost:8025
 
 Migrations run automatically when the `api` container starts (`DB_MIGRATE_ON_BOOT=true`), and the API fills an empty
 dex from Pokémon Showdown when it starts (`DEX_SYNC_ON_BOOT`).
-To create the first admin, sign up in the app and then run:
+To create the first admin, sign up in the app, open the link in the confirmation e-mail and then run:
 
 ```bash
 docker compose exec api node dist/scripts/promoteAdmin.js you@example.com
@@ -182,7 +184,7 @@ docker compose exec api node dist/scripts/promoteAdmin.js you@example.com
 ```bash
 pnpm install
 cp .env.example .env              # and fill in BETTER_AUTH_SECRET
-pnpm infra:up                     # PostgreSQL (5440) + RabbitMQ (5672)
+pnpm infra:up                     # PostgreSQL (5440) + RabbitMQ (5672) + Mailpit (8025)
 pnpm db:migrate
 pnpm dev                          # web :3000, api :4000, worker
 pnpm --filter @focus-sash/api admin:promote you@example.com
@@ -193,12 +195,25 @@ pnpm storybook                    # the UI package's components and tokens, :600
 
 [docs/deploy.md](docs/deploy.md) runs the published images on one server behind Cloudflare.
 
+### E-mail
+
+An account made with an e-mail address cannot sign in until the link sent to it is opened. "Forgot password?" sends a
+link that sets a new password and ends every session. Both answer the same whether or not an address has an account.
+
+- Locally nothing is really sent: without `SMTP_HOST` every e-mail goes to Mailpit, at http://localhost:8025.
+- Production needs `SMTP_HOST`, `SMTP_USER`, `SMTP_PASSWORD` and `MAIL_FROM` and does not start without them (see
+  [docs/deploy.md](docs/deploy.md#e-mail)).
+- Against abuse: in production a visitor gets 10 sign-ups, 10 new links and 10 resets before a 15-minute pause, an
+  address gets at most 3 e-mails of a kind an hour and 8 a day, and the worker deletes accounts left unconfirmed for
+  7 days.
+
 ### Sign-in with Discord (optional)
 
 Create an application in the Discord developer portal, add the redirect
 `<BETTER_AUTH_URL>/api/auth/callback/discord` (locally `http://localhost:3000/api/auth/callback/discord`) and set
 `DISCORD_CLIENT_ID` and `DISCORD_CLIENT_SECRET`; the sign-in page then shows "Continue with Discord". An e-mail that
-already has an account with a password is refused rather than linked, since sign-ups do not verify e-mail addresses.
+already has an account with a password is refused rather than linked, since accounts from before e-mail confirmation
+never proved theirs. So is a new account whose address Discord has not verified.
 
 ## Tests
 
@@ -211,8 +226,9 @@ pnpm test:e2e                        # Playwright: the web app's flows in Chromi
 
 Integration tests start their own PostgreSQL container, so Docker has to be running. The end-to-end tests
 (`apps/e2e`) run against the stack `pnpm dev` serves (`E2E_BASE_URL`, default `http://localhost:3000`), with the
-dex synced; each test signs up users of its own, and a page error left uncaught fails it. In production the API
-limits sign-ups to a few every 10 seconds, so the suite does not run against `docker compose up` as a whole. Install the browser once with `pnpm --filter @focus-sash/e2e exec playwright install chromium`.
+dex synced; each test signs up users of its own, confirmed with the e-mails Mailpit caught (`E2E_MAILPIT_URL`, default
+`http://localhost:8025`), and a page error left uncaught fails it. In production the API limits sign-ups, so the suite
+does not run against `docker compose up` as a whole. Install the browser once with `pnpm --filter @focus-sash/e2e exec playwright install chromium`.
 
 ## Data model (ERD)
 
@@ -273,6 +289,7 @@ erDiagram
     text id PK
     text name
     text email UK
+    boolean email_verified "no sign-in until confirmed"
     text role "user | admin"
     boolean banned
     timestamptz created_at
@@ -622,7 +639,7 @@ format above, and a `409` names the business rules it can break.
 | `GET`                      | `/api/v1/analytics/usage?teamId&source`                  | owner     | how each of the six was brought, led and mega evolved; most played and best lead pairs                                              |
 | `GET`                      | `/api/v1/analytics/matchups?teamId&source`               | owner     | win rate and attendance against every Pokémon the team's opponents had                                                              |
 | `GET`                      | `/api/v1/analytics/moves?teamId&source`                  | owner     | moves the six used, from replay logs, marked when they are not in the paste                                                         |
-| `*`                        | `/api/auth/*`                                            | —         | Better Auth: sign-up, sign-in (e-mail or Discord), sign-out, session (separate source in Scalar)                                    |
+| `*`                        | `/api/auth/*`                                            | —         | Better Auth: sign-up and confirmation, sign-in (e-mail or Discord), password reset, session (separate source in Scalar)             |
 
 ## Repository layout
 

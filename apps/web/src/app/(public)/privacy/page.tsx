@@ -9,7 +9,7 @@ export const metadata: Metadata = {
 };
 
 const PrivacyPage = () => (
-	<PublicDocument title='Privacy Policy' updated='7 December 2026'>
+	<PublicDocument title='Privacy Policy' updated='28 December 2026'>
 		<p>
 			This page explains what personal data Focus Sash handles, why, who else receives it and what
 			you can do about it.
@@ -47,9 +47,10 @@ const PrivacyPage = () => (
 		</ul>
 		<p>
 			Focus Sash has no analytics, advertising or tracking, sends no marketing e-mail and does not
-			sell your data. What you add is not shown to other users. Admins can see your name, e-mail
-			address, role and account status in order to run the site, and the operator can access the
-			database when maintaining it.
+			sell your data. It only e-mails you about your account: to confirm your address, to reset your
+			password, and when someone signs up with an address that already has an account. What you add
+			is not shown to other users. Admins can see your name, e-mail address, role and account status
+			in order to run the site, and the operator can access the database when maintaining it.
 		</p>
 
 		<h2>Why it is used</h2>
@@ -59,8 +60,9 @@ const PrivacyPage = () => (
 				service you signed up for (Article 6(1)(b) GDPR).
 			</li>
 			<li>
-				<strong>Keeping the service secure and recoverable,</strong> through sessions, logs and
-				backups: legitimate interest in protecting the service and your data (Article 6(1)(f) GDPR).
+				<strong>Keeping the service secure and recoverable,</strong> through confirmed e-mail
+				addresses, sessions, logs and backups: legitimate interest in protecting the service and
+				your data (Article 6(1)(f) GDPR).
 			</li>
 			<li>
 				<strong>Showing opponents from what you import:</strong> legitimate interest in letting you
@@ -112,7 +114,9 @@ const PrivacyPage = () => (
 		<h2>Who else receives data</h2>
 		<ul>
 			<li>
-				<strong>Mikrus (mikr.us)</strong> hosts the server and the database in Finland.
+				<strong>Mikrus (mikr.us)</strong> hosts the server and the database in Finland. Its mail
+				server also sends the e-mails about your account, so it handles your e-mail address and what
+				they say.
 			</li>
 			<li>
 				<strong>Cloudflare</strong> sits in front of the site, so all traffic, including your IP
@@ -137,6 +141,10 @@ const PrivacyPage = () => (
 		<ul>
 			<li>
 				<strong>Your account and what you add:</strong> until you delete them or your account.
+			</li>
+			<li>
+				<strong>An account whose e-mail address is never confirmed:</strong> deleted 7 days after
+				the sign-up, at the next daily clean-up.
 			</li>
 			<li>
 				<strong>Sign-in sessions:</strong> until you sign out or delete your account. A session

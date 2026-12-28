@@ -20,6 +20,8 @@ const PAGE_REFRESH_MS = 30 * 60 * 1000;
 /** Code of past deploys is left behind as new deploys come; the oldest goes past this many. */
 const MAX_STATIC_ENTRIES = 400;
 const MAX_PAGES = 100;
+/** Opened from links in e-mails, whose addresses can let someone into an account: never kept. */
+const NEVER_KEPT = ['/confirm-email', '/forgot-password', '/reset-password'];
 
 self.addEventListener('install', (event) => {
 	event.waitUntil(
@@ -194,6 +196,9 @@ self.addEventListener('fetch', (event) => {
 	const url = new URL(request.url);
 	// Other sites (Showdown's sprites) and the API: left to the browser and to the app.
 	if (url.origin !== self.location.origin || url.pathname.startsWith('/api/')) {
+		return;
+	}
+	if (NEVER_KEPT.includes(url.pathname)) {
 		return;
 	}
 	if (request.mode === 'navigate') {

@@ -2,6 +2,10 @@ const MESSAGES = new Map([
 	['BANNED_USER', 'This account has been deactivated.'],
 	['account_not_linked', 'An account with this e-mail already exists. Sign in with your password.'],
 	['email_not_found', 'Discord did not share an e-mail address for this account.'],
+	[
+		'email_not_verified',
+		'Discord has not verified your e-mail address. Verify it there, or sign up with a password.',
+	],
 	['access_denied', 'Discord sign-in was cancelled.'],
 ]);
 

@@ -1,22 +1,19 @@
 'use client';
 
-import { useSignIn, useSignUp } from '@focus-sash/hooks';
-import {
-	Button,
-	Card,
-	InputFormFieldRHF,
-	PasswordInputFormFieldRHF,
-	Spinner,
-} from '@focus-sash/ui';
+import { AUTH_ERROR_CODE, hasAuthErrorCode, useSignIn, useSignUp } from '@focus-sash/hooks';
+import { Button, InputFormFieldRHF, PasswordInputFormFieldRHF, Spinner } from '@focus-sash/ui';
 import { zodResolver } from '@hookform/resolvers/zod';
 import Link from 'next/link';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { useState } from 'react';
 import { FormProvider, useForm } from 'react-hook-form';
 import { discordSignInError } from '@/lib/discordSignInError';
+import { PASSWORD_CHANGED_PARAM } from '@/lib/passwordChangedParam';
 import { createAuthFormSchema, type AuthFormValues } from '@/lib/schemas/auth/authForm.schema';
 import { SESSION_EXPIRED_PARAM } from '@/lib/sessionExpiredParam';
 import { toSafeNextPath } from '@/lib/toSafeNextPath';
+import { AuthCard } from './AuthCard';
+import { CheckInbox } from './CheckInbox';
 import { DiscordSignInButton } from './DiscordSignInButton';
 
 type Mode = 'sign-in' | 'sign-up';
@@ -25,6 +22,8 @@ export const LoginForm = () => {
 	const router = useRouter();
 	const searchParams = useSearchParams();
 	const [mode, setMode] = useState<Mode>('sign-in');
+	/** The address that has to be confirmed before it can sign in. */
+	const [unconfirmed, setUnconfirmed] = useState<{ email: string; isNew: boolean } | null>(null);
 	const signIn = useSignIn();
 	const signUp = useSignUp();
 	const isSignUp = mode === 'sign-up';
@@ -37,14 +36,19 @@ export const LoginForm = () => {
 	});
 
 	const onSubmit = async (values: AuthFormValues) => {
+		const { email, password } = values;
 		try {
 			if (isSignUp) {
-				await signUp.mutateAsync({ ...values, name: values.name ?? '' });
-			} else {
-				await signIn.mutateAsync({ email: values.email, password: values.password });
+				await signUp.mutateAsync({ email, password, name: values.name ?? '' });
+				setUnconfirmed({ email, isNew: true });
+				return;
 			}
-		} catch {
-			// The mutation's hook shows the error.
+			await signIn.mutateAsync({ email, password });
+		} catch (error) {
+			if (hasAuthErrorCode(error, AUTH_ERROR_CODE.EmailNotVerified)) {
+				setUnconfirmed({ email, isNew: false });
+			}
+			// The mutation's hook shows any other error.
 			return;
 		}
 		router.replace(next);
@@ -53,11 +57,28 @@ export const LoginForm = () => {
 
 	const isPending = signIn.isPending || signUp.isPending;
 
+	if (unconfirmed) {
+		return (
+			<CheckInbox
+				{...unconfirmed}
+				onBack={() => {
+					setUnconfirmed(null);
+					setMode('sign-in');
+				}}
+			/>
+		);
+	}
+
 	return (
-		<Card className='w-full max-w-md bg-surface/85 backdrop-blur'>
-			<p className='mb-1 font-sans text-3xl font-semibold tracking-tight'>
-				{isSignUp ? 'create account' : 'sign in'}
-			</p>
+		<AuthCard title={isSignUp ? 'create account' : 'sign in'}>
+			{searchParams.has(PASSWORD_CHANGED_PARAM) && (
+				<p
+					role='status'
+					className='mb-6 rounded-lg border border-accent/40 bg-accent-muted px-4 py-3 text-sm'
+				>
+					Your password has been changed. Sign in with the new one.
+				</p>
+			)}
 			{searchParams.has(SESSION_EXPIRED_PARAM) && (
 				<p
 					role='status'
@@ -96,6 +117,11 @@ export const LoginForm = () => {
 						label='Password'
 						autocomplete={isSignUp ? 'new-password' : 'current-password'}
 					/>
+					{!isSignUp && (
+						<Button asChild variant='link' size='sm' className='-mt-3 self-start px-0'>
+							<Link href='/forgot-password'>Forgot password?</Link>
+						</Button>
+					)}
 
 					<Button type='submit' variant='primary' size='lg' disabled={isPending}>
 						{isPending && <Spinner className='text-white' />}
@@ -124,6 +150,6 @@ export const LoginForm = () => {
 				</Link>{' '}
 				explains how your data is handled.
 			</p>
-		</Card>
+		</AuthCard>
 	);
 };

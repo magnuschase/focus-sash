@@ -3,8 +3,15 @@ import { NextResponse, type NextRequest } from 'next/server';
 import { SESSION_EXPIRED_PARAM } from '@/lib/sessionExpiredParam';
 
 const PUBLIC_PATHS = ['/login'];
-/** Readable by anyone, signed in or not. */
-const OPEN_PATHS = ['/about', '/privacy', '/terms'];
+/** For anyone, signed in or not; the links in e-mails can be opened in a browser that is signed in. */
+const OPEN_PATHS = [
+	'/about',
+	'/privacy',
+	'/terms',
+	'/confirm-email',
+	'/forgot-password',
+	'/reset-password',
+];
 
 /**
  * Cheap, optimistic check (cookie presence only). The API validates the session on every request,

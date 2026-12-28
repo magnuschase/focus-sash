@@ -1,4 +1,4 @@
-import { useMutation, useQueryClient } from '@tanstack/react-query';
+import { useMutation } from '@tanstack/react-query';
 import { authClient } from '../auth/authClient';
 import { unwrapAuthResult } from '../auth/unwrapAuthResult';
 import { notifyError } from '../api/notifyError';
@@ -9,12 +9,10 @@ export interface ISignUpInput {
 	password: string;
 }
 
-export const useSignUp = () => {
-	const queryClient = useQueryClient();
-	return useMutation({
+/** Creates an account, which can sign in once the link e-mailed to it is opened. */
+export const useSignUp = () =>
+	useMutation({
 		mutationFn: async (input: ISignUpInput) =>
 			unwrapAuthResult(await authClient.signUp.email(input)),
-		onSuccess: () => queryClient.invalidateQueries(),
 		onError: notifyError,
 	});
-};

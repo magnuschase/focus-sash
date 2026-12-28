@@ -1,0 +1,21 @@
+@import 'tailwindcss';
+@import '../../../packages/ui/src/globals.css';
+@source '../../web/src';
+@source './';
+
+/* Time only moves with the frame: what a page animates on its own would flicker between frames. */
+.app-window *,
+.app-window *::before,
+.app-window *::after {
+	animation: none !important;
+	transition: none !important;
+	caret-color: transparent !important;
+}
+
+/* The square grid behind the app's pages, still. */
+.square-grid {
+	background-image:
+		linear-gradient(to right, #1d1d23 1px, transparent 1px),
+		linear-gradient(to bottom, #1d1d23 1px, transparent 1px);
+	background-size: 44px 44px;
+}

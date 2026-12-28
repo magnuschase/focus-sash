@@ -11,3 +11,4 @@ packages/calc/src/engine
 packages/calc/src/data
 packages/calc/fixtures
 packages/ui/src/react-bits
+apps/video/public

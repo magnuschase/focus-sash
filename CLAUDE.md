@@ -36,6 +36,8 @@ tests UI flows themselves. Say what to check in the UI instead.
 - `apps/web` — Next.js 16 App Router. `/api/*` is **rewritten** to the API (same-origin cookies);
   `src/proxy.ts` only does an optimistic session-cookie redirect.
 - `apps/e2e` — Playwright tests of the web app's flows; they sign up users of their own on a running stack.
+- `apps/video` — the launch video, made with Remotion from the web app's own pages and captured, cleaned demo data
+  (`public/`, never committed); see its README.
 - `packages/contracts` — Zod schemas, enums, interfaces shared by web/api/worker (built with tsup).
 - `packages/db` — Drizzle schema, SQL migrations (`drizzle/`), client, `runMigrations`.
 - `packages/pasrs` — verbatim port of the PASRS sheet. **Do not change `src/lib`** (QUIRKs are intentional).

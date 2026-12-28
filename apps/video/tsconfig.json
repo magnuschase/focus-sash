@@ -1,0 +1,12 @@
+{
+	"extends": "@focus-sash/tsconfig/react-library.json",
+	"compilerOptions": {
+		// Said here too: Remotion's bundler reads only this file, not what it extends.
+		"jsx": "react-jsx",
+		"baseUrl": ".",
+		"paths": {
+			"@/*": ["../web/src/*"]
+		}
+	},
+	"include": ["src", "remotion.config.ts", "../web/next-env.d.ts"]
+}

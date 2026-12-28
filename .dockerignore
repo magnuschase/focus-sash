@@ -9,3 +9,5 @@
 .env.*
 !.env.example
 .claude
+apps/video/out
+apps/video/public

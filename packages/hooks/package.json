@@ -15,7 +15,7 @@
 	},
 	"dependencies": {
 		"@focus-sash/contracts": "workspace:*",
-		"better-auth": "1.7.15",
+		"better-auth": "1.7.16",
 		"sonner": "^2.0.8"
 	},
 	"peerDependencies": {

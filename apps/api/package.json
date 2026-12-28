@@ -27,7 +27,7 @@
 		"@nestjs/platform-express": "11.2.8",
 		"@nestjs/swagger": "^11.4.7",
 		"@scalar/nestjs-api-reference": "^1.2.34",
-		"better-auth": "1.7.15",
+		"better-auth": "1.7.16",
 		"drizzle-orm": "^0.45.4",
 		"express": "^5.1.0",
 		"nestjs-pino": "^5.3.1",

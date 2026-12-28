@@ -75,19 +75,25 @@ describe('calculateDamage', () => {
 		expect(answers(1)).toEqual(scenario.expected.right);
 	});
 
-	it('calculates every set and forme, blank ones included', () => {
-		const target = pokemonFromSet('Garchomp', null);
-		const field = createField();
+	// One test for each species: all of them in a single test take longer than a test may on a busy machine.
+	it.each([...new Set(getSetOptions().map(({ species }) => species))])(
+		'calculates every set and forme, blank ones included: %s',
+		(species) => {
+			const target = pokemonFromSet('Garchomp', null);
+			const field = createField();
 
-		getSetOptions().forEach(({ species, setName }) => {
-			const pokemon = pokemonFromSet(species, SETS[species]?.[setName] ?? null);
-			(POKEDEX[species]?.formes ?? [species]).forEach((forme) => {
-				const inForme = forme === species ? pokemon : withForme(pokemon, forme);
-				expect(() => calculateDamage(inForme, target, field)).not.toThrow();
-				expect(() => calculateDamage(target, inForme, field)).not.toThrow();
-			});
-		});
-	});
+			getSetOptions()
+				.filter((option) => option.species === species)
+				.forEach(({ setName }) => {
+					const pokemon = pokemonFromSet(species, SETS[species]?.[setName] ?? null);
+					(POKEDEX[species]?.formes ?? [species]).forEach((forme) => {
+						const inForme = forme === species ? pokemon : withForme(pokemon, forme);
+						expect(() => calculateDamage(inForme, target, field)).not.toThrow();
+						expect(() => calculateDamage(target, inForme, field)).not.toThrow();
+					});
+				});
+		}
+	);
 
 	it('picks the strongest move to show first', () => {
 		const left = pokemonFromSet('Garchomp', { moves: ['Earthquake', 'Protect'] });

@@ -124,7 +124,11 @@ export class TournamentsRepository implements ITournamentsRepository {
 			.values({ source, externalId, ...fields })
 			.onConflictDoUpdate({
 				target: [tournaments.source, tournaments.externalId],
-				set: fields,
+				set: {
+					...fields,
+					// Until a sync asked its site, only somebody's team file can have said that it is over.
+					finishedAt: sql`case when ${tournaments.syncedAt} is null then null else ${tournaments.finishedAt} end`,
+				},
 			})
 			.returning({ id: tournaments.id });
 		if (!row) {
@@ -226,7 +230,7 @@ export class TournamentsRepository implements ITournamentsRepository {
 				externalId: tournaments.externalId,
 				name: tournaments.name,
 				url: tournaments.url,
-				formatId: tournaments.formatId,
+				formatId: teams.formatId,
 				startsAt: tournaments.startsAt,
 				players: tournaments.players,
 				organizer: tournaments.organizer,

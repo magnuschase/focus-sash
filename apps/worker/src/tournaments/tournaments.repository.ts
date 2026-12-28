@@ -10,6 +10,7 @@ import {
 	retagMatches,
 	sameSourceState,
 	species,
+	teams,
 	tournamentEntries,
 	tournaments,
 	user,
@@ -28,7 +29,8 @@ const entryColumns = {
 	source: tournaments.source,
 	externalId: tournaments.externalId,
 	name: tournaments.name,
-	formatId: tournaments.formatId,
+	// The team's: Pokedata names no format, and another user may have stored the tournament with theirs.
+	formatId: teams.formatId,
 	startsAt: tournaments.startsAt,
 	finishedAt: tournaments.finishedAt,
 	teamId: tournamentEntries.teamId,
@@ -45,6 +47,7 @@ export class TournamentsRepository {
 			.select(entryColumns)
 			.from(tournamentEntries)
 			.innerJoin(tournaments, eq(tournaments.id, tournamentEntries.tournamentId))
+			.innerJoin(teams, eq(teams.id, tournamentEntries.teamId))
 			.where(
 				and(eq(tournamentEntries.userId, userId), eq(tournamentEntries.tournamentId, tournamentId))
 			)
@@ -58,6 +61,7 @@ export class TournamentsRepository {
 			.select(entryColumns)
 			.from(tournamentEntries)
 			.innerJoin(tournaments, eq(tournaments.id, tournamentEntries.tournamentId))
+			.innerJoin(teams, eq(teams.id, tournamentEntries.teamId))
 			.innerJoin(user, eq(user.id, tournamentEntries.userId))
 			.where(
 				and(

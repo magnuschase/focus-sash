@@ -9,6 +9,7 @@ export interface ITournamentRecord {
 	externalId: string;
 	name: string;
 	url: string;
+	/** The format of the team they played it with. */
 	formatId: string;
 	startsAt: Date;
 	players: number;

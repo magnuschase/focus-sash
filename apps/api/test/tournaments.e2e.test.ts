@@ -3,6 +3,7 @@ import type {
 	LimitlessStandingPage,
 	LimitlessTournamentPage,
 	PokedataTournamentPage,
+	TeamFileInput,
 	TournamentImport,
 	TournamentPage,
 } from '@focus-sash/contracts';
@@ -483,6 +484,58 @@ describe('tournaments (integration)', () => {
 		expect(await code({ tournament: link(OFFICIAL), player: 'Gary Oak' })).toBe('PLAYER_NOT_FOUND');
 		// Blue's six is none of Red's teams.
 		expect(await code({ tournament: link(OFFICIAL), player: 'blue oak' })).toBe('NO_MATCHING_TEAM');
+	});
+
+	it("takes nothing about a tournament from another user's team file", async () => {
+		const externalId = '1000090';
+		const misty = await signUp(server, 'misty@example.com');
+		const forged: TeamFileInput = {
+			kind: 'focus-sash.team',
+			version: 1,
+			exportedAt: '2026-11-05T12:00:00.000Z',
+			team: {
+				name: 'Other regulation',
+				formatId: 'gen9championsvgc2026regmd',
+				pasteUrl: null,
+				pasteText: TEAM.map((name) => `${name}\n- Protect\n`).join('\n'),
+			},
+			aliases: [],
+			archetypes: [],
+			tournaments: [
+				{
+					source: 'POKEDATA',
+					externalId,
+					name: 'Not its name',
+					startsAt: '2020-01-01T12:00:00.000Z',
+					players: 1,
+					organizer: 'Nobody',
+					phases: [],
+					finishedAt: '2020-01-02T12:00:00.000Z',
+					entry: null,
+				},
+			],
+			matches: [],
+			plannedOpponents: [],
+		};
+		const uploaded = await request(server)
+			.post('/api/v1/team-files')
+			.set('Cookie', misty)
+			.send({ file: forged });
+		expect(uploaded.status).toBe(201);
+
+		const queued = await importTournament(red, {
+			tournament: `https://www.pokedata.ovh/standings2/${externalId}/Masters`,
+		});
+		expect(queued.status).toBe(202);
+		expect((queued.body as TournamentImport).tournament).toMatchObject({
+			name: '2027 Gdańsk Regional',
+			startsAt: '2026-10-31T12:00:00.000Z',
+			players: 2,
+			organizer: null,
+			formatId: FORMAT,
+			finished: false,
+			entry: { team: { id: teamId } },
+		});
 	});
 
 	it("lists an official tournament's players with their team sheets, best placing first", async () => {

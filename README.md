@@ -108,7 +108,7 @@ Tournament imports:
    players by their Limitless names and the team by the six on their team sheet (or the team they pick), stores the
    tournament and the user's entry of it, and queues an import job published on `import.limitless`. An official
    tournament's link goes to Pokedata instead: its standings and roster files, the user found by their RK9 name, and the
-   format taken from the team, since Pokedata does not name it.
+   format of their rounds taken from their team, since Pokedata does not name it.
 2. The worker runs it in the same per-user queue: each finished round the user played becomes a `LIMITLESS` or `POKEDATA` match
    with its games and the opponent's team sheet (an `IMPORT` revision, archetype tags). A round imported before is
    checked against what Limitless said of it last (`source_state`, business rule 3): one the user left alone follows
@@ -127,8 +127,9 @@ Team files:
    tournament are checked as notes are and stored; the matches played on Showdown become a replay import whose
    worker reads the replays again and files each match as the file has it, with what the user changed in it (a
    match the user has already keeps what it says and gets the games it lacks). Replays and
-   tournaments are shared by every user, so a file never writes them: a known tournament keeps what its site
-   said, and its link is always that site's.
+   tournaments are shared by every user, so a file never changes them: a known tournament keeps what its site
+   said, one only a file named is replaced by its site's version at the first import or sync, and its link is
+   always that site's.
 3. VS Recorder's format goes both ways: `GET /vs-recorder/exports/:teamId` writes a team as VS Recorder
    imports it, and `POST /vs-recorder/imports` takes its export or a share code (read from VS Recorder).
 

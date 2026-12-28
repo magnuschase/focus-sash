@@ -102,7 +102,8 @@ const fromPokedata = fromSite('Pokedata', 'POKEDATA_UNAVAILABLE');
  * Business rules: the user is found by their names on the site (Limitless's, or RK9's for Pokedata),
  * the team by the six they played (or the one they pick, in the tournament's format and in use), and
  * at most MAX_FOLLOWED_TOURNAMENTS are followed at once, none of them finished. Pokedata does not
- * say which format a tournament was played in, so it is the format of the team first filed under it.
+ * say which format a tournament was played in, so each user's rounds are of the format of their team;
+ * what others imported it with only decides between teams of theirs with the same six.
  */
 @Injectable()
 export class TournamentsService {
@@ -363,11 +364,11 @@ export class TournamentsService {
 			input.player,
 			PLAYER_PLATFORM.Rk9
 		);
-		const known = await this.tournamentsRepository.findTournamentFormat(
+		const likely = await this.tournamentsRepository.findTournamentFormat(
 			TOURNAMENT_SOURCE.Pokedata,
 			externalId
 		);
-		const team = await this.teamOf(userId, known, entrant, input.teamId, 'Pokedata');
+		const team = await this.teamOf(userId, null, entrant, input.teamId, 'Pokedata', likely);
 		return this.enter(
 			userId,
 			{
@@ -518,14 +519,16 @@ export class TournamentsService {
 
 	/**
 	 * The team picked (the user's, in the tournament's format and in use), or the one whose six the
-	 * user's team sheet shows. A null format is one not known yet: any of the user's teams will do.
+	 * user's team sheet shows. A null format is one the site does not name: any of the user's teams
+	 * will do, one of the `likely` format first.
 	 */
 	private async teamOf(
 		userId: string,
 		formatId: string | null,
 		entrant: LimitlessStanding,
 		teamId: string | undefined,
-		site: string
+		site: string,
+		likely: string | null = null
 	) {
 		if (teamId) {
 			const team = await this.tournamentsRepository.findTeam(userId, teamId);
@@ -552,12 +555,14 @@ export class TournamentsService {
 			this.tournamentsRepository.findTeamCandidates(userId),
 			this.tournamentsRepository.findBaseSpecies(),
 		]);
-		const found = findTeamForSix(
-			six,
-			formatId,
-			candidates,
-			(speciesId) => baseSpecies.get(speciesId) ?? speciesId
-		);
+		const findTeam = (format: string | null) =>
+			findTeamForSix(
+				six,
+				format,
+				candidates,
+				(speciesId) => baseSpecies.get(speciesId) ?? speciesId
+			);
+		const found = findTeam(formatId ?? likely) ?? findTeam(formatId);
 		const team = candidates.find((candidate) => candidate.id === found);
 		if (!team) {
 			throw new BadRequestError(

@@ -436,7 +436,8 @@ describe('tournament import (integration)', () => {
 				source: 'POKEDATA',
 				externalId: '1000080',
 				name: 'Old name',
-				formatId: 'gen9championsvgc2026regmc',
+				// Stored by another user, with a team of theirs: Pokedata names no format.
+				formatId: 'gen9championsvgc2026regmd',
 				startsAt: new Date('2026-10-24T12:00:00Z'),
 				url: 'https://www.pokedata.ovh/standings2/1000080/Masters',
 			})
@@ -464,8 +465,9 @@ describe('tournament import (integration)', () => {
 			.where(eq(matches.tournamentId, id))
 			.orderBy(asc(matches.playedAt));
 		expect(
-			rounds.map(({ source, opponentName, roundLabel, bestOf, result }) => ({
+			rounds.map(({ source, formatId, opponentName, roundLabel, bestOf, result }) => ({
 				source,
+				formatId,
 				opponentName,
 				roundLabel,
 				bestOf,
@@ -474,6 +476,7 @@ describe('tournament import (integration)', () => {
 		).toEqual([
 			{
 				source: 'POKEDATA',
+				formatId: 'gen9championsvgc2026regmc',
 				opponentName: 'Blue Oak [DE]',
 				roundLabel: '2027 Test Regional · Swiss R1',
 				bestOf: 3,
@@ -481,6 +484,7 @@ describe('tournament import (integration)', () => {
 			},
 			{
 				source: 'POKEDATA',
+				formatId: 'gen9championsvgc2026regmc',
 				opponentName: 'Blue Oak [DE]',
 				roundLabel: '2027 Test Regional · Finals',
 				bestOf: 3,

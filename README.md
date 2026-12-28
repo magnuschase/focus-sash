@@ -26,9 +26,10 @@ M-C before it) currently juggle separately:
   mark for the games you have reviewed.
 - **Match Notebook** for Pokémon Champions: the opposing team, Bo3 picks and leads, mega evolutions, notes, each game's
   replay (or a video of it, e.g. on YouTube) and a full revision history.
-- **Archetypes and the Matchup Planner**: automatic and hand-given tags, suggestions from the opponents you met,
-  colours, the team-against-archetype matrix, and opposing teams to prepare for with lead and back plans (one at a
-  time, or many at once from pokepast.es links), each plan with the replays and videos of the matchup to open from it.
+- **Archetypes and the Matchup Planner**: automatic and hand-given tags for every regulation or only some, suggestions
+  from the opponents you met, colours, the team-against-archetype matrix, and opposing teams to prepare for with lead
+  and back plans (one at a time, or many at once from pokepast.es links), each plan with the replays and videos of the
+  matchup to open from it.
 - **Tournaments from Limitless and Pokedata**: import your rounds, follow a running official tournament with live sync,
   and decide what to do when the site changes a round you edited.
 - **Damage calculator** for Pokémon Champions: Stat Points, mega evolutions, sample sets and the field, started from
@@ -119,9 +120,9 @@ Tournament imports:
 Team files:
 
 1. `GET /team-files/:teamId` writes a team in the app's own format (`focus-sash.team`, version 1): its paste,
-   the user's names and own archetypes of its format, every match filed under it from every source (sets,
-   games, picks, megas, videos, reviewed marks, notes, tags given by hand, rounds), its tournaments and planned
-   opponents.
+   the user's names and own archetypes that apply to its format (with the formats they are restricted to), every match
+   filed under it from every source (sets, games, picks, megas, videos, reviewed marks, notes, tags given by hand,
+   rounds), its tournaments and planned opponents.
 2. `POST /team-files` imports one into a new team or one of the same format. Matches noted by hand or from a
    tournament are checked as notes are and stored; the matches played on Showdown become a replay import whose
    worker reads the replays again and files each match as the file has it, with what the user changed in it (a
@@ -149,7 +150,9 @@ They live in the services, each with unit tests; the REST table below refers to 
    it (`withMatches`); archiving is the alternative.
 7. **Archetype tagging**: a match or a planned opponent is tagged `AUTO` when the weights of its opponent's six reach
    the archetype's `tag_threshold`. Tags given by hand are never overwritten, one taken off stays off, and presets are
-   for admins.
+   for admins. An archetype applies to every format, those to come included, unless it is restricted to some; in any
+   one format a user has at most one of a name (`409 ARCHETYPE_NAME_TAKEN`), and restricting one takes its tags off
+   the matches and planned opponents of the other formats.
 8. **Valid plans**: a planned opponent's six has no Pokémon twice, and each plan brings Pokémon of the team's six, none
    of them twice (`INVALID_PLAN`).
 
@@ -174,7 +177,8 @@ docker compose up --build
 - every e-mail the app sends (Mailpit): http://localhost:8025
 
 Migrations run automatically when the `api` container starts (`DB_MIGRATE_ON_BOOT=true`), and the API fills an empty
-dex from Pokémon Showdown when it starts (`DEX_SYNC_ON_BOOT`).
+dex from Pokémon Showdown when it starts (`DEX_SYNC_ON_BOOT`). After applying migrations it tags every match again, as
+they may change which archetypes apply to it.
 To create the first admin, sign up in the app, open the link in the confirmation e-mail and then run:
 
 ```bash
@@ -265,7 +269,8 @@ erDiagram
   species ||--o{ opponent_team_members : "is"
   species ||--o{ game_picks : "is"
   users |o--o{ archetypes : "owns (none: preset)"
-  formats ||--o{ archetypes : "of"
+  archetypes ||--o{ archetype_formats : "restricted to (none: every format)"
+  formats ||--o{ archetype_formats : "is"
   archetypes ||--o{ archetype_groups : "told by rows"
   archetypes ||--o{ archetype_species : "weighs"
   archetype_groups ||--|{ archetype_species : "holds"
@@ -423,11 +428,14 @@ erDiagram
   archetypes {
     uuid id PK
     text user_id FK "null: preset, admins only"
-    text format_id FK
-    text name "unique per owner and format"
+    text name "at most one per owner in a format"
     text description
     palette_color color "tints its tags; null: none"
     smallint tag_threshold "row weights to reach; null: tag by hand"
+  }
+  archetype_formats {
+    uuid archetype_id PK,FK
+    text format_id PK,FK
   }
   archetype_groups {
     uuid id PK
@@ -608,9 +616,9 @@ format above, and a `409` names the business rules it can break.
 | `POST`                     | `/api/v1/matches/:id/revisions/:revision/restore`        | owner     | bring back an older version as a new revision, from the current `version`                                                           |
 | `POST`                     | `/api/v1/matches/:id/source-proposal`                    | owner     | take what Limitless says now of a round the user changed (a `SYNC` revision) or keep theirs (rule 3)                                |
 | `PUT`                      | `/api/v1/matches/:id/archetypes`                         | owner     | tag a match by hand, by archetype or by name (new tags by hand); one taken off stays off                                            |
-| `GET`                      | `/api/v1/archetypes?formatId&page&pageSize`              | signed in | the presets and the user's own archetypes, with their Pokémon and tagged matches                                                    |
+| `GET`                      | `/api/v1/archetypes?formatId&page&pageSize`              | signed in | the presets and the user's own archetypes, with their Pokémon and tagged matches by format; `formatId`: those that apply to it      |
 | `GET`                      | `/api/v1/archetypes/suggestions?formatId`                | signed in | pairs the user's opponents brought together that no archetype tags yet, as archetypes to add                                        |
-| `POST`                     | `/api/v1/archetypes`                                     | signed in | add an archetype (`preset`: ADMIN) and tag the matches it fits (rule 7)                                                             |
+| `POST`                     | `/api/v1/archetypes`                                     | signed in | add an archetype for every format or `formatIds` only (`preset`: ADMIN) and tag the matches it fits (rule 7)                        |
 | `PUT` / `DELETE`           | `/api/v1/archetypes/:id`                                 | owner     | replace and tag again, or delete with its tags (presets: ADMIN)                                                                     |
 | `GET`                      | `/api/v1/planned-opponents?teamId&species&page&pageSize` | owner     | a team's planner in order: opposing teams, their plans and archetypes, the matches against each                                     |
 | `POST`                     | `/api/v1/planned-opponents`                              | owner     | add an opposing team to a team's planner, `201` (rule 8: plans from the team's six, `INVALID_PLAN`)                                 |

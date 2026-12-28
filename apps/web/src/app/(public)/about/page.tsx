@@ -131,8 +131,10 @@ const AboutPage = () => (
 		<p>
 			On the <Link href='/archetypes'>Archetypes page</Link>, describe the teams you keep meeting,
 			or start from suggestions based on your opponents. Matches whose opposing six fits an
-			archetype are tagged automatically, and any tag you add or remove by hand stays that way. The
-			matchups tab then shows your record against each archetype.
+			archetype are tagged automatically, and any tag you add or remove by hand stays that way. An
+			archetype applies to every regulation, new ones included, unless you restrict it to some; the
+			page can show only those of one regulation. The matchups tab then shows your record against
+			each archetype.
 		</p>
 
 		<h2>Plan for opposing teams</h2>

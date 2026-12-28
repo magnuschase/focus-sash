@@ -112,11 +112,15 @@ export interface INewMatchRecord {
 /** What a match brought from a team file keeps besides its notes. */
 export interface IImportedMatchDetails {
 	source: MatchSource;
-	/** The Limitless round it comes from. */
+	/** The tournament round it comes from. */
 	tournament: { id: string; roundKey: string } | null;
+	/** What the tournament's site said of it last, its result included. */
+	sourceState: ISourceState | null;
 	filedByUser: boolean;
 	/** Each game's time, in order; null where it has none of its own. */
 	gamePlayedAt: Array<Date | null>;
+	/** When each game was marked as reviewed, in order. */
+	gameReviewedAt: Array<Date | null>;
 	/** Tags given by hand, by name; `hidden` for one taken off. */
 	tags: Array<{ name: string; hidden: boolean }>;
 }

@@ -15,7 +15,7 @@ import {
 	uuid,
 } from 'drizzle-orm/pg-core';
 import { user } from './auth';
-import { teams } from './teams';
+import { teams, type StatSpread } from './teams';
 
 /**
  * Global cache of downloaded Showdown replays, shared by every user who imports the same battle.
@@ -82,13 +82,50 @@ export interface IImportedSet {
 	item: string | null;
 	ability: string | null;
 	nature: string | null;
+	/** In Champions, its Stat Points. */
+	evs?: StatSpread | null;
 	moves: string[];
+}
+
+/** A Pokémon one side brought to a game, as a team file has it. */
+export interface IFiledPick {
+	speciesId: string;
+	megaEvolved: boolean;
+	megaTurn: number | null;
+}
+
+/** A game of a match in a team file. */
+export interface IFiledGame {
+	/** Its replay's link; null for a game added to the match by hand. */
+	url: string | null;
+	gameNumber: number;
+	result: 'WIN' | 'LOSS' | 'TIE' | null;
+	playedAt: string | null;
+	notes: string;
+	videoUrl: string | null;
+	reviewedAt: string | null;
+	picks: IFiledPick[];
+	opponentPicks: IFiledPick[];
+}
+
+/**
+ * A match played on Showdown as a team file has it, with what the user changed in it: when the
+ * import adds the match, this stands over what its replays say.
+ */
+export interface IFiledMatch {
+	opponentName: string;
+	bestOf: 1 | 3;
+	playedAt: string;
+	filedByUser: boolean;
+	games: IFiledGame[];
+	/** The planned opponents whose six was taken from the match, to point at it once it is there. */
+	plannedOpponentIds: string[];
 }
 
 /**
  * Notes a link import files with its games, e.g. from a VS Recorder export or a team file: a
  * game's by its replay's link, a match's by the links of its replays: its notes, tags by name
- * (shown, and taken off), its title and the opponent's sets.
+ * (shown, and taken off), its title and the opponent's sets. A team file also has the match itself.
  */
 export interface IReplayNotesPayload {
 	notes: {
@@ -100,6 +137,7 @@ export interface IReplayNotesPayload {
 			hiddenTags?: string[];
 			roundLabel?: string | null;
 			opponentTeam?: IImportedSet[];
+			match?: IFiledMatch;
 		}>;
 	};
 }

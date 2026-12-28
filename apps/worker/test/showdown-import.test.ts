@@ -10,6 +10,7 @@ import {
 	matchRevisions,
 	matches,
 	opponentTeamMembers,
+	plannedOpponents,
 	playerAliases,
 	replays,
 	runMigrations,
@@ -19,6 +20,7 @@ import {
 	user,
 	type Database,
 	type IDatabaseConnection,
+	type IFiledGame,
 	type ImportJobPayload,
 } from '@focus-sash/db';
 import { HttpError, replayUrl, type IReplayRef } from '@focus-sash/integrations';
@@ -376,6 +378,215 @@ describe('Showdown import (integration)', () => {
 			{ name: 'Rain', assignedBy: 'USER', hidden: true },
 			{ name: 'Trick Room', assignedBy: 'USER', hidden: false },
 			{ name: 'sun', assignedBy: 'USER', hidden: false },
+		]);
+	});
+
+	/** A user of their own who played the fixtures as Trainer Blue, with a team to file them under. */
+	const addBluePlayer = async (id: string) => {
+		await db.insert(user).values({ id, name: id, email: `${id}@example.com` });
+		const [team] = await db
+			.insert(teams)
+			.values({ userId: id, formatId: FORMAT, name: 'Team', isActive: true })
+			.returning({ id: teams.id });
+		await db
+			.insert(playerAliases)
+			.values({ userId: id, platform: 'SHOWDOWN', handle: 'Trainer Blue' });
+		return team?.id ?? '';
+	};
+
+	const filedGame = (gameNumber: number, game: Partial<IFiledGame>): IFiledGame => ({
+		url: null,
+		gameNumber,
+		result: null,
+		playedAt: null,
+		notes: '',
+		videoUrl: null,
+		reviewedAt: null,
+		picks: [],
+		opponentPicks: [],
+		...game,
+	});
+	const filedPick = (speciesId: string, megaTurn: number | null = null) => ({
+		speciesId,
+		megaEvolved: megaTurn !== null,
+		megaTurn,
+	});
+
+	it('files a match of a team file as the user had changed it, not as its replays show it', async () => {
+		const SILVER = 'import-silver';
+		const teamId = await addBluePlayer(SILVER);
+		const [planned] = await db
+			.insert(plannedOpponents)
+			.values({ userId: SILVER, teamId, name: 'Red', position: 0, source: 'FROM_MATCH' })
+			.returning({ id: plannedOpponents.id });
+
+		const job = await runJob(
+			SILVER,
+			{
+				// Game 2 is read first: whichever comes first starts the match.
+				urls: [G2, G1],
+				payload: {
+					notes: {
+						games: { [G1]: 'Lost the lead' },
+						sets: [
+							{
+								urls: [G1, G2],
+								notes: '',
+								tags: [],
+								opponentTeam: [
+									{
+										speciesId: 'incineroar',
+										item: 'Sitrus Berry',
+										ability: null,
+										nature: null,
+										evs: { hp: 32 },
+										moves: ['Fake Out'],
+									},
+									{ speciesId: 'gengar', item: null, ability: null, nature: null, moves: [] },
+								],
+								match: {
+									opponentName: 'Trainer Red / Red Oak [US]',
+									bestOf: 3,
+									playedAt: '2026-11-27T18:20:00.000Z',
+									filedByUser: true,
+									games: [
+										filedGame(1, {
+											url: G1,
+											result: 'WIN',
+											playedAt: '2026-11-27T18:21:00.000Z',
+											videoUrl: 'https://youtu.be/abc123',
+											reviewedAt: '2026-11-28T09:00:00.000Z',
+											picks: [filedPick('kingambit'), filedPick('salamence', 3)],
+											opponentPicks: [filedPick('gengar'), filedPick('incineroar')],
+										}),
+										filedGame(2, { url: G2, result: 'LOSS' }),
+										// Added by hand, so no replay brings it.
+										filedGame(3, {
+											result: 'WIN',
+											notes: 'Played on cartridge',
+											picks: [filedPick('sneasler'), filedPick('kingambit')],
+										}),
+									],
+									plannedOpponentIds: [planned?.id ?? ''],
+								},
+							},
+						],
+					},
+				},
+			},
+			teamId
+		);
+		expect(job).toMatchObject({ status: 'SUCCEEDED', imported: 2 });
+
+		const stored = await matchesOf(SILVER);
+		expect(stored).toHaveLength(1);
+		const [match] = stored;
+		expect(match).toMatchObject({
+			opponentName: 'Trainer Red / Red Oak [US]',
+			result: 'WIN',
+			filedByUser: true,
+			playedAt: new Date('2026-11-27T18:20:00.000Z'),
+		});
+		const six = await db
+			.select()
+			.from(opponentTeamMembers)
+			.where(eq(opponentTeamMembers.matchId, match?.id ?? ''))
+			.orderBy(asc(opponentTeamMembers.slot));
+		expect(six.map(({ speciesId, item, evs, moves }) => [speciesId, item, evs, moves])).toEqual([
+			['incineroar', 'Sitrus Berry', { hp: 32 }, ['Fake Out']],
+			['gengar', null, null, []],
+		]);
+		const setGames = await db
+			.select()
+			.from(games)
+			.where(eq(games.matchId, match?.id ?? ''))
+			.orderBy(asc(games.gameNumber));
+		expect(setGames.map((game) => [game.gameNumber, game.result, game.notes])).toEqual([
+			[1, 'WIN', 'Lost the lead'],
+			[2, 'LOSS', ''],
+			[3, 'WIN', 'Played on cartridge'],
+		]);
+		expect(setGames[0]).toMatchObject({
+			videoUrl: 'https://youtu.be/abc123',
+			playedAt: new Date('2026-11-27T18:21:00.000Z'),
+			reviewedAt: new Date('2026-11-28T09:00:00.000Z'),
+		});
+		expect(setGames.map((game) => game.replayId !== null)).toEqual([true, true, false]);
+		const picksOf = async (gameId = '') =>
+			(
+				await db
+					.select()
+					.from(gamePicks)
+					.where(eq(gamePicks.gameId, gameId))
+					.orderBy(asc(gamePicks.side), asc(gamePicks.pickOrder))
+			).map((pick) => [pick.side, pick.speciesId, pick.megaTurn]);
+		expect(await picksOf(setGames[0]?.id)).toEqual([
+			['SELF', 'kingambit', null],
+			['SELF', 'salamence', 3],
+			['OPPONENT', 'gengar', null],
+			['OPPONENT', 'incineroar', null],
+		]);
+		// The file had no picks for game 2, so its replay's stand.
+		expect((await picksOf(setGames[1]?.id)).length).toBeGreaterThan(0);
+		expect(await picksOf(setGames[2]?.id)).toHaveLength(2);
+		const [linked] = await db
+			.select({ sourceMatchId: plannedOpponents.sourceMatchId })
+			.from(plannedOpponents)
+			.where(eq(plannedOpponents.id, planned?.id ?? ''));
+		expect(linked?.sourceMatchId).toBe(match?.id);
+	});
+
+	it('adds the games of a team file to a match the user has, which keeps what it says', async () => {
+		const CRYSTAL = 'import-crystal';
+		const teamId = await addBluePlayer(CRYSTAL);
+		await runJob(CRYSTAL, { urls: [G1] }, teamId);
+		await db
+			.update(matches)
+			.set({ opponentName: 'My own name' })
+			.where(eq(matches.userId, CRYSTAL));
+
+		const job = await runJob(
+			CRYSTAL,
+			{
+				urls: [G1, G2],
+				payload: {
+					notes: {
+						games: {},
+						sets: [
+							{
+								urls: [G1, G2],
+								notes: '',
+								tags: [],
+								match: {
+									opponentName: 'From the file',
+									bestOf: 3,
+									playedAt: '2026-11-27T18:20:00.000Z',
+									filedByUser: false,
+									games: [
+										filedGame(2, { url: G1, result: 'LOSS' }),
+										// The match has a game 1 already, so this one takes its replay's number.
+										filedGame(1, { url: G2, videoUrl: 'https://youtu.be/abc123' }),
+									],
+									plannedOpponentIds: [],
+								},
+							},
+						],
+					},
+				},
+			},
+			teamId
+		);
+		expect(job).toMatchObject({ imported: 1, skipped: 1 });
+		const stored = await matchesOf(CRYSTAL);
+		expect(stored.map((match) => match.opponentName)).toEqual(['My own name']);
+		const setGames = await db
+			.select({ gameNumber: games.gameNumber, videoUrl: games.videoUrl })
+			.from(games)
+			.where(eq(games.matchId, stored[0]?.id ?? ''))
+			.orderBy(asc(games.gameNumber));
+		expect(setGames).toEqual([
+			{ gameNumber: 1, videoUrl: null },
+			{ gameNumber: 2, videoUrl: 'https://youtu.be/abc123' },
 		]);
 	});
 

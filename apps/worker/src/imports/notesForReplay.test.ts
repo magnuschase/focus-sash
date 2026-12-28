@@ -18,9 +18,34 @@ describe('notesForReplay', () => {
 			hiddenTags: [],
 			roundLabel: null,
 			opponentTeam: [],
+			filed: null,
 		};
 		expect(notesForReplay(payload, G1)).toEqual({ game: 'Lost the lead', ...fromSet });
 		expect(notesForReplay(payload, G2)).toEqual({ game: null, ...fromSet });
+	});
+
+	it('finds the match and the game as a team file has them', () => {
+		const game = {
+			url: G2,
+			gameNumber: 2,
+			result: 'WIN' as const,
+			playedAt: null,
+			notes: '',
+			videoUrl: null,
+			reviewedAt: null,
+			picks: [],
+			opponentPicks: [],
+		};
+		const match = {
+			opponentName: 'Blue / Gary [US]',
+			bestOf: 3 as const,
+			playedAt: '2026-11-01T10:00:00.000Z',
+			filedByUser: false,
+			games: [{ ...game, url: G1, gameNumber: 1 }, game],
+			plannedOpponentIds: [],
+		};
+		const file = { notes: { games: {}, sets: [{ urls: [G1, G2], notes: '', tags: [], match }] } };
+		expect(notesForReplay(file, G2)?.filed).toEqual({ match, game });
 	});
 
 	it('brings nothing for other replays or imports without notes', () => {

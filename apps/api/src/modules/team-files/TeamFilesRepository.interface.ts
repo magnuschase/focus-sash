@@ -8,7 +8,7 @@ import type {
 	StatSpreadValues,
 	TournamentSource,
 } from '@focus-sash/contracts';
-import type { ITournamentPhase } from '@focus-sash/db';
+import type { ISourceState, ITournamentPhase } from '@focus-sash/db';
 
 export interface IFileTeamRecord {
 	id: string;
@@ -51,6 +51,7 @@ export interface IFileMatchRecord {
 		playedAt: Date | null;
 		notes: string;
 		videoUrl: string | null;
+		reviewedAt: Date | null;
 		replay: { id: string; password: string | null } | null;
 		picks: IFilePickRecord[];
 		opponentPicks: IFilePickRecord[];
@@ -58,6 +59,8 @@ export interface IFileMatchRecord {
 	/** Tags given by hand. */
 	tags: Array<{ name: string; hidden: boolean }>;
 	tournament: { externalId: string; roundKey: string } | null;
+	/** What the tournament's site said of it last. */
+	sourceState: ISourceState | null;
 }
 
 export interface IFileTournamentRecord {

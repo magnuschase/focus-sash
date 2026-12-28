@@ -195,12 +195,14 @@ export class MatchesRepository implements IMatchesRepository {
 						opponentName: notes.opponentName,
 						roundLabel: notes.roundLabel,
 						bestOf: notes.bestOf,
-						result: deriveMatchResult(
-							notes.bestOf,
-							notes.games.map((game) => game.result)
-						),
+						result:
+							deriveMatchResult(
+								notes.bestOf,
+								notes.games.map((game) => game.result)
+							) ?? (imported?.sourceState?.result as MatchRecord['result'] | undefined),
 						playedAt: new Date(notes.playedAt),
 						notes: notes.notes,
+						sourceState: imported?.sourceState,
 						tournamentId: imported?.tournament?.id ?? null,
 						tournamentRoundKey: imported?.tournament?.roundKey ?? null,
 						filedByUser: imported?.filedByUser ?? false,
@@ -225,6 +227,7 @@ export class MatchesRepository implements IMatchesRepository {
 							notes: game.notes,
 							videoUrl: game.videoUrl,
 							playedAt: imported?.gamePlayedAt[index] ?? null,
+							reviewedAt: imported?.gameReviewedAt[index] ?? null,
 						}))
 					)
 					.returning({ id: games.id, gameNumber: games.gameNumber });

@@ -1,6 +1,7 @@
 import type { Server } from 'node:http';
 import {
 	TeamFileSchema,
+	type MatchPage,
 	type PlannedOpponentPage,
 	type PlayerAlias,
 	type Team,
@@ -22,6 +23,7 @@ const FORMAT = 'gen9championsvgc2026regmc';
 const TEAM = ['Garchomp', 'Kingambit', 'Sneasler', 'Amoonguss', 'Basculegion', 'Gholdengo'];
 const OPPONENTS = ['Charizard', 'Torkoal', 'Venusaur', 'Incineroar'];
 const SUNDAY = 'aaaaaaaaaaaaaaaaaaaaaaaa';
+const REGIONAL = '1000080';
 const REPLAY = 'https://replay.pokemonshowdown.com/gen9championsvgc2026regmc-1';
 
 const pasteText = TEAM.map((name) => `${name}\nAbility: Intimidate\n- Protect\n`).join('\n');
@@ -67,7 +69,7 @@ const file: TeamFileInput = {
 	tournaments: [
 		{
 			source: 'POKEDATA',
-			externalId: '1000080',
+			externalId: REGIONAL,
 			name: '2027 Test Regional',
 			startsAt: '2026-10-31T12:00:00.000Z',
 			players: 758,
@@ -124,6 +126,7 @@ const file: TeamFileInput = {
 					replayUrl: null,
 					// Game 2 has none, as in files written before games had videos.
 					videoUrl: 'https://youtu.be/abc123?t=754',
+					reviewedAt: '2026-11-03T08:00:00.000Z',
 					picks: [pick('sneasler'), pick('garchomp'), pick('kingambit'), pick('gholdengo')],
 					opponentPicks: [pick('charizard', true), pick('torkoal')],
 				},
@@ -168,9 +171,42 @@ const file: TeamFileInput = {
 			tournament: { externalId: SUNDAY, roundKey: 'R1' },
 		},
 		{
+			ref: 'pokedata-r1',
+			source: 'POKEDATA',
+			opponentName: 'Gold',
+			roundLabel: '2027 Test Regional · R1',
+			bestOf: 3,
+			playedAt: '2026-10-31T12:00:00.000Z',
+			notes: '',
+			filedByUser: false,
+			opponentTeam: [],
+			// An official round says who won, not how its games went.
+			games: [
+				{
+					gameNumber: 1,
+					result: null,
+					playedAt: null,
+					notes: '',
+					replayUrl: null,
+					picks: [],
+					opponentPicks: [],
+				},
+			],
+			tags: [],
+			tournament: { externalId: REGIONAL, roundKey: '1' },
+			sourceState: {
+				opponentName: 'Gold',
+				roundLabel: '2027 Test Regional · R1',
+				bestOf: 3,
+				result: 'WIN',
+				games: [null],
+				opponentTeam: [],
+			},
+		},
+		{
 			ref: 'showdown-1',
 			source: 'SHOWDOWN',
-			opponentName: 'Trainer Blue',
+			opponentName: 'Trainer Blue / Gary [US]',
 			roundLabel: null,
 			bestOf: 1,
 			playedAt: '2026-11-03T10:00:00.000Z',
@@ -214,6 +250,15 @@ const file: TeamFileInput = {
 				{ name: 'Mega Charizard', hidden: false },
 			],
 		},
+		{
+			name: 'Blue on ladder',
+			notes: '',
+			source: 'FROM_MATCH',
+			pasteUrl: null,
+			sourceMatchRef: 'showdown-1',
+			opponentTeam: [set('incineroar')],
+			plans: [],
+		},
 	],
 };
 
@@ -250,13 +295,19 @@ describe('team files (integration)', () => {
 		imported = response.body as TeamFileImport;
 		expect(imported).toMatchObject({
 			team: { name: 'Sand' },
-			matches: 2,
+			matches: 3,
 			skippedMatches: 0,
 			archetypes: 1,
-			plannedOpponents: 1,
+			plannedOpponents: 2,
 			warnings: [],
 		});
-		// The match played on Showdown comes again from its replay, with what the file noted.
+		const planner = (
+			await request(server)
+				.get(`/api/v1/planned-opponents?teamId=${imported.team.id}`)
+				.set('Cookie', red)
+		).body as PlannedOpponentPage;
+		const fromLadder = planner.items.find((item) => item.name === 'Blue on ladder');
+		// The match played on Showdown comes again from its replay, as the file has it.
 		expect(imported.job).toMatchObject({ kind: 'SHOWDOWN_REPLAYS', total: 1 });
 		const [job] = await app
 			.get<Database>(DATABASE)
@@ -274,6 +325,26 @@ describe('team files (integration)', () => {
 						hiddenTags: [],
 						roundLabel: null,
 						opponentTeam: [],
+						match: {
+							opponentName: 'Trainer Blue / Gary [US]',
+							bestOf: 1,
+							playedAt: '2026-11-03T10:00:00.000Z',
+							filedByUser: true,
+							games: [
+								{
+									url: REPLAY,
+									gameNumber: 1,
+									result: 'WIN',
+									playedAt: null,
+									notes: 'Won with Kingambit',
+									videoUrl: null,
+									reviewedAt: null,
+									picks: [],
+									opponentPicks: [],
+								},
+							],
+							plannedOpponentIds: [fromLadder?.id],
+						},
 					},
 				],
 			},
@@ -289,7 +360,7 @@ describe('team files (integration)', () => {
 			(await request(server).get(`/api/v1/team-files/${imported.team.id}`).set('Cookie', red)).body
 		);
 		expect(exported.team.pasteUrl).toBe(file.team.pasteUrl);
-		const [limitless, manual] = exported.matches;
+		const [pokedata, limitless, manual] = exported.matches;
 		expect(manual).toMatchObject({
 			source: 'CHAMPIONS_MANUAL',
 			roundLabel: 'Worlds Day 1 R3',
@@ -305,18 +376,34 @@ describe('team files (integration)', () => {
 			['WIN', '2026-11-02T10:05:00.000Z', 'Led Sneasler Garchomp', 'https://youtu.be/abc123?t=754'],
 			['WIN', null, '', null],
 		]);
+		expect(manual?.games.map((game) => game.reviewedAt)).toEqual([
+			'2026-11-03T08:00:00.000Z',
+			null,
+		]);
 		expect(manual?.games[0]?.opponentPicks[0]).toEqual(pick('charizard', true));
 		expect(manual?.opponentTeam[0]).toEqual(set('charizard', 'Charizardite Y'));
 		expect(limitless).toMatchObject({
 			source: 'LIMITLESS',
 			tournament: { externalId: SUNDAY, roundKey: 'R1' },
 		});
+		const official = file.matches.find((match) => match.ref === 'pokedata-r1');
+		expect(pokedata).toMatchObject({
+			tournament: official?.tournament,
+			sourceState: official?.sourceState,
+		});
+		const page = (
+			await request(server).get(`/api/v1/matches?teamId=${imported.team.id}`).set('Cookie', red)
+		).body as MatchPage;
+		expect(page.items.map((match) => [match.opponentName, match.result])).toContainEqual([
+			'Gold',
+			'WIN',
+		]);
 		expect(exported.tournaments.find(({ source }) => source === 'LIMITLESS')).toMatchObject({
 			name: 'Sunday Cup',
 			entry: { placing: 4 },
 		});
 		expect(exported.tournaments.find(({ source }) => source === 'POKEDATA')).toMatchObject({
-			externalId: '1000080',
+			externalId: REGIONAL,
 			name: '2027 Test Regional',
 			entry: { player: 'Red Oak [PL]', placing: 9 },
 		});
@@ -343,12 +430,8 @@ describe('team files (integration)', () => {
 					{ name: 'Sun', hidden: true },
 				],
 			}),
+			expect.objectContaining({ name: 'Blue on ladder', source: 'FROM_MATCH' }),
 		]);
-		const planner = (
-			await request(server)
-				.get(`/api/v1/planned-opponents?teamId=${imported.team.id}`)
-				.set('Cookie', red)
-		).body as PlannedOpponentPage;
 		expect(planner.items[0]?.archetypes.map(({ name, assignedBy }) => [name, assignedBy])).toEqual([
 			['Mega Charizard', 'USER'],
 		]);
@@ -358,7 +441,7 @@ describe('team files (integration)', () => {
 		const again = (await importFile({ file, teamId: imported.team.id })).body as TeamFileImport;
 		expect(again).toMatchObject({
 			matches: 0,
-			skippedMatches: 2,
+			skippedMatches: 3,
 			archetypes: 0,
 			plannedOpponents: 0,
 		});
@@ -375,6 +458,20 @@ describe('team files (integration)', () => {
 		expect(checked.matches).toBe(0);
 		expect(checked.warnings).toEqual([
 			expect.stringMatching(/^The match against Silver on 2026-11-02 was not added: /),
+		]);
+
+		// A match played on Showdown is still added then, as its replays show it.
+		const played = structuredClone(file);
+		played.matches = played.matches.filter((match) => match.source === 'SHOWDOWN');
+		const [ladder] = played.matches;
+		if (ladder?.games[0]) {
+			ladder.games[0].picks = [pick('kingambit'), pick('kingambit')];
+		}
+		const fallback = (await importFile({ file: played, teamId: imported.team.id }))
+			.body as TeamFileImport;
+		expect(fallback.job).toMatchObject({ total: 1 });
+		expect(fallback.warnings).toEqual([
+			'The match against Trainer Blue / Gary [US] on 2026-11-03 is added as its replays show it: Kingambit is picked twice',
 		]);
 
 		const other = (

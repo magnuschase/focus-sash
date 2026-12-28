@@ -120,10 +120,12 @@ Team files:
 
 1. `GET /team-files/:teamId` writes a team in the app's own format (`focus-sash.team`, version 1): its paste,
    the user's names and own archetypes of its format, every match filed under it from every source (sets,
-   games, picks, megas, notes, tags given by hand, rounds), its tournaments and planned opponents.
-2. `POST /team-files` imports one into a new team or one of the same format. Matches noted by hand or from
-   Limitless are checked as notes are and stored; the matches played on Showdown become a replay import whose
-   worker reads the replays again and files the notes, titles, tags and sets the file had for them. Replays and
+   games, picks, megas, videos, reviewed marks, notes, tags given by hand, rounds), its tournaments and planned
+   opponents.
+2. `POST /team-files` imports one into a new team or one of the same format. Matches noted by hand or from a
+   tournament are checked as notes are and stored; the matches played on Showdown become a replay import whose
+   worker reads the replays again and files each match as the file has it, with what the user changed in it (a
+   match the user has already keeps what it says and gets the games it lacks). Replays and
    tournaments are shared by every user, so a file never writes them: a known tournament keeps what its site
    said, and its link is always that site's.
 3. VS Recorder's format goes both ways: `GET /vs-recorder/exports/:teamId` writes a team as VS Recorder
@@ -627,7 +629,7 @@ format above, and a `409` names the business rules it can break.
 | `POST`                     | `/api/v1/tournaments/:id/sync`                           | owner     | import its new rounds now, `202`                                                                                                    |
 | `POST` / `DELETE`          | `/api/v1/tournaments/:id/follow`                         | owner     | follow a running tournament, at most 3 (`409 FOLLOW_LIMIT`, `TOURNAMENT_FINISHED`), or stop                                         |
 | `GET`                      | `/api/v1/team-files/:teamId`                             | owner     | a team with everything noted about it in the app's own format: matches of every source, plans                                       |
-| `POST`                     | `/api/v1/team-files`                                     | signed in | import a team file (new team or one of the format); notes of Showdown matches ride on a replay import                               |
+| `POST`                     | `/api/v1/team-files`                                     | signed in | import a team file (new team or one of the format); Showdown matches ride on a replay import                                        |
 | `GET`                      | `/api/v1/vs-recorder/exports/:teamId`                    | owner     | a team as VS Recorder's export (JSON): its replays with battle logs, Bo3 sets and pasted planned teams                              |
 | `POST`                     | `/api/v1/vs-recorder/imports`                            | signed in | import a VS Recorder team by share code or export: team, names, plans, replays with notes                                           |
 | `DELETE`                   | `/api/v1/matches/:id`                                    | owner     | delete a match with its games, picks, opponent six and revisions, `204`                                                             |

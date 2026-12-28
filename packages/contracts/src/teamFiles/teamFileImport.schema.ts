@@ -4,7 +4,7 @@ import { ImportJobSchema } from '../imports/importJob.schema';
 /** What importing a team file did. */
 export const TeamFileImportSchema = z.object({
 	team: z.object({ id: z.uuid(), name: z.string() }),
-	/** Matches noted by hand or from Limitless, added now. */
+	/** Matches noted by hand or from a tournament, added now. */
 	matches: z.number().int(),
 	/** Matches the user has already (the same note, round or replay), left as they are. */
 	skippedMatches: z.number().int(),

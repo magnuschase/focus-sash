@@ -14,6 +14,7 @@ import {
 	matchArchetypes,
 	matches,
 	opponentTeamMembers,
+	plannedOpponents,
 	playerAliases,
 	recordMatchRevision,
 	retagMatches,
@@ -23,6 +24,9 @@ import {
 	teams,
 	type Database,
 	type DatabaseExecutor,
+	type IFiledGame,
+	type IFiledMatch,
+	type IFiledPick,
 	type IImportedSet,
 } from '@focus-sash/db';
 import {
@@ -43,6 +47,20 @@ export type ImportJobRecord = typeof importJobs.$inferSelect;
 
 /** Replay rows per insert statement (three bind parameters each, well under Postgres' limit). */
 const INSERT_CHUNK_SIZE = 1_000;
+
+/** Every Pokémon a team file names in a match. */
+const speciesOfFiled = ({ games: filedGames }: IFiledMatch) =>
+	filedGames.flatMap((game) =>
+		[...game.picks, ...game.opponentPicks].map((pick) => pick.speciesId)
+	);
+
+/** The picks a team file has for a side, or the replay's when it has none. */
+const picksOr = (filed: IFiledPick[] | undefined, fromReplay: IImportedPick[]) =>
+	filed?.length
+		? filed.map(({ speciesId, ...pick }) => ({ name: speciesId, ...pick }))
+		: fromReplay;
+
+const toDate = (value: string | null | undefined) => (value ? new Date(value) : null);
 
 /** Pick rows for one side: unknown species are left out, a species is kept once. */
 const toPickRows = (
@@ -405,18 +423,24 @@ export class ImportsRepository {
 	/**
 	 * Files a game under the user's match in one transaction: Bo3 games join the match of their set,
 	 * anything else starts a new match with the opponent's team preview. The match result and date
-	 * follow the games, and the change is stored as an IMPORT revision.
+	 * follow the games, and the change is stored as an IMPORT revision. From a team file, a new match
+	 * and its games are as the file has them, since the user may have changed what the replays say; a
+	 * match the user has already keeps what it says and only gets the games it lacks.
 	 */
 	async saveGame({ userId, teamId, formatId, replayId, game, notes = null }: ISaveGameInput) {
+		const filed = notes?.filed ?? null;
 		await this.db.transaction(async (tx) => {
 			const known = await this.findKnownSpecies(tx, [
 				...game.opponentSix,
 				...game.selfPicks.map((pick) => pick.name),
 				...game.opponentPicks.map((pick) => pick.name),
+				...(notes?.opponentTeam ?? []).map((set) => set.speciesId),
+				...(filed ? speciesOfFiled(filed.match) : []),
 			]);
 			const existingMatchId = game.setId ? await this.findSetMatch(tx, userId, game.setId) : null;
 			const matchId =
-				existingMatchId ?? (await this.createMatch(tx, { userId, teamId, formatId, game, known }));
+				existingMatchId ??
+				(await this.createMatch(tx, { userId, teamId, formatId, game, notes, known }));
 			await this.fillOpponentSheet(tx, matchId, game.opponentSheet);
 
 			const [gameRow] = await tx
@@ -424,24 +448,43 @@ export class ImportsRepository {
 				.values({
 					matchId,
 					userId,
-					gameNumber: game.gameNumber,
-					result: game.result,
+					gameNumber: await this.gameNumberFor(tx, matchId, filed?.game ?? null, game.gameNumber),
+					result: filed?.game?.result ?? game.result,
 					replayId,
-					playedAt: game.playedAt,
+					playedAt: toDate(filed?.game?.playedAt) ?? game.playedAt,
+					videoUrl: filed?.game?.videoUrl,
+					reviewedAt: toDate(filed?.game?.reviewedAt),
 				})
 				.returning({ id: games.id });
 			if (!gameRow) {
 				throw new Error('Game insert returned no row');
 			}
 			const picks = [
-				...toPickRows(gameRow.id, 'SELF', game.selfPicks, known),
-				...toPickRows(gameRow.id, 'OPPONENT', game.opponentPicks, known),
+				...toPickRows(gameRow.id, 'SELF', picksOr(filed?.game?.picks, game.selfPicks), known),
+				...toPickRows(
+					gameRow.id,
+					'OPPONENT',
+					picksOr(filed?.game?.opponentPicks, game.opponentPicks),
+					known
+				),
 			];
 			if (picks.length) {
 				await tx.insert(gamePicks).values(picks);
 			}
 			if (notes) {
 				await this.fileNotes(tx, { userId, formatId, matchId, gameId: gameRow.id }, notes);
+			}
+			if (filed?.match.plannedOpponentIds.length) {
+				await tx
+					.update(plannedOpponents)
+					.set({ sourceMatchId: matchId })
+					.where(
+						and(
+							eq(plannedOpponents.userId, userId),
+							inArray(plannedOpponents.id, filed.match.plannedOpponentIds),
+							isNull(plannedOpponents.sourceMatchId)
+						)
+					);
 			}
 
 			const matchGames = await tx
@@ -453,14 +496,19 @@ export class ImportsRepository {
 				.map((row) => row.playedAt)
 				.filter((date): date is Date => date !== null)
 				.reduce((earliest, date) => (date < earliest ? date : earliest), game.playedAt);
+			const [stored] = await tx
+				.select({ bestOf: matches.bestOf })
+				.from(matches)
+				.where(eq(matches.id, matchId));
 			await tx
 				.update(matches)
 				.set({
 					result: deriveMatchResult(
-						game.bestOf,
+						stored?.bestOf ?? game.bestOf,
 						matchGames.map((row) => row.result)
 					),
-					playedAt: firstPlayed,
+					// A team file says when its match was played.
+					...(filed ? {} : { playedAt: firstPlayed }),
 					...(existingMatchId ? { version: sql`${matches.version} + 1` } : {}),
 				})
 				.where(eq(matches.id, matchId));
@@ -538,6 +586,7 @@ export class ImportsRepository {
 				item: opponentTeamMembers.item,
 				ability: opponentTeamMembers.ability,
 				nature: opponentTeamMembers.nature,
+				evs: opponentTeamMembers.evs,
 				moves: opponentTeamMembers.moves,
 			})
 			.from(opponentTeamMembers)
@@ -549,6 +598,7 @@ export class ImportsRepository {
 					item: member.item ?? set.item,
 					ability: member.ability ?? set.ability,
 					nature: member.nature ?? set.nature,
+					evs: member.evs ?? set.evs ?? null,
 					moves: member.moves.length ? member.moves : set.moves,
 				};
 				// eslint-disable-next-line no-await-in-loop -- at most six rows, inside the transaction
@@ -704,6 +754,24 @@ export class ImportsRepository {
 		return row?.matchId ?? null;
 	}
 
+	/** The number a team file has for the game unless the match has it already, or the replay's. */
+	private async gameNumberFor(
+		tx: DatabaseExecutor,
+		matchId: string,
+		filed: IFiledGame | null,
+		fromReplay: number
+	) {
+		if (!filed) {
+			return fromReplay;
+		}
+		const [taken] = await tx
+			.select({ id: games.id })
+			.from(games)
+			.where(and(eq(games.matchId, matchId), eq(games.gameNumber, filed.gameNumber)));
+		return taken ? fromReplay : filed.gameNumber;
+	}
+
+	/** Starts a match for the game: as its replay shows it, or as a team file has it. */
 	private async createMatch(
 		tx: DatabaseExecutor,
 		{
@@ -711,9 +779,11 @@ export class ImportsRepository {
 			teamId,
 			formatId,
 			game,
+			notes,
 			known,
 		}: Omit<ISaveGameInput, 'replayId'> & { known: Set<string> }
 	) {
+		const filed = notes?.filed?.match;
 		const [match] = await tx
 			.insert(matches)
 			.values({
@@ -721,20 +791,68 @@ export class ImportsRepository {
 				teamId,
 				formatId,
 				source: 'SHOWDOWN',
-				opponentName: game.opponentName.slice(0, 100) || 'Unknown',
-				bestOf: game.bestOf,
-				playedAt: game.playedAt,
+				opponentName: filed?.opponentName ?? (game.opponentName.slice(0, 100) || 'Unknown'),
+				bestOf: filed?.bestOf ?? game.bestOf,
+				playedAt: toDate(filed?.playedAt) ?? game.playedAt,
+				filedByUser: filed?.filedByUser,
 			})
 			.returning({ id: matches.id });
 		if (!match) {
 			throw new Error('Match insert returned no row');
 		}
-		const six = [...new Set(game.opponentSix.map(toId))].filter((id) => known.has(id));
+		const sets = new Map(
+			(filed ? (notes?.opponentTeam ?? []) : []).map((set) => [set.speciesId, set])
+		);
+		const six = [...new Set(sets.size ? sets.keys() : game.opponentSix.map(toId))].filter((id) =>
+			known.has(id)
+		);
 		if (six.length) {
-			await tx
-				.insert(opponentTeamMembers)
-				.values(six.map((speciesId, index) => ({ matchId: match.id, slot: index + 1, speciesId })));
+			await tx.insert(opponentTeamMembers).values(
+				six.map((speciesId, index) => ({
+					...sets.get(speciesId),
+					matchId: match.id,
+					slot: index + 1,
+					speciesId,
+				}))
+			);
+		}
+		if (filed) {
+			await this.addGamesWithoutReplay(tx, { userId, matchId: match.id, known }, filed);
 		}
 		return match.id;
+	}
+
+	/** Stores the games a team file has in a match that no replay brings: those added by hand. */
+	private async addGamesWithoutReplay(
+		tx: DatabaseExecutor,
+		{ userId, matchId, known }: { userId: string; matchId: string; known: Set<string> },
+		filed: IFiledMatch
+	) {
+		for (const game of filed.games.filter(({ url }) => url === null)) {
+			// eslint-disable-next-line no-await-in-loop -- at most two games, inside the transaction
+			const [stored] = await tx
+				.insert(games)
+				.values({
+					matchId,
+					userId,
+					gameNumber: game.gameNumber,
+					result: game.result,
+					playedAt: toDate(game.playedAt),
+					notes: game.notes,
+					videoUrl: game.videoUrl,
+					reviewedAt: toDate(game.reviewedAt),
+				})
+				.returning({ id: games.id });
+			const picks = stored
+				? [
+						...toPickRows(stored.id, 'SELF', picksOr(game.picks, []), known),
+						...toPickRows(stored.id, 'OPPONENT', picksOr(game.opponentPicks, []), known),
+					]
+				: [];
+			if (picks.length) {
+				// eslint-disable-next-line no-await-in-loop -- the game's id comes first
+				await tx.insert(gamePicks).values(picks);
+			}
+		}
 	}
 }

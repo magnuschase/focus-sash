@@ -120,6 +120,7 @@ export class TeamFilesRepository implements ITeamFilesRepository {
 				filedByUser: matches.filedByUser,
 				externalId: tournaments.externalId,
 				roundKey: matches.tournamentRoundKey,
+				sourceState: matches.sourceState,
 			})
 			.from(matches)
 			.leftJoin(tournaments, eq(tournaments.id, matches.tournamentId))
@@ -151,6 +152,7 @@ export class TeamFilesRepository implements ITeamFilesRepository {
 				playedAt: games.playedAt,
 				notes: games.notes,
 				videoUrl: games.videoUrl,
+				reviewedAt: games.reviewedAt,
 				replayId: replays.id,
 				replayPassword: replays.password,
 			})
@@ -208,6 +210,7 @@ export class TeamFilesRepository implements ITeamFilesRepository {
 				playedAt: game.playedAt,
 				notes: game.notes,
 				videoUrl: game.videoUrl,
+				reviewedAt: game.reviewedAt,
 				replay: game.replayId ? { id: game.replayId, password: game.replayPassword } : null,
 				picks: picks.get(`${game.id}:SELF`) ?? [],
 				opponentPicks: picks.get(`${game.id}:OPPONENT`) ?? [],

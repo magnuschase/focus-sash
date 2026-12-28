@@ -16,6 +16,31 @@ export const TEAM_FILE_KIND = 'focus-sash.team';
 export const TEAM_FILE_VERSION = 1;
 
 const SpeciesIdSchema = z.string().trim().min(1).max(60);
+/** Limitless's 24 hex digits, or Pokedata's number. */
+const TournamentIdSchema = z.string().regex(/^(?:[0-9a-f]{24}|\d{1,20})$/i);
+
+/**
+ * What the tournament's site said of a round last, before what the user changed in it: the result
+ * of an official round whose games are not noted, and what a later sync compares with.
+ */
+const SourceStateSchema = z.object({
+	opponentName: z.string().max(100),
+	roundLabel: z.string().max(100).nullable(),
+	bestOf: z.union([z.literal(1), z.literal(3)]),
+	result: z.enum(MATCH_RESULT).nullable(),
+	games: z.array(z.enum(MATCH_RESULT).nullable()).max(3),
+	opponentTeam: z
+		.array(
+			z.object({
+				speciesId: SpeciesIdSchema,
+				item: z.string().max(60).nullable(),
+				ability: z.string().max(60).nullable(),
+				nature: z.string().max(30).nullable(),
+				moves: z.array(z.string().max(40)).max(4),
+			})
+		)
+		.max(6),
+});
 
 /**
  * A team with everything noted about it, as Focus Sash exports and imports it: its paste, the
@@ -62,8 +87,7 @@ export const TeamFileSchema = z.object({
 		.array(
 			z.object({
 				source: z.enum(TOURNAMENT_SOURCE),
-				/** Limitless's 24 hex digits, or Pokedata's number. */
-				externalId: z.string().regex(/^(?:[0-9a-f]{24}|\d{1,20})$/i),
+				externalId: TournamentIdSchema,
 				name: z.string().min(1).max(200),
 				startsAt: z.iso.datetime(),
 				players: z.number().int().min(0),
@@ -119,6 +143,8 @@ export const TeamFileSchema = z.object({
 							replayUrl: z.string().max(300).nullable(),
 							/** A recording of it; missing in files written before games had one. */
 							videoUrl: HttpUrlSchema.nullable().default(null),
+							/** When it was marked as reviewed; missing in files written before it was exported. */
+							reviewedAt: z.iso.datetime().nullable().default(null),
 							picks: z.array(GamePickInputSchema).max(4),
 							opponentPicks: z.array(GamePickInputSchema).max(4),
 						})
@@ -129,13 +155,15 @@ export const TeamFileSchema = z.object({
 				tags: z
 					.array(z.object({ name: z.string().trim().min(1).max(40), hidden: z.boolean() }))
 					.max(50),
-				/** The Limitless round it was imported from. */
+				/** The tournament round it was imported from. */
 				tournament: z
 					.object({
-						externalId: z.string().regex(/^[0-9a-f]{24}$/i),
+						externalId: TournamentIdSchema,
 						roundKey: z.string().min(1).max(40),
 					})
 					.nullable(),
+				/** Missing in files written before it was exported. */
+				sourceState: SourceStateSchema.nullable().default(null),
 			})
 		)
 		.max(5000),

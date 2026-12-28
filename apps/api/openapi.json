@@ -1423,6 +1423,281 @@
 				"tags": ["teams"]
 			}
 		},
+		"/api/v1/teams/{id}/members/{slot}": {
+			"patch": {
+				"operationId": "TeamsController_updateMember",
+				"parameters": [
+					{
+						"name": "id",
+						"required": true,
+						"in": "path",
+						"schema": {
+							"format": "uuid",
+							"pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+							"type": "string"
+						}
+					},
+					{
+						"name": "slot",
+						"required": true,
+						"in": "path",
+						"schema": {
+							"minimum": 1,
+							"maximum": 6,
+							"type": "integer"
+						}
+					}
+				],
+				"requestBody": {
+					"required": true,
+					"content": {
+						"application/json": {
+							"schema": {
+								"$ref": "#/components/schemas/UpdateTeamMemberDto"
+							}
+						}
+					}
+				},
+				"responses": {
+					"200": {
+						"description": "",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/TeamDto"
+								}
+							}
+						}
+					},
+					"400": {
+						"description": "The input is invalid; `details` lists the problems",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/ApiErrorDto"
+								}
+							}
+						}
+					},
+					"401": {
+						"description": "No valid session: `UNAUTHORIZED`",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/ApiErrorDto"
+								}
+							}
+						}
+					},
+					"404": {
+						"description": "Not found; what belongs to another user counts as not found",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/ApiErrorDto"
+								}
+							}
+						}
+					},
+					"default": {
+						"description": "Any other error, in the same format, e.g. `502` from an outside service",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/ApiErrorDto"
+								}
+							}
+						}
+					}
+				},
+				"security": [
+					{
+						"cookie": []
+					}
+				],
+				"tags": ["teams"]
+			}
+		},
+		"/api/v1/teams/{id}/paste": {
+			"put": {
+				"operationId": "TeamsController_replacePaste",
+				"parameters": [
+					{
+						"name": "id",
+						"required": true,
+						"in": "path",
+						"schema": {
+							"format": "uuid",
+							"pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+							"type": "string"
+						}
+					}
+				],
+				"requestBody": {
+					"required": true,
+					"content": {
+						"application/json": {
+							"schema": {
+								"$ref": "#/components/schemas/ReplaceTeamPasteDto"
+							}
+						}
+					}
+				},
+				"responses": {
+					"200": {
+						"description": "",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/TeamDto"
+								}
+							}
+						}
+					},
+					"400": {
+						"description": "The input is invalid; `details` lists the problems",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/ApiErrorDto"
+								}
+							}
+						}
+					},
+					"401": {
+						"description": "No valid session: `UNAUTHORIZED`",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/ApiErrorDto"
+								}
+							}
+						}
+					},
+					"404": {
+						"description": "Not found; what belongs to another user counts as not found",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/ApiErrorDto"
+								}
+							}
+						}
+					},
+					"default": {
+						"description": "Any other error, in the same format, e.g. `502` from an outside service",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/ApiErrorDto"
+								}
+							}
+						}
+					}
+				},
+				"security": [
+					{
+						"cookie": []
+					}
+				],
+				"tags": ["teams"]
+			}
+		},
+		"/api/v1/teams/{id}/pokepaste": {
+			"post": {
+				"operationId": "TeamsController_uploadPaste",
+				"parameters": [
+					{
+						"name": "id",
+						"required": true,
+						"in": "path",
+						"schema": {
+							"format": "uuid",
+							"pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+							"type": "string"
+						}
+					}
+				],
+				"requestBody": {
+					"required": true,
+					"content": {
+						"application/json": {
+							"schema": {
+								"$ref": "#/components/schemas/UploadPokepasteDto"
+							}
+						}
+					}
+				},
+				"responses": {
+					"200": {
+						"description": "",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/PokepasteUploadDto"
+								}
+							}
+						}
+					},
+					"400": {
+						"description": "The input is invalid; `details` lists the problems",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/ApiErrorDto"
+								}
+							}
+						}
+					},
+					"401": {
+						"description": "No valid session: `UNAUTHORIZED`",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/ApiErrorDto"
+								}
+							}
+						}
+					},
+					"404": {
+						"description": "Not found; what belongs to another user counts as not found",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/ApiErrorDto"
+								}
+							}
+						}
+					},
+					"409": {
+						"description": "Breaks a business rule: `TEAM_HAS_NO_PASTE`",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/ApiErrorDto"
+								}
+							}
+						}
+					},
+					"default": {
+						"description": "Any other error, in the same format, e.g. `502` from an outside service",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/ApiErrorDto"
+								}
+							}
+						}
+					}
+				},
+				"security": [
+					{
+						"cookie": []
+					}
+				],
+				"tags": ["teams"]
+			}
+		},
 		"/api/v1/teams/{id}/activate": {
 			"post": {
 				"operationId": "TeamsController_activate",
@@ -2872,6 +3147,14 @@
 						}
 					},
 					{
+						"name": "bestOf",
+						"required": false,
+						"in": "query",
+						"schema": {
+							"type": "number"
+						}
+					},
+					{
 						"name": "archetypeId",
 						"required": false,
 						"in": "query",
@@ -2906,16 +3189,6 @@
 								"minLength": 1,
 								"maxLength": 60
 							}
-						}
-					},
-					{
-						"name": "title",
-						"required": false,
-						"in": "query",
-						"schema": {
-							"minLength": 1,
-							"maxLength": 100,
-							"type": "string"
 						}
 					},
 					{
@@ -3958,6 +4231,14 @@
 						}
 					},
 					{
+						"name": "bestOf",
+						"required": false,
+						"in": "query",
+						"schema": {
+							"type": "number"
+						}
+					},
+					{
 						"name": "archetypeId",
 						"required": false,
 						"in": "query",
@@ -3992,16 +4273,6 @@
 								"minLength": 1,
 								"maxLength": 60
 							}
-						}
-					},
-					{
-						"name": "title",
-						"required": false,
-						"in": "query",
-						"schema": {
-							"minLength": 1,
-							"maxLength": 100,
-							"type": "string"
 						}
 					},
 					{
@@ -4811,6 +5082,134 @@
 				"tags": ["planner"]
 			}
 		},
+		"/api/v1/planned-opponents/imports": {
+			"post": {
+				"operationId": "PlannerController_importPastes",
+				"parameters": [],
+				"requestBody": {
+					"required": true,
+					"content": {
+						"application/json": {
+							"schema": {
+								"$ref": "#/components/schemas/ImportPlannedOpponentsDto"
+							}
+						}
+					}
+				},
+				"responses": {
+					"201": {
+						"description": "",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/PlannedOpponentsImportDto"
+								}
+							}
+						}
+					},
+					"400": {
+						"description": "The input is invalid; `details` lists the problems",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/ApiErrorDto"
+								}
+							}
+						}
+					},
+					"401": {
+						"description": "No valid session: `UNAUTHORIZED`",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/ApiErrorDto"
+								}
+							}
+						}
+					},
+					"default": {
+						"description": "Any other error, in the same format, e.g. `502` from an outside service",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/ApiErrorDto"
+								}
+							}
+						}
+					}
+				},
+				"security": [
+					{
+						"cookie": []
+					}
+				],
+				"tags": ["planner"]
+			}
+		},
+		"/api/v1/planned-opponents/pokepaste": {
+			"post": {
+				"operationId": "PlannerController_uploadPaste",
+				"parameters": [],
+				"requestBody": {
+					"required": true,
+					"content": {
+						"application/json": {
+							"schema": {
+								"$ref": "#/components/schemas/UploadPlannedPasteDto"
+							}
+						}
+					}
+				},
+				"responses": {
+					"200": {
+						"description": "",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/PokepasteUploadDto"
+								}
+							}
+						}
+					},
+					"400": {
+						"description": "The input is invalid; `details` lists the problems",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/ApiErrorDto"
+								}
+							}
+						}
+					},
+					"401": {
+						"description": "No valid session: `UNAUTHORIZED`",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/ApiErrorDto"
+								}
+							}
+						}
+					},
+					"default": {
+						"description": "Any other error, in the same format, e.g. `502` from an outside service",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/ApiErrorDto"
+								}
+							}
+						}
+					}
+				},
+				"security": [
+					{
+						"cookie": []
+					}
+				],
+				"tags": ["planner"]
+			}
+		},
 		"/api/v1/planned-opponents/reorder": {
 			"post": {
 				"operationId": "PlannerController_reorder",
@@ -5102,6 +5501,91 @@
 				"tags": ["planner"]
 			}
 		},
+		"/api/v1/planned-opponents/{id}/archetypes": {
+			"put": {
+				"operationId": "PlannerController_setArchetypes",
+				"parameters": [
+					{
+						"name": "id",
+						"required": true,
+						"in": "path",
+						"schema": {
+							"format": "uuid",
+							"pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+							"type": "string"
+						}
+					}
+				],
+				"requestBody": {
+					"required": true,
+					"content": {
+						"application/json": {
+							"schema": {
+								"$ref": "#/components/schemas/SetPlannedArchetypesDto"
+							}
+						}
+					}
+				},
+				"responses": {
+					"200": {
+						"description": "",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/PlannedOpponentDto"
+								}
+							}
+						}
+					},
+					"400": {
+						"description": "The input is invalid; `details` lists the problems",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/ApiErrorDto"
+								}
+							}
+						}
+					},
+					"401": {
+						"description": "No valid session: `UNAUTHORIZED`",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/ApiErrorDto"
+								}
+							}
+						}
+					},
+					"404": {
+						"description": "Not found; what belongs to another user counts as not found",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/ApiErrorDto"
+								}
+							}
+						}
+					},
+					"default": {
+						"description": "Any other error, in the same format, e.g. `502` from an outside service",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/ApiErrorDto"
+								}
+							}
+						}
+					}
+				},
+				"security": [
+					{
+						"cookie": []
+					}
+				],
+				"tags": ["planner"]
+			}
+		},
 		"/api/v1/tournaments": {
 			"get": {
 				"operationId": "TournamentsController_list",
@@ -5284,6 +5768,199 @@
 				"tags": ["tournaments"]
 			}
 		},
+		"/api/v1/tournaments/pokedata": {
+			"get": {
+				"operationId": "TournamentsController_searchPokedata",
+				"parameters": [
+					{
+						"name": "q",
+						"required": false,
+						"in": "query",
+						"schema": {
+							"minLength": 1,
+							"maxLength": 100,
+							"type": "string"
+						}
+					},
+					{
+						"name": "page",
+						"required": false,
+						"in": "query",
+						"schema": {
+							"minimum": 1,
+							"maximum": 50,
+							"default": 1,
+							"type": "integer"
+						}
+					},
+					{
+						"name": "pageSize",
+						"required": false,
+						"in": "query",
+						"schema": {
+							"minimum": 1,
+							"maximum": 50,
+							"default": 20,
+							"type": "integer"
+						}
+					}
+				],
+				"responses": {
+					"200": {
+						"description": "",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/PokedataTournamentPageDto"
+								}
+							}
+						}
+					},
+					"400": {
+						"description": "The input is invalid; `details` lists the problems",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/ApiErrorDto"
+								}
+							}
+						}
+					},
+					"401": {
+						"description": "No valid session: `UNAUTHORIZED`",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/ApiErrorDto"
+								}
+							}
+						}
+					},
+					"default": {
+						"description": "Any other error, in the same format, e.g. `502` from an outside service",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/ApiErrorDto"
+								}
+							}
+						}
+					}
+				},
+				"security": [
+					{
+						"cookie": []
+					}
+				],
+				"tags": ["tournaments"]
+			}
+		},
+		"/api/v1/tournaments/pokedata/{externalId}/standings": {
+			"get": {
+				"operationId": "TournamentsController_pokedataStandings",
+				"parameters": [
+					{
+						"name": "externalId",
+						"required": true,
+						"in": "path",
+						"schema": {
+							"pattern": "^\\d{1,20}$",
+							"type": "string"
+						}
+					},
+					{
+						"name": "page",
+						"required": false,
+						"in": "query",
+						"schema": {
+							"minimum": 1,
+							"maximum": 9007199254740991,
+							"default": 1,
+							"type": "integer"
+						}
+					},
+					{
+						"name": "pageSize",
+						"required": false,
+						"in": "query",
+						"schema": {
+							"minimum": 1,
+							"maximum": 100,
+							"default": 20,
+							"type": "integer"
+						}
+					},
+					{
+						"name": "player",
+						"required": false,
+						"in": "query",
+						"schema": {
+							"minLength": 1,
+							"maxLength": 100,
+							"type": "string"
+						}
+					}
+				],
+				"responses": {
+					"200": {
+						"description": "",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/LimitlessStandingPageDto"
+								}
+							}
+						}
+					},
+					"400": {
+						"description": "The input is invalid; `details` lists the problems",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/ApiErrorDto"
+								}
+							}
+						}
+					},
+					"401": {
+						"description": "No valid session: `UNAUTHORIZED`",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/ApiErrorDto"
+								}
+							}
+						}
+					},
+					"404": {
+						"description": "Not found; what belongs to another user counts as not found",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/ApiErrorDto"
+								}
+							}
+						}
+					},
+					"default": {
+						"description": "Any other error, in the same format, e.g. `502` from an outside service",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/ApiErrorDto"
+								}
+							}
+						}
+					}
+				},
+				"security": [
+					{
+						"cookie": []
+					}
+				],
+				"tags": ["tournaments"]
+			}
+		},
 		"/api/v1/tournaments/limitless/{externalId}/standings": {
 			"get": {
 				"operationId": "TournamentsController_limitlessStandings",
@@ -5363,6 +6040,16 @@
 					},
 					"404": {
 						"description": "Not found; what belongs to another user counts as not found",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/ApiErrorDto"
+								}
+							}
+						}
+					},
+					"409": {
+						"description": "Breaks a business rule: `TOURNAMENT_NOT_FINISHED`",
 						"content": {
 							"application/json": {
 								"schema": {
@@ -5511,7 +6198,7 @@
 						}
 					},
 					"409": {
-						"description": "Breaks a business rule: `NO_LIMITLESS_ALIAS`, `TEAM_ARCHIVED`, `TOURNAMENT_FINISHED`, `FOLLOW_LIMIT`",
+						"description": "Breaks a business rule: `NO_LIMITLESS_ALIAS`, `NO_RK9_ALIAS`, `TEAM_ARCHIVED`, `TOURNAMENT_FINISHED`, `TOURNAMENT_NOT_FINISHED`, `FOLLOW_LIMIT`",
 						"content": {
 							"application/json": {
 								"schema": {
@@ -6584,6 +7271,12 @@
 								"pasteUrl": {
 									"type": ["string", "null"]
 								},
+								"pasteText": {
+									"type": ["string", "null"]
+								},
+								"pasteChanged": {
+									"type": "boolean"
+								},
 								"isActive": {
 									"type": "boolean"
 								},
@@ -6755,6 +7448,8 @@
 								"name",
 								"formatId",
 								"pasteUrl",
+								"pasteText",
+								"pasteChanged",
 								"isActive",
 								"archivedAt",
 								"createdAt",
@@ -6800,6 +7495,15 @@
 						"items": {
 							"type": "string"
 						}
+					},
+					"pasteText": {
+						"type": "array",
+						"items": {
+							"type": "string"
+						}
+					},
+					"pasteChanged": {
+						"type": "boolean"
 					},
 					"isActive": {
 						"type": "boolean"
@@ -6972,6 +7676,8 @@
 					"name",
 					"formatId",
 					"pasteUrl",
+					"pasteText",
+					"pasteChanged",
 					"isActive",
 					"archivedAt",
 					"createdAt",
@@ -6998,6 +7704,18 @@
 				"type": "object",
 				"properties": {
 					"title": {
+						"type": "array",
+						"items": {
+							"type": "string"
+						}
+					},
+					"author": {
+						"type": "array",
+						"items": {
+							"type": "string"
+						}
+					},
+					"notes": {
 						"type": "array",
 						"items": {
 							"type": "string"
@@ -7080,7 +7798,7 @@
 						}
 					}
 				},
-				"required": ["title", "members"]
+				"required": ["title", "author", "notes", "members"]
 			},
 			"ImportTeamDto": {
 				"type": "object",
@@ -7121,6 +7839,99 @@
 					}
 				},
 				"additionalProperties": false
+			},
+			"UpdateTeamMemberDto": {
+				"type": "object",
+				"properties": {
+					"nature": {
+						"type": "array",
+						"items": {
+							"type": "string"
+						}
+					},
+					"evs": {
+						"type": "object",
+						"properties": {
+							"hp": {
+								"type": "integer",
+								"minimum": 0,
+								"maximum": 32
+							},
+							"atk": {
+								"type": "integer",
+								"minimum": 0,
+								"maximum": 32
+							},
+							"def": {
+								"type": "integer",
+								"minimum": 0,
+								"maximum": 32
+							},
+							"spa": {
+								"type": "integer",
+								"minimum": 0,
+								"maximum": 32
+							},
+							"spd": {
+								"type": "integer",
+								"minimum": 0,
+								"maximum": 32
+							},
+							"spe": {
+								"type": "integer",
+								"minimum": 0,
+								"maximum": 32
+							}
+						},
+						"required": ["hp", "atk", "def", "spa", "spd", "spe"],
+						"additionalProperties": false
+					}
+				},
+				"additionalProperties": false
+			},
+			"ReplaceTeamPasteDto": {
+				"type": "object",
+				"properties": {
+					"pasteUrl": {
+						"type": "string",
+						"format": "uri"
+					},
+					"pasteText": {
+						"type": "string",
+						"minLength": 1,
+						"maxLength": 10000
+					}
+				},
+				"additionalProperties": false
+			},
+			"UploadPokepasteDto": {
+				"type": "object",
+				"properties": {
+					"sheet": {
+						"type": "string",
+						"enum": ["closed", "open"]
+					},
+					"title": {
+						"type": "string",
+						"maxLength": 100
+					},
+					"author": {
+						"type": "string",
+						"maxLength": 100
+					}
+				},
+				"required": ["sheet"],
+				"additionalProperties": false
+			},
+			"PokepasteUploadDto": {
+				"type": "object",
+				"properties": {
+					"url": {
+						"type": "string",
+						"format": "uri"
+					}
+				},
+				"required": ["url"]
 			},
 			"PlayerAliasDto": {
 				"type": "object",
@@ -9149,10 +9960,14 @@
 												"ORANGE",
 												"AMBER",
 												"LIME",
+												"GREEN",
 												"TEAL",
 												"SKY",
+												"INDIGO",
 												"VIOLET",
+												"FUCHSIA",
 												"PINK",
+												"SLATE",
 												null
 											],
 											"nullable": true
@@ -9466,10 +10281,14 @@
 										"ORANGE",
 										"AMBER",
 										"LIME",
+										"GREEN",
 										"TEAL",
 										"SKY",
+										"INDIGO",
 										"VIOLET",
+										"FUCHSIA",
 										"PINK",
+										"SLATE",
 										null
 									],
 									"nullable": true
@@ -9655,10 +10474,14 @@
 													"ORANGE",
 													"AMBER",
 													"LIME",
+													"GREEN",
 													"TEAL",
 													"SKY",
+													"INDIGO",
 													"VIOLET",
+													"FUCHSIA",
 													"PINK",
+													"SLATE",
 													null
 												],
 												"nullable": true
@@ -9698,6 +10521,9 @@
 												"nullable": true
 											},
 											"replayUrl": {
+												"type": ["string", "null"]
+											},
+											"videoUrl": {
 												"type": ["string", "null"]
 											},
 											"picks": {
@@ -9748,6 +10574,7 @@
 											"gameNumber",
 											"result",
 											"replayUrl",
+											"videoUrl",
 											"picks",
 											"opponentPicks"
 										]
@@ -9985,6 +10812,12 @@
 										},
 										"required": ["speciesId"]
 									}
+								},
+								"videoUrl": {
+									"type": "string",
+									"maxLength": 500,
+									"default": null,
+									"nullable": true
 								}
 							},
 							"required": ["result"]
@@ -10133,10 +10966,14 @@
 										"ORANGE",
 										"AMBER",
 										"LIME",
+										"GREEN",
 										"TEAL",
 										"SKY",
+										"INDIGO",
 										"VIOLET",
+										"FUCHSIA",
 										"PINK",
+										"SLATE",
 										null
 									],
 									"nullable": true
@@ -10176,6 +11013,9 @@
 									"nullable": true
 								},
 								"replayUrl": {
+									"type": ["string", "null"]
+								},
+								"videoUrl": {
 									"type": ["string", "null"]
 								},
 								"picks": {
@@ -10221,7 +11061,15 @@
 									}
 								}
 							},
-							"required": ["id", "gameNumber", "result", "replayUrl", "picks", "opponentPicks"]
+							"required": [
+								"id",
+								"gameNumber",
+								"result",
+								"replayUrl",
+								"videoUrl",
+								"picks",
+								"opponentPicks"
+							]
 						}
 					}
 				},
@@ -10512,10 +11360,14 @@
 										"ORANGE",
 										"AMBER",
 										"LIME",
+										"GREEN",
 										"TEAL",
 										"SKY",
+										"INDIGO",
 										"VIOLET",
+										"FUCHSIA",
 										"PINK",
+										"SLATE",
 										null
 									],
 									"nullable": true
@@ -10558,6 +11410,9 @@
 									"type": "string"
 								},
 								"replayUrl": {
+									"type": ["string", "null"]
+								},
+								"videoUrl": {
 									"type": ["string", "null"]
 								},
 								"picks": {
@@ -10621,6 +11476,7 @@
 								"result",
 								"notes",
 								"replayUrl",
+								"videoUrl",
 								"picks",
 								"opponentPicks"
 							]
@@ -10934,6 +11790,12 @@
 										"required": ["speciesId"]
 									}
 								},
+								"videoUrl": {
+									"type": "string",
+									"maxLength": 500,
+									"default": null,
+									"nullable": true
+								},
 								"id": {
 									"type": "string",
 									"format": "uuid",
@@ -10990,7 +11852,21 @@
 					},
 					"color": {
 						"type": "string",
-						"enum": ["ROSE", "ORANGE", "AMBER", "LIME", "TEAL", "SKY", "VIOLET", "PINK", null],
+						"enum": [
+							"ROSE",
+							"ORANGE",
+							"AMBER",
+							"LIME",
+							"GREEN",
+							"TEAL",
+							"SKY",
+							"INDIGO",
+							"VIOLET",
+							"FUCHSIA",
+							"PINK",
+							"SLATE",
+							null
+						],
 						"nullable": true
 					},
 					"assignedBy": {
@@ -11100,6 +11976,9 @@
 									"pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$"
 								},
 								"replayUrl": {
+									"type": ["string", "null"]
+								},
+								"videoUrl": {
 									"type": ["string", "null"]
 								},
 								"fit": {
@@ -11289,6 +12168,7 @@
 								"result",
 								"playedAt",
 								"replayUrl",
+								"videoUrl",
 								"fit",
 								"fitTeamId",
 								"playerSix",
@@ -11371,10 +12251,14 @@
 										"ORANGE",
 										"AMBER",
 										"LIME",
+										"GREEN",
 										"TEAL",
 										"SKY",
+										"INDIGO",
 										"VIOLET",
+										"FUCHSIA",
 										"PINK",
+										"SLATE",
 										null
 									],
 									"nullable": true
@@ -11563,7 +12447,21 @@
 					},
 					"color": {
 						"type": "string",
-						"enum": ["ROSE", "ORANGE", "AMBER", "LIME", "TEAL", "SKY", "VIOLET", "PINK", null],
+						"enum": [
+							"ROSE",
+							"ORANGE",
+							"AMBER",
+							"LIME",
+							"GREEN",
+							"TEAL",
+							"SKY",
+							"INDIGO",
+							"VIOLET",
+							"FUCHSIA",
+							"PINK",
+							"SLATE",
+							null
+						],
 						"default": null,
 						"nullable": true
 					},
@@ -11628,7 +12526,21 @@
 					},
 					"color": {
 						"type": "string",
-						"enum": ["ROSE", "ORANGE", "AMBER", "LIME", "TEAL", "SKY", "VIOLET", "PINK", null],
+						"enum": [
+							"ROSE",
+							"ORANGE",
+							"AMBER",
+							"LIME",
+							"GREEN",
+							"TEAL",
+							"SKY",
+							"INDIGO",
+							"VIOLET",
+							"FUCHSIA",
+							"PINK",
+							"SLATE",
+							null
+						],
 						"nullable": true
 					},
 					"preset": {
@@ -11730,17 +12642,21 @@
 										"ORANGE",
 										"AMBER",
 										"LIME",
+										"GREEN",
 										"TEAL",
 										"SKY",
+										"INDIGO",
 										"VIOLET",
+										"FUCHSIA",
 										"PINK",
+										"SLATE",
 										null
 									],
 									"nullable": true
 								},
 								"source": {
 									"type": "string",
-									"enum": ["MANUAL", "FROM_MATCH", "LIMITLESS"]
+									"enum": ["MANUAL", "FROM_MATCH", "LIMITLESS", "POKEDATA"]
 								},
 								"sourceMatchId": {
 									"type": "string",
@@ -11884,9 +12800,24 @@
 											},
 											"notes": {
 												"type": "string"
+											},
+											"links": {
+												"type": "array",
+												"items": {
+													"type": "object",
+													"properties": {
+														"url": {
+															"type": "string"
+														},
+														"note": {
+															"type": "string"
+														}
+													},
+													"required": ["url", "note"]
+												}
 											}
 										},
-										"required": ["id", "leads", "back", "notes"]
+										"required": ["id", "leads", "back", "notes", "links"]
 									}
 								},
 								"archetypes": {
@@ -11909,16 +12840,24 @@
 													"ORANGE",
 													"AMBER",
 													"LIME",
+													"GREEN",
 													"TEAL",
 													"SKY",
+													"INDIGO",
 													"VIOLET",
+													"FUCHSIA",
 													"PINK",
+													"SLATE",
 													null
 												],
 												"nullable": true
+											},
+											"assignedBy": {
+												"type": "string",
+												"enum": ["AUTO", "USER"]
 											}
 										},
-										"required": ["id", "name", "color"]
+										"required": ["id", "name", "color", "assignedBy"]
 									}
 								},
 								"games": {
@@ -12027,6 +12966,23 @@
 												"type": "integer",
 												"minimum": -9007199254740991,
 												"maximum": 9007199254740991
+											},
+											"replays": {
+												"type": "array",
+												"items": {
+													"type": "object",
+													"properties": {
+														"gameNumber": {
+															"type": "integer",
+															"minimum": -9007199254740991,
+															"maximum": 9007199254740991
+														},
+														"url": {
+															"type": "string"
+														}
+													},
+													"required": ["gameNumber", "url"]
+												}
 											}
 										},
 										"required": [
@@ -12037,7 +12993,8 @@
 											"result",
 											"score",
 											"confidence",
-											"shared"
+											"shared",
+											"replays"
 										]
 									}
 								},
@@ -12100,7 +13057,21 @@
 					},
 					"color": {
 						"type": "string",
-						"enum": ["ROSE", "ORANGE", "AMBER", "LIME", "TEAL", "SKY", "VIOLET", "PINK", null],
+						"enum": [
+							"ROSE",
+							"ORANGE",
+							"AMBER",
+							"LIME",
+							"GREEN",
+							"TEAL",
+							"SKY",
+							"INDIGO",
+							"VIOLET",
+							"FUCHSIA",
+							"PINK",
+							"SLATE",
+							null
+						],
 						"default": null,
 						"nullable": true
 					},
@@ -12219,6 +13190,26 @@
 									"default": "",
 									"type": "string",
 									"maxLength": 5000
+								},
+								"links": {
+									"default": [],
+									"maxItems": 10,
+									"type": "array",
+									"items": {
+										"type": "object",
+										"properties": {
+											"url": {
+												"type": "string",
+												"maxLength": 500
+											},
+											"note": {
+												"default": "",
+												"type": "string",
+												"maxLength": 200
+											}
+										},
+										"required": ["url"]
+									}
 								}
 							},
 							"required": ["leads"]
@@ -12244,6 +13235,10 @@
 					"limitlessTournamentId": {
 						"type": "string",
 						"pattern": "^[0-9a-f]{24}$"
+					},
+					"pokedataTournamentId": {
+						"type": "string",
+						"pattern": "^\\d{1,20}$"
 					}
 				},
 				"required": ["name", "opponentTeam", "teamId"]
@@ -12269,12 +13264,26 @@
 					},
 					"color": {
 						"type": "string",
-						"enum": ["ROSE", "ORANGE", "AMBER", "LIME", "TEAL", "SKY", "VIOLET", "PINK", null],
+						"enum": [
+							"ROSE",
+							"ORANGE",
+							"AMBER",
+							"LIME",
+							"GREEN",
+							"TEAL",
+							"SKY",
+							"INDIGO",
+							"VIOLET",
+							"FUCHSIA",
+							"PINK",
+							"SLATE",
+							null
+						],
 						"nullable": true
 					},
 					"source": {
 						"type": "string",
-						"enum": ["MANUAL", "FROM_MATCH", "LIMITLESS"]
+						"enum": ["MANUAL", "FROM_MATCH", "LIMITLESS", "POKEDATA"]
 					},
 					"sourceMatchId": {
 						"type": "string",
@@ -12421,9 +13430,24 @@
 								},
 								"notes": {
 									"type": "string"
+								},
+								"links": {
+									"type": "array",
+									"items": {
+										"type": "object",
+										"properties": {
+											"url": {
+												"type": "string"
+											},
+											"note": {
+												"type": "string"
+											}
+										},
+										"required": ["url", "note"]
+									}
 								}
 							},
-							"required": ["id", "leads", "back", "notes"]
+							"required": ["id", "leads", "back", "notes", "links"]
 						}
 					},
 					"archetypes": {
@@ -12446,16 +13470,24 @@
 										"ORANGE",
 										"AMBER",
 										"LIME",
+										"GREEN",
 										"TEAL",
 										"SKY",
+										"INDIGO",
 										"VIOLET",
+										"FUCHSIA",
 										"PINK",
+										"SLATE",
 										null
 									],
 									"nullable": true
+								},
+								"assignedBy": {
+									"type": "string",
+									"enum": ["AUTO", "USER"]
 								}
 							},
-							"required": ["id", "name", "color"]
+							"required": ["id", "name", "color", "assignedBy"]
 						}
 					},
 					"games": {
@@ -12564,6 +13596,23 @@
 									"type": "integer",
 									"minimum": -9007199254740991,
 									"maximum": 9007199254740991
+								},
+								"replays": {
+									"type": "array",
+									"items": {
+										"type": "object",
+										"properties": {
+											"gameNumber": {
+												"type": "integer",
+												"minimum": -9007199254740991,
+												"maximum": 9007199254740991
+											},
+											"url": {
+												"type": "string"
+											}
+										},
+										"required": ["gameNumber", "url"]
+									}
 								}
 							},
 							"required": [
@@ -12574,7 +13623,8 @@
 								"result",
 								"score",
 								"confidence",
-								"shared"
+								"shared",
+								"replays"
 							]
 						}
 					},
@@ -12602,6 +13652,193 @@
 					"matches",
 					"updatedAt"
 				]
+			},
+			"ImportPlannedOpponentsDto": {
+				"type": "object",
+				"properties": {
+					"teamId": {
+						"type": "string",
+						"format": "uuid",
+						"pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+					},
+					"pasteUrls": {
+						"minItems": 1,
+						"maxItems": 32,
+						"type": "array",
+						"items": {
+							"type": "string",
+							"minLength": 1,
+							"maxLength": 200
+						}
+					},
+					"color": {
+						"type": "string",
+						"enum": [
+							"ROSE",
+							"ORANGE",
+							"AMBER",
+							"LIME",
+							"GREEN",
+							"TEAL",
+							"SKY",
+							"INDIGO",
+							"VIOLET",
+							"FUCHSIA",
+							"PINK",
+							"SLATE",
+							null
+						],
+						"default": null,
+						"nullable": true
+					}
+				},
+				"required": ["teamId", "pasteUrls"]
+			},
+			"PlannedOpponentsImportDto": {
+				"type": "object",
+				"properties": {
+					"added": {
+						"type": "array",
+						"items": {
+							"type": "object",
+							"properties": {
+								"id": {
+									"type": "string",
+									"format": "uuid",
+									"pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+								},
+								"name": {
+									"type": "string"
+								},
+								"pasteUrl": {
+									"type": "string"
+								}
+							},
+							"required": ["id", "name", "pasteUrl"]
+						}
+					},
+					"skipped": {
+						"type": "array",
+						"items": {
+							"type": "object",
+							"properties": {
+								"pasteUrl": {
+									"type": "string"
+								},
+								"reason": {
+									"type": "string"
+								}
+							},
+							"required": ["pasteUrl", "reason"]
+						}
+					}
+				},
+				"required": ["added", "skipped"]
+			},
+			"UploadPlannedPasteDto": {
+				"type": "object",
+				"properties": {
+					"teamId": {
+						"type": "string",
+						"format": "uuid",
+						"pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+					},
+					"name": {
+						"type": "string",
+						"minLength": 1,
+						"maxLength": 60
+					},
+					"author": {
+						"type": "string",
+						"maxLength": 100
+					},
+					"opponentTeam": {
+						"minItems": 1,
+						"maxItems": 6,
+						"type": "array",
+						"items": {
+							"type": "object",
+							"properties": {
+								"speciesId": {
+									"type": "string",
+									"minLength": 1,
+									"maxLength": 60
+								},
+								"item": {
+									"type": "string",
+									"minLength": 1,
+									"maxLength": 60,
+									"default": null,
+									"nullable": true
+								},
+								"ability": {
+									"type": "string",
+									"minLength": 1,
+									"maxLength": 60,
+									"default": null,
+									"nullable": true
+								},
+								"nature": {
+									"type": "string",
+									"minLength": 1,
+									"maxLength": 30,
+									"default": null,
+									"nullable": true
+								},
+								"evs": {
+									"type": "object",
+									"properties": {
+										"hp": {
+											"type": "integer",
+											"minimum": 0,
+											"maximum": 255
+										},
+										"atk": {
+											"type": "integer",
+											"minimum": 0,
+											"maximum": 255
+										},
+										"def": {
+											"type": "integer",
+											"minimum": 0,
+											"maximum": 255
+										},
+										"spa": {
+											"type": "integer",
+											"minimum": 0,
+											"maximum": 255
+										},
+										"spd": {
+											"type": "integer",
+											"minimum": 0,
+											"maximum": 255
+										},
+										"spe": {
+											"type": "integer",
+											"minimum": 0,
+											"maximum": 255
+										}
+									},
+									"default": null,
+									"nullable": true
+								},
+								"moves": {
+									"default": [],
+									"maxItems": 4,
+									"type": "array",
+									"items": {
+										"type": "string",
+										"minLength": 1,
+										"maxLength": 40
+									}
+								}
+							},
+							"required": ["speciesId"]
+						}
+					}
+				},
+				"required": ["teamId", "name", "opponentTeam"],
+				"additionalProperties": false
 			},
 			"ReorderPlannedOpponentsDto": {
 				"type": "object",
@@ -12639,7 +13876,21 @@
 					},
 					"color": {
 						"type": "string",
-						"enum": ["ROSE", "ORANGE", "AMBER", "LIME", "TEAL", "SKY", "VIOLET", "PINK", null],
+						"enum": [
+							"ROSE",
+							"ORANGE",
+							"AMBER",
+							"LIME",
+							"GREEN",
+							"TEAL",
+							"SKY",
+							"INDIGO",
+							"VIOLET",
+							"FUCHSIA",
+							"PINK",
+							"SLATE",
+							null
+						],
 						"default": null,
 						"nullable": true
 					},
@@ -12758,6 +14009,26 @@
 									"default": "",
 									"type": "string",
 									"maxLength": 5000
+								},
+								"links": {
+									"default": [],
+									"maxItems": 10,
+									"type": "array",
+									"items": {
+										"type": "object",
+										"properties": {
+											"url": {
+												"type": "string",
+												"maxLength": 500
+											},
+											"note": {
+												"default": "",
+												"type": "string",
+												"maxLength": 200
+											}
+										},
+										"required": ["url"]
+									}
 								}
 							},
 							"required": ["leads"]
@@ -12779,6 +14050,31 @@
 				},
 				"required": ["name", "opponentTeam", "version"]
 			},
+			"SetPlannedArchetypesDto": {
+				"type": "object",
+				"properties": {
+					"archetypeIds": {
+						"maxItems": 10,
+						"type": "array",
+						"items": {
+							"type": "string",
+							"format": "uuid",
+							"pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+						}
+					},
+					"names": {
+						"default": [],
+						"maxItems": 10,
+						"type": "array",
+						"items": {
+							"type": "string",
+							"minLength": 1,
+							"maxLength": 40
+						}
+					}
+				},
+				"required": ["archetypeIds"]
+			},
 			"TournamentPageDto": {
 				"type": "object",
 				"properties": {
@@ -12794,7 +14090,7 @@
 								},
 								"source": {
 									"type": "string",
-									"enum": ["LIMITLESS"]
+									"enum": ["LIMITLESS", "POKEDATA"]
 								},
 								"externalId": {
 									"type": "string"
@@ -12994,6 +14290,54 @@
 				},
 				"required": ["items", "page", "pageSize", "hasMore"]
 			},
+			"PokedataTournamentPageDto": {
+				"type": "object",
+				"properties": {
+					"items": {
+						"type": "array",
+						"items": {
+							"type": "object",
+							"properties": {
+								"externalId": {
+									"type": "string"
+								},
+								"name": {
+									"type": "string"
+								},
+								"url": {
+									"type": "string"
+								},
+								"startsAt": {
+									"type": "string",
+									"format": "date-time",
+									"pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$"
+								},
+								"tournamentId": {
+									"type": "string",
+									"format": "uuid",
+									"pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+									"nullable": true
+								}
+							},
+							"required": ["externalId", "name", "url", "startsAt", "tournamentId"]
+						}
+					},
+					"page": {
+						"type": "integer",
+						"minimum": -9007199254740991,
+						"maximum": 9007199254740991
+					},
+					"pageSize": {
+						"type": "integer",
+						"minimum": -9007199254740991,
+						"maximum": 9007199254740991
+					},
+					"hasMore": {
+						"type": "boolean"
+					}
+				},
+				"required": ["items", "page", "pageSize", "hasMore"]
+			},
 			"LimitlessStandingPageDto": {
 				"type": "object",
 				"properties": {
@@ -13131,7 +14475,7 @@
 					},
 					"source": {
 						"type": "string",
-						"enum": ["LIMITLESS"]
+						"enum": ["LIMITLESS", "POKEDATA"]
 					},
 					"externalId": {
 						"type": "string"
@@ -13394,7 +14738,7 @@
 							},
 							"source": {
 								"type": "string",
-								"enum": ["LIMITLESS"]
+								"enum": ["LIMITLESS", "POKEDATA"]
 							},
 							"externalId": {
 								"type": "string"
@@ -14108,10 +15452,14 @@
 										"ORANGE",
 										"AMBER",
 										"LIME",
+										"GREEN",
 										"TEAL",
 										"SKY",
+										"INDIGO",
 										"VIOLET",
+										"FUCHSIA",
 										"PINK",
+										"SLATE",
 										null
 									],
 									"default": null,
@@ -14163,11 +15511,11 @@
 							"properties": {
 								"source": {
 									"type": "string",
-									"enum": ["LIMITLESS"]
+									"enum": ["LIMITLESS", "POKEDATA"]
 								},
 								"externalId": {
 									"type": "string",
-									"pattern": "^[0-9a-f]{24}$"
+									"pattern": "^(?:[0-9a-f]{24}|\\d{1,20})$"
 								},
 								"name": {
 									"type": "string",
@@ -14454,6 +15802,19 @@
 												"maxLength": 300,
 												"nullable": true
 											},
+											"videoUrl": {
+												"type": "string",
+												"maxLength": 500,
+												"default": null,
+												"nullable": true
+											},
+											"reviewedAt": {
+												"type": "string",
+												"format": "date-time",
+												"pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$",
+												"default": null,
+												"nullable": true
+											},
 											"picks": {
 												"maxItems": 4,
 												"type": "array",
@@ -14541,7 +15902,7 @@
 									"properties": {
 										"externalId": {
 											"type": "string",
-											"pattern": "^[0-9a-f]{24}$"
+											"pattern": "^(?:[0-9a-f]{24}|\\d{1,20})$"
 										},
 										"roundKey": {
 											"type": "string",
@@ -14550,6 +15911,94 @@
 										}
 									},
 									"required": ["externalId", "roundKey"],
+									"nullable": true
+								},
+								"sourceState": {
+									"type": "object",
+									"properties": {
+										"opponentName": {
+											"type": "string",
+											"maxLength": 100
+										},
+										"roundLabel": {
+											"type": "string",
+											"maxLength": 100,
+											"nullable": true
+										},
+										"bestOf": {
+											"anyOf": [
+												{
+													"type": "number",
+													"enum": [1]
+												},
+												{
+													"type": "number",
+													"enum": [3]
+												}
+											]
+										},
+										"result": {
+											"type": "string",
+											"enum": ["WIN", "LOSS", "TIE", null],
+											"nullable": true
+										},
+										"games": {
+											"maxItems": 3,
+											"type": "array",
+											"items": {
+												"type": "string",
+												"enum": ["WIN", "LOSS", "TIE", null],
+												"nullable": true
+											}
+										},
+										"opponentTeam": {
+											"maxItems": 6,
+											"type": "array",
+											"items": {
+												"type": "object",
+												"properties": {
+													"speciesId": {
+														"type": "string",
+														"minLength": 1,
+														"maxLength": 60
+													},
+													"item": {
+														"type": "string",
+														"maxLength": 60,
+														"nullable": true
+													},
+													"ability": {
+														"type": "string",
+														"maxLength": 60,
+														"nullable": true
+													},
+													"nature": {
+														"type": "string",
+														"maxLength": 30,
+														"nullable": true
+													},
+													"moves": {
+														"maxItems": 4,
+														"type": "array",
+														"items": {
+															"type": "string",
+															"maxLength": 40
+														}
+													}
+												},
+												"required": ["speciesId", "item", "ability", "nature", "moves"]
+											}
+										}
+									},
+									"required": [
+										"opponentName",
+										"roundLabel",
+										"bestOf",
+										"result",
+										"games",
+										"opponentTeam"
+									],
+									"default": null,
 									"nullable": true
 								}
 							},
@@ -14591,10 +16040,14 @@
 										"ORANGE",
 										"AMBER",
 										"LIME",
+										"GREEN",
 										"TEAL",
 										"SKY",
+										"INDIGO",
 										"VIOLET",
+										"FUCHSIA",
 										"PINK",
+										"SLATE",
 										null
 									],
 									"default": null,
@@ -14602,7 +16055,7 @@
 								},
 								"source": {
 									"type": "string",
-									"enum": ["MANUAL", "FROM_MATCH", "LIMITLESS"]
+									"enum": ["MANUAL", "FROM_MATCH", "LIMITLESS", "POKEDATA"]
 								},
 								"pasteUrl": {
 									"type": "string",
@@ -14728,9 +16181,48 @@
 												"default": "",
 												"type": "string",
 												"maxLength": 5000
+											},
+											"links": {
+												"default": [],
+												"maxItems": 10,
+												"type": "array",
+												"items": {
+													"type": "object",
+													"properties": {
+														"url": {
+															"type": "string",
+															"maxLength": 500
+														},
+														"note": {
+															"default": "",
+															"type": "string",
+															"maxLength": 200
+														}
+													},
+													"required": ["url"]
+												}
 											}
 										},
 										"required": ["leads"]
+									}
+								},
+								"tags": {
+									"default": [],
+									"maxItems": 50,
+									"type": "array",
+									"items": {
+										"type": "object",
+										"properties": {
+											"name": {
+												"type": "string",
+												"minLength": 1,
+												"maxLength": 40
+											},
+											"hidden": {
+												"type": "boolean"
+											}
+										},
+										"required": ["name", "hidden"]
 									}
 								}
 							},
@@ -14843,10 +16335,14 @@
 												"ORANGE",
 												"AMBER",
 												"LIME",
+												"GREEN",
 												"TEAL",
 												"SKY",
+												"INDIGO",
 												"VIOLET",
+												"FUCHSIA",
 												"PINK",
+												"SLATE",
 												null
 											],
 											"default": null,
@@ -14898,11 +16394,11 @@
 									"properties": {
 										"source": {
 											"type": "string",
-											"enum": ["LIMITLESS"]
+											"enum": ["LIMITLESS", "POKEDATA"]
 										},
 										"externalId": {
 											"type": "string",
-											"pattern": "^[0-9a-f]{24}$"
+											"pattern": "^(?:[0-9a-f]{24}|\\d{1,20})$"
 										},
 										"name": {
 											"type": "string",
@@ -15189,6 +16685,19 @@
 														"maxLength": 300,
 														"nullable": true
 													},
+													"videoUrl": {
+														"type": "string",
+														"maxLength": 500,
+														"default": null,
+														"nullable": true
+													},
+													"reviewedAt": {
+														"type": "string",
+														"format": "date-time",
+														"pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$",
+														"default": null,
+														"nullable": true
+													},
 													"picks": {
 														"maxItems": 4,
 														"type": "array",
@@ -15276,7 +16785,7 @@
 											"properties": {
 												"externalId": {
 													"type": "string",
-													"pattern": "^[0-9a-f]{24}$"
+													"pattern": "^(?:[0-9a-f]{24}|\\d{1,20})$"
 												},
 												"roundKey": {
 													"type": "string",
@@ -15285,6 +16794,94 @@
 												}
 											},
 											"required": ["externalId", "roundKey"],
+											"nullable": true
+										},
+										"sourceState": {
+											"type": "object",
+											"properties": {
+												"opponentName": {
+													"type": "string",
+													"maxLength": 100
+												},
+												"roundLabel": {
+													"type": "string",
+													"maxLength": 100,
+													"nullable": true
+												},
+												"bestOf": {
+													"anyOf": [
+														{
+															"type": "number",
+															"enum": [1]
+														},
+														{
+															"type": "number",
+															"enum": [3]
+														}
+													]
+												},
+												"result": {
+													"type": "string",
+													"enum": ["WIN", "LOSS", "TIE", null],
+													"nullable": true
+												},
+												"games": {
+													"maxItems": 3,
+													"type": "array",
+													"items": {
+														"type": "string",
+														"enum": ["WIN", "LOSS", "TIE", null],
+														"nullable": true
+													}
+												},
+												"opponentTeam": {
+													"maxItems": 6,
+													"type": "array",
+													"items": {
+														"type": "object",
+														"properties": {
+															"speciesId": {
+																"type": "string",
+																"minLength": 1,
+																"maxLength": 60
+															},
+															"item": {
+																"type": "string",
+																"maxLength": 60,
+																"nullable": true
+															},
+															"ability": {
+																"type": "string",
+																"maxLength": 60,
+																"nullable": true
+															},
+															"nature": {
+																"type": "string",
+																"maxLength": 30,
+																"nullable": true
+															},
+															"moves": {
+																"maxItems": 4,
+																"type": "array",
+																"items": {
+																	"type": "string",
+																	"maxLength": 40
+																}
+															}
+														},
+														"required": ["speciesId", "item", "ability", "nature", "moves"]
+													}
+												}
+											},
+											"required": [
+												"opponentName",
+												"roundLabel",
+												"bestOf",
+												"result",
+												"games",
+												"opponentTeam"
+											],
+											"default": null,
 											"nullable": true
 										}
 									},
@@ -15326,10 +16923,14 @@
 												"ORANGE",
 												"AMBER",
 												"LIME",
+												"GREEN",
 												"TEAL",
 												"SKY",
+												"INDIGO",
 												"VIOLET",
+												"FUCHSIA",
 												"PINK",
+												"SLATE",
 												null
 											],
 											"default": null,
@@ -15337,7 +16938,7 @@
 										},
 										"source": {
 											"type": "string",
-											"enum": ["MANUAL", "FROM_MATCH", "LIMITLESS"]
+											"enum": ["MANUAL", "FROM_MATCH", "LIMITLESS", "POKEDATA"]
 										},
 										"pasteUrl": {
 											"type": "string",
@@ -15463,9 +17064,48 @@
 														"default": "",
 														"type": "string",
 														"maxLength": 5000
+													},
+													"links": {
+														"default": [],
+														"maxItems": 10,
+														"type": "array",
+														"items": {
+															"type": "object",
+															"properties": {
+																"url": {
+																	"type": "string",
+																	"maxLength": 500
+																},
+																"note": {
+																	"default": "",
+																	"type": "string",
+																	"maxLength": 200
+																}
+															},
+															"required": ["url"]
+														}
 													}
 												},
 												"required": ["leads"]
+											}
+										},
+										"tags": {
+											"default": [],
+											"maxItems": 50,
+											"type": "array",
+											"items": {
+												"type": "object",
+												"properties": {
+													"name": {
+														"type": "string",
+														"minLength": 1,
+														"maxLength": 40
+													},
+													"hidden": {
+														"type": "boolean"
+													}
+												},
+												"required": ["name", "hidden"]
 											}
 										}
 									},

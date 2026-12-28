@@ -76,6 +76,12 @@ const withMoves = (
 		)
 		.map(([gameId]) => gameId);
 
+/** Every Pokémon the notes name: the opponent's six and both sides' picks. */
+const speciesOf = ({ opponentTeam, games }: Pick<MatchNotes, 'games' | 'opponentTeam'>) => [
+	...opponentTeam.map((member) => member.speciesId),
+	...games.flatMap((game) => [...game.picks, ...game.opponentPicks].map((pick) => pick.speciesId)),
+];
+
 const staleVersion = () =>
 	new ConflictError(
 		'The match was changed since you opened it: reload it and make your edit again.',
@@ -177,6 +183,33 @@ export class MatchesService {
 			{ userId, teamId: team.id, formatId: team.formatId, notes, imported: details },
 			null
 		);
+	}
+
+	/**
+	 * What keeps matches of a team file played on Showdown from being stored as the file has them, in
+	 * the same order: an unknown Pokémon or picks that break rule 1; null for those that can be. The
+	 * user's picks may be of a six the team no longer has.
+	 */
+	async findImportProblems(
+		played: Array<Pick<MatchNotes, 'games' | 'opponentTeam'>>
+	): Promise<Array<string | null>> {
+		const [known, baseSpecies] = await Promise.all([
+			this.matchesRepository.findSpecies([...new Set(played.flatMap(speciesOf))]),
+			this.matchesRepository.findBaseSpecies(),
+		]);
+		const names = new Map(known.map((record) => [record.id, record.name]));
+		return played.map((notes) => {
+			const unknown = speciesOf(notes).find((speciesId) => !names.has(speciesId));
+			if (unknown) {
+				return `Unknown Pokémon: ${unknown}`;
+			}
+			const [problem] = findPickProblems(notes, {
+				teamSpecies: notes.games.flatMap((game) => game.picks.map((pick) => pick.speciesId)),
+				baseOf: (speciesId) => baseSpecies.get(speciesId) ?? speciesId,
+				nameOf: (speciesId) => names.get(speciesId) ?? speciesId,
+			});
+			return problem?.message ?? null;
+		});
 	}
 
 	/** One of the user's matches with all of its notes, e.g. to edit it. */
@@ -643,12 +676,7 @@ export class MatchesService {
 						{ ...detail, message: setProblem.message },
 					]);
 		}
-		const speciesIds = [
-			...notes.opponentTeam.map((member) => member.speciesId),
-			...notes.games.flatMap((game) =>
-				[...game.picks, ...game.opponentPicks].map((pick) => pick.speciesId)
-			),
-		];
+		const speciesIds = speciesOf(notes);
 		const [members, known, baseSpecies] = await Promise.all([
 			this.matchesRepository.findMembers(teamId),
 			this.matchesRepository.findSpecies(speciesIds),

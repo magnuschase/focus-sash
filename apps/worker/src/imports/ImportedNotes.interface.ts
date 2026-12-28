@@ -1,4 +1,4 @@
-import type { IImportedSet } from '@focus-sash/db';
+import type { IFiledGame, IFiledMatch, IImportedSet } from '@focus-sash/db';
 
 /** Notes an import files with a game and its match, where they have none yet. */
 export interface IImportedNotes {
@@ -11,4 +11,6 @@ export interface IImportedNotes {
 	roundLabel: string | null;
 	/** The opponent's sets, for the Pokémon of the six that have none. */
 	opponentTeam: IImportedSet[];
+	/** The match and this game of it as a team file has them; null for other imports. */
+	filed: { match: IFiledMatch; game: IFiledGame | null } | null;
 }

@@ -49,14 +49,17 @@ export const toTeamFile = ({
 			startsAt: tournament.startsAt.toISOString(),
 			finishedAt: tournament.finishedAt?.toISOString() ?? null,
 		})),
-		matches: matches.map(({ id, bestOf, playedAt, games, ...match }) => ({
+		matches: matches.map(({ id, bestOf, playedAt, games, sourceState, ...match }) => ({
 			...match,
 			ref: id,
 			bestOf: bestOf === 3 ? 3 : 1,
 			playedAt: playedAt.toISOString(),
-			games: games.map(({ replay, playedAt: gamePlayedAt, ...game }) => ({
+			// Stored as the import read it from the site, with the results the file knows.
+			sourceState: sourceState as TeamFile['matches'][number]['sourceState'],
+			games: games.map(({ replay, playedAt: gamePlayedAt, reviewedAt, ...game }) => ({
 				...game,
 				playedAt: gamePlayedAt?.toISOString() ?? null,
+				reviewedAt: reviewedAt?.toISOString() ?? null,
 				replayUrl: replay ? replayUrl(replay) : null,
 			})),
 		})),

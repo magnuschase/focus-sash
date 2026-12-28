@@ -24,6 +24,8 @@ import { toTeamFile } from './toTeamFile';
 import { TEAM_FILES_REPOSITORY } from './team-files.tokens';
 import type { ITeamFilesRepository } from './TeamFilesRepository.interface';
 
+const toDate = (value: string | null) => (value ? new Date(value) : null);
+
 /** Teams in the app's own file format, with everything noted about them, to back up or move. */
 @Injectable()
 export class TeamFilesService {
@@ -72,9 +74,9 @@ export class TeamFilesService {
 	/**
 	 * Brings a team file in: a new team from its paste (or one of the user's teams of its format),
 	 * the user's names and archetypes it has that they do not, its tournaments, every match noted by
-	 * hand or from Limitless (checked as notes are, those the user has already left out), the matches
-	 * played on Showdown as a replay import that files what the file noted about them, and the
-	 * planned opponents. What cannot come over is reported as a warning.
+	 * hand or from a tournament (checked as notes are, those the user has already left out), the
+	 * planned opponents, and the matches played on Showdown as a replay import that files them as the
+	 * file has them. What cannot come over is reported as a warning.
 	 */
 	async importTeam(user: ISessionUser, { file, teamId }: ImportTeamFile): Promise<TeamFileImport> {
 		const warnings: string[] = [];
@@ -107,17 +109,18 @@ export class TeamFilesService {
 			tournamentIds,
 			warnings
 		);
-		const job = await this.queuePlayedMatches(
-			user.id,
-			team.id,
-			file.matches.filter(played),
-			warnings
-		);
-		const plannedOpponents = await this.addPlannedOpponents(
+		const planned = await this.addPlannedOpponents(
 			user.id,
 			team,
 			file.plannedOpponents,
 			noted.refs,
+			warnings
+		);
+		const job = await this.queuePlayedMatches(
+			user.id,
+			team.id,
+			file.matches.filter(played),
+			planned.waiting,
 			warnings
 		);
 		return {
@@ -126,7 +129,7 @@ export class TeamFilesService {
 			skippedMatches: noted.skipped,
 			job,
 			archetypes,
-			plannedOpponents,
+			plannedOpponents: planned.added,
 			warnings,
 		};
 	}
@@ -203,7 +206,7 @@ export class TeamFilesService {
 		return added;
 	}
 
-	/** Stores the matches noted by hand or from Limitless; returns what it did, by file ref. */
+	/** Stores the matches noted by hand or from a tournament; returns what it did, by file ref. */
 	private async addNotedMatches(
 		userId: string,
 		team: Team,
@@ -243,7 +246,9 @@ export class TeamFilesService {
 							? { id: tournamentId, roundKey: match.tournament.roundKey }
 							: null,
 					filedByUser: match.filedByUser,
-					gamePlayedAt: games.map((game) => (game.playedAt ? new Date(game.playedAt) : null)),
+					sourceState: match.sourceState,
+					gamePlayedAt: games.map((game) => toDate(game.playedAt)),
+					gameReviewedAt: games.map((game) => toDate(game.reviewedAt)),
 					tags: match.tags,
 				});
 				if (matchId) {
@@ -266,12 +271,14 @@ export class TeamFilesService {
 
 	/**
 	 * Queues the matches played on Showdown as a replay import into the team: the worker reads the
-	 * replays again and files what the file noted about each match with it.
+	 * replays again and files each match as the file has it, with what the user changed and noted.
+	 * `waiting` has the planned opponents to point at each match, by its ref.
 	 */
 	private async queuePlayedMatches(
 		userId: string,
 		teamId: string,
 		matches: TeamFile['matches'],
+		waiting: Map<string, string[]>,
 		warnings: string[]
 	) {
 		const link = (url: string | null) => {
@@ -280,33 +287,42 @@ export class TeamFilesService {
 		};
 		const games: Record<string, string> = {};
 		const sets: IReplayNotesPayload['notes']['sets'] = [];
-		let withoutReplay = 0;
-		matches.forEach((match) => {
-			const urls = match.games.flatMap((game) => {
-				const url = link(game.replayUrl);
-				if (!url) {
-					withoutReplay += 1;
-					return [];
+		const problems = await this.matches.findImportProblems(matches);
+		matches.forEach((match, index) => {
+			const filedGames = match.games.map(({ replayUrl: replay, ...game }) => ({
+				...game,
+				url: link(replay),
+			}));
+			filedGames.forEach(({ url, notes }) => {
+				if (url && notes.trim()) {
+					games[url] = notes.trim();
 				}
-				if (game.notes.trim()) {
-					games[url] = game.notes.trim();
-				}
-				return [url];
 			});
+			const problem = problems[index];
+			if (problem) {
+				warnings.push(
+					`The match against ${match.opponentName} on ${match.playedAt.slice(0, 10)} is added as its replays show it: ${problem}`
+				);
+			}
 			sets.push({
-				urls,
+				urls: filedGames.flatMap(({ url }) => url ?? []),
 				notes: match.notes,
 				tags: match.tags.filter((tag) => !tag.hidden).map((tag) => tag.name),
 				hiddenTags: match.tags.filter((tag) => tag.hidden).map((tag) => tag.name),
 				roundLabel: match.roundLabel,
 				opponentTeam: match.opponentTeam,
+				match: problem
+					? undefined
+					: {
+							opponentName: match.opponentName,
+							bestOf: match.bestOf,
+							playedAt: match.playedAt,
+							filedByUser: match.filedByUser,
+							games: filedGames,
+							plannedOpponentIds: waiting.get(match.ref) ?? [],
+						},
 			});
 		});
-		if (withoutReplay) {
-			warnings.push(
-				`${withoutReplay} game${withoutReplay === 1 ? '' : 's'} of matches played on Showdown had no replay: the replays bring the others`
-			);
-		}
 		const urls = [...new Set(sets.flatMap((set) => set.urls))];
 		if (!urls.length) {
 			return null;
@@ -324,7 +340,8 @@ export class TeamFilesService {
 
 	/**
 	 * Adds the planned opponents the team has none of by name, pointing at the imported match each
-	 * was taken from, with the tags given them by hand.
+	 * was taken from, with the tags given them by hand. Those taken from a match that is not there yet
+	 * (its replays are still to be read) are returned as `waiting`, by the match's ref.
 	 */
 	private async addPlannedOpponents(
 		userId: string,
@@ -334,6 +351,7 @@ export class TeamFilesService {
 		warnings: string[]
 	) {
 		const known = await this.teamFilesRepository.findPlannedNames(teamId);
+		const waiting = new Map<string, string[]>();
 		let added = 0;
 		const fresh = plannedOpponents.filter((planned) => !known.has(planned.name.toLowerCase()));
 		for (const { sourceMatchRef, source, tags, ...planned } of fresh) {
@@ -348,6 +366,9 @@ export class TeamFilesService {
 					},
 					source
 				);
+				if (sourceMatchRef && !refs.has(sourceMatchRef)) {
+					waiting.set(sourceMatchRef, [...(waiting.get(sourceMatchRef) ?? []), id]);
+				}
 				if (tags.length) {
 					// eslint-disable-next-line no-await-in-loop -- right after it is added
 					await this.teamFilesRepository.tagPlannedOpponent({ id, userId, formatId }, tags);
@@ -360,6 +381,6 @@ export class TeamFilesService {
 				warnings.push(`The planned team "${planned.name}" was not added: ${error.message}`);
 			}
 		}
-		return added;
+		return { added, waiting };
 	}
 }

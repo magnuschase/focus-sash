@@ -3,8 +3,6 @@
 Guidance for Claude Code (and humans) working in this repository.
 
 **Focus Sash** — Pokémon VGC tournament preparation multitool (Pokémon Champions, regulations M-D and M-C: megas, no tera).
-Scope: auth + 2 roles, pagination/filtering, OpenAPI, ≥5 unit / ≥3 integration tests, migrations,
-async messaging, Docker Compose, README with ERD.
 
 ## Commands
 

@@ -1,13 +1,19 @@
 import { z } from 'zod';
+import { MAX_REPLAY_LINKS_PER_REQUEST } from '../imports/importShowdownReplays.schema';
+
+/** Far above what a team holds: they only keep one export from being endless. */
+const MAX_PLANS = 500;
+const MAX_PER_ITEM = 100;
 
 /** A text VS Recorder may leave out or write as null. */
 const optionalText = z
 	.string()
 	.nullish()
 	.transform((value) => value ?? null);
-const list = <TItem extends z.ZodType>(item: TItem) =>
+const list = <TItem extends z.ZodType>(item: TItem, max: number) =>
 	z
 		.array(item)
+		.max(max)
 		.nullish()
 		.transform((value) => value ?? []);
 
@@ -25,14 +31,15 @@ export const VsRecorderExportSchema = z.object({
 		pokepaste: optionalText,
 		/** e.g. "VGC 2026 Regulation M-C". */
 		regulation: optionalText,
-		showdownUsernames: list(z.string()),
+		showdownUsernames: list(z.string(), MAX_PER_ITEM),
 		teamMembers: list(
 			z.object({
 				pokemonName: z.string(),
 				slot: z.number().int().nullish(),
 				notes: optionalText,
-				calcs: list(z.string()),
-			})
+				calcs: list(z.string(), MAX_PER_ITEM),
+			}),
+			MAX_PER_ITEM
 		),
 	}),
 	replays: list(
@@ -45,15 +52,17 @@ export const VsRecorderExportSchema = z.object({
 			gameNumber: z.number().int().nullish(),
 			date: optionalText,
 			notes: optionalText,
-		})
+		}),
+		MAX_REPLAY_LINKS_PER_REQUEST
 	),
 	matches: list(
 		z.object({
 			opponent: optionalText,
 			notes: optionalText,
-			tags: list(z.string()),
-			replayUrls: list(z.string()),
-		})
+			tags: list(z.string(), MAX_PER_ITEM),
+			replayUrls: list(z.string(), MAX_PER_ITEM),
+		}),
+		MAX_REPLAY_LINKS_PER_REQUEST
 	),
 	opponentPlans: list(
 		z.object({
@@ -66,9 +75,11 @@ export const VsRecorderExportSchema = z.object({
 					back1: optionalText,
 					back2: optionalText,
 					notes: optionalText,
-				})
+				}),
+				MAX_PER_ITEM
 			),
-		})
+		}),
+		MAX_PLANS
 	),
 });
 

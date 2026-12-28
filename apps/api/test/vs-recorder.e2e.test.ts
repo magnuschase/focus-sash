@@ -15,6 +15,7 @@ import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { DATABASE } from '../src/database/database.tokens';
 import { JOB_PUBLISHER } from '../src/messaging/messaging.tokens';
 import { PASTE_SOURCE } from '../src/modules/teams/teams.tokens';
+import { MAX_PLANS_PER_IMPORT } from '../src/modules/vs-recorder/vs-recorder.service';
 import { VS_RECORDER_SOURCE } from '../src/modules/vs-recorder/vs-recorder.tokens';
 import type { IVsRecorderSource } from '../src/modules/vs-recorder/VsRecorderSource.interface';
 import { errorOf } from './apiError';
@@ -183,5 +184,20 @@ describe('VS Recorder import (integration)', () => {
 		const picked = await importTeam({ export: oldRegulation, formatId: FORMAT });
 		expect(picked.status).toBe(201);
 		expect(errorOf(await importTeam({ code: CODE, export: shared })).code).toBe('VALIDATION_ERROR');
+	});
+
+	it('adds a limited number of opponent plans at once', async () => {
+		const plan = { pokepaste: null, notes: '', compositions: [] };
+		const many = (count: number) => ({
+			...shared,
+			opponentPlans: Array.from({ length: count }, () => plan),
+		});
+		const imported = await importTeam({ export: many(MAX_PLANS_PER_IMPORT + 2) });
+		expect(imported.status).toBe(201);
+		const { warnings } = imported.body as VsRecorderImport;
+		expect(warnings).toHaveLength(MAX_PLANS_PER_IMPORT + 1);
+		expect(warnings[0]).toBe('Only the first 50 opponent plans are imported at once: 2 left out');
+
+		expect(errorOf(await importTeam({ export: many(501) })).code).toBe('VALIDATION_ERROR');
 	});
 });

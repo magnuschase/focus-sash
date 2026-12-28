@@ -28,6 +28,9 @@ import { VS_RECORDER_REPOSITORY, VS_RECORDER_SOURCE } from './vs-recorder.tokens
 import type { IVsRecorderRepository } from './VsRecorderRepository.interface';
 import type { IVsRecorderSource } from './VsRecorderSource.interface';
 
+/** Opponent plans one import adds: each pokepaste is fetched while the request waits. */
+export const MAX_PLANS_PER_IMPORT = 50;
+
 const plural = (count: number, one: string, many: string) => `${count} ${count === 1 ? one : many}`;
 
 /** Teams in VS Recorder's export format, to move them between the two apps. */
@@ -171,7 +174,9 @@ export class VsRecorderService {
 		}
 	}
 
-	/** The opponent plans with a pokepaste, as planned opponents of the team; returns how many. */
+	/**
+	 * The first opponent plans with a pokepaste, as planned opponents of the team; returns how many.
+	 */
 	private async addPlannedOpponents(
 		userId: string,
 		team: Team,
@@ -180,7 +185,13 @@ export class VsRecorderService {
 	) {
 		const teamSpecies = team.members.map((member) => member.species.id);
 		let added = 0;
-		for (const [index, plan] of opponentPlans.entries()) {
+		const tooMany = opponentPlans.length - MAX_PLANS_PER_IMPORT;
+		if (tooMany > 0) {
+			warnings.push(
+				`Only the first ${MAX_PLANS_PER_IMPORT} opponent plans are imported at once: ${tooMany} left out`
+			);
+		}
+		for (const [index, plan] of opponentPlans.slice(0, MAX_PLANS_PER_IMPORT).entries()) {
 			const label = `Opponent plan ${index + 1}`;
 			const { pokepaste } = plan;
 			if (!pokepaste) {

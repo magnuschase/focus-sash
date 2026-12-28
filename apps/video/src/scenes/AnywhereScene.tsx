@@ -5,9 +5,9 @@ import { ease } from '../lib/ease';
 import { BEAT } from '../lib/time';
 
 const POINTS = [
-	{ icon: Download, text: 'Installs on your home screen' },
-	{ icon: WifiOff, text: 'Opens the pages you have seen offline' },
-	{ icon: FileJson, text: 'Exports a team with everything about it' },
+	{ icon: Download, text: 'Install it on your home screen' },
+	{ icon: WifiOff, text: 'Pages you opened work offline' },
+	{ icon: FileJson, text: 'Export a team with all its matches' },
 ];
 
 /** The app on a phone; what is on its screen is a picture made by `render.mjs`. */
@@ -33,7 +33,7 @@ export const AnywhereScene = () => {
 			<Caption
 				className='top-[230px] left-[830px] w-[980px]'
 				size={88}
-				title='Ready for venue Wi-Fi.'
+				title='Works on your phone.'
 			/>
 			<ul className='absolute top-[400px] left-[830px] flex flex-col gap-9'>
 				{POINTS.map(({ icon: Icon, text }, index) => {

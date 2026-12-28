@@ -16,8 +16,8 @@ export const ArchetypesScene = () => {
 	const { teamId } = useDemo();
 	return (
 		<Feature
-			title='Know your matchups by archetype.'
-			detail='Opponents are tagged by the team they bring, and your record adds up on its own.'
+			title='See how you do into each archetype.'
+			detail='Opponents get tagged by their team, so you can see which matchups to practice.'
 		>
 			<AppWindow
 				page={MatchupsPage}

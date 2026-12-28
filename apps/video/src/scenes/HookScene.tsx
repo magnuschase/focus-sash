@@ -13,27 +13,34 @@ const FIRST_HIT = 7 * BEAT;
 const HELD_ON = 12 * BEAT;
 
 const LINES = [
-	{ at: 10, text: 'Round 7. Game 3. You have met this team before.' },
-	{ at: 4 * BEAT, text: 'So where did you write it down?' },
+	{ at: 10, text: 'Round 7. Game 1. You have played this team before.' },
+	{ at: 4 * BEAT, text: 'Where did you write it down?' },
 	{ at: HELD_ON, text: 'Venusaur hung on using its Focus Sash!' },
 ];
 
-const REPLAYS = ['round 2', 'ladder', 'round 5?', 'ladder (2)', 'which game', 'ladder (3)'];
+const REPLAYS = [72, 199, 8, 140, 31, 165, 94, 12, 203, 57].map(
+	(rival) => `Trainer vs. Rival ${rival}`
+);
 
 const NOTES = [
-	'lost to double weather again',
-	'charizard + venusaur lead into rain?',
-	'save archaludon!!',
-	'who had the fast grimmsnarl',
-	'ask about that spread',
+	'forgot to write down the last mon again aaa xddddd',
+	'idk what i brought here, saved the wrong note xdd',
+	"switching zard when they don't double up",
+	'switching zard is risky',
+	'i hate perish',
+];
+
+const PLAN = [
+	'-2 32+ SpA Venusaur Leaf Storm vs. 2 HP / 0 SpD Mega Swampert: 192-228 (108.4 - 128.8%) -- guaranteed OHKO',
+	'Our zard should be faster, they should play zard + grimm + venu + arch. We need to play defensively with chomp until screens pass. Setup endgame.',
 ];
 
 const SHEET = [
 	['lead', 'W', 'L', '%'],
-	['zard/venu', '12', '9', '57'],
-	['chomp/grimm', '#REF!', '4', '#REF!'],
-	['archa/grimm', '5', '?', '—'],
-	['total', '???', '', ''],
+	['zard venu', '100', '92', '52'],
+	['chomp grimm', '91', '50', '65'],
+	['zard grimm', '19', '22', '46'],
+	['arch grimm', '17', '6', ''],
 ];
 
 const Clutter = ({
@@ -78,7 +85,7 @@ const Clutter = ({
 	);
 };
 
-/** Game 3, and what the player knows about the opponent is in four different places. */
+/** Game 1, and what the player knows about the opponent is in four different places. */
 export const HookScene = () => {
 	const frame = useCurrentFrame();
 	const { durationInFrames } = useVideoConfig();
@@ -112,12 +119,11 @@ export const HookScene = () => {
 					{REPLAYS.map((name) => (
 						<span
 							key={name}
-							className='rounded-t-lg border-2 border-b-0 border-border bg-background px-4 py-2 font-mono text-[20px] text-muted'
+							className='rounded-lg border-2 border-border bg-background px-4 py-2 font-mono text-[20px] text-muted'
 						>
 							{`${name}  ×`}
 						</span>
 					))}
-					<div className='h-[130px] w-full rounded-lg bg-background' />
 				</div>
 			</Clutter>
 			<Clutter at={FIRST_HIT + BEAT} x={210} y={370} tilt={-4} width={620} title='notes.txt'>
@@ -127,31 +133,23 @@ export const HookScene = () => {
 					))}
 				</div>
 			</Clutter>
-			<Clutter
-				at={FIRST_HIT + 2 * BEAT}
-				x={1080}
-				y={400}
-				tilt={-2.5}
-				width={640}
-				title='winrates_final_v2'
-			>
+			<Clutter at={FIRST_HIT + 2 * BEAT} x={1080} y={400} tilt={-2.5} width={640} title='winrates'>
 				<div className='grid grid-cols-[2fr_1fr_1fr_1fr] font-mono text-[23px]'>
 					{SHEET.flat().map((cell, index) => (
 						<span
 							key={index}
-							className={`border-r-2 border-b-2 border-border px-4 py-2.5 ${cell === '#REF!' ? 'text-danger' : 'text-foreground/85'}`}
+							className={`border-r-2 border-b-2 border-border px-4 py-2.5 ${index < 4 ? 'text-muted' : 'text-foreground/85'}`}
 						>
 							{cell || '\u00a0'}
 						</span>
 					))}
 				</div>
 			</Clutter>
-			<Clutter at={lastHit} x={690} y={330} tilt={2} width={640} title='damage calc'>
-				<div className='flex flex-col gap-4 p-7'>
-					<span className='font-heading text-[30px] leading-tight font-semibold'>
-						Heat Wave vs. Venusaur, in sun… or was it raining?
-					</span>
-					<span className='font-mono text-[23px] text-muted'>which spread was this for</span>
+			<Clutter at={lastHit} x={600} y={300} tilt={2} width={760} title='doubleweather.txt'>
+				<div className='flex flex-col gap-5 p-7 font-mono text-[24px] leading-snug text-foreground/85'>
+					{PLAN.map((line) => (
+						<span key={line}>{line}</span>
+					))}
 				</div>
 			</Clutter>
 

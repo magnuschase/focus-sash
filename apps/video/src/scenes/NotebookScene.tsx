@@ -20,19 +20,19 @@ const SCRIPT: IScript = {
 			from: 84,
 			to: 170,
 			target: '[name="games.0.notes"]',
-			text: 'T1: both sides mega evolve, their Charizard does not protect.\n+1 Dragon Pulse from Archaludon did exactly 50%.',
+			text: "turn 1 double mega\nthey didn't protect the zard\nzard probably has a similar spread to mine, +1 dpulse from arch did exactly 50%",
 		},
 		{
 			from: 200,
 			to: 280,
 			target: '[name="games.1.notes"]',
-			text: 'T1: Heat Wave + Sleep Powder, both Charizards fall asleep.\nT3: they swap in Pelipper and rain Weather Ball takes ours out.',
+			text: "t1: both mega, i go heat wave + sleep powder, both zards fall asleep\nt2: heat wave + sludge bomb, didn't land\nt3: they switched in pelipper and weather balled my zard, great play",
 		},
 		{
 			from: 305,
 			to: 372,
 			target: '[name="games.2.notes"]',
-			text: 'T1: Sleep Powder into their Charizard, ours protects.\nT2: Weather Ball + Sludge Bomb removes Venusaur.\nGarchomp stayed untouched in the back.',
+			text: 't1 double mega, sleep powder into the zards, but mine protects\nt2 weather ball + sludge bomb kills their venusaur, their zard is still asleep\nnice ending, chomp never got touched in the back',
 		},
 	],
 };
@@ -41,12 +41,12 @@ export const NotebookScene = () => {
 	const { teamId, matchId } = useDemo();
 	return (
 		<Feature
-			title='Write down what replays can’t tell you.'
-			detail='Picks, leads, megas and your own notes, for every game of the set.'
+			title='Write down what you couldn’t record.'
+			detail='Playing in Champions, not on Showdown? Add the picks, the megas and your notes by hand.'
 			until={HISTORY}
 			next={{
-				title: 'Change your mind any time.',
-				detail: 'Every edit is kept, and an older version is one click away.',
+				title: 'Fix a note later.',
+				detail: 'Every change is saved, so you can always go back to an older version.',
 			}}
 		>
 			<AppWindow

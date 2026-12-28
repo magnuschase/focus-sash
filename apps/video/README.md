@@ -28,8 +28,8 @@ account, so they stay out of git, cleaned or not.
 
    `clean.sql` keeps one team and its statistics. Opponents become "Rival 1", "Rival 2" and so on; replay ids and links,
    notes, videos, paste links, player names, e-mail addresses and sign-ins go; dates move by a fixed number of days. The
-   notes the planner shows are written in that file. `running-tournament.sql` stages the one row that is not from the
-   account: a tournament that is still being played, with a made-up number of players.
+   planner notes that can be read in the video are written in that file. `running-tournament.sql` stages the one row that
+   is not from the account: a tournament that is still being played, with a made-up number of players.
 
 2. Run an API on the copy (`DATABASE_URL`, `API_PORT=4100`), give the account a password of its own, sign in, and note
    every game of one tournament match: the notebook scene opens that match and types its own notes over them.

@@ -7,9 +7,9 @@ import { BAR } from '../lib/time';
 
 const MAX_HP = 157;
 const LOGO_AT = BAR + 60;
-const LINES = [{ at: 8, text: 'Round 7. Game 3. This time, you know the plan.' }];
+const LINES = [{ at: 8, text: 'Round 7. Game 1. This time you have your notes.' }];
 
-/** Back in game 3, at full health; then where to find the app. */
+/** Back in game 1, at full health; then where to find the app. */
 export const OutroScene = () => {
 	const frame = useCurrentFrame();
 	const { durationInFrames } = useVideoConfig();

@@ -69,8 +69,8 @@ export const ReplaysScene = () => {
 		<AbsoluteFill>
 			<Caption
 				className='top-[58px] left-[100px]'
-				title='Drop in your replays.'
-				detail='Paste any number of links: picks, leads, megas and results fill in on their own.'
+				title='Import your replays.'
+				detail='Paste as many links as you want. Picks, leads, megas and results get filled in for you.'
 			/>
 			<Rise className='top-[400px] left-[260px]' at={8}>
 				<div

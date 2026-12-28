@@ -20,8 +20,8 @@ export const UsageScene = () => {
 	const { teamId } = useDemo();
 	return (
 		<Feature
-			title='See what actually wins.'
-			detail='Who you bring, who leads and how it goes, over every game you have.'
+			title='Check your win rates.'
+			detail='Which Pokémon you bring, which leads you pick and how often they win.'
 		>
 			<AppWindow page={UsagePage} route={`/teams/${teamId}/usage`} script={SCRIPT} {...STAGE} />
 		</Feature>

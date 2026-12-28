@@ -17,8 +17,8 @@ export const TeamScene = () => {
 	const { teamId } = useDemo();
 	return (
 		<Feature
-			title='Start with your team.'
-			detail='Import it from a pokepast.es link or Showdown text, spreads and all.'
+			title='Import your team.'
+			detail='From a pokepast.es link or a Showdown paste, with the spreads.'
 		>
 			<AppWindow
 				page={MembersPage}

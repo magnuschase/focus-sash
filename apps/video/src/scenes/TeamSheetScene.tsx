@@ -39,8 +39,8 @@ export const TeamSheetScene = () => {
 			<Caption
 				className='top-[330px] left-[100px] w-[760px]'
 				size={88}
-				title='Skip the handwriting.'
-				detail='The official team list as a PDF, filled in from your team: one page for staff, one for opponents.'
+				title='Print your team sheet.'
+				detail='The official team list PDF, filled in from your team. One page for staff, one for opponents.'
 			/>
 		</AbsoluteFill>
 	);

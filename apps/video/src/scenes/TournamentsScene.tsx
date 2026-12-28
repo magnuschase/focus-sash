@@ -15,7 +15,7 @@ const SCRIPT: IScript = {
 export const TournamentsScene = () => (
 	<Feature
 		title='Follow your event live.'
-		detail='Turn on live sync, and new rounds land in your notebook while you play.'
+		detail='Turn on live sync, and new rounds land in your notebook while you play, so you can just focus on your notes.'
 	>
 		<AppWindow
 			page={TournamentsPage}

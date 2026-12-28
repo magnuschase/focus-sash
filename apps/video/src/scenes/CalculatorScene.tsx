@@ -17,8 +17,8 @@ const SCRIPT: IScript = {
 
 export const CalculatorScene = () => (
 	<Feature
-		title='Settle it with numbers.'
-		detail='A damage calculator that already knows your sets, and theirs.'
+		title='Calc it before the game.'
+		detail='Your sets and theirs are already in the damage calculator.'
 	>
 		<AppWindow
 			page={CalculatorPage}

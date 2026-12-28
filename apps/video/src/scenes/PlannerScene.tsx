@@ -22,8 +22,8 @@ export const PlannerScene = () => {
 	const { teamId } = useDemo();
 	return (
 		<Feature
-			title='Walk in with a plan.'
-			detail='The teams you expect, how you lead into them and what stays in the back.'
+			title='Plan your matchups.'
+			detail='Save the teams you expect, what you lead into them and what you keep in the back.'
 		>
 			<AppWindow page={PlannerPage} route={`/teams/${teamId}/planner`} script={SCRIPT} {...STAGE} />
 		</Feature>

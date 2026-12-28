@@ -105,32 +105,33 @@ delete from archetypes where name not in (
 -- The team keeps its name and its six: it is the one the video is about. Its paste is not linked.
 update teams set paste_url = null, linked_paste_text = null, updated_at = now();
 
--- The planner: opposing teams get a name for what they are, and every note is one of these.
+-- The planner: opposing teams get a name for what they are. The notes that can be read in the video are the
+-- account's own, without names and links; the others are left out.
 delete from matchup_plan_links;
 update planned_opponents set notes = '', paste_url = null, source_match_id = null, name = 'Planned team ' || (position + 1);
 update matchup_plans set notes = '';
 create temp table planned_names (position int, name text, notes text);
 insert into planned_names values
-	(0, 'Swampert Double Weather', 'Our Charizard should be faster. Play defensively until their screens run out.'),
-	(1, 'Mirror · bulky Charizard', 'Whoever lands the first Sleep Powder sets the pace.'),
-	(2, 'Runerigus Sun–Rain', ''),
-	(3, 'Golisopod Rain', 'Expect Raichu, Sneasler and Basculegion up front.'),
+	(0, 'Swampert DoubleWeather', E'-2 32+ SpA Venusaur Leaf Storm vs. 2 HP / 0 SpD Mega Swampert: 192-228 (108.4 - 128.8%) -- guaranteed OHKO\n\nOur zard should be faster, they should play zard + grimm + venu + arch. We need to play defensively with chomp until screens pass. Setup endgame.'),
+	(1, 'Mirror (bulkier zard, speedier arch)', ''),
+	(2, 'Runerigus SunRain', ''),
+	(3, 'Golisopod Rain', ''),
 	(4, 'Armarouge Trick Room', ''),
-	(5, 'Mega Camerupt Trick Room', 'The key lead to answer is Incineroar + Farigiraf.'),
-	(6, 'Big 6 · Sneasler', 'Whimsicott matters most: Encore and Tailwind decide this one.'),
-	(7, 'Big 6 · Floette', 'Leave Garchomp at home against Floette.'),
-	(8, 'Big 6 · Salamence', 'Same plan as the Sneasler version, but it is bulkier.'),
+	(5, 'Mega Camerupt Trick Room', ''),
+	(6, 'Big 6 · Sneasler', ''),
+	(7, 'Big 6 · Floette', ''),
+	(8, 'Big 6 · Salamence', ''),
 	(9, 'Delphox Setup', ''),
 	(10, 'Floette + Dragonite Balance', ''),
 	(11, 'Floette + Salamence Balance', ''),
-	(12, 'Floette + Mega Raichu Y', 'One good read is enough for us; they need two.'),
+	(12, 'Floette + Mega Raichu Y', ''),
 	(13, 'Floette + Mega Garchomp', ''),
-	(14, 'Charizard + Garchomp Z', 'Sneasler + Garchomp should be their best lead.'),
-	(15, 'Milotic Sand', 'Keep Charizard alive for Gholdengo.'),
+	(14, 'Charizard + Garchomp Z', ''),
+	(15, 'Milotic Sand', ''),
 	(16, 'Corviknight Sand', ''),
 	(17, 'Salamence Sand', ''),
 	(18, 'Glimmora Sand', ''),
-	(19, 'Hippowdon Perish Trap', 'Damage on Gengar turn 1 decides the endgame.'),
+	(19, 'Hippowdon Perish Trap', ''),
 	(20, 'Kommo-o Perish Trap', ''),
 	(21, 'Swampert Perish Trap', ''),
 	(22, 'Snow Perish Trap', ''),
@@ -145,44 +146,9 @@ update planned_opponents p set name = n.name, notes = n.notes from planned_names
 where n.position = (select count(*) from planned_opponents q where q.position < p.position);
 create temp table plan_notes (position int, plan int, notes text);
 insert into plan_notes values
-	(0, 0, 'Sleep Powder into Charizard, protect our own. Save Archaludon for the endgame.'),
-	(1, 0, 'T1: Sleep Powder into Charizard + Heat Wave. T2: Sludge Bomb + Heat Wave.'),
-	(2, 0, 'T1: Sleep Powder into Charizard + Heat Wave. T2: Sludge Bomb + Heat Wave.'),
-	(3, 0, 'Screens first, then spread damage. Remove Sneasler and Raichu early.'),
-	(4, 0, 'Set up both screens and threaten knock-outs before Trick Room matters.'),
-	(5, 0, 'Covers all three of their usual leads.'),
-	(6, 0, 'Play around Encore, trade damage, take the knock-outs.'),
-	(7, 0, 'Best into Charizard + Garchomp. If Floette leads, switch to Archaludon.'),
-	(7, 1, 'Backup when Floette leads: Sleep Powder is free.'),
-	(8, 0, 'T1: Earth Power into Sneasler + Reflect. Archaludon cleans up behind screens.'),
-	(9, 0, 'T1: Sleep Powder into Delphox + Heat Wave, then bring in the rain.'),
-	(9, 1, 'Rain lead, only if Floette stays in the back.'),
-	(9, 2, 'The safe hedge: screens cover every one of their leads.'),
-	(10, 0, 'T1: Reflect + Sleep Powder into Sneasler. Keep Dragonite in check.'),
-	(10, 1, 'Standard backup: Sleep Powder + Heat Wave to break Multiscale.'),
-	(10, 2, 'Reflect first, and swap to Archaludon into Rock Tomb.'),
-	(10, 3, 'Best into Sneasler + Dragonite, risky into Floette.'),
-	(11, 0, 'Trade well with Charizard + Venusaur and keep both alive for the endgame.'),
-	(12, 0, 'Play aggressively and do not protect Venusaur on turn 1.'),
-	(13, 0, 'T1: Charizard out for Archaludon, Sleep Powder into Sneasler.'),
-	(14, 0, 'T1: Draco Meteor + Reflect, then focus Sneasler down.'),
-	(15, 0, 'Get one Stamina boost, then pin Tyranitar with Flash Cannon.'),
-	(16, 0, 'Spread damage behind both screens, then switch Archaludon out.'),
-	(17, 0, 'Enough pressure on Tyranitar that it never gets to move freely.'),
-	(18, 0, 'Win the weather, remove Staraptor, ignore Houndstone until late.'),
-	(19, 0, 'Earth Power + Weather Ball into Gengar, Tailwind on the last Perish turn.'),
-	(20, 0, 'T1: Heat Wave + Sleep Powder into Gengar. Control Incineroar.'),
-	(21, 0, 'Same as other Perish teams. They need Politoed in both modes.'),
-	(24, 0, 'T1: Draco Meteor into Garchomp + Light Screen.'),
-	(24, 1, 'Also good when Sleep Powder lands.'),
-	(24, 2, 'Backup: set up screens and stay out of Garchomp’s range.'),
-	(25, 0, 'Sleep Powder first, remove Raichu, save the sun for later.'),
-	(25, 1, 'Screens + Tailwind. Better against the Milotic version.'),
-	(26, 0, 'Screens, one Stamina boost, then finish with Archaludon + Garchomp.'),
-	(27, 0, 'Screens and a boosted Archaludon beat Kingambit offense.'),
-	(28, 0, 'Protect turn 1, apply pressure, set up an Archaludon sweep.'),
-	(29, 0, 'Parting Shot into Charizard, then sweep in the rain.'),
-	(29, 1, 'Sleep Powder and tempo.');
+	(0, 0, E'Play defensively with chomp until screens pass. Setup endgame. Venu at -2 kills mega Swampert.\nsleep powder the zard, protect our own zard, and we should be fine'),
+	(1, 0, E'Gameplan:\n- T1: Sleep Powder -> Zards + Heat Wave (burn 1 turn of sleep)\n- T2: Sludge Bomb Venu + Heat Wave\n\nGet rid of garchomp, matchup is way easier with scarf chomp or runerigus or swampert.'),
+	(2, 0, E'Gameplan:\n- T1: Sleep Powder -> Zards + Heat Wave (burn 1 turn of sleep)\n- T2: Sludge Bomb Venu + Heat Wave');
 update matchup_plans m set notes = n.notes from plan_notes n, planned_opponents p
 where p.id = m.planned_opponent_id
 	and n.position = (select count(*) from planned_opponents q where q.position < p.position)

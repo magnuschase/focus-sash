@@ -2,7 +2,7 @@
 
 **Pokémon VGC — Tournament Preparation Multitool** ([focus-sash.com](https://focus-sash.com))
 
-**Demo video:** [youtu.be/0XtotGf4Wpg](https://youtu.be/0XtotGf4Wpg), a walk through the main features.
+**Demo video:** [youtu.be/0XtotGf4Wpg](https://youtu.be/jwS9EGrntyE), a walk through the main features.
 
 Focus Sash brings together the tools competitive Pokémon VGC players (Pokémon Champions, **Regulation M-D**, and
 M-C before it) currently juggle separately:

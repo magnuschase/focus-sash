@@ -14,7 +14,9 @@ ENV API_INTERNAL_URL=${API_INTERNAL_URL} NEXT_TELEMETRY_DISABLED=1
 COPY --from=pruner /repo/out/json/ .
 RUN pnpm install --frozen-lockfile
 COPY --from=pruner /repo/out/full/ .
-RUN pnpm turbo run build --filter=@focus-sash/web
+# Not through pnpm: it makes every package's build check node_modules, and those checks crash one another by
+# writing and reading one state file at once (https://github.com/pnpm/pnpm/issues/12020).
+RUN ./node_modules/.bin/turbo run build --filter=@focus-sash/web
 
 FROM node:24-alpine AS runner
 ENV NODE_ENV=production NEXT_TELEMETRY_DISABLED=1 HOSTNAME=0.0.0.0 PORT=3000

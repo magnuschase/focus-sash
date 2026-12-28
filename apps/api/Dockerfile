@@ -11,7 +11,9 @@ FROM base AS builder
 COPY --from=pruner /repo/out/json/ .
 RUN pnpm install --frozen-lockfile
 COPY --from=pruner /repo/out/full/ .
-RUN pnpm turbo run build --filter=@focus-sash/api
+# Not through pnpm: it makes every package's build check node_modules, and those checks crash one another by
+# writing and reading one state file at once (https://github.com/pnpm/pnpm/issues/12020).
+RUN ./node_modules/.bin/turbo run build --filter=@focus-sash/api
 # Production-only node_modules; workspace packages are copied in with their built dist (and db migrations).
 RUN pnpm --filter @focus-sash/api deploy --prod --legacy /prod/api
 

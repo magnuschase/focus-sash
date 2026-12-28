@@ -11,7 +11,9 @@ FROM base AS builder
 COPY --from=pruner /repo/out/json/ .
 RUN pnpm install --frozen-lockfile
 COPY --from=pruner /repo/out/full/ .
-RUN pnpm turbo run build --filter=@focus-sash/worker
+# Not through pnpm: it makes every package's build check node_modules, and those checks crash one another by
+# writing and reading one state file at once (https://github.com/pnpm/pnpm/issues/12020).
+RUN ./node_modules/.bin/turbo run build --filter=@focus-sash/worker
 RUN pnpm --filter @focus-sash/worker deploy --prod --legacy /prod/worker
 
 FROM node:24-alpine AS runner

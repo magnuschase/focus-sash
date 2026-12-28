@@ -33,6 +33,15 @@ services:
       timeout: 5s
       retries: 10
 
+  # Catches every e-mail the app sends locally; read them at http://localhost:8025. Not used in
+  # production (docker-compose.prod.yml).
+  mailpit:
+    image: axllent/mailpit:v1
+    restart: unless-stopped
+    ports:
+      - '127.0.0.1:${MAILPIT_SMTP_PORT:-1025}:1025'
+      - '127.0.0.1:${MAILPIT_PORT:-8025}:8025'
+
   api:
     build:
       context: .
@@ -42,6 +51,9 @@ services:
     environment:
       DATABASE_URL: postgres://${POSTGRES_USER}:${POSTGRES_PASSWORD}@postgres:5432/${POSTGRES_DB}
       RABBITMQ_URL: amqp://${RABBITMQ_USER}:${RABBITMQ_PASSWORD}@rabbitmq:5672
+      SMTP_HOST: ${SMTP_HOST:-mailpit}
+      SMTP_PORT: ${SMTP_PORT:-1025}
+      MAIL_FROM: ${MAIL_FROM:-Focus Sash <no-reply@focus-sash.test>}
       DB_MIGRATE_ON_BOOT: 'true'
       API_PORT: '4000'
       NODE_ENV: production

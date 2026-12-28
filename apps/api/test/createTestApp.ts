@@ -6,7 +6,9 @@ import { inject } from 'vitest';
 import { AppModule } from '../src/app.module';
 import { configureApp } from '../src/configureApp';
 import { DATABASE } from '../src/database/database.tokens';
+import { MAILER } from '../src/mail/mail.tokens';
 import { MessagingModule } from '../src/messaging/messaging.module';
+import { fakeMailer } from './fakeMailer';
 import { TestMessagingModule } from './TestMessagingModule';
 
 export interface ICreateTestAppOptions {
@@ -18,16 +20,18 @@ export interface ICreateTestAppOptions {
 
 /**
  * Boots the real AppModule against the Testcontainers Postgres started in globalSetup, with RabbitMQ
- * replaced by an in-memory publisher (`app.get(JOB_PUBLISHER)`) unless `rabbitmq` is set. Every test
- * file starts without users, teams, species, items, tournaments and cached replays, so files do not depend on
- * each other's data.
+ * replaced by an in-memory publisher (`app.get(JOB_PUBLISHER)`) unless `rabbitmq` is set, and
+ * e-mail kept in memory (`fakeMailer`). Every test file starts without users, teams, species, items,
+ * tournaments and cached replays, so files do not depend on each other's data.
  */
 export const createTestApp = async ({ override, rabbitmq = false }: ICreateTestAppOptions = {}) => {
 	if (process.env.DATABASE_URL !== inject('databaseUrl')) {
 		throw new Error('Integration tests must run against the Testcontainers database');
 	}
 
-	const testing = Test.createTestingModule({ imports: [AppModule] });
+	const testing = Test.createTestingModule({ imports: [AppModule] })
+		.overrideProvider(MAILER)
+		.useValue(fakeMailer);
 	const builder = rabbitmq
 		? testing
 		: testing.overrideModule(MessagingModule).useModule(TestMessagingModule);

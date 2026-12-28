@@ -16,8 +16,18 @@ services:
     ports: !reset []
     logging: *logging
 
+  # Only for local use: in production e-mail goes through SMTP_HOST.
+  mailpit:
+    profiles: [local]
+
   api:
     image: ${IMAGE_REPOSITORY:?IMAGE_REPOSITORY is not set}-api:${IMAGE_TAG:-latest}
+    environment:
+      SMTP_HOST: ${SMTP_HOST:?SMTP_HOST is not set}
+      SMTP_PORT: ${SMTP_PORT:-587}
+      SMTP_USER: ${SMTP_USER:?SMTP_USER is not set}
+      SMTP_PASSWORD: ${SMTP_PASSWORD:?SMTP_PASSWORD is not set}
+      MAIL_FROM: ${MAIL_FROM:?MAIL_FROM is not set}
     ports: !reset []
     logging: *logging
 

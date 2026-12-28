@@ -16,3 +16,9 @@ process.env.WEB_ORIGIN = 'http://localhost:3000';
 // Discord is on only for the file that sets it up, whatever the developer's .env says.
 process.env.DISCORD_CLIENT_ID = '';
 process.env.DISCORD_CLIENT_SECRET = '';
+// E-mail is kept in memory (fakeMailer); should a test miss that, it must not reach a real server.
+process.env.SMTP_HOST = '';
+process.env.SMTP_PORT = '';
+process.env.SMTP_USER = '';
+process.env.SMTP_PASSWORD = '';
+process.env.MAIL_FROM = '';

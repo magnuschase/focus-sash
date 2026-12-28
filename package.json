@@ -16,7 +16,7 @@
 		"test:e2e": "pnpm --filter @focus-sash/e2e test:e2e",
 		"prettier": "prettier --check .",
 		"prettier:fix": "prettier --write .",
-		"infra:up": "docker compose up -d --wait postgres rabbitmq",
+		"infra:up": "docker compose up -d --wait postgres rabbitmq mailpit",
 		"infra:down": "docker compose down",
 		"db:generate": "pnpm --filter @focus-sash/db generate",
 		"db:migrate": "pnpm --filter @focus-sash/db migrate",

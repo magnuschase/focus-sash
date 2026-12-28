@@ -10,6 +10,7 @@ import type { IAppRequest } from './common/AppRequest.interface';
 import { ZodValidationPipe } from './common/pipes/ZodValidation.pipe';
 import { validateEnv, type Env } from './config/env.schema';
 import { DatabaseModule } from './database/database.module';
+import { MailModule } from './mail/mail.module';
 import { MessagingModule } from './messaging/messaging.module';
 import { AdminModule } from './modules/admin/admin.module';
 import { AliasesModule } from './modules/aliases/aliases.module';
@@ -57,6 +58,7 @@ import { VsRecorderModule } from './modules/vs-recorder/vs-recorder.module';
 		ClockModule,
 		DatabaseModule,
 		MessagingModule,
+		MailModule,
 		AuthModule,
 		HealthModule,
 		MeModule,

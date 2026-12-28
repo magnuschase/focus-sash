@@ -9,12 +9,14 @@ import {
 	CardHeader,
 	CardTitle,
 	cn,
+	SelectFormField,
 	Spinner,
 	toast,
 } from '@focus-sash/ui';
 import { Pencil, Plus } from 'lucide-react';
 import { useState } from 'react';
-import { formatLabelOf } from '@/lib/formats';
+import { describeTaggedMatches } from '@/lib/describeTaggedMatches';
+import { formatLabelOf, toFormatOptions } from '@/lib/formats';
 import { ColorDot } from '../Palette/ColorDot';
 import { InlineDeleteButton } from '../Team/InlineDeleteButton';
 import { MonSprites } from '../Team/MonSprites';
@@ -22,6 +24,7 @@ import { ArchetypeForm } from './ArchetypeForm';
 import { ArchetypeSuggestions } from './ArchetypeSuggestions';
 
 const PAGE = { page: 1, pageSize: 100 } as const;
+const EVERY_FORMAT = 'all';
 const NEW = 'new';
 
 /**
@@ -115,11 +118,14 @@ const ArchetypeSummary = ({
 
 /**
  * Archetypes: kinds of opposing team that matches are tagged with, the presets every user has and
- * the user's own. Editing one opens its form in place.
+ * the user's own, all of them or those that apply to one regulation. Editing one opens its form in
+ * place.
  */
 export const ArchetypesPage = () => {
 	const { data: me } = useMe();
-	const { data, isPending } = useArchetypes(PAGE);
+	/** The regulation whose archetypes are shown; all of them without one. */
+	const [formatId, setFormatId] = useState<string>();
+	const { data, isPending } = useArchetypes({ ...PAGE, formatId });
 	const { data: formats = [] } = useFormats();
 	const deleteArchetype = useDeleteArchetype();
 	/** The archetype being edited, or `new` for one being added. */
@@ -154,6 +160,20 @@ export const ArchetypesPage = () => {
 				</Button>
 			</CardHeader>
 			<div className='flex flex-col gap-3'>
+				<span className='w-full sm:w-56'>
+					<SelectFormField
+						name='archetypesFormat'
+						label='Regulation'
+						options={[
+							{ value: EVERY_FORMAT, label: 'All regulations' },
+							...toFormatOptions(formats),
+						]}
+						resetValue={EVERY_FORMAT}
+						value={formatId ?? EVERY_FORMAT}
+						onChange={(value) => setFormatId(value === EVERY_FORMAT ? undefined : value)}
+						error={null}
+					/>
+				</span>
 				<ArchetypeSuggestions
 					onPick={(picked) => {
 						setSuggested(picked);
@@ -187,7 +207,7 @@ export const ArchetypesPage = () => {
 							key={archetype.id}
 							archetype={archetype}
 							appliesTo={appliesTo(archetype)}
-							tagged={`${archetype.matches} ${archetype.matches === 1 ? 'match' : 'matches'} tagged`}
+							tagged={describeTaggedMatches(archetype, formats, formatId)}
 							editable={!archetype.preset || isAdmin}
 							onEdit={() => setEditing(archetype.id)}
 							onDelete={async () => {
@@ -199,7 +219,9 @@ export const ArchetypesPage = () => {
 				)}
 				{data && !data.items.length && editing !== NEW && (
 					<p className='py-6 text-center text-sm text-muted'>
-						No archetypes yet. Add one, e.g. Sun: Charizard and Torkoal weighing 2, Venusaur 1.
+						{formatId
+							? `No archetypes apply to ${formatLabelOf(formats, formatId)}.`
+							: 'No archetypes yet. Add one, e.g. Sun: Charizard and Torkoal weighing 2, Venusaur 1.'}
 					</p>
 				)}
 			</div>

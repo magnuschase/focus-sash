@@ -4,6 +4,7 @@ import { toNodeHandler } from 'better-auth/node';
 import express from 'express';
 import type { Auth } from './auth/auth.factory';
 import { AUTH } from './auth/auth.tokens';
+import { authBodyMiddleware } from './common/middleware/authBody.middleware';
 import { jsonBodyParserMiddleware } from './common/middleware/jsonBodyParser.middleware';
 import { requestIdMiddleware } from './common/middleware/requestId.middleware';
 import { setupOpenApi } from './common/openapi/setupOpenApi';
@@ -13,13 +14,14 @@ export const API_PREFIX = 'api/v1';
 
 /**
  * Shared by main.ts and the integration tests. The app must be created with `bodyParser: false`:
- * Better Auth reads the raw request body, so its handler is mounted before the JSON parser.
+ * Better Auth parses its requests' bodies itself, so its handler is mounted before the JSON parser.
  */
 export const configureApp = (app: NestExpressApplication) => {
 	const config = app.get<ConfigService<Env, true>>(ConfigService);
 	const auth = app.get<Auth>(AUTH);
 
 	app.use(requestIdMiddleware);
+	app.use('/api/auth', authBodyMiddleware);
 	app.getHttpAdapter().getInstance().all('/api/auth/*splat', toNodeHandler(auth));
 	app.use(jsonBodyParserMiddleware);
 	app.use(express.urlencoded({ extended: false }));

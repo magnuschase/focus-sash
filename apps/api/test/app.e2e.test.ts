@@ -1,4 +1,6 @@
+import { once } from 'node:events';
 import type { Server } from 'node:http';
+import type { AddressInfo } from 'node:net';
 import type { AdminUserPage } from '@focus-sash/contracts';
 import type { NestExpressApplication } from '@nestjs/platform-express';
 import request from 'supertest';
@@ -42,6 +44,36 @@ describe('REST API (integration)', () => {
 			.send('{"role":');
 		expect(invalidJson.status).toBe(400);
 		expect(errorOf(invalidJson)).toMatchObject({ code: 'INVALID_JSON' });
+	});
+
+	it('refuses oversized bodies on the auth routes, whether or not they say their size', async () => {
+		const body = JSON.stringify({ email: 'big@example.com', password: 'x'.repeat(200 * 1024) });
+		const signIn = () =>
+			request(server)
+				.post('/api/auth/sign-in/email')
+				.set('Origin', ORIGIN)
+				.set('Content-Type', 'application/json');
+		const sized = await signIn().send(body);
+		expect(sized.status).toBe(413);
+		expect(errorOf(sized)).toMatchObject({ code: 'PAYLOAD_TOO_LARGE' });
+
+		// A streamed body is sent without its size; supertest cannot send one.
+		await once(server.listen(0), 'listening');
+		const { port } = server.address() as AddressInfo;
+		const stream = async (text: string) => {
+			const response = await fetch(`http://127.0.0.1:${port}/api/auth/sign-in/email`, {
+				method: 'POST',
+				headers: { 'Content-Type': 'application/json', Origin: ORIGIN, Connection: 'close' },
+				body: new Blob([text]).stream(),
+				duplex: 'half',
+			});
+			await response.arrayBuffer();
+			return response.status;
+		};
+		expect(await stream(body)).toBe(413);
+		// A small one still reaches Better Auth, which knows no such account.
+		expect(await stream('{"email":"nobody@example.com","password":"pikachu123"}')).toBe(401);
+		await once(server.close(), 'close');
 	});
 
 	it('documents the error responses of every operation', () => {

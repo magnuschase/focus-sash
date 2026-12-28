@@ -25,11 +25,16 @@ docker run --rm hello-world
 
 **2. Point the domain at the server,** in one of two ways:
 
+- **Cloudflare Tunnel** (recommended). Encrypted all the way, and no web port is open on the server. In the Cloudflare
+  dashboard, under Networking, Tunnels, create a tunnel and copy the token from its install command, without running it.
+  Once the server runs (step 6), add a route to it: a published application at `focus.example.com` with the service URL
+  `http://web:3000`.
 - **Cloudflare proxy.** Add a proxied `AAAA` record with the server's IPv6 address, set SSL/TLS to Flexible and turn on
-  Always Use HTTPS. Cloudflare's connection to the server is not encrypted in this mode.
-- **Cloudflare Tunnel.** Encrypted all the way, and no port is open on the server. In the Cloudflare Zero Trust
-  dashboard, create a tunnel of type Cloudflared and copy the token from its install command. Give it a public hostname
-  such as `focus.example.com`, with service type `HTTP` and URL `web:3000`.
+  Always Use HTTPS. Cloudflare's connection to the server is not encrypted in this mode, and whoever finds the address
+  can go around Cloudflare and the sign-in limits, unless a firewall lets only Cloudflare in.
+
+Sign-in limits count by the address Cloudflare reports (`cf-connecting-ip`). Without Cloudflare in front, set
+`CLIENT_IP_HEADER` in `.env` to a header that your proxy always sets itself, such as `x-forwarded-for`.
 
 **3. Copy the files to the server** (from a checkout of this repository):
 

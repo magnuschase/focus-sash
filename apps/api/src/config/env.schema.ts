@@ -18,6 +18,11 @@ const EnvVariablesSchema = z.object({
 	LOG_LEVEL: z.enum(['fatal', 'error', 'warn', 'info', 'debug', 'trace', 'silent']).default('info'),
 	BETTER_AUTH_SECRET: z.string().min(32, 'Generate one with `openssl rand -base64 32`'),
 	BETTER_AUTH_URL: z.url().default('http://localhost:3000'),
+	/**
+	 * The header with the visitor's address, which sign-in limits count by. It has to be one the proxy in
+	 * front of the app always sets itself: visitors could send any other with an address they made up.
+	 */
+	CLIENT_IP_HEADER: z.string().toLowerCase().default('x-forwarded-for'),
 	DISCORD_CLIENT_ID: z.string().optional(),
 	DISCORD_CLIENT_SECRET: z.string().optional(),
 	SMTP_HOST: z.string().optional(),

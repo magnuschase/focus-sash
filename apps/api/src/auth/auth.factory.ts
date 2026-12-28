@@ -17,6 +17,7 @@ export type AuthEnv = Pick<
 	| 'WEB_ORIGIN'
 	| 'BETTER_AUTH_URL'
 	| 'BETTER_AUTH_SECRET'
+	| 'CLIENT_IP_HEADER'
 	| 'DISCORD_CLIENT_ID'
 	| 'DISCORD_CLIENT_SECRET'
 >;
@@ -39,6 +40,7 @@ export const createAuth = (db: Database, env: AuthEnv, mails: AccountMails) =>
 		basePath: '/api/auth',
 		secret: env.BETTER_AUTH_SECRET,
 		trustedOrigins: [env.WEB_ORIGIN],
+		advanced: { ipAddress: { ipAddressHeaders: [env.CLIENT_IP_HEADER] } },
 		database: drizzleAdapter(db, { provider: 'pg', schema: authSchema }),
 		emailAndPassword: {
 			enabled: true,

@@ -26,6 +26,7 @@ import { RolesGuard } from './Roles.guard';
 						WEB_ORIGIN: config.get('WEB_ORIGIN', { infer: true }),
 						BETTER_AUTH_URL: config.get('BETTER_AUTH_URL', { infer: true }),
 						BETTER_AUTH_SECRET: config.get('BETTER_AUTH_SECRET', { infer: true }),
+						CLIENT_IP_HEADER: config.get('CLIENT_IP_HEADER', { infer: true }),
 						DISCORD_CLIENT_ID: config.get('DISCORD_CLIENT_ID', { infer: true }),
 						DISCORD_CLIENT_SECRET: config.get('DISCORD_CLIENT_SECRET', { infer: true }),
 					},

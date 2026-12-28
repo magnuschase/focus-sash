@@ -28,6 +28,8 @@ services:
       SMTP_USER: ${SMTP_USER:?SMTP_USER is not set}
       SMTP_PASSWORD: ${SMTP_PASSWORD:?SMTP_PASSWORD is not set}
       MAIL_FROM: ${MAIL_FROM:?MAIL_FROM is not set}
+      # Cloudflare always sets this one itself; only true while the server is reachable through it alone.
+      CLIENT_IP_HEADER: ${CLIENT_IP_HEADER:-cf-connecting-ip}
     ports: !reset []
     logging: *logging
 

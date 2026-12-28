@@ -24,6 +24,7 @@ import type { ReplayResult } from './ReplayResult.type';
 import { runWithConcurrency } from './runWithConcurrency';
 import type { IShowdownSource } from './ShowdownSource.interface';
 import { toImportedGame } from './toImportedGame';
+import { nameReturningMegas } from './nameReturningMegas';
 import { notesForReplay } from './notesForReplay';
 
 /** Replays downloaded at the same time. */
@@ -32,13 +33,16 @@ const CONCURRENCY = 4;
 const BATCH_SIZE = 100;
 /** How often a running job proves its worker is alive (see ImportQueueJob's stall timeout). */
 export const HEARTBEAT_MS = 20_000;
-/** Bump when the replay parser changes, so cached replays can be parsed again. */
-export const PARSER_VERSION = 1;
+/** Bump when parsing changes: replays cached with an older version are parsed again when imported. */
+export const PARSER_VERSION = 2;
 
 type Outcome =
 	| { kind: 'skipped' }
 	| { kind: 'failed'; error: ImportJobError }
 	| { kind: 'game'; replayId: string; formatId: string; teamId: string; game: IImportedGame };
+
+const toRaw = (replay: Parameters<typeof parseReplay>[0], url: string) =>
+	parseReplay({ ...replay, log: nameReturningMegas(replay.log) }, url);
 
 interface IImportContext {
 	names: string[];
@@ -284,7 +288,7 @@ export class ShowdownImportService {
 			if (cached.password && cached.password !== ref.password) {
 				throw new HttpError(replayUrl(ref), 404);
 			}
-			return cached;
+			return cached.parserVersion < PARSER_VERSION ? this.parseAgain(cached) : cached;
 		}
 		const replay = await this.showdown.fetchReplay(ref);
 		const record: ReplayRecord = {
@@ -295,13 +299,23 @@ export class ShowdownImportService {
 			rating: replay.rating ?? null,
 			password: ref.password ?? replay.password ?? null,
 			log: replay.log,
-			raw: parseReplay(replay, replayUrl(ref)),
+			raw: toRaw(replay, replayUrl(ref)),
 			bestOfSetId: findBestOfSetId(replay.log),
 			parserVersion: PARSER_VERSION,
 			createdAt: this.clock.now(),
 		};
 		await this.importsRepository.saveReplay(record);
 		return record;
+	}
+
+	private async parseAgain(cached: ReplayRecord): Promise<ReplayRecord> {
+		const { format, uploadtime, url } = cached.raw;
+		const parsed = {
+			raw: toRaw({ log: cached.log, format, uploadtime }, url),
+			parserVersion: PARSER_VERSION,
+		};
+		await this.importsRepository.updateParsedReplay(cached.id, parsed);
+		return { ...cached, ...parsed };
 	}
 
 	private async save(job: ImportJobRecord, url: string, outcome: Outcome): Promise<ReplayResult> {

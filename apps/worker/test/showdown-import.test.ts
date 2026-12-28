@@ -11,6 +11,7 @@ import {
 	matches,
 	opponentTeamMembers,
 	playerAliases,
+	replays,
 	runMigrations,
 	species,
 	teamMembers,
@@ -21,10 +22,11 @@ import {
 	type ImportJobPayload,
 } from '@focus-sash/db';
 import { HttpError, replayUrl, type IReplayRef } from '@focus-sash/integrations';
+import { parseReplay } from '@focus-sash/pasrs';
 import type { PinoLogger } from 'nestjs-pino';
 import { afterAll, beforeAll, beforeEach, describe, expect, inject, it, vi } from 'vitest';
 import { ImportsRepository } from '../src/imports/imports.repository';
-import { ShowdownImportService } from '../src/imports/showdown-import.service';
+import { PARSER_VERSION, ShowdownImportService } from '../src/imports/showdown-import.service';
 import type { IShowdownSource } from '../src/imports/ShowdownSource.interface';
 import type { IEventPublisher } from '../src/messaging/EventPublisher.interface';
 import { loadReplayFixture } from './loadReplayFixture';
@@ -430,6 +432,61 @@ describe('Showdown import (integration)', () => {
 			.where(eq(importJobReplays.jobId, job?.id ?? ''))
 			.orderBy(asc(importJobReplays.position));
 		expect(rows.map((row) => row.url.split('-').at(-1))).toEqual(['4', '3', '2']);
+	});
+
+	it('keeps the fourth Pokémon when a mega comes back under another name, cached replays too', async () => {
+		const MEGA = 'user-mega';
+		await db.insert(user).values({ id: MEGA, name: MEGA, email: `${MEGA}@example.com` });
+		const [team] = await db
+			.insert(teams)
+			.values({ userId: MEGA, formatId: FORMAT, name: 'Team', isActive: true })
+			.returning({ id: teams.id });
+		await db
+			.insert(playerAliases)
+			.values({ userId: MEGA, platform: 'SHOWDOWN', handle: 'Trainer Green' });
+		const bo1 = loadReplayFixture('bo1');
+		// Trainer Green's third Pokémon mega evolves and comes back before the fourth is brought in.
+		const log = [
+			bo1.log.replaceAll('Gengar, L50, F', 'Garchomp, L50, F'),
+			'|switch|p1b: Gengar|Garchomp-Mega-Z, L50, F|50/100',
+			'|switch|p1a: Sneasler|Sneasler, L50, F|100/100',
+		].join('\n');
+		const fresh = { ...bo1, id: 'gen9championsvgc2026regmc-2700000002', log };
+		const cached = { ...bo1, id: 'gen9championsvgc2026regmc-2700000003', log };
+		const urls = [fresh, cached].map(({ id }) => replayUrl({ id, password: null }));
+		fetchReplay.mockResolvedValueOnce(fresh);
+		await db.insert(replays).values({
+			id: cached.id,
+			formatId: cached.formatid,
+			players: cached.players,
+			uploadedAt: new Date(cached.uploadtime * 1000),
+			log,
+			raw: parseReplay(cached, urls[1] ?? ''),
+			parserVersion: PARSER_VERSION - 1,
+		});
+
+		const job = await runJob(MEGA, { urls }, team?.id);
+
+		expect(job).toMatchObject({ status: 'SUCCEEDED', imported: 2 });
+		expect(fetchReplay).toHaveBeenCalledTimes(1);
+		const picks = await db
+			.select({ replayId: games.replayId, order: gamePicks.pickOrder, id: gamePicks.speciesId })
+			.from(gamePicks)
+			.innerJoin(games, eq(games.id, gamePicks.gameId))
+			.where(and(eq(games.userId, MEGA), eq(gamePicks.side, 'SELF')))
+			.orderBy(asc(games.replayId), asc(gamePicks.pickOrder));
+		// The first two are not in this test's dex.
+		expect(picks).toEqual(
+			[fresh.id, cached.id].flatMap((replayId) => [
+				{ replayId, order: 3, id: 'garchomp' },
+				{ replayId, order: 4, id: 'sneasler' },
+			])
+		);
+		const [stored] = await db.select().from(replays).where(eq(replays.id, cached.id));
+		expect(stored).toMatchObject({
+			parserVersion: PARSER_VERSION,
+			raw: { url: urls[1], p1Used: ['Archaludon', 'Politoed', 'Garchomp', 'Sneasler'] },
+		});
 	});
 
 	it('files each replay under the team whose six matches its team preview', async () => {

@@ -398,6 +398,10 @@ export class ImportsRepository {
 		await this.db.insert(replays).values(replay).onConflictDoNothing();
 	}
 
+	async updateParsedReplay(replayId: string, parsed: Pick<ReplayRecord, 'raw' | 'parserVersion'>) {
+		await this.db.update(replays).set(parsed).where(eq(replays.id, replayId));
+	}
+
 	/**
 	 * Files a game under the user's match in one transaction: Bo3 games join the match of their set,
 	 * anything else starts a new match with the opponent's team preview. The match result and date

@@ -28,6 +28,7 @@ import {
 } from '@focus-sash/contracts';
 import {
 	applySourceState,
+	archetypeAppliesTo,
 	archetypes,
 	findOrCreateTags,
 	findSheetNames as loadSheetNames,
@@ -537,7 +538,7 @@ export class MatchesRepository implements IMatchesRepository {
 			.from(archetypes)
 			.where(
 				and(
-					eq(archetypes.formatId, formatId),
+					archetypeAppliesTo(formatId),
 					or(isNull(archetypes.userId), eq(archetypes.userId, userId))
 				)
 			);

@@ -1,6 +1,7 @@
 import type { Server } from 'node:http';
 import {
 	TeamFileSchema,
+	type ArchetypePage,
 	type MatchPage,
 	type PlannedOpponentPage,
 	type PlayerAlias,
@@ -20,6 +21,8 @@ import { createTestApp } from './createTestApp';
 import { seedSpecies } from './seedSpecies';
 
 const FORMAT = 'gen9championsvgc2026regmc';
+const REG_MB = 'gen9championsvgc2026regmb';
+const REG_MD = 'gen9championsvgc2026regmd';
 const TEAM = ['Garchomp', 'Kingambit', 'Sneasler', 'Amoonguss', 'Basculegion', 'Gholdengo'];
 const OPPONENTS = ['Charizard', 'Torkoal', 'Venusaur', 'Incineroar'];
 const SUNDAY = 'aaaaaaaaaaaaaaaaaaaaaaaa';
@@ -407,9 +410,15 @@ describe('team files (integration)', () => {
 			name: '2027 Test Regional',
 			entry: { player: 'Red Oak [PL]', placing: 9 },
 		});
+		// The file does not say which formats Sun applies to, as those written before it could: every one.
 		expect(
-			exported.archetypes.map((archetype) => [archetype.name, archetype.color, archetype.groups])
-		).toEqual(expect.arrayContaining([['Sun', 'AMBER', file.archetypes[0]?.groups]]));
+			exported.archetypes.map(({ name, color, formatIds, groups }) => [
+				name,
+				color,
+				formatIds,
+				groups,
+			])
+		).toEqual(expect.arrayContaining([['Sun', 'AMBER', [], file.archetypes[0]?.groups]]));
 		expect(exported.plannedOpponents).toEqual([
 			expect.objectContaining({
 				name: "Wolfe's Sun",
@@ -484,5 +493,74 @@ describe('team files (integration)', () => {
 		expect(errorOf(await importFile({ file: { ...file, version: 2 } })).code).toBe(
 			'VALIDATION_ERROR'
 		);
+	});
+
+	it('keeps what archetypes are restricted to, and the formats of the ones the user has', async () => {
+		const blue = await signUp(server, 'blue@example.com');
+		const formatsOf = async () =>
+			(
+				(await request(server).get('/api/v1/archetypes').set('Cookie', blue)).body as ArchetypePage
+			).items.map(({ name, formatIds, tagThreshold }) => [name, formatIds, tagThreshold]);
+		const [sun] = file.archetypes;
+		const byHand = { ...sun, tagThreshold: null, groups: [] };
+		const small = (archetypes: object[]) => ({
+			file: {
+				...file,
+				aliases: [],
+				tournaments: [],
+				matches: [],
+				plannedOpponents: [],
+				archetypes,
+			},
+		});
+		const importAs = async (body: object) =>
+			(await request(server).post('/api/v1/team-files').set('Cookie', blue).send(body))
+				.body as TeamFileImport;
+		// Blue has a Sun of M-D's own.
+		await request(server)
+			.post('/api/v1/archetypes')
+			.set('Cookie', blue)
+			.send({ ...sun, formatIds: [REG_MD] });
+
+		const first = await importAs(
+			small([
+				{ ...sun, formatIds: [FORMAT, REG_MD] },
+				{ ...byHand, name: 'Rain', formatIds: [REG_MB, FORMAT] },
+				// A format this app does not know, as from a newer one.
+				{ ...byHand, name: 'Snow', formatIds: [FORMAT, 'gen9championsvgc2030regzz'] },
+				{ ...byHand, name: 'Balance' },
+			])
+		);
+		expect(first).toMatchObject({ archetypes: 4, warnings: [] });
+		const expected = [
+			['Balance', [], null],
+			['Rain', [REG_MB, FORMAT], null],
+			['Snow', [FORMAT], null],
+			// M-D stays with the Sun it had.
+			['Sun', [FORMAT], 2],
+			['Sun', [REG_MD], 2],
+		];
+		expect((await formatsOf()).sort((a, b) => String(a).localeCompare(String(b)))).toEqual(
+			expected
+		);
+
+		// What the team exports comes back the same for someone else.
+		const exported = TeamFileSchema.parse(
+			(await request(server).get(`/api/v1/team-files/${first.team.id}`).set('Cookie', blue)).body
+		);
+		expect(exported.archetypes.map(({ name, formatIds }) => [name, formatIds])).toEqual([
+			['Balance', []],
+			['Rain', [REG_MB, FORMAT]],
+			['Snow', [FORMAT]],
+			['Sun', [FORMAT]],
+		]);
+		const green = await signUp(server, 'green@example.com');
+		const copy = (
+			await request(server).post('/api/v1/team-files').set('Cookie', green).send({ file: exported })
+		).body as TeamFileImport;
+		const again = TeamFileSchema.parse(
+			(await request(server).get(`/api/v1/team-files/${copy.team.id}`).set('Cookie', green)).body
+		);
+		expect(again.archetypes).toEqual(exported.archetypes);
 	});
 });

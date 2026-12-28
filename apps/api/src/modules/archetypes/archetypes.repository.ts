@@ -1,18 +1,39 @@
 import { Inject, Injectable } from '@nestjs/common';
-import { and, asc, count, eq, inArray, isNotNull, isNull, or, sql, type SQL } from 'drizzle-orm';
-import type { ArchetypesQuery, SaveArchetype } from '@focus-sash/contracts';
 import {
+	and,
+	asc,
+	count,
+	eq,
+	inArray,
+	isNotNull,
+	isNull,
+	notInArray,
+	or,
+	sql,
+	type SQL,
+} from 'drizzle-orm';
+import { shareFormats, type ArchetypesQuery, type SaveArchetype } from '@focus-sash/contracts';
+import {
+	archetypeAppliesTo,
+	archetypeFormats,
 	archetypeGroups,
 	archetypeSpecies,
 	archetypes,
+	findArchetypeFormats,
 	findArchetypeGroups,
+	findArchetypesNamed,
 	findMegaDex,
 	formats,
+	lockArchetypeNames,
 	matchArchetypes,
 	matches,
 	opponentTeamMembers,
+	plannedOpponentArchetypes,
+	plannedOpponents,
+	retagAllMatches,
 	retagMatches,
 	species,
+	teams,
 	type Database,
 	type DatabaseExecutor,
 } from '@focus-sash/db';
@@ -47,7 +68,7 @@ export class ArchetypesRepository implements IArchetypesRepository {
 	constructor(@Inject(DATABASE) private readonly db: Database) {}
 
 	async findPage(userId: string, { formatId, page, pageSize }: ArchetypesQuery) {
-		const where = and(visibleTo(userId), formatId ? eq(archetypes.formatId, formatId) : undefined);
+		const where = and(visibleTo(userId), formatId ? archetypeAppliesTo(formatId) : undefined);
 		const [rows, totals] = await Promise.all([
 			this.db
 				.select({ id: archetypes.id })
@@ -80,13 +101,15 @@ export class ArchetypesRepository implements IArchetypesRepository {
 		return record ?? null;
 	}
 
-	async formatExists(formatId: string) {
-		const [row] = await this.db
+	async findKnownFormats(formatIds: string[]) {
+		if (!formatIds.length) {
+			return [];
+		}
+		const rows = await this.db
 			.select({ id: formats.id })
 			.from(formats)
-			.where(eq(formats.id, formatId))
-			.limit(1);
-		return Boolean(row);
+			.where(inArray(formats.id, formatIds));
+		return rows.map((row) => row.id);
 	}
 
 	async findKnownSpecies(speciesIds: string[]) {
@@ -134,11 +157,7 @@ export class ArchetypesRepository implements IArchetypesRepository {
 			.select({ id: archetypes.id, tagThreshold: archetypes.tagThreshold })
 			.from(archetypes)
 			.where(
-				and(
-					visibleTo(userId),
-					eq(archetypes.formatId, formatId),
-					isNotNull(archetypes.tagThreshold)
-				)
+				and(visibleTo(userId), archetypeAppliesTo(formatId), isNotNull(archetypes.tagThreshold))
 			);
 		const groups = await findArchetypeGroups(
 			this.db,
@@ -157,11 +176,13 @@ export class ArchetypesRepository implements IArchetypesRepository {
 
 	async create(input: Omit<SaveArchetype, 'preset'>, ownerId: string | null) {
 		return this.db.transaction(async (tx) => {
+			if (!(await this.claimName(tx, input, ownerId))) {
+				return null;
+			}
 			const [created] = await tx
 				.insert(archetypes)
 				.values({
 					userId: ownerId,
-					formatId: input.formatId,
 					name: input.name,
 					description: input.description,
 					color: input.color,
@@ -169,22 +190,21 @@ export class ArchetypesRepository implements IArchetypesRepository {
 				})
 				.returning({ id: archetypes.id });
 			const archetypeId = created?.id ?? '';
+			await this.saveFormats(tx, archetypeId, input.formatIds);
 			await this.saveGroups(tx, archetypeId, input.groups);
-			await retagMatches(tx, { formatId: input.formatId, userId: ownerId ?? undefined });
+			await this.retag(tx, input.formatIds, ownerId);
 			return archetypeId;
 		});
 	}
 
 	async update(archetypeId: string, input: Omit<SaveArchetype, 'preset'>, ownerId: string | null) {
-		await this.db.transaction(async (tx) => {
-			const [before] = await tx
-				.select({ formatId: archetypes.formatId })
-				.from(archetypes)
-				.where(eq(archetypes.id, archetypeId));
+		return this.db.transaction(async (tx) => {
+			if (!(await this.claimName(tx, input, ownerId, archetypeId))) {
+				return false;
+			}
 			await tx
 				.update(archetypes)
 				.set({
-					formatId: input.formatId,
 					name: input.name,
 					description: input.description,
 					color: input.color,
@@ -194,16 +214,89 @@ export class ArchetypesRepository implements IArchetypesRepository {
 			// Its Pokémon go with their rows.
 			await tx.delete(archetypeGroups).where(eq(archetypeGroups.archetypeId, archetypeId));
 			await this.saveGroups(tx, archetypeId, input.groups);
-			// A tag of another format no longer applies: the user's go too.
-			if (before && before.formatId !== input.formatId) {
-				await tx.delete(matchArchetypes).where(eq(matchArchetypes.archetypeId, archetypeId));
-			}
-			await retagMatches(tx, { formatId: input.formatId, userId: ownerId ?? undefined });
+			await tx.delete(archetypeFormats).where(eq(archetypeFormats.archetypeId, archetypeId));
+			await this.saveFormats(tx, archetypeId, input.formatIds);
+			await this.deleteTagsOutside(tx, archetypeId, input.formatIds);
+			await this.retag(tx, input.formatIds, ownerId);
+			return true;
 		});
 	}
 
 	async delete(archetypeId: string) {
 		await this.db.delete(archetypes).where(eq(archetypes.id, archetypeId));
+	}
+
+	retagAllMatches() {
+		return retagAllMatches(this.db);
+	}
+
+	/**
+	 * Whether the owner has no other archetype of the name in any of its formats; until the
+	 * transaction ends no one else can name one of theirs.
+	 */
+	private async claimName(
+		tx: DatabaseExecutor,
+		{ name, formatIds }: Pick<SaveArchetype, 'name' | 'formatIds'>,
+		ownerId: string | null,
+		archetypeId?: string
+	) {
+		await lockArchetypeNames(tx, ownerId);
+		const named = await findArchetypesNamed(tx, ownerId, [name]);
+		return ![...named.values()]
+			.flat()
+			.some((other) => other.id !== archetypeId && shareFormats(formatIds, other.formatIds));
+	}
+
+	private async saveFormats(tx: DatabaseExecutor, archetypeId: string, formatIds: string[]) {
+		if (formatIds.length) {
+			await tx
+				.insert(archetypeFormats)
+				.values([...new Set(formatIds)].map((formatId) => ({ archetypeId, formatId })));
+		}
+	}
+
+	/** Deletes the tags of matches and planned opponents of formats the archetype does not apply to. */
+	private async deleteTagsOutside(tx: DatabaseExecutor, archetypeId: string, formatIds: string[]) {
+		if (!formatIds.length) {
+			return;
+		}
+		await tx
+			.delete(matchArchetypes)
+			.where(
+				and(
+					eq(matchArchetypes.archetypeId, archetypeId),
+					inArray(
+						matchArchetypes.matchId,
+						tx
+							.select({ id: matches.id })
+							.from(matches)
+							.where(notInArray(matches.formatId, formatIds))
+					)
+				)
+			);
+		await tx
+			.delete(plannedOpponentArchetypes)
+			.where(
+				and(
+					eq(plannedOpponentArchetypes.archetypeId, archetypeId),
+					inArray(
+						plannedOpponentArchetypes.plannedOpponentId,
+						tx
+							.select({ id: plannedOpponents.id })
+							.from(plannedOpponents)
+							.innerJoin(teams, eq(teams.id, plannedOpponents.teamId))
+							.where(notInArray(teams.formatId, formatIds))
+					)
+				)
+			);
+	}
+
+	/** Tags the owner's matches (every user's, for a preset) of an archetype's formats again. */
+	private retag(tx: DatabaseExecutor, formatIds: string[], ownerId: string | null) {
+		return retagMatches(tx, {
+			formatIds: formatIds.length ? formatIds : undefined,
+			userId: ownerId ?? undefined,
+		});
 	}
 
 	private async saveGroups(
@@ -252,7 +345,8 @@ export class ArchetypesRepository implements IArchetypesRepository {
 		if (!ids.length) {
 			return [];
 		}
-		const [speciesRows, countRows] = await Promise.all([
+		const [restrictions, speciesRows, countRows] = await Promise.all([
+			findArchetypeFormats(this.db, ids),
 			this.db
 				.select({
 					archetypeId: archetypeGroups.archetypeId,
@@ -269,7 +363,11 @@ export class ArchetypesRepository implements IArchetypesRepository {
 				.where(inArray(archetypeGroups.archetypeId, ids))
 				.orderBy(asc(archetypeGroups.position), asc(species.name)),
 			this.db
-				.select({ archetypeId: matchArchetypes.archetypeId, total: count() })
+				.select({
+					archetypeId: matchArchetypes.archetypeId,
+					formatId: matches.formatId,
+					matches: count(),
+				})
 				.from(matchArchetypes)
 				.innerJoin(matches, eq(matches.id, matchArchetypes.matchId))
 				.where(
@@ -279,20 +377,22 @@ export class ArchetypesRepository implements IArchetypesRepository {
 						eq(matchArchetypes.hidden, false)
 					)
 				)
-				.groupBy(matchArchetypes.archetypeId),
+				.groupBy(matchArchetypes.archetypeId, matches.formatId)
+				.orderBy(asc(matches.formatId)),
 		]);
-		const totals = new Map(countRows.map((row) => [row.archetypeId, row.total]));
 		return rows.map((row): IArchetypeRecord => ({
 			id: row.id,
 			userId: row.userId,
-			formatId: row.formatId,
+			formatIds: restrictions.get(row.id) ?? [],
 			name: row.name,
 			description: row.description,
 			color: row.color,
 			tagThreshold: row.tagThreshold,
 			updatedAt: row.updatedAt,
 			groups: toGroups(speciesRows.filter((entry) => entry.archetypeId === row.id)),
-			matches: totals.get(row.id) ?? 0,
+			matchesByFormat: countRows
+				.filter((entry) => entry.archetypeId === row.id)
+				.map((entry) => ({ formatId: entry.formatId, matches: entry.matches })),
 		}));
 	}
 }

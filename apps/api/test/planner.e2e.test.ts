@@ -145,7 +145,6 @@ describe('matchup planner (integration)', () => {
 			.post('/api/v1/archetypes')
 			.set('Cookie', red)
 			.send({
-				formatId: FORMAT,
 				name: 'Sun',
 				color: 'AMBER',
 				tagThreshold: 2,

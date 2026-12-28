@@ -1,11 +1,16 @@
 import { and, eq, inArray, isNull, or, sql } from 'drizzle-orm';
-import { archetypes } from '../schema';
+import { findFreeFormats } from '@focus-sash/contracts';
+import { archetypeFormats, archetypes } from '../schema';
 import type { DatabaseExecutor } from '../matches/DatabaseExecutor.type';
+import { archetypeAppliesTo } from './archetypeAppliesTo';
+import { findArchetypesNamed } from './findArchetypesNamed';
+import { lockArchetypeNames } from './lockArchetypeNames';
 
 /**
- * The ids of the archetypes with these names a user has in a format (presets or their own,
- * whatever the case), adding a tag given by hand only for each name they have none of yet. Names
- * longer than an archetype's are cut.
+ * The ids of the archetypes with these names that apply to a format (presets or the user's own,
+ * whatever the case), adding a tag given by hand only for each name without one. A new tag applies to
+ * every format, or to this one only when the user has the name in others already. Names longer than
+ * an archetype's are cut. Call it in a transaction.
  */
 export const findOrCreateTags = async (
 	db: DatabaseExecutor,
@@ -21,27 +26,50 @@ export const findOrCreateTags = async (
 	if (!wanted.length) {
 		return [];
 	}
-	const found = await db
-		.select({ id: archetypes.id, name: archetypes.name })
-		.from(archetypes)
-		.where(
-			and(
-				eq(archetypes.formatId, formatId),
-				or(isNull(archetypes.userId), eq(archetypes.userId, userId)),
-				inArray(
-					sql`lower(${archetypes.name})`,
-					wanted.map((name) => name.toLowerCase())
+	const find = async () => {
+		const found = await db
+			.select({ id: archetypes.id, name: archetypes.name })
+			.from(archetypes)
+			.where(
+				and(
+					archetypeAppliesTo(formatId),
+					or(isNull(archetypes.userId), eq(archetypes.userId, userId)),
+					inArray(
+						sql`lower(${archetypes.name})`,
+						wanted.map((name) => name.toLowerCase())
+					)
 				)
-			)
-		);
-	const missing = wanted.filter(
-		(name) => !found.some((archetype) => archetype.name.toLowerCase() === name.toLowerCase())
+			);
+		const known = new Set(found.map((archetype) => archetype.name.toLowerCase()));
+		return {
+			ids: found.map((archetype) => archetype.id),
+			missing: wanted.filter((name) => !known.has(name.toLowerCase())),
+		};
+	};
+	const before = await find();
+	if (!before.missing.length) {
+		return before.ids;
+	}
+	await lockArchetypeNames(db, userId);
+	// Another transaction may have added them meanwhile.
+	const { ids, missing } = await find();
+	if (!missing.length) {
+		return ids;
+	}
+	const elsewhere = await findArchetypesNamed(db, userId, missing);
+	const created = await db
+		.insert(archetypes)
+		.values(missing.map((name) => ({ userId, name, tagThreshold: null })))
+		.returning({ id: archetypes.id, name: archetypes.name });
+	const restrictions = created.flatMap(({ id, name }) =>
+		findFreeFormats(
+			formatId,
+			[],
+			(elsewhere.get(name.toLowerCase()) ?? []).map((archetype) => archetype.formatIds)
+		).map((restrictedTo) => ({ archetypeId: id, formatId: restrictedTo }))
 	);
-	const created = missing.length
-		? await db
-				.insert(archetypes)
-				.values(missing.map((name) => ({ userId, formatId, name, tagThreshold: null })))
-				.returning({ id: archetypes.id })
-		: [];
-	return [...found, ...created].map((row) => row.id);
+	if (restrictions.length) {
+		await db.insert(archetypeFormats).values(restrictions);
+	}
+	return [...ids, ...created.map((row) => row.id)];
 };

@@ -18,9 +18,9 @@ const ArchetypeOption = ({ label, color }: { label: string; color: PaletteColor 
 );
 
 /**
- * Tags of an opponent team (a match's or a planned one's): archetypes of the format, and new tags
- * typed in (`names`), which become tags given by hand only. `onChange` gets every tag after a
- * change.
+ * Tags of an opponent team (a match's or a planned one's): archetypes that apply to the format, and
+ * new tags typed in (`names`), which become tags given by hand only. `onChange` gets every tag after
+ * a change.
  */
 export const ArchetypeTagsField = ({
 	id,

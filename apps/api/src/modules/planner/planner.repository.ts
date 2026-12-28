@@ -23,6 +23,7 @@ import type {
 	SavePlannedOpponent,
 } from '@focus-sash/contracts';
 import {
+	archetypeAppliesTo,
 	archetypes,
 	findArchetypeGroups,
 	findMegaDex,
@@ -225,7 +226,7 @@ export class PlannerRepository implements IPlannerRepository {
 		});
 	}
 
-	findArchetypeEdits(plannedOpponentIds: string[]) {
+	findArchetypeEdits(plannedOpponentIds: string[], formatId: string) {
 		if (!plannedOpponentIds.length) {
 			return Promise.resolve([]);
 		}
@@ -239,7 +240,12 @@ export class PlannerRepository implements IPlannerRepository {
 			})
 			.from(plannedOpponentArchetypes)
 			.innerJoin(archetypes, eq(archetypes.id, plannedOpponentArchetypes.archetypeId))
-			.where(inArray(plannedOpponentArchetypes.plannedOpponentId, plannedOpponentIds));
+			.where(
+				and(
+					inArray(plannedOpponentArchetypes.plannedOpponentId, plannedOpponentIds),
+					archetypeAppliesTo(formatId)
+				)
+			);
 	}
 
 	async findTaggableArchetypes(userId: string, formatId: string) {
@@ -248,7 +254,7 @@ export class PlannerRepository implements IPlannerRepository {
 			.from(archetypes)
 			.where(
 				and(
-					eq(archetypes.formatId, formatId),
+					archetypeAppliesTo(formatId),
 					or(isNull(archetypes.userId), eq(archetypes.userId, userId))
 				)
 			);
@@ -292,7 +298,7 @@ export class PlannerRepository implements IPlannerRepository {
 			.where(
 				and(
 					or(isNull(archetypes.userId), eq(archetypes.userId, userId)),
-					eq(archetypes.formatId, formatId),
+					archetypeAppliesTo(formatId),
 					isNotNull(archetypes.tagThreshold)
 				)
 			)

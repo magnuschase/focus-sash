@@ -14,25 +14,33 @@ import {
 } from '@focus-sash/ui';
 import { Pencil, Plus } from 'lucide-react';
 import { useState } from 'react';
+import { formatLabelOf } from '@/lib/formats';
 import { ColorDot } from '../Palette/ColorDot';
 import { InlineDeleteButton } from '../Team/InlineDeleteButton';
 import { MonSprites } from '../Team/MonSprites';
 import { ArchetypeForm } from './ArchetypeForm';
 import { ArchetypeSuggestions } from './ArchetypeSuggestions';
 
-const ALL = { page: 1, pageSize: 100 } as const;
+const PAGE = { page: 1, pageSize: 100 } as const;
 const NEW = 'new';
 
-/** One archetype: its rows of Pokémon with their weights, the threshold and the matches it tags. */
+/**
+ * One archetype: the regulations it applies to, its rows of Pokémon with their weights, the threshold
+ * and the matches it tags.
+ */
 const ArchetypeSummary = ({
 	archetype,
-	formatName,
+	appliesTo,
+	tagged,
 	editable,
 	onEdit,
 	onDelete,
 }: {
 	archetype: Archetype;
-	formatName: string;
+	/** The regulations it applies to, as shown. */
+	appliesTo: string;
+	/** How many matches it tags, as shown. */
+	tagged: string;
 	editable: boolean;
 	onEdit: () => void;
 	onDelete: () => Promise<unknown>;
@@ -49,10 +57,10 @@ const ArchetypeSummary = ({
 						preset
 					</span>
 				)}
-				<span className='font-mono text-xs text-muted'>{formatName}</span>
+				<span className='font-mono text-xs text-muted'>{appliesTo}</span>
 			</span>
 			<span className='flex items-center gap-2 text-xs text-muted'>
-				{`${archetype.matches} ${archetype.matches === 1 ? 'match' : 'matches'} tagged`}
+				{tagged}
 				{editable && (
 					<>
 						<Button
@@ -111,21 +119,18 @@ const ArchetypeSummary = ({
  */
 export const ArchetypesPage = () => {
 	const { data: me } = useMe();
-	const { data, isPending } = useArchetypes(ALL);
+	const { data, isPending } = useArchetypes(PAGE);
 	const { data: formats = [] } = useFormats();
 	const deleteArchetype = useDeleteArchetype();
 	/** The archetype being edited, or `new` for one being added. */
 	const [editing, setEditing] = useState<string | null>(null);
 	/** A suggestion a new archetype starts from. */
-	const [suggested, setSuggested] = useState<{
-		suggestion: ArchetypeSuggestion;
-		formatId: string;
-	} | null>(null);
+	const [suggested, setSuggested] = useState<ArchetypeSuggestion | null>(null);
 	const isAdmin = me?.role === USER_ROLE.Admin;
-	const formatName = (formatId: string) => {
-		const format = formats.find((candidate) => candidate.id === formatId);
-		return format?.regulation ? `Reg ${format.regulation}` : (format?.name ?? formatId);
-	};
+	const appliesTo = ({ formatIds }: Archetype) =>
+		formatIds.length
+			? `Only ${formatIds.map((id) => formatLabelOf(formats, id)).join(', ')}`
+			: 'Every regulation';
 
 	return (
 		<Card>
@@ -134,8 +139,8 @@ export const ArchetypesPage = () => {
 					<CardTitle>archetypes</CardTitle>
 					<CardDescription>
 						Kinds of opposing team, told apart by the Pokémon they bring: a match is tagged with
-						every archetype its opponent team fits. Tags you type on a match show up here too, as
-						tags given by hand.
+						every archetype its opponent team fits. Each applies to every regulation unless you
+						restrict it to some. Tags you type on a match show up here too, as tags given by hand.
 					</CardDescription>
 				</span>
 				<Button
@@ -158,7 +163,7 @@ export const ArchetypesPage = () => {
 				{editing === NEW && (
 					<ArchetypeForm
 						// A new suggestion starts the form over.
-						key={suggested?.suggestion.name ?? NEW}
+						key={suggested?.name ?? NEW}
 						archetype={null}
 						suggested={suggested ?? undefined}
 						canAddPreset={isAdmin}
@@ -181,7 +186,8 @@ export const ArchetypesPage = () => {
 						<ArchetypeSummary
 							key={archetype.id}
 							archetype={archetype}
-							formatName={formatName(archetype.formatId)}
+							appliesTo={appliesTo(archetype)}
+							tagged={`${archetype.matches} ${archetype.matches === 1 ? 'match' : 'matches'} tagged`}
 							editable={!archetype.preset || isAdmin}
 							onEdit={() => setEditing(archetype.id)}
 							onDelete={async () => {

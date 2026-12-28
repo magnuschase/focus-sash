@@ -1,10 +1,11 @@
 import { Inject, Injectable } from '@nestjs/common';
-import type {
-	ImportTeamFile,
-	MatchNotes,
-	Team,
-	TeamFile,
-	TeamFileImport,
+import {
+	findFreeFormats,
+	type ImportTeamFile,
+	type MatchNotes,
+	type Team,
+	type TeamFile,
+	type TeamFileImport,
 } from '@focus-sash/contracts';
 import type { IReplayNotesPayload } from '@focus-sash/db';
 import { parseReplayUrl, replayUrl, toId } from '@focus-sash/integrations';
@@ -181,7 +182,10 @@ export class TeamFilesService {
 		}
 	}
 
-	/** Adds the archetypes of the file the user has none of by name; returns how many. */
+	/**
+	 * Adds the archetypes of the file the user has none of by name in the team's format, restricted as
+	 * the file says; the formats their own archetype of the name has stay with it. Returns how many.
+	 */
 	private async addArchetypes(
 		user: ISessionUser,
 		formatId: string,
@@ -189,11 +193,28 @@ export class TeamFilesService {
 		warnings: string[]
 	) {
 		const known = await this.teamFilesRepository.findArchetypeNames(user.id, formatId);
+		const fresh = archetypes.filter((item) => !known.has(item.name.toLowerCase()));
+		const [taken, knownFormats] = await Promise.all([
+			this.teamFilesRepository.findOwnArchetypeFormats(
+				user.id,
+				fresh.map((archetype) => archetype.name)
+			),
+			this.teamFilesRepository.findKnownFormats(fresh.flatMap((archetype) => archetype.formatIds)),
+		]);
 		let added = 0;
-		for (const archetype of archetypes.filter((item) => !known.has(item.name.toLowerCase()))) {
+		for (const archetype of fresh) {
+			// It came with the team, so it applies to the team's format whatever else the file says.
+			const wanted = archetype.formatIds.length
+				? [...new Set([formatId, ...archetype.formatIds.filter((id) => knownFormats.has(id))])]
+				: [];
+			const formatIds = findFreeFormats(
+				formatId,
+				wanted,
+				taken.get(archetype.name.toLowerCase()) ?? []
+			);
 			try {
 				// eslint-disable-next-line no-await-in-loop -- each one tags the user's matches again
-				await this.archetypes.create(user, { ...archetype, formatId, preset: false });
+				await this.archetypes.create(user, { ...archetype, formatIds, preset: false });
 				known.add(archetype.name.toLowerCase());
 				added += 1;
 			} catch (error) {

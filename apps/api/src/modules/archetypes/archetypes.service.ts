@@ -10,7 +10,6 @@ import {
 	type ArchetypeSuggestionsQuery,
 	type SaveArchetype,
 } from '@focus-sash/contracts';
-import { isUniqueViolation } from '@focus-sash/db';
 import { toId } from '@focus-sash/integrations';
 import type { ISessionUser } from '../../auth/SessionUser.interface';
 import { BadRequestError } from '../../common/errors/BadRequestError';
@@ -22,11 +21,15 @@ import { suggestArchetypes } from './suggestArchetypes';
 import { ARCHETYPES_REPOSITORY } from './archetypes.tokens';
 import type { IArchetypeRecord, IArchetypesRepository } from './ArchetypesRepository.interface';
 
-const NAME_TAKEN = 'archetypes_owner_format_name_unique';
+const nameTaken = () =>
+	new ConflictError(
+		'You already have an archetype of that name in one of these formats.',
+		'ARCHETYPE_NAME_TAKEN'
+	);
 
 /**
- * Archetypes: kinds of opposing team, each told by its Pokémon and their weights. Business rule 7:
- * every change tags the matches it can tag again; presets, which every user has, are changed by
+ * Archetypes: kinds of opposing team, each told by its Pokémon and their weights, for every format or
+ * restricted to some; in any one format a name is one archetype of its owner. Business rule 7: every change tags the matches it can tag again; presets, which every user has, are changed by
  * admins only.
  */
 @Injectable()
@@ -105,9 +108,10 @@ export class ArchetypesService {
 			throw new ForbiddenError('Only admins can add presets.', 'PRESET_ADMIN_ONLY');
 		}
 		await this.assertValid(input);
-		const archetypeId = await this.saving(() =>
-			this.archetypesRepository.create(input, preset ? null : user.id)
-		);
+		const archetypeId = await this.archetypesRepository.create(input, preset ? null : user.id);
+		if (!archetypeId) {
+			throw nameTaken();
+		}
 		return this.get(user, archetypeId);
 	}
 
@@ -118,7 +122,9 @@ export class ArchetypesService {
 	): Promise<Archetype> {
 		const archetype = await this.editable(user, archetypeId);
 		await this.assertValid(input);
-		await this.saving(() => this.archetypesRepository.update(archetypeId, input, archetype.userId));
+		if (!(await this.archetypesRepository.update(archetypeId, input, archetype.userId))) {
+			throw nameTaken();
+		}
 		return this.get(user, archetypeId);
 	}
 
@@ -147,11 +153,21 @@ export class ArchetypesService {
 		return record;
 	}
 
-	private async assertValid({ formatId, groups }: Omit<SaveArchetype, 'preset'>) {
-		if (!(await this.archetypesRepository.formatExists(formatId))) {
-			throw new BadRequestError('No such format', 'FORMAT_NOT_FOUND', [
-				{ location: VALIDATION_LOCATION.Body, field: 'formatId', message: 'No such format' },
-			]);
+	private async assertValid({ formatIds, groups }: Omit<SaveArchetype, 'preset'>) {
+		const knownFormats = new Set(await this.archetypesRepository.findKnownFormats(formatIds));
+		const unknownFormats = formatIds.flatMap((formatId, at) =>
+			knownFormats.has(formatId)
+				? []
+				: [
+						{
+							location: VALIDATION_LOCATION.Body,
+							field: `formatIds.${at}`,
+							message: 'No such format',
+						},
+					]
+		);
+		if (unknownFormats.length) {
+			throw new BadRequestError('No such format', 'FORMAT_NOT_FOUND', unknownFormats);
 		}
 		const entries = groups.flatMap((group, row) =>
 			group.speciesIds.map((speciesId, at) => ({
@@ -173,21 +189,6 @@ export class ArchetypesService {
 					message: 'Not a Pokémon of the dex',
 				}))
 			);
-		}
-	}
-
-	/** Runs a save; a name taken by another archetype of the same owner and format is refused. */
-	private async saving<T>(save: () => Promise<T>) {
-		try {
-			return await save();
-		} catch (error) {
-			if (isUniqueViolation(error, NAME_TAKEN)) {
-				throw new ConflictError(
-					'An archetype of this format already has that name.',
-					'ARCHETYPE_NAME_TAKEN'
-				);
-			}
-			throw error;
 		}
 	}
 }

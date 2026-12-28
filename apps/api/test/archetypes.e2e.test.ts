@@ -23,7 +23,6 @@ const FORMAT = 'gen9championsvgc2026regmc';
 const TEAM = ['Garchomp', 'Kingambit', 'Sneasler', 'Amoonguss', 'Basculegion', 'Gholdengo'];
 
 const sun = {
-	formatId: FORMAT,
 	name: 'Sun',
 	description: 'Charizard or Torkoal setting sun for Venusaur.',
 	color: 'AMBER',
@@ -36,7 +35,6 @@ const sun = {
 };
 /** Archaludon weighs enough on its own, but rain needs its setter. */
 const rain = {
-	formatId: FORMAT,
 	name: 'Rain',
 	tagThreshold: 2,
 	groups: [
@@ -229,7 +227,6 @@ describe('archetypes and match tags (integration)', () => {
 		expect((await archetypesOf(gary)).items.map((item) => item.name)).toEqual(['Rain']);
 
 		const handOnly = await save(red, {
-			formatId: FORMAT,
 			name: 'Goodstuffs',
 			tagThreshold: null,
 			groups: [],
@@ -316,7 +313,6 @@ describe('archetypes and match tags (integration)', () => {
 
 	it('scores a row once and needs every required row', async () => {
 		const doubleWeather = await save(red, {
-			formatId: FORMAT,
 			name: 'Double weather',
 			tagThreshold: 2,
 			groups: [
@@ -357,7 +353,6 @@ describe('archetypes and match tags (integration)', () => {
 			megaEvolvesTo: 'Gengar-Mega',
 		});
 		const perishTrap = await save(red, {
-			formatId: FORMAT,
 			name: 'Perish trap',
 			tagThreshold: 1,
 			groups: [{ speciesIds: ['gengarmega'], weight: 1, required: true }],

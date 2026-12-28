@@ -2,9 +2,13 @@ import { Inject, Injectable } from '@nestjs/common';
 import { TOURNAMENT_SOURCE } from '@focus-sash/contracts';
 import { and, asc, eq, inArray, isNotNull, isNull, or } from 'drizzle-orm';
 import {
+	archetypeAppliesTo,
 	archetypes,
+	findArchetypeFormats,
 	findArchetypeGroups,
+	findArchetypesNamed,
 	findOrCreateTags,
+	formats,
 	gamePicks,
 	games,
 	matchArchetypes,
@@ -98,13 +102,18 @@ export class TeamFilesRepository implements ITeamFilesRepository {
 				tagThreshold: archetypes.tagThreshold,
 			})
 			.from(archetypes)
-			.where(and(eq(archetypes.userId, userId), eq(archetypes.formatId, formatId)))
+			.where(and(eq(archetypes.userId, userId), archetypeAppliesTo(formatId)))
 			.orderBy(asc(archetypes.name));
-		const groups = await findArchetypeGroups(
-			this.db,
-			rows.map((row) => row.id)
-		);
-		return rows.map(({ id, ...archetype }) => ({ ...archetype, groups: groups.get(id) ?? [] }));
+		const ids = rows.map((row) => row.id);
+		const [restrictions, groups] = await Promise.all([
+			findArchetypeFormats(this.db, ids),
+			findArchetypeGroups(this.db, ids),
+		]);
+		return rows.map(({ id, ...archetype }) => ({
+			...archetype,
+			formatIds: restrictions.get(id) ?? [],
+			groups: groups.get(id) ?? [],
+		}));
 	}
 
 	async findMatches(userId: string, teamId: string): Promise<IFileMatchRecord[]> {
@@ -399,11 +408,29 @@ export class TeamFilesRepository implements ITeamFilesRepository {
 			.from(archetypes)
 			.where(
 				and(
-					eq(archetypes.formatId, formatId),
+					archetypeAppliesTo(formatId),
 					or(isNull(archetypes.userId), eq(archetypes.userId, userId))
 				)
 			);
 		return new Set(rows.map((row) => row.name.toLowerCase()));
+	}
+
+	async findOwnArchetypeFormats(userId: string, names: string[]) {
+		const named = await findArchetypesNamed(this.db, userId, names);
+		return new Map(
+			[...named].map(([name, found]) => [name, found.map((archetype) => archetype.formatIds)])
+		);
+	}
+
+	async findKnownFormats(formatIds: string[]) {
+		if (!formatIds.length) {
+			return new Set<string>();
+		}
+		const rows = await this.db
+			.select({ id: formats.id })
+			.from(formats)
+			.where(inArray(formats.id, formatIds));
+		return new Set(rows.map((row) => row.id));
 	}
 
 	async tagPlannedOpponent(

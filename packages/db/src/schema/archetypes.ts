@@ -11,7 +11,6 @@ import {
 	text,
 	timestamp,
 	unique,
-	uniqueIndex,
 	uuid,
 } from 'drizzle-orm/pg-core';
 import { user } from './auth';
@@ -38,7 +37,10 @@ export const paletteColorEnum = pgEnum('palette_color', [
 
 /**
  * A kind of opposing team (Sun, Trick Room, Rain…), told apart by the Pokémon it brings, or a tag
- * the user gives by hand. Without a user it is a preset every user has, kept by admins.
+ * the user gives by hand. Without a user it is a preset every user has, kept by admins. It applies to
+ * every format unless `archetype_formats` restricts it to some. In any one format an owner has at
+ * most one of a name, whatever its case: whoever writes a name checks that under
+ * `lockArchetypeNames`.
  */
 export const archetypes = pgTable(
 	'archetypes',
@@ -46,9 +48,6 @@ export const archetypes = pgTable(
 		id: uuid().primaryKey().defaultRandom(),
 		/** Null for a preset. */
 		userId: text().references(() => user.id, { onDelete: 'cascade' }),
-		formatId: text()
-			.notNull()
-			.references(() => formats.id, { onDelete: 'restrict' }),
 		name: text().notNull(),
 		description: text().notNull().default(''),
 		/** Tints its tags; none by default. */
@@ -66,18 +65,32 @@ export const archetypes = pgTable(
 	},
 	(table) => [
 		index().on(table.userId),
-		index().on(table.formatId),
-		// One name per owner (presets count as one) and format, whatever its case.
-		uniqueIndex('archetypes_owner_format_name_unique').on(
-			sql`coalesce(${table.userId}, '')`,
-			table.formatId,
-			sql`lower(${table.name})`
-		),
 		check('archetypes_name_length', sql`char_length(${table.name}) between 1 and 40`),
 		check(
 			'archetypes_tag_threshold_positive',
 			sql`${table.tagThreshold} is null or ${table.tagThreshold} > 0`
 		),
+	]
+);
+
+/**
+ * The formats an archetype is restricted to; one without any applies to every format, those to come
+ * included.
+ */
+export const archetypeFormats = pgTable(
+	'archetype_formats',
+	{
+		archetypeId: uuid()
+			.notNull()
+			.references(() => archetypes.id, { onDelete: 'cascade' }),
+		// Deleting a format would lift the restriction of an archetype that has no other.
+		formatId: text()
+			.notNull()
+			.references(() => formats.id, { onDelete: 'restrict' }),
+	},
+	(table) => [
+		primaryKey({ columns: [table.archetypeId, table.formatId] }),
+		index().on(table.formatId),
 	]
 );
 

@@ -15,7 +15,7 @@ import { MonSprites } from '../Team/MonSprites';
 export const ArchetypeSuggestions = ({
 	onPick,
 }: {
-	onPick: (suggested: { suggestion: ArchetypeSuggestion; formatId: string }) => void;
+	onPick: (suggestion: ArchetypeSuggestion) => void;
 }) => {
 	const { data: formats = [] } = useFormats();
 	const [open, setOpen] = useState(false);
@@ -74,7 +74,7 @@ export const ArchetypeSuggestions = ({
 								</span>
 							</span>
 						</span>
-						<Button size='sm' variant='secondary' onClick={() => onPick({ suggestion, formatId })}>
+						<Button size='sm' variant='secondary' onClick={() => onPick(suggestion)}>
 							<Plus aria-hidden />
 							Add it
 						</Button>

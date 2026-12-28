@@ -1,6 +1,7 @@
 'use client';
 
 import {
+	appliesToFormat,
 	ARCHETYPE_MAX_GROUPS,
 	ARCHETYPE_MAX_SPECIES,
 	type Archetype,
@@ -12,9 +13,9 @@ import {
 	FieldError,
 	InputFormFieldRHF,
 	MonoLabel,
+	MultiComboboxFormFieldRHF,
 	NumberInput,
 	NumberInputFormFieldRHF,
-	SelectFormFieldRHF,
 	Spinner,
 	SwitchFormFieldRHF,
 	TextareaFormFieldRHF,
@@ -23,9 +24,8 @@ import {
 } from '@focus-sash/ui';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { Plus, Trash2 } from 'lucide-react';
-import { useEffect } from 'react';
 import { Controller, FormProvider, useFieldArray, useForm, useWatch } from 'react-hook-form';
-import { pickDefaultFormatId, toFormatOptions } from '@/lib/formats';
+import { formatLabelOf, toFormatOptions } from '@/lib/formats';
 import {
 	ArchetypeFormSchema,
 	type ArchetypeFormValues,
@@ -34,12 +34,9 @@ import { SpeciesMultiCombobox } from '../Notebook/SpeciesMultiCombobox';
 import { PaletteColorField } from '../Palette/PaletteColorField';
 
 /** What a new or edited archetype starts from: its own values, a suggestion's, or a blank one. */
-const toValues = (
-	archetype: Archetype | ArchetypeSuggestion | null,
-	formatId: string
-): ArchetypeFormValues => ({
+const toValues = (archetype: Archetype | ArchetypeSuggestion | null): ArchetypeFormValues => ({
 	name: archetype?.name ?? '',
-	formatId: archetype && 'formatId' in archetype ? archetype.formatId : formatId,
+	formatIds: archetype && 'formatIds' in archetype ? archetype.formatIds : [],
 	description: archetype && 'description' in archetype ? archetype.description : '',
 	color: archetype && 'color' in archetype ? archetype.color : null,
 	tagThreshold: archetype?.tagThreshold ?? 3,
@@ -52,7 +49,7 @@ const toValues = (
 /**
  * Adds or edits an archetype: rows of Pokémon that tell it apart, each row holding Pokémon doing the
  * same job and weighing how much it says (some rows required), and the total an opponent team has
- * to reach for the automatic tag.
+ * to reach for the automatic tag. It applies to every regulation unless restricted to some.
  */
 export const ArchetypeForm = ({
 	archetype,
@@ -62,8 +59,8 @@ export const ArchetypeForm = ({
 }: {
 	/** None for a new one. */
 	archetype: Archetype | null;
-	/** A new one started from a suggestion, in its format. */
-	suggested?: { suggestion: ArchetypeSuggestion; formatId: string };
+	/** A new one started from a suggestion. */
+	suggested?: ArchetypeSuggestion;
 	/** Admins may add presets every user has. */
 	canAddPreset: boolean;
 	onDone: () => void;
@@ -72,21 +69,24 @@ export const ArchetypeForm = ({
 	const saveArchetype = useSaveArchetype();
 	const form = useForm<ArchetypeFormValues>({
 		resolver: zodResolver(ArchetypeFormSchema),
-		defaultValues: suggested
-			? toValues(suggested.suggestion, suggested.formatId)
-			: toValues(archetype, pickDefaultFormatId(formats)),
+		defaultValues: toValues(suggested ?? archetype),
 	});
-	// The formats may load after the form: a new archetype then takes the newest one.
-	useEffect(() => {
-		if (!form.getValues('formatId') && formats.length) {
-			form.setValue('formatId', pickDefaultFormatId(formats));
-		}
-	}, [form, formats]);
 	const rows = useFieldArray({ control: form.control, name: 'groups' });
-	const [groups, threshold] = useWatch({
+	const [groups, threshold, formatIds] = useWatch({
 		control: form.control,
-		name: ['groups', 'tagThreshold'],
+		name: ['groups', 'tagThreshold', 'formatIds'],
 	});
+	// A regulation no longer played is offered only while the archetype is restricted to it.
+	const formatOptions = [
+		...toFormatOptions(formats),
+		...(archetype?.formatIds ?? [])
+			.filter((formatId) => formats.some(({ id, isActive }) => id === formatId && !isActive))
+			.map((formatId) => ({ value: formatId, label: formatLabelOf(formats, formatId) })),
+	];
+	/** Matches tagged with it that the restriction leaves out: saving takes the tag off them. */
+	const leftOut = (archetype?.matchesByFormat ?? []).filter(
+		({ formatId }) => !appliesToFormat(formatIds, formatId)
+	);
 	const filled = groups.filter((row) => row.pokemon.length);
 	const total = filled.reduce((sum, row) => sum + row.weight, 0);
 	const picked = groups.reduce((sum, row) => sum + row.pokemon.length, 0);
@@ -131,11 +131,21 @@ export const ArchetypeForm = ({
 						maxLength={40}
 						autocomplete={false}
 					/>
-					<SelectFormFieldRHF<ArchetypeFormValues>
-						name='formatId'
-						label='Format'
-						placeholder='Pick a format'
-						options={toFormatOptions(formats)}
+					<MultiComboboxFormFieldRHF<ArchetypeFormValues>
+						name='formatIds'
+						label='Only in regulations'
+						placeholder='Every regulation'
+						searchable={false}
+						options={formatOptions}
+						description={
+							leftOut.length
+								? `Saving takes the tag off your matches in ${leftOut
+										.map(
+											({ formatId, matches }) => `${formatLabelOf(formats, formatId)} (${matches})`
+										)
+										.join(', ')}, tags given by hand too.`
+								: 'Leave it empty for every regulation, new ones included.'
+						}
 					/>
 				</div>
 				<TextareaFormFieldRHF<ArchetypeFormValues>

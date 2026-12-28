@@ -279,7 +279,7 @@ export class PlannerService {
 		}
 		const [{ fits }, edits] = await Promise.all([
 			this.archetypeFits(userId, formatId),
-			this.plannerRepository.findArchetypeEdits([plannedOpponentId]),
+			this.plannerRepository.findArchetypeEdits([plannedOpponentId], formatId),
 		]);
 		await this.plannerRepository.setArchetypes(
 			{ id: plannedOpponentId, userId, formatId },
@@ -419,7 +419,10 @@ export class PlannerService {
 		const [teamMatches, { baseOf, fits }, edits] = await Promise.all([
 			this.plannerRepository.findTeamMatches(userId, teamId, outside),
 			this.archetypeFits(userId, formatId),
-			this.plannerRepository.findArchetypeEdits(records.map((record) => record.id)),
+			this.plannerRepository.findArchetypeEdits(
+				records.map((record) => record.id),
+				formatId
+			),
 		]);
 		const speciesRecords = await this.plannerRepository.findSpecies(
 			records.flatMap((record) => [

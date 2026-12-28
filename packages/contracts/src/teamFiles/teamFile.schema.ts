@@ -1,6 +1,10 @@
 import { z } from 'zod';
 import { HttpUrlSchema } from '../common/httpUrl.schema';
-import { ARCHETYPE_MAX_GROUPS, ARCHETYPE_MAX_SPECIES } from '../archetypes/saveArchetype.schema';
+import {
+	ARCHETYPE_MAX_FORMATS,
+	ARCHETYPE_MAX_GROUPS,
+	ARCHETYPE_MAX_SPECIES,
+} from '../archetypes/saveArchetype.schema';
 import { PLAYER_PLATFORM } from '../aliases/PlayerPlatform.enum';
 import { GamePickInputSchema } from '../matches/gamePickInput.schema';
 import { MATCH_RESULT } from '../matches/MatchResult.enum';
@@ -44,7 +48,7 @@ const SourceStateSchema = z.object({
 
 /**
  * A team with everything noted about it, as Focus Sash exports and imports it: its paste, the
- * user's names, the user's own archetypes of its format, every match filed under it (from every
+ * user's names, the user's own archetypes that apply to its format, every match filed under it (from every
  * source, with sets, games, picks, megas, notes and tags), the tournaments its rounds
  * come from and its planned opponents. Matches point at each other by `ref`.
  */
@@ -68,6 +72,11 @@ export const TeamFileSchema = z.object({
 			z.object({
 				name: z.string().trim().min(1).max(40),
 				description: z.string().max(500),
+				/**
+				 * The formats it is restricted to; none for every format. Missing in files written before
+				 * an archetype could apply to more than the team's.
+				 */
+				formatIds: z.array(z.string().min(1).max(100)).max(ARCHETYPE_MAX_FORMATS).default([]),
 				/** Missing in files written before archetypes had colours. */
 				color: z.enum(PALETTE_COLOR).nullable().default(null),
 				tagThreshold: z.number().int().min(1).max(120).nullable(),

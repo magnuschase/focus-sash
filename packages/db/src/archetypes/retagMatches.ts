@@ -1,5 +1,10 @@
-import { and, eq, inArray, isNotNull } from 'drizzle-orm';
-import { findShownMegas, scoreArchetypes, type IArchetypeRule } from '@focus-sash/contracts';
+import { and, eq, inArray, isNotNull, isNull, or } from 'drizzle-orm';
+import {
+	appliesToFormat,
+	findShownMegas,
+	scoreArchetypes,
+	type IArchetypeRule,
+} from '@focus-sash/contracts';
 import { findMegaDex } from '../dex/findMegaDex';
 import {
 	archetypes,
@@ -11,6 +16,7 @@ import {
 	species,
 } from '../schema';
 import type { DatabaseExecutor } from '../matches/DatabaseExecutor.type';
+import { findArchetypeFormats } from './findArchetypeFormats';
 import { findArchetypeGroups } from './findArchetypeGroups';
 import type { IRetagScope } from './RetagScope.interface';
 
@@ -19,7 +25,7 @@ const INSERT_CHUNK = 2_000;
 
 /**
  * Tags the matches in `scope` with the archetypes their opponent team fits (business rule 7): the
- * presets and the match owner's own archetypes of the match's format. Automatic tags are replaced;
+ * presets and the match owner's own archetypes that apply to the match's format. Automatic tags are replaced;
  * the user's tags (including those taken off) stay. Call it in the transaction that changed the
  * matches or the archetypes.
  */
@@ -34,7 +40,7 @@ export const retagMatches = async (db: DatabaseExecutor, scope: IRetagScope) => 
 			and(
 				scope.matchIds ? inArray(matches.id, scope.matchIds) : undefined,
 				scope.userId ? eq(matches.userId, scope.userId) : undefined,
-				scope.formatId ? eq(matches.formatId, scope.formatId) : undefined
+				scope.formatIds ? inArray(matches.formatId, scope.formatIds) : undefined
 			)
 		);
 	if (!targets.length) {
@@ -66,20 +72,21 @@ export const retagMatches = async (db: DatabaseExecutor, scope: IRetagScope) => 
 		.select({
 			id: archetypes.id,
 			userId: archetypes.userId,
-			formatId: archetypes.formatId,
 			tagThreshold: archetypes.tagThreshold,
 		})
 		.from(archetypes)
 		.where(
 			and(
-				inArray(archetypes.formatId, [...new Set(targets.map((target) => target.formatId))]),
+				or(
+					isNull(archetypes.userId),
+					inArray(archetypes.userId, [...new Set(targets.map((target) => target.userId))])
+				),
 				isNotNull(archetypes.tagThreshold)
 			)
 		);
-	const groups = await findArchetypeGroups(
-		db,
-		archetypeRows.map((row) => row.id)
-	);
+	const archetypeIds = archetypeRows.map((row) => row.id);
+	const groups = await findArchetypeGroups(db, archetypeIds);
+	const formats = await findArchetypeFormats(db, archetypeIds);
 	const speciesIds = [
 		...new Set([
 			...sixRows.map((row) => row.speciesId),
@@ -104,12 +111,19 @@ export const retagMatches = async (db: DatabaseExecutor, scope: IRetagScope) => 
 		({
 			id,
 			userId,
-			formatId,
 			tagThreshold,
-		}): Array<IArchetypeRule & { userId: string | null; formatId: string }> =>
+		}): Array<IArchetypeRule & { userId: string | null; formatIds: string[] }> =>
 			tagThreshold === null
 				? []
-				: [{ id, userId, formatId, tagThreshold, groups: groups.get(id) ?? [] }]
+				: [
+						{
+							id,
+							userId,
+							formatIds: formats.get(id) ?? [],
+							tagThreshold,
+							groups: groups.get(id) ?? [],
+						},
+					]
 	);
 	const megaEvolved = new Map<string, string[]>();
 	megaRows.forEach(({ matchId, speciesId }) => {
@@ -122,7 +136,8 @@ export const retagMatches = async (db: DatabaseExecutor, scope: IRetagScope) => 
 	const tags = targets.flatMap((target) => {
 		const candidates = rules.filter(
 			(rule) =>
-				rule.formatId === target.formatId && (rule.userId === null || rule.userId === target.userId)
+				appliesToFormat(rule.formatIds, target.formatId) &&
+				(rule.userId === null || rule.userId === target.userId)
 		);
 		const members = sixes.get(target.id) ?? [];
 		const team = {

@@ -89,16 +89,19 @@ export interface IPlannerRepository {
 		teamId: string,
 		excludeMatchIds: string[]
 	): Promise<IPlannerMatchRecord[]>;
-	/** The presets and the user's own archetypes of the format that tag automatically. */
+	/** The presets and the user's own archetypes that apply to the format and tag automatically. */
 	findArchetypeRules(
 		userId: string,
 		formatId: string
 	): Promise<Array<IArchetypeRule & { name: string; color: PaletteColor | null }>>;
 	/**
 	 * The archetypes the user gave planned opponents by hand, and those they took off them
-	 * (`hidden`).
+	 * (`hidden`); of those that apply to the format, as their team may have changed its own.
 	 */
-	findArchetypeEdits(plannedOpponentIds: string[]): Promise<
+	findArchetypeEdits(
+		plannedOpponentIds: string[],
+		formatId: string
+	): Promise<
 		Array<{
 			plannedOpponentId: string;
 			id: string;
@@ -107,7 +110,7 @@ export interface IPlannerRepository {
 			hidden: boolean;
 		}>
 	>;
-	/** Ids of the archetypes of the format the user can tag with: presets and their own. */
+	/** Ids of the archetypes that apply to the format, to tag with: presets and the user's own. */
 	findTaggableArchetypes(userId: string, formatId: string): Promise<string[]>;
 	/**
 	 * Tags a planned opponent by hand with `archetypeIds` and `names` (made tags given by hand

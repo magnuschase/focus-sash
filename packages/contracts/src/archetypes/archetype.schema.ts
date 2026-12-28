@@ -6,7 +6,8 @@ import { PALETTE_COLOR } from '../common/PaletteColor.enum';
 /** A kind of opposing team and the Pokémon that tell it apart. */
 export const ArchetypeSchema = z.object({
 	id: z.uuid(),
-	formatId: z.string(),
+	/** The formats it is restricted to; none when it applies to every format, those to come included. */
+	formatIds: z.array(z.string()),
 	name: z.string(),
 	description: z.string(),
 	/** Tints its tags; none by default. */
@@ -29,8 +30,10 @@ export const ArchetypeSchema = z.object({
 			required: z.boolean(),
 		})
 	),
-	/** Matches of the user's tagged with it. */
+	/** Matches of the user's tagged with it, of every format. */
 	matches: z.number().int(),
+	/** The same matches by format; only the formats with any. */
+	matchesByFormat: z.array(z.object({ formatId: z.string(), matches: z.number().int() })),
 	updatedAt: z.iso.datetime(),
 });
 

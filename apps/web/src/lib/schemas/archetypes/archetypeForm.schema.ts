@@ -8,14 +8,14 @@ const MonSchema = z.object({
 });
 
 /**
- * The archetype editor: its name and format, rows of Pokémon doing the same job with their weights
+ * The archetype editor: its name, the formats it is restricted to (none: every format), rows of Pokémon doing the same job with their weights
  * (some required) and the threshold. Rows without Pokémon are left out; without any it is a tag
  * given by hand only.
  */
 export const ArchetypeFormSchema = z
 	.object({
 		name: z.string().trim().min(1, 'Name it').max(40, 'At most 40 characters'),
-		formatId: z.string().min(1, 'Pick a format'),
+		formatIds: z.array(z.string()),
 		description: z.string().trim().max(500, 'At most 500 characters'),
 		color: z.enum(PALETTE_COLOR).nullable(),
 		tagThreshold: z.number({ error: 'Set a threshold' }).int().min(1).max(120),

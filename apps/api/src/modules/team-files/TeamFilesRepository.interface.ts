@@ -87,6 +87,8 @@ export interface IFileTournamentRecord {
 export interface IFileArchetypeRecord {
 	name: string;
 	description: string;
+	/** The formats it is restricted to; none when it applies to every format. */
+	formatIds: string[];
 	color: PaletteColor | null;
 	tagThreshold: number | null;
 	groups: IArchetypeGroupRule[];
@@ -113,7 +115,7 @@ export interface IFilePlannedRecord {
 export interface ITeamFilesRepository {
 	findTeam(userId: string, teamId: string): Promise<IFileTeamRecord | null>;
 	findAliases(userId: string): Promise<Array<{ platform: PlayerPlatform; handle: string }>>;
-	/** The user's own archetypes of the format (not the presets), by name. */
+	/** The user's own archetypes that apply to the format (not the presets), by name. */
 	findOwnArchetypes(userId: string, formatId: string): Promise<IFileArchetypeRecord[]>;
 	/** Every match filed under the team, oldest first. */
 	findMatches(userId: string, teamId: string): Promise<IFileMatchRecord[]>;
@@ -121,8 +123,14 @@ export interface ITeamFilesRepository {
 	findTournaments(userId: string, teamId: string): Promise<IFileTournamentRecord[]>;
 	/** The team's planned opponents, in the planner's order. */
 	findPlannedOpponents(teamId: string): Promise<IFilePlannedRecord[]>;
-	/** The names of the archetypes the user has in the format (presets and their own), lower case. */
+	/**
+	 * The names of the archetypes that apply to the format (presets and the user's own), lower case.
+	 */
 	findArchetypeNames(userId: string, formatId: string): Promise<Set<string>>;
+	/** The formats each of the user's own archetypes of these names is restricted to, by lower case name. */
+	findOwnArchetypeFormats(userId: string, names: string[]): Promise<Map<string, string[][]>>;
+	/** Of the formats, those there are. */
+	findKnownFormats(formatIds: string[]): Promise<Set<string>>;
 	/** The names of the team's planned opponents, lower case. */
 	findPlannedNames(teamId: string): Promise<Set<string>>;
 	/**

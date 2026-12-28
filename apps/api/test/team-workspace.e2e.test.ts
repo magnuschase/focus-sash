@@ -361,7 +361,7 @@ describe('team workspace over every source (integration)', () => {
 		const userId = (await getMe()).id;
 		const [charizard, rain] = await db
 			.insert(archetypes)
-			.values(['Charizard', 'Rain'].map((name) => ({ userId, formatId: FORMAT, name })))
+			.values(['Charizard', 'Rain'].map((name) => ({ userId, name })))
 			.returning({ id: archetypes.id });
 		await db.insert(matchArchetypes).values([
 			{ matchId: blue?.id ?? '', archetypeId: charizard?.id ?? '', assignedBy: 'USER' },

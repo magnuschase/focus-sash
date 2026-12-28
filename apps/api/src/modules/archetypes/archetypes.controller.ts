@@ -33,7 +33,10 @@ const PRESETS_ARE_FOR_ADMINS = {
 export class ArchetypesController {
 	constructor(private readonly archetypesService: ArchetypesService) {}
 
-	/** The presets and the user's own archetypes, presets first; of one format when given. */
+	/**
+	 * The presets and the user's own archetypes, presets first; with `formatId` those that apply to it,
+	 * restricted to it or to no format.
+	 */
 	@Get()
 	@ApiOkResponse({ type: ArchetypePageDto })
 	list(@CurrentUser() user: ISessionUser, @Query() query: ArchetypesQueryDto) {
@@ -51,8 +54,8 @@ export class ArchetypesController {
 	}
 
 	/**
-	 * Adds an archetype (a preset with `preset: true`, admins only) and tags the matches whose
-	 * opponent team fits it.
+	 * Adds an archetype (a preset with `preset: true`, admins only), for every format or restricted to
+	 * `formatIds`, and tags the matches whose opponent team fits it.
 	 */
 	@Post()
 	@ApiForbiddenResponse(PRESETS_ARE_FOR_ADMINS)
@@ -63,7 +66,10 @@ export class ArchetypesController {
 		return this.archetypesService.create(user, body);
 	}
 
-	/** Replaces an archetype (a preset: admins only) and tags the matches again. */
+	/**
+	 * Replaces an archetype (a preset: admins only) and tags the matches again. Matches and planned
+	 * opponents of formats it no longer applies to lose its tag, one given by hand too.
+	 */
 	@Put(':id')
 	@ApiForbiddenResponse(PRESETS_ARE_FOR_ADMINS)
 	@ApiConflict('ARCHETYPE_NAME_TAKEN')

@@ -3,6 +3,7 @@ import { PALETTE_COLOR } from '../common/PaletteColor.enum';
 
 export const ARCHETYPE_MAX_GROUPS = 12;
 export const ARCHETYPE_MAX_SPECIES = 24;
+export const ARCHETYPE_MAX_FORMATS = 50;
 
 /**
  * An archetype as created or edited: its name, rows of Pokémon with weights and threshold. A row
@@ -12,7 +13,8 @@ export const ARCHETYPE_MAX_SPECIES = 24;
  */
 export const SaveArchetypeSchema = z
 	.object({
-		formatId: z.string().min(1),
+		/** The formats it is restricted to; none for every format, those to come included. */
+		formatIds: z.array(z.string().min(1).max(100)).max(ARCHETYPE_MAX_FORMATS).default([]),
 		name: z.string().trim().min(1).max(40),
 		description: z.string().trim().max(500).default(''),
 		/** Tints its tags; none by default. */

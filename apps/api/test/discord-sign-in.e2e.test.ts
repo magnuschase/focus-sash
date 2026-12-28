@@ -5,7 +5,7 @@ import { eq } from 'drizzle-orm';
 import request from 'supertest';
 import { afterAll, afterEach, beforeAll, describe, expect, it, vi } from 'vitest';
 import { DATABASE } from '../src/database/database.tokens';
-import { ORIGIN, signUp } from './auth';
+import { cookiesOf, ORIGIN, signUp, signUpUnconfirmed } from './auth';
 import { createTestApp } from './createTestApp';
 
 // app.module reads the environment as soon as it is loaded.
@@ -17,7 +17,7 @@ vi.hoisted(() => {
 const realFetch = globalThis.fetch;
 
 /** Discord's token and profile endpoints, for a user with that e-mail; the rest goes through. */
-const stubDiscord = (email: string) =>
+const stubDiscord = (email: string, verified: boolean) =>
 	vi.stubGlobal('fetch', (input: Parameters<typeof fetch>[0], init?: RequestInit) => {
 		const url = input instanceof Request ? input.url : String(input);
 		if (url === 'https://discord.com/api/oauth2/token') {
@@ -34,7 +34,7 @@ const stubDiscord = (email: string) =>
 					avatar: null,
 					discriminator: '0',
 					email,
-					verified: true,
+					verified,
 				})
 			);
 		}
@@ -45,15 +45,13 @@ describe('Sign-in with Discord (integration)', () => {
 	let app: NestExpressApplication;
 	let server: Server;
 
-	const cookiesOf = (response: request.Response) =>
-		(response.get('Set-Cookie') ?? []).map((cookie) => cookie.split(';')[0]).join('; ');
-
 	/** Starts a sign-in and comes back from Discord with `query` (by default, allowed). */
 	const signInWithDiscord = async (
 		email: string,
-		query: Record<string, string> = { code: 'c' }
+		query: Record<string, string> = { code: 'c' },
+		verified = true
 	) => {
-		stubDiscord(email);
+		stubDiscord(email, verified);
 		const started = await request(server)
 			.post('/api/auth/sign-in/social')
 			.set('Origin', ORIGIN)
@@ -116,13 +114,30 @@ describe('Sign-in with Discord (integration)', () => {
 		expect(response.headers.location).toMatch(/^\/login\?next=%2Fteams&error=BANNED_USER/);
 	});
 
-	it('does not take over an account that signed up with a password', async () => {
+	it('does not take over an account with a password, confirmed or not', async () => {
 		await signUp(server, 'green@example.com');
+		await signUpUnconfirmed(server, 'sapphire@example.com');
 
-		const response = await signInWithDiscord('green@example.com');
+		const confirmed = await signInWithDiscord('green@example.com');
+		const unconfirmed = await signInWithDiscord('sapphire@example.com');
 
-		expect(errorOfRedirect(response)).toBe('account_not_linked');
+		expect(errorOfRedirect(confirmed)).toBe('account_not_linked');
+		expect(cookiesOf(confirmed)).not.toContain('session_token');
+		expect(errorOfRedirect(unconfirmed)).toBe('account_not_linked');
+		expect(cookiesOf(unconfirmed)).not.toContain('session_token');
+	});
+
+	it('creates no account for an address Discord has not verified', async () => {
+		const response = await signInWithDiscord('silver@example.com', { code: 'c' }, false);
+
+		expect(errorOfRedirect(response)).toBe('email_not_verified');
 		expect(cookiesOf(response)).not.toContain('session_token');
+		const users = await app
+			.get<Database>(DATABASE)
+			.select()
+			.from(user)
+			.where(eq(user.email, 'silver@example.com'));
+		expect(users).toHaveLength(0);
 	});
 
 	it('comes back with the reason when the user cancels at Discord', async () => {

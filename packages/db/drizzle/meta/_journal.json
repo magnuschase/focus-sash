@@ -288,6 +288,13 @@
 			"when": 1796550821071,
 			"tag": "0040_regulation_md",
 			"breakpoints": true
+		},
+		{
+			"idx": 41,
+			"version": "7",
+			"when": 1796662225350,
+			"tag": "0041_confirm_existing_users",
+			"breakpoints": true
 		}
 	]
 }

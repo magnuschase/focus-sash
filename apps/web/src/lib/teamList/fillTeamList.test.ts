@@ -1,7 +1,7 @@
 import { readFile } from 'node:fs/promises';
 import path from 'node:path';
 import { PDFDocument, PDFRawStream, decodePDFRawStream } from 'pdf-lib';
-import { beforeAll, describe, expect, it } from 'vitest';
+import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest';
 import type { TeamListFormValues } from '@/lib/schemas/teamList/teamListForm.schema';
 import { fillTeamList } from './fillTeamList';
 import type { ITeamListPokemon } from './TeamListPokemon.interface';
@@ -42,6 +42,10 @@ describe('fillTeamList', () => {
 		assets = { form, font };
 	});
 
+	afterEach(() => {
+		vi.useRealTimers();
+	});
+
 	it('fills in both pages of the official form, Polish letters included', async () => {
 		const { pdf, unwritten } = await fillTeamList(assets, VALUES, TEAM);
 
@@ -56,6 +60,8 @@ describe('fillTeamList', () => {
 	});
 
 	it('makes a single page, without what only the other one says', async () => {
+		// A PDF says when it was saved, so two of them are the same only when the clock stands still.
+		vi.useFakeTimers({ now: new Date('2026-01-01T12:00:00Z'), toFake: ['Date'] });
 		const opponents = { ...VALUES, pages: 'opponents' } as const;
 		const { pdf } = await fillTeamList(assets, opponents, TEAM);
 		const withoutDetails = await fillTeamList(
@@ -65,7 +71,7 @@ describe('fillTeamList', () => {
 		);
 
 		expect((await PDFDocument.load(pdf)).getPageCount()).toBe(1);
-		expect(pdf.length).toBe(withoutDetails.pdf.length);
+		expect(Buffer.from(pdf).equals(withoutDetails.pdf)).toBe(true);
 	});
 
 	it('leaves out and reports what the font cannot write', async () => {

@@ -11,4 +11,5 @@ Copied verbatim from the React Bits shadcn registry (TypeScript + Tailwind varia
 The only change is a `// @ts-nocheck` first line (the code is not written for our
 `noUncheckedIndexedAccess` setting). They are excluded from ESLint and Prettier so updates can be re-copied as-is
 (`npx shadcn@latest add @react-bits/<Name>-TS-TW`). Do not import them directly in apps — use the
-themed wrappers in `src/components/backgrounds/`. React Bits is licensed MIT + Commons Clause.
+themed wrappers in `src/components/backgrounds/`. React Bits is licensed MIT + Commons Clause, see
+[`LICENSE.md`](LICENSE.md): it may be part of an application, but not be redistributed on its own.

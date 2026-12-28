@@ -7,7 +7,8 @@
 Focus Sash brings together the tools competitive Pokémon VGC players (Pokémon Champions, **Regulation M-D**, and
 M-C before it) currently juggle separately:
 
-- Pokémon Showdown replay analysis (a port of the **PASRS** spreadsheet);
+- Pokémon Showdown replay analysis (a port of the **PASRS** spreadsheet by
+  [Joshua Bauer](packages/pasrs/README.md#credits));
 - game notes for Pokémon Champions;
 - tournament results from Limitless and Pokedata;
 - a **Matchup Analyzer** with lead and bring statistics grouped by opposing team archetype.
@@ -677,3 +678,13 @@ packages/
   `style:`, `chore:`), enforced by commitlint.
 - Code style and architecture details: [`CLAUDE.md`](CLAUDE.md).
 - Secrets live only in `.env` (untracked); the repository contains `.env.example` only.
+
+## License
+
+The code is under the [MIT license](LICENSE), except for the parts that come from others (the damage calculator, PASRS,
+React Bits, shadcn/ui, icons, a font, Pokémon artwork and the team list form): [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md)
+lists them with their authors and terms.
+
+Focus Sash is an unofficial fan project. It is not affiliated with, endorsed or sponsored by Nintendo, Creatures Inc.,
+GAME FREAK inc. or The Pokémon Company. Pokémon and all related names and images are trademarks of their respective
+owners.

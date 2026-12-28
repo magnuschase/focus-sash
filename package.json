@@ -1,6 +1,7 @@
 {
 	"name": "focus-sash",
 	"private": true,
+	"license": "MIT",
 	"description": "Pokémon VGC tournament preparation multitool",
 	"packageManager": "pnpm@10.23.0",
 	"engines": {

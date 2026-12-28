@@ -4,6 +4,9 @@ A 92-second video of the app, 1920×1080 at 60 fps, made with [Remotion](https:/
 app's real pages: `apps/web/src` is bundled as it is, and what the pages ask the API for is answered from a file of
 captured answers. A script moves the camera and the pointer, clicks and types, frame by frame.
 
+Remotion is free for individuals, non-profits and companies of up to 3 people; larger ones need a
+[company license](https://www.remotion.dev/docs/license) to use it.
+
 ## Render it
 
 ```bash

@@ -142,7 +142,7 @@ start, so going back past a migration means restoring a backup taken before it.
 [deploy.yml](../.github/workflows/deploy.yml) runs after CD has pushed the images and CI has passed on the same commit.
 It copies the Compose files and the deploy script to the server, saves a dump to `~/backups/focus-sash-pre-deploy.sql.gz`, switches
 `IMAGE_TAG` to that commit's images, waits until they are healthy and removes the older ones. It is skipped until
-`DEPLOY_HOST` is set, and it needs a server that has already been deployed by hand.
+`DEPLOY_ENABLED` is `true`, and it needs a server that has already been deployed by hand.
 
 **1. Create a key used only for this,** outside the repository:
 
@@ -158,9 +158,13 @@ contents of `/tmp/focus-sash-deploy.pub`.
 | Kind     | Name                 | Value                                                                 |
 | -------- | -------------------- | --------------------------------------------------------------------- |
 | Secret   | `DEPLOY_SSH_KEY`     | the contents of `/tmp/focus-sash-deploy`                              |
-| Variable | `DEPLOY_HOST`        | the server's address                                                  |
-| Variable | `DEPLOY_PORT`        | its SSH port                                                          |
-| Variable | `DEPLOY_KNOWN_HOSTS` | `[<address>]:<port> ` followed by `/etc/ssh/ssh_host_ed25519_key.pub` |
+| Secret   | `DEPLOY_HOST`        | the server's address                                                  |
+| Secret   | `DEPLOY_PORT`        | its SSH port                                                          |
+| Secret   | `DEPLOY_KNOWN_HOSTS` | `[<address>]:<port> ` followed by `/etc/ssh/ssh_host_ed25519_key.pub` |
+| Variable | `DEPLOY_ENABLED`     | `true`                                                                |
+
+The address is a secret too, although it is not one: workflow logs show variables, and anyone can read the logs of a
+public repository.
 
 **4. Delete both key files.** The key can log in to the server as root, so GitHub should hold the only copy.
 

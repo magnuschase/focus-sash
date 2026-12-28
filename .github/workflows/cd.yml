@@ -39,14 +39,16 @@ jobs:
       # Short commit sha for pushes to main (dev builds), release tag name for releases.
       - name: Determine image tag
         id: vars
+        env:
+          RELEASE_TAG: ${{ github.event.release.tag_name }}
         run: |
           if [[ "${{ github.event_name }}" == "release" ]]; then
-            VERSION="${{ github.event.release.tag_name }}"
+            VERSION="$RELEASE_TAG"
           else
             SHORT_SHA=$(echo "${{ github.sha }}" | cut -c1-7)
             VERSION="main-${SHORT_SHA}"
           fi
-          echo "version=${VERSION}" >> $GITHUB_OUTPUT
+          echo "version=${VERSION}" >> "$GITHUB_OUTPUT"
           echo "Using image tag: ${VERSION}"
 
       # Images: ghcr.io/<owner>/<repo>-api, -worker and -web; also tagged :latest.
@@ -91,3 +93,6 @@ jobs:
     uses: ./.github/workflows/deploy.yml
     secrets:
       DEPLOY_SSH_KEY: ${{ secrets.DEPLOY_SSH_KEY }}
+      DEPLOY_HOST: ${{ secrets.DEPLOY_HOST }}
+      DEPLOY_PORT: ${{ secrets.DEPLOY_PORT }}
+      DEPLOY_KNOWN_HOSTS: ${{ secrets.DEPLOY_KNOWN_HOSTS }}

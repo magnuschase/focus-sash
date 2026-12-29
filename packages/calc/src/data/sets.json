@@ -35,6 +35,13 @@
 			"ability": "Blaze",
 			"item": "Charizardite X",
 			"moves": ["Flare Blitz", "Dragon Claw", "Thunder Punch", "Dragon Dance"]
+		},
+		"Balanced Mega-Y": {
+			"sps": { "hp": 16, "at": 0, "df": 16, "sa": 21, "sd": 0, "sp": 13 },
+			"nature": "Modest",
+			"ability": "Blaze",
+			"item": "Charizardite Y",
+			"moves": ["Heat Wave", "Scorching Sands", "Weather Ball", "Protect"]
 		}
 	},
 	"Blastoise": {
@@ -91,6 +98,13 @@
 			"nature": "Timid",
 			"item": "Raichunite Y",
 			"moves": ["Zap Cannon", "Focus Blast", "Fake Out", "Grass Knot"]
+		},
+		"Physically Bulky Mega Y": {
+			"sps": { "hp": 14, "at": 0, "df": 29, "sa": 0, "sd": 0, "sp": 23 },
+			"nature": "Timid",
+			"ability": "Lightning Rod",
+			"item": "Raichunite Y",
+			"moves": ["Zap Cannon", "Focus Blast", "Fake Out", "Protect"]
 		},
 		"slycedbread's Top 4 Lousiville Physical Mega X": {
 			"sps": { "hp": 30, "at": 0, "df": 4, "sa": 0, "sd": 0, "sp": 32 },
@@ -877,6 +891,12 @@
 			"nature": "Modest",
 			"item": "Garchompite Z",
 			"moves": ["Draco Meteor", "Dragon Pulse", "Earth Power", "Power Gem"]
+		},
+		"Adamant Assault Vest": {
+			"sps": { "hp": 26, "at": 10, "df": 0, "sa": 0, "sd": 5, "sp": 25 },
+			"nature": "Adamant",
+			"item": "Assault Vest",
+			"moves": ["Dragon Claw", "Earthquake", "Poison Jab", "Rock Slide"]
 		}
 	},
 	"Lucario": {
@@ -984,6 +1004,13 @@
 			"ability": "Cursed Body",
 			"item": "Froslassite",
 			"moves": ["Blizzard", "Shadow Ball", "Aurora Veil", "Protect"]
+		},
+		"Bulky Veil Mega": {
+			"sps": { "hp": 32, "at": 0, "df": 0, "sa": 1, "sd": 3, "sp": 30 },
+			"nature": "Modest",
+			"ability": "Cursed Body",
+			"item": "Froslassite",
+			"moves": ["Blizzard", "Aurora Veil", "Shadow Ball", "Protect"]
 		}
 	},
 	"Rotom": {
@@ -1663,6 +1690,20 @@
 			"nature": "Modest",
 			"item": "Mystic Water",
 			"moves": ["Hyper Voice", "Moonblast", "Dazzling Gleam", "Ice Beam"]
+		},
+		"Bulky Grassy Seed Setup": {
+			"sps": { "hp": 21, "at": 0, "df": 30, "sa": 14, "sd": 0, "sp": 1 },
+			"nature": "Modest",
+			"ability": "Liquid Voice",
+			"item": "Grassy Seed",
+			"moves": ["Hyper Voice", "Moonblast", "Calm Mind", "Protect"]
+		},
+		"Zeen's Assault Vest T8 VR December": {
+			"sps": { "hp": 32, "at": 0, "df": 25, "sa": 8, "sd": 0, "sp": 1 },
+			"nature": "Modest",
+			"ability": "Liquid Voice",
+			"item": "Assault Vest",
+			"moves": ["Hydro Cannon", "Hyper Voice", "Moonblast", "Aqua Jet"]
 		}
 	},
 	"Toucannon": {
@@ -1989,7 +2030,7 @@
 			"sps": { "hp": 0, "at": 30, "df": 0, "sa": 0, "sd": 4, "sp": 32 },
 			"nature": "Adamant",
 			"item": "Psychic Seed",
-			"moves": ["Dire Claw", "Close Combat", "Throat Chop", "Rock Slide"]
+			"moves": ["Dire Claw", "Close Combat", "Rock Tomb", "Rock Slide"]
 		},
 		"Poison Touch Sash": {
 			"sps": { "hp": 2, "at": 32, "df": 0, "sa": 0, "sd": 0, "sp": 32 },
@@ -1997,6 +2038,13 @@
 			"ability": "Poison Touch",
 			"item": "Focus Sash",
 			"moves": ["Close Combat", "Poison Jab", "Fake Out", "Feint"]
+		},
+		"Bulky White Herb + Gunk Shot": {
+			"sps": { "hp": 31, "at": 5, "df": 5, "sa": 0, "sd": 19, "sp": 6 },
+			"nature": "Adamant",
+			"ability": "Unburden",
+			"item": "White Herb",
+			"moves": ["Fake Out", "Close Combat", "Gunk Shot", "Protect"]
 		}
 	},
 	"Meowscarada": {
@@ -2161,6 +2209,13 @@
 			"ability": "Armor Tail",
 			"item": "Colbur Berry",
 			"moves": ["Psychic", "Thunderbolt", "Twin Beam", "Trick Room"]
+		},
+		"Bulky TR Sitrus": {
+			"sps": { "hp": 31, "at": 0, "df": 15, "sa": 0, "sd": 20, "sp": 0 },
+			"nature": "Calm",
+			"ability": "Armor Tail",
+			"item": "Sitrus Berry",
+			"moves": ["Psychic", "Helping Hand", "Trick Room", "Protect"]
 		}
 	},
 	"Kingambit": {
@@ -2280,6 +2335,20 @@
 			"nature": "Jolly",
 			"item": "Metagrossite",
 			"moves": ["Steel Roller", "Psychic Fangs", "Body Press", "Ice Punch"]
+		},
+		"Bulkier Adamant Mega": {
+			"sps": { "hp": 14, "at": 25, "df": 0, "sa": 0, "sd": 0, "sp": 27 },
+			"nature": "Adamant",
+			"ability": "Tough Claws",
+			"item": "Metagrossite",
+			"moves": ["Steel Roller", "Psychic Fangs", "Stomping Tantrum", "Bullet Punch"]
+		},
+		"Bulky Assault Vest": {
+			"sps": { "hp": 32, "at": 15, "df": 7, "sa": 0, "sd": 0, "sp": 12 },
+			"nature": "Adamant",
+			"ability": "Tough Claws",
+			"item": "Assault Vest",
+			"moves": ["Iron Head", "Psychic Fangs", "Stomping Tantrum", "Bullet Punch"]
 		}
 	},
 	"Staraptor": {
@@ -2515,6 +2584,12 @@
 			"nature": "Hasty",
 			"item": "Salamencite",
 			"moves": ["Double-Edge", "Hyper Voice", "Draco Meteor", "Flamethrower"]
+		},
+		"Physical Double Edge Mega": {
+			"sps": { "hp": 1, "at": 19, "df": 0, "sa": 0, "sd": 14, "sp": 32 },
+			"nature": "Adamant",
+			"item": "Salamencite",
+			"moves": ["Double-Edge", "Tailwind", "Earthquake", "Protect"]
 		}
 	},
 	"Gogoat": {
@@ -2546,6 +2621,13 @@
 			"nature": "Adamant",
 			"item": "Sitrus Berry",
 			"moves": ["Wood Hammer", "Grassy Glide", "U-turn", "Fake Out"]
+		},
+		"Basic Assault Vest": {
+			"sps": { "hp": 32, "at": 15, "df": 1, "sa": 0, "sd": 8, "sp": 10 },
+			"nature": "Adamant",
+			"ability": "Grassy Surge",
+			"item": "Assault Vest",
+			"moves": ["Wood Hammer", "Grassy Glide", "High Horsepower", "Fake Out"]
 		}
 	},
 	"Cinderace": {
@@ -2640,6 +2722,13 @@
 			"nature": "Relaxed",
 			"item": "Psychic Seed",
 			"moves": ["Psychic", "Terrain Pulse", "Mystical Fire", "Follow Me"]
+		},
+		"Rocky Helmet Support": {
+			"sps": { "hp": 32, "at": 0, "df": 32, "sa": 0, "sd": 2, "sp": 0 },
+			"nature": "Bold",
+			"ability": "Psychic Surge",
+			"item": "Rocky Helmet",
+			"moves": ["Follow Me", "Psychic", "Helping Hand", "Protect"]
 		}
 	},
 	"Pawmot": {
@@ -2809,6 +2898,19 @@
 			"nature": "Modest",
 			"item": "Shuca Berry",
 			"moves": ["Heat Wave", "Earth Power", "Power Gem", "Flash Cannon"]
+		},
+		"Balanced Substitute Shuca": {
+			"sps": { "hp": 27, "at": 0, "df": 0, "sa": 20, "sd": 0, "sp": 19 },
+			"nature": "Modest",
+			"ability": "Flash Fire",
+			"item": "Shuca Berry",
+			"moves": ["Heat Wave", "Earth Power", "Substitute", "Protect"]
+		},
+		"Speedy Offensive Mega": {
+			"sps": { "hp": 32, "at": 0, "df": 0, "sa": 16, "sd": 0, "sp": 18 },
+			"nature": "Modest",
+			"item": "Heatranite",
+			"moves": ["Heat Wave", "Earth Power", "Flash Cannon", "Magma Storm"]
 		}
 	},
 	"Regigigas": {
@@ -2864,6 +2966,12 @@
 			"sps": { "hp": 0, "at": 0, "df": 0, "sa": 32, "sd": 2, "sp": 32 },
 			"nature": "Timid",
 			"item": "Life Orb",
+			"moves": ["Dragon Energy", "Draco Meteor", "Earth Power", "Dragon Pulse"]
+		},
+		"Scarf Modest": {
+			"sps": { "hp": 2, "at": 0, "df": 0, "sa": 32, "sd": 0, "sp": 32 },
+			"nature": "Modest",
+			"item": "Choice Scarf",
 			"moves": ["Dragon Energy", "Draco Meteor", "Earth Power", "Dragon Pulse"]
 		}
 	},

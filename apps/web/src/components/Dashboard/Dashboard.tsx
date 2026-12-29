@@ -1,6 +1,7 @@
 import { Button, Card, CardHeader, CardTitle } from '@focus-sash/ui';
 import {
 	BarChart3,
+	Calculator,
 	Gamepad2,
 	History,
 	LayoutGrid,
@@ -34,12 +35,15 @@ export const Dashboard = () => (
 					<Button asChild size='sm' variant='ghost'>
 						<Link href='/teams'>+ Import Pokepaste</Link>
 					</Button>
-					<Button asChild size='sm' variant='ghost'>
-						<Link href='/calc'>Damage calc</Link>
+					<Button asChild size='sm' variant='secondary'>
+						<Link href='/calc'>
+							<Calculator />
+							Damage Calc
+						</Link>
 					</Button>
 					<ImportDialog>
 						<Button size='sm' variant='primary'>
-							Import replays
+							Import Replays
 						</Button>
 					</ImportDialog>
 				</span>

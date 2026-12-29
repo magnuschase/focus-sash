@@ -21,6 +21,6 @@ export interface ICalcSideField {
 	flashFireBoost: boolean;
 	/** It has a Tatsugiri in its mouth (Commander): +2 to every stat. */
 	commander: boolean;
-	/** It is the only one the other's spread moves hit, so they do full damage. */
+	/** Its spread moves have only one target, so they do full damage. */
 	singleTarget: boolean;
 }

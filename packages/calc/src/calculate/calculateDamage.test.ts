@@ -144,15 +144,19 @@ describe('calculateDamage', () => {
 
 	it('does full damage with a spread move to a single target', () => {
 		const heatran = pokemonFromSet('Heatran', { moves: ['Heat Wave'] });
-		const target = pokemonFromSet('Garchomp', null);
-		const field = createField();
-		const spread = calculateDamage(heatran, target, field).moves[0][0];
-		field.sides[1].singleTarget = true;
+		const garchomp = pokemonFromSet('Garchomp', { moves: ['Earthquake'] });
+		const maxDamages = (field: ICalcField) =>
+			calculateDamage(heatran, garchomp, field).moves.map(([move]) => move?.maxDamage);
+		const spread = maxDamages(createField());
+		const full = maxDamages({ ...createField(), format: 'Singles' });
+		const leftSingle = createField();
+		leftSingle.sides[0].singleTarget = true;
+		const rightSingle = createField();
+		rightSingle.sides[1].singleTarget = true;
 
-		const single = calculateDamage(heatran, target, field).moves[0][0];
-		const singles = calculateDamage(heatran, target, { ...createField(), format: 'Singles' });
-
-		expect(single?.maxDamage).toBeGreaterThan(spread?.maxDamage ?? Infinity);
-		expect(single?.maxDamage).toBe(singles.moves[0][0]?.maxDamage);
+		expect(full[0]).toBeGreaterThan(spread[0] ?? Infinity);
+		expect(full[1]).toBeGreaterThan(spread[1] ?? Infinity);
+		expect(maxDamages(leftSingle)).toEqual([full[0], spread[1]]);
+		expect(maxDamages(rightSingle)).toEqual([spread[0], full[1]]);
 	});
 });

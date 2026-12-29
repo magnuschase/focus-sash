@@ -35,7 +35,7 @@ export const toEngineField = ({
 	const binding = both((side) => side.binding);
 	const aquaRing = both((side) => side.aquaRing);
 	const flashFireBoost = opposite((side) => side.flashFireBoost);
-	const singleTarget = both((side) => side.singleTarget);
+	const singleTarget = opposite((side) => side.singleTarget);
 
 	return {
 		getNeutralGas: () => neutralizingGas,

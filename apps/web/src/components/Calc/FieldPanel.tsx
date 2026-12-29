@@ -90,7 +90,7 @@ const SIDE_TOGGLES: Array<{
 		key: 'singleTarget',
 		label: 'Single Target',
 		icon: Crosshair,
-		hint: "The only Pokémon the other's spread moves hit: they do full damage",
+		hint: 'Only one target remaining, spread moves do full damage',
 	},
 	{ key: 'steelySpirit', label: 'Steely Spirit', icon: Hammer },
 	{ key: 'charge', label: 'Charge', icon: BatteryCharging },

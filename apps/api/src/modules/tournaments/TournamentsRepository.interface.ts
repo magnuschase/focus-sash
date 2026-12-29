@@ -57,10 +57,8 @@ export interface INewTournamentEntry {
 }
 
 export interface ITournamentsRepository {
-	/** Our format of a Limitless format code, e.g. "M-C"; null for one we do not support. */
-	findFormatByRegulation(regulation: string): Promise<string | null>;
-	/** The regulation (Limitless's format code) of one of our formats in use. */
-	findRegulation(formatId: string): Promise<string | null>;
+	/** The formats in use, each with its regulation (Limitless's code of it), e.g. "M-C". */
+	findFormats(): Promise<{ id: string; regulation: string }[]>;
 	/** The names the user gave for themselves on a platform. */
 	findPlayerNames(userId: string, platform: PlayerPlatform): Promise<string[]>;
 	/** The format a tournament was stored with; null before anyone imported it. */

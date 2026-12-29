@@ -4,7 +4,7 @@ import { z } from 'zod';
 export const LimitlessTournamentSchema = z.object({
 	id: z.string().min(1),
 	game: z.string(),
-	/** e.g. "M-C"; "CUSTOM" for house rules. */
+	/** e.g. "M-C"; "CUSTOM" when the organizer set the rules up by hand, often for a regulation too. */
 	format: z.string().nullable().optional().default(null),
 	name: z.string(),
 	/** The start the organizer scheduled. */

@@ -17,11 +17,10 @@ import { LIMITLESS_SOURCE, POKEDATA_SOURCE, TOURNAMENTS_REPOSITORY } from './tou
 
 /** A tournament read in the last minute is not asked for again, e.g. while paging its standings. */
 const FRESH_FOR_MS = 60_000;
-/** Tournaments a search by name looks through: months of a busy regulation, in one request. */
+/** Tournaments of a format a search looks through: months of a busy regulation, in one request. */
 const SEARCHED_TOURNAMENTS = 1000;
 
 const limitless: ILimitlessSource = {
-	tournaments: (query) => fetchLimitlessTournaments(query),
 	// Kept for a minute, so typing a search asks Limitless once.
 	latestTournaments: cachedFor(FRESH_FOR_MS, (format) =>
 		fetchLimitlessTournaments({ format, limit: SEARCHED_TOURNAMENTS })

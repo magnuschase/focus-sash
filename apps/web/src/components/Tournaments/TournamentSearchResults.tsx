@@ -9,6 +9,8 @@ interface ITournamentSearchResult {
 	startsAt: string;
 	/** Not every site says. */
 	players?: number;
+	/** Set up by hand, so its site does not say the regulation. */
+	custom?: boolean;
 	tournamentId: string | null;
 }
 
@@ -62,6 +64,7 @@ export const TournamentSearchResults = ({
 							<ExternalLink aria-hidden className='size-3 text-muted' />
 						</a>
 					</span>
+					{tournament.custom && <span className='text-xs text-muted'>custom format</span>}
 					<span className='text-xs text-muted'>{formatDate(tournament.startsAt)}</span>
 					{tournament.players !== undefined && (
 						<span className='font-mono text-xs text-muted'>{`${tournament.players} players`}</span>

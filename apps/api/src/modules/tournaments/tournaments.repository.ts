@@ -24,22 +24,11 @@ import type {
 export class TournamentsRepository implements ITournamentsRepository {
 	constructor(@Inject(DATABASE) private readonly db: Database) {}
 
-	async findFormatByRegulation(regulation: string) {
-		const [format] = await this.db
-			.select({ id: formats.id })
+	findFormats() {
+		return this.db
+			.select({ id: formats.id, regulation: formats.regulation })
 			.from(formats)
-			.where(and(eq(formats.regulation, regulation), eq(formats.isActive, true)))
-			.limit(1);
-		return format?.id ?? null;
-	}
-
-	async findRegulation(formatId: string) {
-		const [format] = await this.db
-			.select({ regulation: formats.regulation })
-			.from(formats)
-			.where(and(eq(formats.id, formatId), eq(formats.isActive, true)))
-			.limit(1);
-		return format?.regulation ?? null;
+			.where(eq(formats.isActive, true));
 	}
 
 	async findPlayerNames(userId: string, platform: PlayerPlatform) {

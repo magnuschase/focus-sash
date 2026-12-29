@@ -7,6 +7,8 @@ export const LimitlessTournamentResultSchema = z.object({
 	url: z.string(),
 	startsAt: z.iso.datetime(),
 	players: z.number().int(),
+	/** Set up by hand on Limitless, which does not say its regulation then. */
+	custom: z.boolean(),
 	/** The user's tournament once they imported it. */
 	tournamentId: z.uuid().nullable(),
 });

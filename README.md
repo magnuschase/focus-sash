@@ -108,8 +108,8 @@ Tournament imports:
 1. `POST /tournaments/import` reads the tournament's details and standings on Limitless, finds the user among its
    players by their Limitless names and the team by the six on their team sheet (or the team they pick), stores the
    tournament and the user's entry of it, and queues an import job published on `import.limitless`. An official
-   tournament's link goes to Pokedata instead: its standings and roster files, the user found by their RK9 name, and the
-   format of their rounds taken from their team, since Pokedata does not name it.
+   tournament's link goes to Pokedata instead: its standings and roster files, the user found by their RK9 name. Pokedata
+   does not name the format, and neither does Limitless for a custom tournament: the user's rounds take their team's.
 2. The worker runs it in the same per-user queue: each finished round the user played becomes a `LIMITLESS` or `POKEDATA` match
    with its games and the opponent's team sheet (an `IMPORT` revision, archetype tags). A round imported before is
    checked against what Limitless said of it last (`source_state`, business rule 3): one the user left alone follows
@@ -630,7 +630,7 @@ format above, and a `409` names the business rules it can break.
 | `PUT`                      | `/api/v1/planned-opponents/:id/archetypes`               | owner     | tag it by hand with these archetypes and new tags by name, and no others; one taken off stays off (rule 7)                          |
 | `GET` / `PATCH` / `DELETE` | `/api/v1/planned-opponents/:id`                          | owner     | read it, replace its six and plans from `version` (`409 STALE_VERSION`), or delete it with its plans                                |
 | `GET`                      | `/api/v1/tournaments?followed&page&pageSize`             | owner     | the user's imported tournaments, latest first: team, record, placing, rounds imported, followed                                     |
-| `GET`                      | `/api/v1/tournaments/limitless?formatId&q&page&pageSize` | signed in | recent Limitless tournaments of a format, by name with `q`, the user's imports marked (`hasMore` instead of a total)                |
+| `GET`                      | `/api/v1/tournaments/limitless?formatId&q&page&pageSize` | signed in | recent Limitless tournaments of a format and custom ones, by name with `q`, the user's imports marked (`hasMore`, no total)         |
 | `GET`                      | `/api/v1/tournaments/pokedata?q&page&pageSize`           | signed in | Pokedata's official VGC tournaments, newest first, by name with `q`, the user's imports marked (`hasMore`)                          |
 | `GET`                      | `/api/v1/tournaments/limitless/:externalId/standings`    | signed in | a tournament's players with their team sheets, best placing first (`player`, `page`, `pageSize`)                                    |
 | `GET`                      | `/api/v1/tournaments/pokedata/:externalId/standings`     | signed in | the same for a Pokedata tournament's Masters division                                                                               |

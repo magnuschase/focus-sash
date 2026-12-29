@@ -18,7 +18,8 @@ const PAGE_SIZE = 10;
 const TYPING_DELAY_MS = 300;
 
 /**
- * Limitless's VGC tournaments of a format named like a search, to import one of them in a click.
+ * Limitless's VGC tournaments of a format, and custom ones that may be of it, named like a search, to
+ * import one of them in a click.
  * Nothing is listed before a search, so the list cannot be taken for everything there is.
  */
 export const LimitlessTournamentList = ({ onImport }: { onImport: (link: string) => void }) => {
@@ -43,7 +44,9 @@ export const LimitlessTournamentList = ({ onImport }: { onImport: (link: string)
 				<span className='flex flex-col gap-1'>
 					<CardTitle>on limitless</CardTitle>
 					<CardDescription>
-						Search recent tournaments of the regulation by name, newest first.
+						Search recent tournaments of the regulation by name, newest first. Custom ones are
+						listed too: Limitless does not say their regulation, so your rounds take your
+						team&apos;s.
 					</CardDescription>
 				</span>
 				{isFetching && <Spinner />}

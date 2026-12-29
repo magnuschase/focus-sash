@@ -20,6 +20,7 @@ import {
 import {
 	findTeamForSix,
 	HttpError,
+	LIMITLESS_CUSTOM_FORMAT,
 	limitlessSpeciesId,
 	parseLimitlessTournamentId,
 	parsePokedataTournamentId,
@@ -36,6 +37,7 @@ import { findEntrant } from './findEntrant';
 import type { ILimitlessSource } from './LimitlessSource.interface';
 import { nameMatches } from './nameMatches';
 import type { IPokedataSource } from './PokedataSource.interface';
+import { regulationInName } from './regulationInName';
 import { toTournamentResponse } from './tournaments.mapper';
 import { LIMITLESS_SOURCE, POKEDATA_SOURCE, TOURNAMENTS_REPOSITORY } from './tournaments.tokens';
 import type { INewTournament, ITournamentsRepository } from './TournamentsRepository.interface';
@@ -101,9 +103,10 @@ const fromPokedata = fromSite('Pokedata', 'POKEDATA_UNAVAILABLE');
  * opponents' team sheets included) into the team they played, and following them while they run.
  * Business rules: the user is found by their names on the site (Limitless's, or RK9's for Pokedata),
  * the team by the six they played (or the one they pick, in the tournament's format and in use), and
- * at most MAX_FOLLOWED_TOURNAMENTS are followed at once, none of them finished. Pokedata does not
- * say which format a tournament was played in, so each user's rounds are of the format of their team;
- * what others imported it with only decides between teams of theirs with the same six.
+ * at most MAX_FOLLOWED_TOURNAMENTS are followed at once, none of them finished. Pokedata, and
+ * Limitless for a custom tournament, do not say which format it was played in, so each user's rounds
+ * are of the format of their team; the regulation in its name and what others imported it with only
+ * decide between teams of theirs with the same six.
  */
 @Injectable()
 export class TournamentsService {
@@ -133,31 +136,38 @@ export class TournamentsService {
 	}
 
 	/**
-	 * Recent Limitless tournaments of a format, each with the user's import of it. Limitless cannot
-	 * search by name, so with `q` its latest tournaments are searched here.
+	 * Recent Limitless tournaments of a format, newest first, each with the user's import of it. Many
+	 * organizers set theirs up as a custom one, whose regulation Limitless does not say: those are
+	 * listed too, unless their name gives another regulation. Limitless cannot search by name, so its
+	 * latest tournaments are searched here.
 	 */
 	async searchLimitless(
 		userId: string,
 		{ formatId, q, page, pageSize }: LimitlessTournamentsQuery
 	): Promise<LimitlessTournamentPage> {
-		const regulation = await this.regulationOf(formatId);
-		const { found, hasMore } = await fromLimitless(async () => {
-			if (!q) {
-				const listed = await this.limitless.tournaments({
-					format: regulation,
-					limit: pageSize,
-					page,
-				});
-				return { found: listed, hasMore: listed.length === pageSize };
-			}
-			const named = (await this.limitless.latestTournaments(regulation)).filter((tournament) =>
-				nameMatches(tournament.name, q)
-			);
-			return {
-				found: named.slice((page - 1) * pageSize, page * pageSize),
-				hasMore: named.length > page * pageSize,
-			};
-		});
+		const formats = await this.tournamentsRepository.findFormats();
+		const regulation = formats.find((format) => format.id === formatId)?.regulation;
+		if (!regulation) {
+			throw new BadRequestError('No such format', 'FORMAT_NOT_FOUND', [
+				{ location: VALIDATION_LOCATION.Query, field: 'formatId', message: 'No such format' },
+			]);
+		}
+		const regulations = formats.map((format) => format.regulation);
+		const [listed, custom] = await fromLimitless(() =>
+			Promise.all([
+				this.limitless.latestTournaments(regulation),
+				this.limitless.latestTournaments(LIMITLESS_CUSTOM_FORMAT),
+			])
+		);
+		const matching = [
+			...listed,
+			...custom.filter(
+				({ name }) => (regulationInName(name, regulations) ?? regulation) === regulation
+			),
+		]
+			.filter(({ name }) => !q || nameMatches(name, q))
+			.sort((a, b) => Date.parse(b.date) - Date.parse(a.date));
+		const found = matching.slice((page - 1) * pageSize, page * pageSize);
 		const imported = await this.tournamentsRepository.findImported(
 			userId,
 			TOURNAMENT_SOURCE.Limitless,
@@ -170,11 +180,12 @@ export class TournamentsService {
 				url: limitlessUrl(tournament.id),
 				startsAt: new Date(tournament.date).toISOString(),
 				players: tournament.players,
+				custom: tournament.format === LIMITLESS_CUSTOM_FORMAT,
 				tournamentId: imported.get(tournament.id) ?? null,
 			})),
 			page,
 			pageSize,
-			hasMore,
+			hasMore: matching.length > page * pageSize,
 		};
 	}
 
@@ -324,7 +335,7 @@ export class TournamentsService {
 			);
 		}
 		const details = await fromLimitless(() => this.limitless.details(externalId));
-		const formatId = await this.formatOf(details);
+		const { formatId, likely } = await this.formatOf(externalId, details);
 		const standings = await fromLimitless(() => this.limitless.standings(externalId));
 		const entrant = await this.entrantOf(
 			userId,
@@ -332,14 +343,14 @@ export class TournamentsService {
 			input.player,
 			PLAYER_PLATFORM.Limitless
 		);
-		const team = await this.teamOf(userId, formatId, entrant, input.teamId, 'Limitless');
+		const team = await this.teamOf(userId, formatId, entrant, input.teamId, 'Limitless', likely);
 		return this.enter(
 			userId,
 			{
 				source: TOURNAMENT_SOURCE.Limitless,
 				externalId,
 				name: details.name,
-				formatId,
+				formatId: team.formatId,
 				startsAt: new Date(details.date),
 				players: details.players,
 				organizer: details.organizer?.name ?? null,
@@ -463,31 +474,36 @@ export class TournamentsService {
 		}
 	}
 
-	/** The Limitless code of one of our formats, e.g. "M-C". */
-	private async regulationOf(formatId: string) {
-		const regulation = await this.tournamentsRepository.findRegulation(formatId);
-		if (!regulation) {
-			throw new BadRequestError('No such format', 'FORMAT_NOT_FOUND', [
-				{ location: VALIDATION_LOCATION.Query, field: 'formatId', message: 'No such format' },
-			]);
+	/**
+	 * Our format of a Limitless VGC tournament. A custom one has none (`formatId` is null): the
+	 * regulation its name gives, or else what others imported it with, is only `likely`.
+	 */
+	private async formatOf(externalId: string, { game, format, name }: LimitlessDetails) {
+		const formats = await this.tournamentsRepository.findFormats();
+		const idOf = (regulation: string | null) =>
+			formats.find((known) => known.regulation === regulation)?.id ?? null;
+		if (game === 'VGC' && (format === null || format === LIMITLESS_CUSTOM_FORMAT)) {
+			const named = regulationInName(
+				name,
+				formats.map((known) => known.regulation)
+			);
+			const likely =
+				idOf(named) ??
+				(await this.tournamentsRepository.findTournamentFormat(
+					TOURNAMENT_SOURCE.Limitless,
+					externalId
+				));
+			return { formatId: null, likely };
 		}
-		return regulation;
-	}
-
-	/** Our format of a Limitless VGC tournament; house-rule formats are not supported. */
-	private async formatOf(details: LimitlessDetails) {
-		const formatId =
-			details.game === 'VGC' && details.format
-				? await this.tournamentsRepository.findFormatByRegulation(details.format)
-				: null;
+		const formatId = game === 'VGC' ? idOf(format) : null;
 		if (!formatId) {
 			throw new BadRequestError(
-				`${details.name} is played in ${details.format ?? 'a format'} that Focus Sash does not support`,
+				`${name} is played in ${format ?? 'a format'} that Focus Sash does not support`,
 				'UNSUPPORTED_FORMAT',
 				body('tournament', 'Not a VGC tournament in a supported regulation')
 			);
 		}
-		return formatId;
+		return { formatId, likely: null };
 	}
 
 	private async entrantOf(

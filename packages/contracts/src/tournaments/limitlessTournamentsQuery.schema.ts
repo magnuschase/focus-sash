@@ -1,6 +1,9 @@
 import { z } from 'zod';
 
-/** Recent Limitless tournaments of a format, a page at a time; with `q`, those named like it. */
+/**
+ * Recent Limitless tournaments of a format and custom ones that may be of it, a page at a time; with
+ * `q`, those named like it.
+ */
 export const LimitlessTournamentsQuerySchema = z.object({
 	formatId: z.string().min(1),
 	q: z.string().trim().min(1).max(100).optional(),

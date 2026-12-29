@@ -34,10 +34,15 @@ import type { FakeJobPublisher } from './fakeJobPublisher';
 import { seedSpecies } from './seedSpecies';
 
 const FORMAT = 'gen9championsvgc2026regmc';
+const FORMAT_MD = 'gen9championsvgc2026regmd';
 const TEAM = ['Garchomp', 'Kingambit', 'Sneasler', 'Amoonguss', 'Basculegion', 'Gholdengo'];
 const RAIN = ['Pelipper', 'Archaludon', 'Basculegion', 'Kingambit', 'Amoonguss', 'Gholdengo'];
 const SUNDAY = 'aaaaaaaaaaaaaaaaaaaaaaaa';
 const CUSTOM = 'bbbbbbbbbbbbbbbbbbbbbbbb';
+const CUSTOM_MC = 'bbbbbbbbbbbbbbbbbbbbbb01';
+const CUSTOM_MD = 'bbbbbbbbbbbbbbbbbbbbbb02';
+const OLD = '8888888888888888888888aa';
+const OTHER_GAME = '8888888888888888888888bb';
 const MISSING = 'cccccccccccccccccccccccc';
 const DOWN = 'dddddddddddddddddddddddd';
 const RUNNING = '9999999999999999999999aa';
@@ -52,24 +57,45 @@ const sheet = (names: string[]) =>
 		nature: 'Jolly',
 	}));
 
-/** Limitless's latest M-C tournaments. */
-const latest: LimitlessTournament[] = [
-	SUNDAY,
-	'eeeeeeeeeeeeeeeeeeeeeeee',
-	'ffffffffffffffffffffffff',
-].map((id, index) => ({
+const listed = (format: string, id: string, name: string, day: number): LimitlessTournament => ({
 	id,
 	game: 'VGC',
-	format: 'M-C',
-	name: index < 2 ? `Weekly #${index + 1}` : 'Pokémon Café Cup',
-	date: `2026-11-0${index + 1}T18:00:00.000Z`,
+	format,
+	name,
+	date: `2026-11-${String(day).padStart(2, '0')}T18:00:00.000Z`,
 	players: 32,
-}));
+});
+
+/** Limitless's latest tournaments by format, newest first. */
+const latest: Record<string, LimitlessTournament[]> = {
+	'M-C': [
+		listed('M-C', SUNDAY, 'Weekly #2', 9),
+		listed('M-C', 'eeeeeeeeeeeeeeeeeeeeeeee', 'Weekly #1', 2),
+		listed('M-C', 'ffffffffffffffffffffffff', 'Pokémon Café Cup', 1),
+	],
+	CUSTOM: [
+		listed('CUSTOM', CUSTOM_MD, 'Friday Fight (Reg M-D)', 8),
+		listed('CUSTOM', CUSTOM, 'Friday Fight', 7),
+		listed('CUSTOM', CUSTOM_MC, 'Friday Fight REG MC', 6),
+	],
+};
+
+const NAMES: Record<string, string> = {
+	[SUNDAY]: 'Sunday Cup',
+	[CUSTOM_MC]: 'Friday Fight REG MC',
+	[CUSTOM_MD]: 'Friday Fight (Reg M-D)',
+};
+const FORMATS: Record<string, string> = {
+	[CUSTOM]: 'CUSTOM',
+	[CUSTOM_MC]: 'CUSTOM',
+	[CUSTOM_MD]: 'CUSTOM',
+	[OTHER_GAME]: 'CUSTOM',
+	[OLD]: 'SVI',
+};
 
 /** Limitless as recorded: every 24-hex id is an M-C tournament, except the special ones. */
 const limitless: ILimitlessSource = {
-	tournaments: () => Promise.resolve(latest.slice(0, 2)),
-	latestTournaments: () => Promise.resolve(latest),
+	latestTournaments: (format) => Promise.resolve(latest[format] ?? []),
 	details: (id) => {
 		// Limitless answers 400 for a tournament it does not know, and for one not over yet.
 		if (id === MISSING) {
@@ -86,9 +112,9 @@ const limitless: ILimitlessSource = {
 		return Promise.resolve(
 			LimitlessDetailsSchema.parse({
 				id,
-				game: 'VGC',
-				format: id === CUSTOM ? 'CUSTOM' : 'M-C',
-				name: id === SUNDAY ? 'Sunday Cup' : `Cup ${id.slice(0, 4)}`,
+				game: id === OTHER_GAME ? 'PTCG' : 'VGC',
+				format: FORMATS[id] ?? 'M-C',
+				name: NAMES[id] ?? `Cup ${id.slice(0, 4)}`,
 				date: '2026-11-02T02:00:00.000Z',
 				players: 43,
 				organizer: { id: 1, name: 'Test Organizer' },
@@ -284,7 +310,8 @@ describe('tournaments (integration)', () => {
 		);
 		const down = await importTournament(red, { tournament: DOWN });
 		expect([down.status, errorOf(down).code]).toEqual([502, 'LIMITLESS_UNAVAILABLE']);
-		expect(await code({ tournament: CUSTOM })).toBe('UNSUPPORTED_FORMAT');
+		expect(await code({ tournament: OLD })).toBe('UNSUPPORTED_FORMAT');
+		expect(await code({ tournament: OTHER_GAME })).toBe('UNSUPPORTED_FORMAT');
 		expect(await code({ tournament: SUNDAY, player: 'gary' })).toBe('PLAYER_NOT_FOUND');
 		// Blue's six is none of Red's teams, unless Red picks the team.
 		expect(await code({ tournament: SUNDAY, player: 'Blue' })).toBe('NO_MATCHING_TEAM');
@@ -298,6 +325,38 @@ describe('tournaments (integration)', () => {
 			'TEAM_NOT_FOUND'
 		);
 		expect(publisher.publish).toHaveBeenCalledTimes(1);
+	});
+
+	it('imports a custom tournament in the format of the team the user played', async () => {
+		const brock = await signUp(server, 'brock@example.com');
+		const addTeam = async (formatId: string) =>
+			(
+				(
+					await request(server)
+						.post('/api/v1/teams')
+						.set('Cookie', brock)
+						.send({ formatId, pasteText: TEAM.map((name) => `${name}\n- Protect\n`).join('\n') })
+				).body as { id: string }
+			).id;
+		const imported = async (tournament: string, pickedTeamId?: string) => {
+			const queued = await importTournament(brock, {
+				tournament,
+				player: 'redvgc',
+				teamId: pickedTeamId,
+			});
+			expect(queued.status).toBe(202);
+			const { formatId, entry } = (queued.body as TournamentImport).tournament;
+			return [entry.team.id, formatId];
+		};
+		const inMd = await addTeam(FORMAT_MD);
+		expect(await imported(CUSTOM)).toEqual([inMd, FORMAT_MD]);
+
+		// With the same six in two regulations, the one in the tournament's name decides.
+		const inMc = await addTeam(FORMAT);
+		expect(await imported(CUSTOM_MD)).toEqual([inMd, FORMAT_MD]);
+		expect(await imported(CUSTOM_MC)).toEqual([inMc, FORMAT]);
+		// The name is only a hint: a team the user picks may be of any format.
+		expect(await imported(CUSTOM_MC, inMd)).toEqual([inMd, FORMAT_MD]);
 	});
 
 	it('follows at most three running tournaments', async () => {
@@ -384,8 +443,8 @@ describe('tournaments (integration)', () => {
 		expect(found.status).toBe(200);
 		const page = found.body as LimitlessTournamentPage;
 		expect(page.items.map((item) => [item.name, item.tournamentId !== null])).toEqual([
-			['Weekly #1', true],
-			['Weekly #2', false],
+			['Weekly #2', true],
+			['Friday Fight', false],
 		]);
 		expect(page.hasMore).toBe(true);
 		const named = async (q: string, pageSize = 20) =>
@@ -396,13 +455,19 @@ describe('tournaments (integration)', () => {
 					.set('Cookie', red)
 			).body as LimitlessTournamentPage;
 		const weekly = await named('weekly', 1);
-		expect([weekly.items.map((item) => item.name), weekly.hasMore]).toEqual([['Weekly #1'], true]);
+		expect([weekly.items.map((item) => item.name), weekly.hasMore]).toEqual([['Weekly #2'], true]);
 		const cafe = await named('cafe CUP');
 		expect([cafe.items.map((item) => item.name), cafe.hasMore]).toEqual([
 			['Pokémon Café Cup'],
 			false,
 		]);
 		expect((await named('regionals')).items).toEqual([]);
+		// Custom ones are listed too, unless their name gives another regulation.
+		expect((await named('fight')).items.map((item) => [item.name, item.custom])).toEqual([
+			['Friday Fight', true],
+			['Friday Fight REG MC', true],
+		]);
+		expect(cafe.items[0]?.custom).toBe(false);
 		const unknown = await request(server)
 			.get('/api/v1/tournaments/limitless?formatId=gen1ou')
 			.set('Cookie', red);
@@ -495,7 +560,7 @@ describe('tournaments (integration)', () => {
 			exportedAt: '2026-11-05T12:00:00.000Z',
 			team: {
 				name: 'Other regulation',
-				formatId: 'gen9championsvgc2026regmd',
+				formatId: FORMAT_MD,
 				pasteUrl: null,
 				pasteText: TEAM.map((name) => `${name}\n- Protect\n`).join('\n'),
 			},
